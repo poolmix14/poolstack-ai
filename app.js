@@ -102,6 +102,15 @@
     } else box.textContent = letra;
     return box;
   }
+  // Imagem de capa: vem do README do projeto, carregada direto da origem.
+  function capa(item, cls) {
+    const src = urlSegura(item.imagem_url);
+    if (!src || !/^https:/.test(src)) return null;
+    const img = h("img", { src, alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" });
+    const box = h("span", { class: cls, "aria-hidden": "true" }, img);
+    img.addEventListener("error", () => box.remove(), { once: true });
+    return box;
+  }
   const fmtData = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
   const fmtHora = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
   function quando(iso) {
@@ -204,7 +213,7 @@
     const { data } = await S.sb.from("perfis").select("id,apelido,email,papel,ativo,aprovado,criado_em").eq("id", uid).maybeSingle();
     return data;
   }
-  const COLS = "id,nome,categoria_id,subcategoria,tipo,url,descricao,observacoes,arquivo_local,arquivo_path,publicado,criado_em,atualizado_em";
+  const COLS = "id,nome,categoria_id,subcategoria,tipo,url,descricao,observacoes,arquivo_local,arquivo_path,imagem_url,imagem_leve,publicado,criado_em,atualizado_em";
   async function carregarDados() {
     const todos = [];
     for (let de = 0; ; de += 1000) {
@@ -643,6 +652,7 @@
       h("div", { style: { minWidth: "0" } },
         h("div", { class: "n" }, h("span", { text: x.nome }), host ? h("span", { class: "host", text: host }) : null),
         h("div", { class: "d", text: x.descricao || x.subcategoria || x.cat })),
+      x.imagem_leve ? capa(x, "thumb") : h("span"),
       h("div", { class: "side" }, h("span", { class: "cat", text: x.cat }), h("span", { class: "tag", "data-t": x.tipo, text: x.tipo }))));
   }
 
@@ -698,7 +708,11 @@
     if (!x || (!x.publicado && !ehAdmin())) { history.replaceState(null, "", "#/"); return toast("Item não encontrado"); }
     if (D && D.itemId === id) return;
     const url = urlSegura(x.url);
+    const fig = x.imagem_url ? (() => { const c = capa(x, "det-capa"); if (!c) return null;
+      const f = h("figure", { class: "det-fig" }, c, h("figcaption", { text: "Imagem do próprio projeto" + (hostDe(x.url || "") ? " · " + hostDe(x.url) : "") }));
+      c.querySelector("img").addEventListener("error", () => f.remove(), { once: true }); return f; })() : null;
     const corpo = h("article", null,
+      fig,
       h("div", { class: "det-h" }, icone(x, true), h("h2", { text: x.nome })),
       h("div", { class: "det-tags" }, h("span", { class: "tag", "data-t": x.tipo, text: x.tipo }), h("span", { class: "tag", text: x.cat }),
         x.subcategoria ? h("span", { class: "tag", text: x.subcategoria }) : null, !x.publicado ? h("span", { class: "tag", text: "oculto" }) : null),
@@ -825,6 +839,7 @@
       tipo: campo("e-tipo", "Tipo", { tag: "select" }),
       sub: campo("e-sub", "Subcategoria", { type: "text", maxlength: 120 }, "Opcional."),
       desc: campo("e-desc", "Descrição", { tag: "textarea", maxlength: 2000 }, "O que a ferramenta faz, em uma ou duas frases."),
+      img: campo("e-img", "Imagem de capa (link)", { type: "url", inputmode: "url", placeholder: "https://raw.githubusercontent.com/…/imagem.png", maxlength: 600 }, "Opcional. Aparece no topo do item. Use o link direto de uma imagem do projeto."),
       obs: campo("e-obs", "Observações", { tag: "textarea", maxlength: 4000 }, "Aparece para os membros."),
       nota: campo("e-nota", "Nota interna", { tag: "textarea", maxlength: 4000 }, "Só o admin vê."),
     };
@@ -836,7 +851,7 @@
     const arqLabel = h("label", { class: "field", for: "e-arq" }, h("span", { text: "Arquivo para download" }), arq, arqInfo);
     if (x) {
       f.nome.el.value = x.nome || ""; f.url.el.value = x.url || ""; f.cat.el.value = x.categoria_id ?? ""; f.tipo.el.value = x.tipo;
-      f.sub.el.value = x.subcategoria || ""; f.desc.el.value = x.descricao || ""; f.obs.el.value = x.observacoes || ""; f.nota.el.value = x.nota_interna || "";
+      f.sub.el.value = x.subcategoria || ""; f.desc.el.value = x.descricao || ""; f.obs.el.value = x.observacoes || ""; f.img.el.value = x.imagem_url || ""; f.nota.el.value = x.nota_interna || "";
       pub.checked = x.publicado;
     } else { pub.checked = true; f.tipo.el.value = "Open Source"; }
     const err = h("p", { class: "err", role: "alert" });
@@ -856,6 +871,8 @@
       const url = bruto ? urlSegura(bruto) : null;
       if (!nome) { err.textContent = "Dê um nome."; f.nome.el.focus(); return; }
       if (bruto && !url) { err.textContent = "Link inválido: precisa começar com http:// ou https://"; f.url.el.focus(); return; }
+      const imgBruta = f.img.el.value.trim(); const imagem = imgBruta ? urlSegura(imgBruta) : null;
+      if (imgBruta && !(imagem && /^https:/.test(imagem))) { err.textContent = "Link da imagem inválido: precisa começar com https://"; f.img.el.focus(); return; }
       if (url) {
         const chave = (u) => u.toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/[/#?]+$/, "");
         const dup = S.itens.find((o) => o.url && o.id !== x?.id && chave(o.url) === chave(url));
@@ -864,6 +881,7 @@
       const dados = { nome, url, categoria_id: f.cat.el.value ? Number(f.cat.el.value) : null, tipo: f.tipo.el.value,
         subcategoria: f.sub.el.value.trim() || null, descricao: f.desc.el.value.trim() || null, observacoes: f.obs.el.value.trim() || null,
         nota_interna: f.nota.el.value.trim() || null, publicado: pub.checked };
+      if ((imagem || null) !== (x?.imagem_url || null)) { dados.imagem_url = imagem; dados.imagem_leve = false; }
       salvar.disabled = true;
       const r = x ? await S.sb.from("itens").update(dados).eq("id", x.id) : await S.sb.from("itens").insert(dados).select("id").single();
       salvar.disabled = false;
@@ -887,7 +905,7 @@
       if (S.vista === "catalogo") { S.vista = null; } rota();
     } },
       f.nome.label, f.url.label, h("div", { class: "grid2", style: { gap: "16px", gridTemplateColumns: "1fr 1fr" } }, f.cat.label, f.tipo.label),
-      f.sub.label, f.desc.label, f.obs.label, arqLabel, f.nota.label,
+      f.sub.label, f.desc.label, f.img.label, f.obs.label, arqLabel, f.nota.label,
       h("label", { class: "check", for: "e-pub" }, pub, "Publicado (visível para os membros)"),
       err, h("div", { class: "form-actions" }, salvar, excluir));
     abrirPainel(x ? "Editar nº " + pad(x.id) : "Nova ferramenta", form);
