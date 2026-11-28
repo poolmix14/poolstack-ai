@@ -145,6 +145,16 @@ button { cursor: pointer; }
   color: var(--muted); font-size: 14px; transition: color .15s, background-color .15s; }
 .nav a[aria-current="page"] { color: var(--ink); background: var(--surface-2); }
 @media (hover: hover) { .nav a:hover { color: var(--ink); } }
+/* aviso de cadastros pendentes */
+.nbadge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px; border-radius: 999px;
+  background: var(--new); color: #000; font: 600 11px/1 var(--mono); }
+.pend-tab { color: var(--new); font-family: var(--mono); font-size: 12px; }
+.pend-card { border-color: #3d5a35; margin-bottom: 30px; }
+.pend-card h3 { color: var(--new); }
+.pend-list { list-style: none; margin: 0; padding: 0; }
+.pend-list li { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid var(--line); }
+.pend-nome { font-weight: 500; }
+.pend-list .acts { display: flex; gap: 8px; }
 .who { font-family: var(--mono); font-size: 12px; color: var(--faint); }
 
 /* ---------- catálogo ---------- */

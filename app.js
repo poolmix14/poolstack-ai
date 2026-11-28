@@ -160,7 +160,7 @@
     sb: null, sessao: null, perfil: null,
     cats: [], itens: [], porId: new Map(), atual: [], carregado: false, adminItens: null,
     f: { q: "", tipo: "", cat: null, ordem: "az" }, limite: 60,
-    vista: null, recuperando: false, publico: null,
+    vista: null, recuperando: false, publico: null, pendentes: 0,
   };
 
   // ---------- Supabase ----------
@@ -177,7 +177,7 @@
 
   async function carregarPerfil() {
     const uid = S.sessao?.user?.id; if (!uid) return null;
-    const { data } = await S.sb.from("perfis").select("id,apelido,email,papel,ativo,criado_em").eq("id", uid).maybeSingle();
+    const { data } = await S.sb.from("perfis").select("id,apelido,email,papel,ativo,aprovado,criado_em").eq("id", uid).maybeSingle();
     return data;
   }
   const COLS = "id,nome,categoria_id,subcategoria,tipo,url,descricao,observacoes,arquivo_local,publicado,criado_em,atualizado_em";
@@ -209,6 +209,17 @@
   }
   const ehAdmin = () => S.perfil?.papel === "admin";
 
+  async function atualizaPendentes(avisar) {
+    if (!ehAdmin()) return;
+    const { data } = await S.sb.rpc("pendentes");
+    const n = data || 0, mudou = n !== S.pendentes;
+    S.pendentes = n;
+    document.querySelectorAll("[data-pendentes]").forEach((b) => { b.textContent = n || ""; b.hidden = !n;
+      b.setAttribute("aria-label", n + " cadastros aguardando aprovação"); b.parentElement.setAttribute("href", "#/admin" + (n ? "/membros" : "")); });
+    document.querySelectorAll("[data-pend-tab]").forEach((b) => { b.textContent = n ? " (" + n + ")" : ""; });
+    if (n && (avisar || mudou)) toast(n === 1 ? "1 cadastro aguardando sua aprovação" : n + " cadastros aguardando sua aprovação");
+  }
+
   // ---------- roteador ----------
   const PUBLICAS = ["/entrar", "/cadastro", "/esqueci", "/nova-senha"];
   function go(path) { if (location.hash !== "#" + path) location.hash = path; else rota(); }
@@ -232,11 +243,14 @@
     if (p === "/nova-senha") return telaNovaSenha();
     if (!S.perfil) {
       S.perfil = await carregarPerfil();
-      if (!S.perfil || !S.perfil.ativo) {
+      if (!S.perfil || !S.perfil.ativo || !S.perfil.aprovado) {
+        avisoEntrada = !S.perfil || !S.perfil.ativo ? "Seu acesso está desativado. Fale com o administrador."
+          : "Seu cadastro está aguardando a aprovação do administrador. Tente de novo depois.";
+        S.perfil = null;
         await S.sb.auth.signOut();
-        avisoEntrada = "Seu acesso está desativado. Fale com o administrador.";
         return;
       }
+      if (ehAdmin()) { atualizaPendentes(true); if (!S.timerPend) S.timerPend = setInterval(() => atualizaPendentes(false), 60000); }
     }
     if (PUBLICAS.includes(p)) return go("/");
     if (!S.carregado) {
@@ -391,9 +405,15 @@
         err.textContent = "Este e-mail já tem conta. Entre pelo login."; return;
       }
       esquecerConvite();
-      if (data.session) { S.sessao = data.session; return go("/"); }
+      if (data.session) {
+        // sem confirmação por e-mail: a conta fica aguardando aprovação; não entra ainda
+        await S.sb.auth.signOut({ scope: "local" });
+        return telaPublica(h("div", { class: "form enter" }, h("h2", { text: "Cadastro enviado" }),
+          h("p", { class: "lead" }, "Sua conta ", h("b", { text: "@" + a }), " foi criada e está aguardando a aprovação do administrador. Assim que ele aprovar, é só entrar com o apelido e a sua senha."),
+          h("a", { class: "btn btn-ghost", href: "#/entrar", text: "Ir para o login" })));
+      }
       telaPublica(h("div", { class: "form enter" }, h("h2", { text: "Confirme seu e-mail" }),
-        h("p", { class: "lead" }, "Enviamos um link para ", h("b", { text: em }), ". Abra-o para ativar a conta. Depois é só entrar com o apelido ", h("b", { text: a }), " e a sua senha."),
+        h("p", { class: "lead" }, "Enviamos um link para ", h("b", { text: em }), ". Abra-o para confirmar o e-mail. Depois, o administrador aprova seu acesso e você entra com o apelido ", h("b", { text: a }), " e a sua senha."),
         h("p", { class: "muted", style: { fontSize: "13px" }, text: "Não chegou? Veja a caixa de spam ou promoções." }),
         h("a", { class: "btn btn-ghost", href: "#/entrar", text: "Ir para o login" })));
     } },
@@ -454,7 +474,8 @@
         h("a", { class: "mark", href: "#/", "aria-label": "POOLSTACK AI, início" }, svg(ICO_MARK), h("b", { text: "POOLSTACK" }), h("i", { text: "AI" })),
         h("nav", { class: "nav", "aria-label": "Principal" },
           link("#/", "Catálogo", "catalogo"), link("#/recentes", "Recentes", "recentes"),
-          ehAdmin() ? link("#/admin", "Admin", "admin") : null, link("#/conta", "Conta", "conta")),
+          ehAdmin() ? h("a", { href: "#/admin" + (S.pendentes ? "/membros" : ""), "aria-current": atual === "admin" ? "page" : null },
+            "Admin", h("span", { class: "nbadge", "data-pendentes": "", hidden: !S.pendentes, "aria-label": S.pendentes + " cadastros aguardando aprovação", text: S.pendentes || "" })) : null, link("#/conta", "Conta", "conta")),
         h("span", { class: "who", text: "@" + (S.perfil?.apelido || "") }))),
       h("main", { id: "conteudo" }, conteudo));
   }
@@ -693,7 +714,8 @@
     $app.replaceChildren(shell("admin", h("div", { class: "wrap page" },
       h("div", { class: "page-h" }, h("div", null, h("h1", { text: "Administração" }), h("p", { text: "Ferramentas, convites e membros. Só você vê esta área." }))),
       h("div", { class: "tabs", role: "tablist" }, ABAS.map(([id, rot]) =>
-        h("button", { role: "tab", type: "button", "aria-selected": String(id === aba), text: rot, onclick: () => go("/admin/" + id) }))),
+        h("button", { role: "tab", type: "button", "aria-selected": String(id === aba), onclick: () => go("/admin/" + id) },
+          rot, id === "membros" ? h("span", { "data-pend-tab": "", class: "pend-tab", text: S.pendentes ? " (" + S.pendentes + ")" : "" }) : null))),
       corpo)));
     ({ ferramentas: abaFerramentas, convites: abaConvites, membros: abaMembros, novidades: abaAvisos, categorias: abaCategorias })[aba](corpo);
   }
@@ -847,23 +869,42 @@
 
   // Membros
   async function abaMembros(el) {
-    const tabela = h("tbody");
-    el.replaceChildren(h("p", { class: "muted", style: { marginTop: "0", fontSize: "14px" }, text: "Desativar corta o acesso ao conteúdo na hora. A conta continua existindo e pode ser reativada." }),
+    const pend = h("div"), tabela = h("tbody");
+    el.replaceChildren(pend,
+      h("h3", { class: "sec-h", text: "Membros" }),
+      h("p", { class: "muted", style: { marginTop: "0", fontSize: "14px" }, text: "Desativar corta o acesso ao conteúdo na hora. A conta continua existindo e pode ser reativada." }),
       h("table", { class: "table" }, h("thead", null, h("tr", null, h("th", { text: "Membro" }), h("th", { text: "Desde" }), h("th", { text: "Situação" }), h("th"))), tabela));
     async function listar() {
-      const { data, error } = await S.sb.from("perfis").select("id,apelido,email,papel,ativo,criado_em").order("criado_em");
+      const { data, error } = await S.sb.from("perfis").select("id,apelido,email,papel,ativo,aprovado,criado_em").order("criado_em");
       if (error) return tabela.replaceChildren(h("tr", null, h("td", { colspan: 4, class: "err", text: error.message })));
-      tabela.replaceChildren(...data.map((m) => {
+      const muda = async (id, campos, msg) => { const { error } = await S.sb.from("perfis").update(campos).eq("id", id); toast(error ? error.message : msg); await listar(); atualizaPendentes(false); };
+      const pendentes = data.filter((m) => !m.aprovado && m.ativo);
+      pend.replaceChildren(...(pendentes.length ? [
+        h("div", { class: "card pend-card" },
+          h("h3", { text: pendentes.length === 1 ? "1 cadastro aguardando aprovação" : pendentes.length + " cadastros aguardando aprovação" }),
+          h("ul", { class: "pend-list" }, pendentes.map((m) => {
+            const rec = h("button", { class: "btn btn-danger btn-sm", type: "button", text: "Recusar",
+              onclick: () => confirmar(rec, "Confirmar recusa", () => muda(m.id, { ativo: false }, "Cadastro recusado")) });
+            return h("li", null,
+              h("div", null, h("div", { class: "pend-nome", text: "@" + m.apelido }), h("div", { class: "mono muted", text: m.email + " · " + quando(m.criado_em) })),
+              h("div", { class: "acts" },
+                h("button", { class: "btn btn-primary btn-sm", type: "button", text: "Aprovar", onclick: () => muda(m.id, { aprovado: true, aprovado_em: new Date().toISOString() }, "@" + m.apelido + " aprovado") }),
+                rec));
+          })))] : []));
+      tabela.replaceChildren(...data.filter((m) => m.aprovado || !m.ativo).map((m) => {
         const eu = m.id === S.perfil.id;
-        const muda = async (campos, msg) => { const { error } = await S.sb.from("perfis").update(campos).eq("id", m.id); toast(error ? error.message : msg); listar(); };
-        const bAtivo = eu ? null : h("button", { class: "btn btn-sm " + (m.ativo ? "btn-danger" : "btn-ghost"), type: "button", text: m.ativo ? "Desativar" : "Reativar",
-          onclick: () => m.ativo ? confirmar(bAtivo, "Confirmar", () => muda({ ativo: false }, "Acesso desativado")) : muda({ ativo: true }, "Acesso reativado") });
-        const bPapel = eu ? null : h("button", { class: "btn btn-ghost btn-sm", type: "button", text: m.papel === "admin" ? "Tirar admin" : "Tornar admin",
-          onclick: () => confirmar(bPapel, "Confirmar", () => muda({ papel: m.papel === "admin" ? "membro" : "admin" }, "Papel alterado")) });
+        const recusado = !m.aprovado && !m.ativo;
+        const bAtivo = eu ? null : recusado
+          ? h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Aprovar", onclick: () => muda(m.id, { ativo: true, aprovado: true, aprovado_em: new Date().toISOString() }, "@" + m.apelido + " aprovado") })
+          : h("button", { class: "btn btn-sm " + (m.ativo ? "btn-danger" : "btn-ghost"), type: "button", text: m.ativo ? "Desativar" : "Reativar",
+            onclick: () => m.ativo ? confirmar(bAtivo, "Confirmar", () => muda(m.id, { ativo: false }, "Acesso desativado")) : muda(m.id, { ativo: true }, "Acesso reativado") });
+        const bPapel = eu || recusado ? null : h("button", { class: "btn btn-ghost btn-sm", type: "button", text: m.papel === "admin" ? "Tirar admin" : "Tornar admin",
+          onclick: () => confirmar(bPapel, "Confirmar", () => muda(m.id, { papel: m.papel === "admin" ? "membro" : "admin" }, "Papel alterado")) });
+        const st = recusado ? ["bad", "recusado"] : m.ativo ? ["on", "ativo"] : ["bad", "desativado"];
         return h("tr", null,
           h("td", { class: "wide" }, h("div", { text: "@" + m.apelido + (eu ? " (você)" : "") }), h("div", { class: "mono muted", text: m.email })),
           h("td", { class: "mono", text: fmtData.format(new Date(m.criado_em)).replace(/\./g, "") }),
-          h("td", null, h("span", { class: "st " + (m.ativo ? "on" : "bad"), text: (m.ativo ? "ativo" : "desativado") + (m.papel === "admin" ? " · admin" : "") })),
+          h("td", null, h("span", { class: "st " + st[0], text: st[1] + (m.papel === "admin" ? " · admin" : "") })),
           h("td", null, h("div", { class: "acts" }, bPapel, bAtivo)));
       }));
     }
