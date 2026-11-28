@@ -509,20 +509,26 @@
 
   function pintar() {
     if (S.vista !== "catalogo") return;
-    // tipos (contagem respeita busca e categoria)
+    // uma linha só: Todos + tipos (+ categorias no celular). Contagens respeitam os outros filtros.
     const baseT = filtrados("tipo");
-    const contT = (t) => t ? baseT.filter((x) => x.tipo === t).length : baseT.length;
-    R.tipos.replaceChildren(...[["", "Todos"], ...TIPOS].map(([t, rot]) =>
-      h("button", { class: "chip", type: "button", "aria-pressed": String(S.f.tipo === t),
-        onclick: () => { S.f.tipo = S.f.tipo === t ? "" : t; S.limite = 60; pintar(); } }, rot, h("b", { text: contT(t) }))));
-    // categorias
+    const contT = (t) => baseT.filter((x) => x.tipo === t).length;
     const baseC = filtrados("cat");
     const contC = new Map(); for (const x of baseC) contC.set(x.categoria_id, (contC.get(x.categoria_id) || 0) + 1);
+    const nTodos = S.itens.filter((x) => x.publicado && norm(S.f.q).split(/\s+/).filter(Boolean).every((t) => x._b.includes(t))).length;
+    const muda = (fn) => { fn(); S.limite = 60; pintar(); };
+    R.tipos.replaceChildren(
+      h("button", { class: "chip", type: "button", "aria-pressed": String(!S.f.tipo && S.f.cat == null),
+        onclick: () => muda(() => { S.f.tipo = ""; S.f.cat = null; }) }, "Todos", h("b", { text: nTodos })),
+      ...TIPOS.map(([t, rot]) => h("button", { class: "chip", type: "button", "aria-pressed": String(S.f.tipo === t),
+        onclick: () => muda(() => { S.f.tipo = S.f.tipo === t ? "" : t; }) }, rot, h("b", { text: contT(t) }))),
+      h("span", { class: "chip-sep", "aria-hidden": "true" }),
+      ...S.cats.map((c) => h("button", { class: "chip chip-cat", type: "button", "aria-pressed": String(S.f.cat === c.id),
+        onclick: () => muda(() => { S.f.cat = S.f.cat === c.id ? null : c.id; }) }, c.nome, h("b", { text: contC.get(c.id) || 0 }))));
+    // categorias na lateral (computador)
     const botaoCat = (id, nome, n, i) => h("li", null, h("button", { type: "button", "aria-pressed": String(S.f.cat === id),
       onclick: () => { S.f.cat = S.f.cat === id ? null : id; S.limite = 60; pintar(); window.scrollTo({ top: Math.min(window.scrollY, R.lista.offsetTop - 200) }); } },
       h("span", { text: i }), h("span", { text: nome }), h("span", { text: n })));
-    R.cats.replaceChildren(botaoCat(null, "Tudo", baseC.length, "00"),
-      ...S.cats.map((c, i) => botaoCat(c.id, c.nome, contC.get(c.id) || 0, pad(i + 1, 2))));
+    R.cats.replaceChildren(...S.cats.map((c, i) => botaoCat(c.id, c.nome, contC.get(c.id) || 0, pad(i + 1, 2))));
     // recentes só na visão sem filtro
     const semFiltro = !S.f.q && !S.f.tipo && S.f.cat == null;
     R.recentes.hidden = !semFiltro;

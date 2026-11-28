@@ -164,6 +164,8 @@ button { cursor: pointer; }
 .chip b { font-family: var(--mono); font-weight: 400; font-size: 11px; color: var(--faint); }
 .chip[aria-pressed="true"] { background: var(--ink); color: #000; border-color: var(--ink); }
 .chip[aria-pressed="true"] b { color: #555; }
+.chip-cat, .chip-sep { display: none; }
+.chip-sep { flex: none; width: 1px; align-self: stretch; margin: 6px 4px; background: var(--line-2); }
 @media (hover: hover) { .chip:hover { border-color: #555; } }
 
 .cat-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 40px; padding-top: 30px; padding-bottom: 80px; }
@@ -308,13 +310,12 @@ button { cursor: pointer; }
   .head-row { grid-template-columns: 1fr; gap: 20px; }
   .cat-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 18px; }
   .cat-layout > * { min-width: 0; }
-  .cats { position: static; max-height: none; overflow: visible; min-width: 0; }
-  .cats h2 { display: none; }
-  .cats ol { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad) 4px; }
-  .cats li { flex: none; }
-  .cats button { display: inline-flex; gap: 8px; width: auto; white-space: nowrap; border: 1px solid var(--line-2); border-radius: 999px; min-height: 38px; padding: 0 12px; align-items: center; }
-  .cats button span:first-child { display: none; }
-  .cats button span:last-child { padding-top: 0; }
+  .cats { display: none; }
+  .chip-cat { display: inline-flex; }
+  .chip-sep { display: block; }
+  .types { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 18px calc(var(--pad) * -1) 0; padding: 0 var(--pad); }
+  .types::-webkit-scrollbar { display: none; }
+  .chip { flex: none; }
   .grid2 { grid-template-columns: minmax(0, 1fr); }
   .tl { grid-template-columns: 1fr; gap: 4px; }
 }
@@ -326,8 +327,6 @@ button { cursor: pointer; }
   .top .mark b { display: none; }
   .head { padding: 26px 0 18px; }
   .search kbd { display: none; }
-  .types { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 18px calc(var(--pad) * -1) 0; padding: 0 var(--pad); }
-  .chip { flex: none; }
   .recent-row { grid-template-columns: 1fr; }
   .rcard, .rcard:nth-child(n) { border-right: 0; border-bottom: 1px solid var(--line); }
   .rcard:last-child { border-bottom: 0; }
