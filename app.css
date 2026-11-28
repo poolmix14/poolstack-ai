@@ -154,6 +154,7 @@ button { cursor: pointer; }
 .pend-list { list-style: none; margin: 0; padding: 0; }
 .pend-list li { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid var(--line); }
 .pend-nome { font-weight: 500; }
+.pend-aviso { margin-top: 4px; font-size: 12.5px; color: #f2c46b; }
 .pend-list .acts { display: flex; gap: 8px; }
 .who { font-family: var(--mono); font-size: 12px; color: var(--faint); }
 

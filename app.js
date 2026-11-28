@@ -389,6 +389,24 @@
       btn.disabled = true; btn.textContent = "Criando…";
       const { data, error } = await S.sb.auth.signUp({ email: em, password: s,
         options: { emailRedirectTo: SITE, data: { apelido: a, convite: conviteToken } } });
+      if (error && (error.code === "over_email_send_rate_limit" || /email rate limit/i.test(error.message || ""))) {
+        // limite de e-mails: cria a conta sem e-mail; o admin aprova manualmente
+        try {
+          const r = await fetch(CFG.SUPABASE_URL + "/functions/v1/cadastro", {
+            method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.SUPABASE_KEY },
+            body: JSON.stringify({ convite: conviteToken, apelido: a, email: em, senha: s }) });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(j.erro || "Não foi possível criar a conta agora.");
+          esquecerConvite();
+          return telaPublica(h("div", { class: "form enter" }, h("h2", { text: "Cadastro enviado" }),
+            h("p", { class: "lead" }, "Sua conta ", h("b", { text: "@" + a }), " foi criada e está aguardando a aprovação do administrador. Assim que ele aprovar, é só entrar com o apelido e a sua senha."),
+            h("a", { class: "btn btn-ghost", href: "#/entrar", text: "Ir para o login" })));
+        } catch (ex) {
+          btn.disabled = false; btn.textContent = "Criar minha conta";
+          err.textContent = ex.message === "Failed to fetch" ? "Sem conexão com o servidor." : ex.message;
+          return;
+        }
+      }
       if (error) {
         btn.disabled = false; btn.textContent = "Criar minha conta";
         const msg = error.message || "";
@@ -878,7 +896,7 @@
       h("p", { class: "muted", style: { marginTop: "0", fontSize: "14px" }, text: "Desativar corta o acesso ao conteúdo na hora. A conta continua existindo e pode ser reativada." }),
       h("table", { class: "table" }, h("thead", null, h("tr", null, h("th", { text: "Membro" }), h("th", { text: "Desde" }), h("th", { text: "Situação" }), h("th"))), tabela));
     async function listar() {
-      const { data, error } = await S.sb.from("perfis").select("id,apelido,email,papel,ativo,aprovado,criado_em").order("criado_em");
+      const { data, error } = await S.sb.from("perfis").select("id,apelido,email,papel,ativo,aprovado,email_verificado,criado_em").order("criado_em");
       if (error) return tabela.replaceChildren(h("tr", null, h("td", { colspan: 4, class: "err", text: error.message })));
       const muda = async (id, campos, msg) => { const { error } = await S.sb.from("perfis").update(campos).eq("id", id); toast(error ? error.message : msg); await listar(); atualizaPendentes(false); };
       const pendentes = data.filter((m) => !m.aprovado && m.ativo);
@@ -889,7 +907,8 @@
             const rec = h("button", { class: "btn btn-danger btn-sm", type: "button", text: "Recusar",
               onclick: () => confirmar(rec, "Confirmar recusa", () => muda(m.id, { ativo: false }, "Cadastro recusado")) });
             return h("li", null,
-              h("div", null, h("div", { class: "pend-nome", text: "@" + m.apelido }), h("div", { class: "mono muted", text: m.email + " · " + quando(m.criado_em) })),
+              h("div", null, h("div", { class: "pend-nome", text: "@" + m.apelido }), h("div", { class: "mono muted", text: m.email + " · " + quando(m.criado_em) }),
+                !m.email_verificado ? h("div", { class: "pend-aviso", text: "E-mail não verificado (o envio de e-mail estava no limite). Confira se o endereço está certo antes de aprovar." }) : null),
               h("div", { class: "acts" },
                 h("button", { class: "btn btn-primary btn-sm", type: "button", text: "Aprovar", onclick: () => muda(m.id, { aprovado: true, aprovado_em: new Date().toISOString() }, "@" + m.apelido + " aprovado") }),
                 rec));
