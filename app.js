@@ -855,10 +855,13 @@
         const aberto = !c.usado_em && !c.revogado && new Date(c.expira_em) >= agora;
         const rev = aberto ? h("button", { class: "btn btn-danger btn-sm", type: "button", text: "Cancelar",
           onclick: () => confirmar(rev, "Confirmar", async () => { const { error } = await S.sb.from("convites").update({ revogado: true }).eq("id", c.id); if (error) toast(error.message); listar(); }) }) : null;
+        const morto = !c.usado_em && (c.revogado || new Date(c.expira_em) < agora);
+        const del = morto ? h("button", { class: "btn btn-danger btn-sm", type: "button", text: "Excluir",
+          onclick: () => confirmar(del, "Confirmar exclusão", async () => { const { error } = await S.sb.from("convites").delete().eq("id", c.id); toast(error ? error.message : "Convite excluído"); listar(); }) }) : null;
         return h("tr", null, h("td", { class: "wide" }, h("div", { text: c.nota || "Sem nota" }), c.email ? h("div", { class: "mono muted", text: c.email }) : null,
           c.papel === "admin" ? h("div", { class: "mono", style: { color: "var(--accent)" }, text: "admin" }) : null),
           h("td", { class: "mono", text: fmtData.format(new Date(c.criado_em)).replace(/\./g, "") }),
-          h("td", null, h("span", { class: "st " + st[0], text: st[1] })), h("td", null, h("div", { class: "acts" }, rev)));
+          h("td", null, h("span", { class: "st " + st[0], text: st[1] })), h("td", null, h("div", { class: "acts" }, rev, del)));
       }) : [h("tr", null, h("td", { colspan: 4, class: "muted", text: "Nenhum convite ainda." }))]));
     }
     el.replaceChildren(h("div", { class: "grid2" }, form,
