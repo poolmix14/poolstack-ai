@@ -1,0 +1,945 @@
+/* POOLSTACK AI — app
+   Todo texto vindo do banco entra no DOM por textContent (sem innerHTML com dados).
+   Links externos só http/https, abertos com noopener + noreferrer. */
+(() => {
+  "use strict";
+
+  const CFG = window.POOLSTACK_CONFIG || {};
+  const SITE = (CFG.SITE_URL || (location.origin + location.pathname)).replace(/#.*$/, "");
+  const CONFIGURADO = !!(CFG.SUPABASE_URL && CFG.SUPABASE_KEY &&
+    !/SEU-PROJETO/.test(CFG.SUPABASE_URL) && !/^COLE/.test(CFG.SUPABASE_KEY));
+  const TIPOS = [["Skill", "Skills"], ["Agent", "Agents"], ["MCP", "MCPs"], ["App", "Apps"], ["Open Source", "Open Source"]];
+  const COMUNS = ["1234567890", "12345678910", "senha12345", "senha123456", "qwerty1234", "abcdef1234", "password123", "1q2w3e4r5t", "0987654321", "a1b2c3d4e5"];
+
+  const $app = document.getElementById("app");
+  const $toast = document.getElementById("toast");
+
+  // ---------- leitura do link antes do Supabase mexer no endereço ----------
+  let conviteToken = null;
+  let avisoEntrada = null;
+  function lerLink() {
+    const hs = location.hash.replace(/^#/, "");
+    const m = hs.match(/(?:^|[&/])convite=([A-Za-z0-9_-]{16,80})/);
+    if (m) {
+      conviteToken = m[1];
+      try { sessionStorage.setItem("ps_convite", conviteToken); } catch {}
+      history.replaceState(null, "", location.pathname + location.search + "#/cadastro");
+      return;
+    }
+    if (/error_description=/.test(hs)) {
+      const p = new URLSearchParams(hs);
+      const code = p.get("error_code") || "";
+      avisoEntrada = /expired/i.test(code + p.get("error_description"))
+        ? "Esse link de e-mail expirou. Peça um novo."
+        : "Não foi possível usar esse link de e-mail. Peça um novo.";
+      history.replaceState(null, "", location.pathname + location.search + "#/entrar");
+    }
+  }
+  lerLink();
+  if (!conviteToken) { try { conviteToken = sessionStorage.getItem("ps_convite"); } catch {} }
+  function esquecerConvite() { conviteToken = null; try { sessionStorage.removeItem("ps_convite"); } catch {} }
+
+  // ---------- utilidades ----------
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    if (props) for (const [k, v] of Object.entries(props)) {
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k === "text") el.textContent = v;
+      else if (k === "style") Object.assign(el.style, v);
+      else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2), v);
+      else if (v === true) el.setAttribute(k, "");
+      else el.setAttribute(k, String(v));
+    }
+    for (const c of kids.flat(Infinity)) {
+      if (c == null || c === false) continue;
+      el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    }
+    return el;
+  }
+  // SVG fixo do próprio app (nunca dados do banco)
+  function svg(markup) {
+    const t = document.createElement("template");
+    t.innerHTML = markup.trim();
+    return t.content.firstElementChild;
+  }
+  const ICO_MARK = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="8" width="52" height="13" rx="2" fill="#93f1f7"/><rect x="6" y="26" width="40" height="13" rx="2" fill="#fff"/><rect x="6" y="44" width="28" height="13" rx="2" fill="#fff" opacity=".55"/></svg>';
+  const ICO_LUPA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+
+  const norm = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const pad = (n, w = 3) => String(n).padStart(w, "0");
+
+  function urlSegura(u) {
+    if (!u) return null;
+    try { const x = new URL(String(u).trim()); return /^https?:$/.test(x.protocol) ? x.href : null; } catch { return null; }
+  }
+  function hostDe(u) {
+    try {
+      const x = new URL(u); const host = x.hostname.replace(/^www\./, "");
+      if (host === "github.com") { const p = x.pathname.split("/").filter(Boolean).slice(0, 2).join("/"); return p ? "github/" + p : host; }
+      return host;
+    } catch { return ""; }
+  }
+  function iconeDe(u) {
+    try {
+      const x = new URL(u); const host = x.hostname.replace(/^www\./, "");
+      if (host === "github.com" || host === "gist.github.com") {
+        const dono = x.pathname.split("/").filter(Boolean)[0];
+        if (dono && /^[A-Za-z0-9-]{1,39}$/.test(dono)) return "https://github.com/" + dono + ".png?size=80";
+      }
+      return "https://icons.duckduckgo.com/ip3/" + encodeURIComponent(host) + ".ico";
+    } catch { return null; }
+  }
+  function icone(item, grande) {
+    const box = h("span", { class: "ico" + (grande ? " lg" : ""), "aria-hidden": "true" });
+    const letra = (item.nome || "?").trim().charAt(0).toUpperCase();
+    const src = item.url ? iconeDe(item.url) : null;
+    if (src) {
+      const img = h("img", { src, alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer", width: 36, height: 36 });
+      img.addEventListener("error", () => { img.remove(); box.textContent = letra; }, { once: true });
+      img.addEventListener("load", () => { if (img.naturalWidth < 8) { img.remove(); box.textContent = letra; } }, { once: true });
+      box.append(img);
+    } else box.textContent = letra;
+    return box;
+  }
+  const fmtData = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
+  const fmtHora = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  function quando(iso) {
+    const d = new Date(iso); const hoje = new Date();
+    const dias = Math.floor((new Date(hoje.toDateString()) - new Date(d.toDateString())) / 86400000);
+    if (dias === 0) return "hoje, " + fmtHora.format(d);
+    if (dias === 1) return "ontem";
+    if (dias < 7) return dias + " dias atrás";
+    return fmtData.format(d).replace(/\./g, "");
+  }
+  let toastT;
+  function toast(msg) {
+    $toast.textContent = msg; $toast.classList.add("on");
+    clearTimeout(toastT); toastT = setTimeout(() => $toast.classList.remove("on"), 2600);
+  }
+  async function copiar(txt) {
+    try { await navigator.clipboard.writeText(txt); toast("Copiado"); }
+    catch { const t = h("textarea", { class: "sr" }); t.value = txt; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); toast("Copiado"); }
+  }
+  function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+  function forca(p) {
+    if (!p) return 0;
+    let n = 0;
+    if (p.length >= 10) n++;
+    if (p.length >= 14) n++;
+    if (/[a-zA-Z]/.test(p) && /\d/.test(p)) n++;
+    if (/[^a-zA-Z0-9]/.test(p) || (/[a-z]/.test(p) && /[A-Z]/.test(p))) n++;
+    return Math.max(1, n);
+  }
+  function problemaSenha(p, apelido) {
+    if (p.length < 10) return "Use pelo menos 10 caracteres.";
+    if (!/[a-zA-Z]/.test(p) || !/\d/.test(p)) return "Misture letras e números.";
+    if (apelido && apelido.length >= 3 && p.toLowerCase().includes(apelido.toLowerCase())) return "A senha não pode conter o apelido.";
+    if (COMUNS.includes(p.toLowerCase())) return "Essa senha é muito comum. Escolha outra.";
+    return null;
+  }
+  function campoSenha(id, rotulo, opts = {}) {
+    const input = h("input", { id, class: "input", type: "password", autocomplete: opts.auto || "current-password", required: true, maxlength: 128 });
+    const olho = h("button", { type: "button", "aria-controls": id, "aria-pressed": "false", text: "Mostrar",
+      onclick: () => { const vis = input.type === "password"; input.type = vis ? "text" : "password"; olho.textContent = vis ? "Ocultar" : "Mostrar"; olho.setAttribute("aria-pressed", String(vis)); } });
+    const meter = opts.medidor ? h("div", { class: "meter", "data-n": "0", "aria-hidden": "true" }, h("i"), h("i"), h("i"), h("i")) : null;
+    if (meter) input.addEventListener("input", () => meter.dataset.n = String(forca(input.value)));
+    const label = h("label", { class: "field", for: id }, h("span", { text: rotulo }), h("div", { class: "pw" }, input, olho), meter,
+      opts.dica ? h("small", { text: opts.dica }) : null);
+    return { label, input };
+  }
+  function campo(id, rotulo, attrs = {}, dica) {
+    const tag = attrs.tag || "input"; delete attrs.tag;
+    const el = h(tag, { id, class: tag === "textarea" ? "textarea" : tag === "select" ? "select" : "input", ...attrs });
+    return { label: h("label", { class: "field", for: id }, h("span", { text: rotulo }), el, dica ? h("small", { text: dica }) : null), el };
+  }
+
+  // ---------- estado ----------
+  const S = {
+    sb: null, sessao: null, perfil: null,
+    cats: [], itens: [], porId: new Map(), atual: [], carregado: false, adminItens: null,
+    f: { q: "", tipo: "", cat: null, ordem: "az" }, limite: 60,
+    vista: null, recuperando: false, publico: null,
+  };
+
+  // ---------- Supabase ----------
+  if (CONFIGURADO) {
+    S.sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit" },
+    });
+    S.sb.auth.onAuthStateChange((ev, sessao) => {
+      if (ev === "PASSWORD_RECOVERY") { S.recuperando = true; S.sessao = sessao; setTimeout(() => go("/nova-senha"), 0); }
+      if (ev === "SIGNED_OUT") { S.sessao = null; S.perfil = null; S.carregado = false; S.itens = []; S.adminItens = null; setTimeout(() => go("/entrar"), 0); }
+      if (ev === "TOKEN_REFRESHED" || ev === "SIGNED_IN") S.sessao = sessao;
+    });
+  }
+
+  async function carregarPerfil() {
+    const uid = S.sessao?.user?.id; if (!uid) return null;
+    const { data } = await S.sb.from("perfis").select("id,apelido,email,papel,ativo,criado_em").eq("id", uid).maybeSingle();
+    return data;
+  }
+  const COLS = "id,nome,categoria_id,subcategoria,tipo,url,descricao,observacoes,arquivo_local,publicado,criado_em,atualizado_em";
+  async function carregarDados() {
+    const todos = [];
+    for (let de = 0; ; de += 1000) {
+      const { data, error } = await S.sb.from("itens").select(COLS).order("id").range(de, de + 999);
+      if (error) throw error;
+      todos.push(...data); if (data.length < 1000) break;
+    }
+    const [c, a] = await Promise.all([
+      S.sb.from("categorias").select("id,nome,ordem").order("ordem").order("nome"),
+      S.sb.from("atualizacoes").select("id,item_id,tipo,titulo,texto,em").order("em", { ascending: false }).limit(200),
+    ]);
+    if (c.error) throw c.error; if (a.error) throw a.error;
+    S.cats = c.data; S.atual = a.data;
+    const nomeCat = new Map(S.cats.map((x) => [x.id, x.nome]));
+    S.itens = todos.map((x) => ({ ...x, cat: nomeCat.get(x.categoria_id) || "Sem categoria",
+      _n: norm(x.nome), _b: norm([x.nome, x.descricao, x.observacoes, x.url, nomeCat.get(x.categoria_id), x.subcategoria, x.tipo].join(" ")) }));
+    S.porId = new Map(S.itens.map((x) => [x.id, x]));
+    S.carregado = true;
+  }
+  async function carregarAdminItens(forcar) {
+    if (S.adminItens && !forcar) return S.adminItens;
+    const { data, error } = await S.sb.rpc("itens_admin");
+    if (error) throw error;
+    S.adminItens = new Map(data.map((x) => [x.id, x]));
+    return S.adminItens;
+  }
+  const ehAdmin = () => S.perfil?.papel === "admin";
+
+  // ---------- roteador ----------
+  const PUBLICAS = ["/entrar", "/cadastro", "/esqueci", "/nova-senha"];
+  function go(path) { if (location.hash !== "#" + path) location.hash = path; else rota(); }
+  function caminho() { const p = location.hash.replace(/^#/, ""); return p.startsWith("/") ? p : "/"; }
+
+  async function rota() {
+    if (/convite=/.test(location.hash)) {
+      lerLink();
+      if (S.sessao && conviteToken) { toast("Você já está conectado. Saia para usar o convite."); esquecerConvite(); history.replaceState(null, "", "#/"); }
+    }
+    const p = caminho();
+    if (!CONFIGURADO) return telaConfig();
+    if (S.recuperando && p !== "/nova-senha") return go("/nova-senha");
+    if (!S.sessao) {
+      if (!PUBLICAS.includes(p)) return go("/entrar");
+      if (p === "/cadastro") return telaCadastro();
+      if (p === "/esqueci") return telaEsqueci();
+      if (p === "/nova-senha") return go("/entrar");
+      return telaEntrar();
+    }
+    if (p === "/nova-senha") return telaNovaSenha();
+    if (!S.perfil) {
+      S.perfil = await carregarPerfil();
+      if (!S.perfil || !S.perfil.ativo) {
+        await S.sb.auth.signOut();
+        avisoEntrada = "Seu acesso está desativado. Fale com o administrador.";
+        return;
+      }
+    }
+    if (PUBLICAS.includes(p)) return go("/");
+    if (!S.carregado) {
+      $app.replaceChildren(h("div", { class: "loading" }, "carregando o catálogo…"));
+      try { await carregarDados(); } catch (e) { console.error(e); return erroTela("Não foi possível carregar o catálogo. Verifique a conexão e tente de novo."); }
+    }
+    const m = p.match(/^\/item\/(\d+)$/);
+    if (p === "/" || m) {
+      if (S.vista !== "catalogo") telaCatalogo();
+      if (m) abrirItem(Number(m[1])); else fecharDrawer(true);
+      return;
+    }
+    fecharDrawer(true);
+    if (p === "/recentes") return telaRecentes();
+    if (p === "/conta") return telaConta();
+    if (p.startsWith("/admin")) return ehAdmin() ? telaAdmin(p.split("/")[2] || "ferramentas") : go("/");
+    go("/");
+  }
+  window.addEventListener("hashchange", rota);
+
+  function erroTela(msg) {
+    S.vista = "erro";
+    $app.replaceChildren(shell(null, h("div", { class: "wrap page" }, h("div", { class: "notice bad", text: msg }),
+      h("div", { class: "form-actions", style: { marginTop: "16px" } }, h("button", { class: "btn btn-ghost", onclick: () => location.reload(), text: "Tentar de novo" })))));
+  }
+
+  // ---------- telas públicas ----------
+  function arteEntrada() {
+    const idx = h("ol", { class: "gate-index", "aria-label": "Categorias do catálogo" });
+    const num = h("p", { class: "mono muted", text: "acesso por convite" });
+    const pintar = (d) => {
+      if (!d) return;
+      num.textContent = `${d.itens} ferramentas · ${d.categorias.length} categorias · acesso por convite`;
+      idx.replaceChildren(...d.categorias.map((c) => h("li", null, c.nome, h("b", { text: pad(c.n) }))));
+    };
+    if (S.publico) pintar(S.publico);
+    else if (S.sb) S.sb.rpc("numeros_publicos").then(({ data }) => { if (data) { S.publico = data; pintar(data); } });
+    return h("section", { class: "gate-art" },
+      h("div", { class: "enter" },
+        h("a", { class: "mark", href: "#/entrar", "aria-label": "POOLSTACK AI" }, svg(ICO_MARK), h("b", { text: "POOLSTACK" }), h("i", { text: "AI" })),
+        h("h1", { class: "gate-title", style: { marginTop: "clamp(40px, 9vh, 110px)" } }, "Pool", h("br"), "stack", h("span", { text: "." })),
+        h("p", { class: "gate-tag", text: "Explore. Conecte. Crie." }),
+        h("p", { class: "gate-kinds", text: "Skills • Agents • MCPs • Apps • Open Source" })),
+      h("div", null, idx, h("div", { class: "gate-foot" }, num, h("p", { class: "mono muted", text: "Pool Tecnologia" }))));
+  }
+  function telaPublica(painel) {
+    S.vista = "publica";
+    document.title = "POOLSTACK AI — Explore. Conecte. Crie.";
+    $app.replaceChildren(h("main", { class: "gate" }, arteEntrada(), h("section", { class: "gate-panel" }, painel)));
+  }
+
+  function telaConfig() {
+    telaPublica(h("div", { class: "form enter" },
+      h("h2", { text: "Falta configurar" }),
+      h("p", { class: "lead", text: "Abra o arquivo config.js e cole a URL e a chave publishable do seu projeto Supabase. O passo a passo está no LEIA-ME." })));
+  }
+
+  function telaEntrar() {
+    const usuario = campo("usuario", "Apelido", { type: "text", autocomplete: "username", autocapitalize: "none", spellcheck: "false", required: true, maxlength: 254 }, "Também aceita o e-mail cadastrado.");
+    const senha = campoSenha("senha", "Senha");
+    const err = h("p", { class: "err", role: "alert" });
+    const btn = h("button", { class: "btn btn-primary", type: "submit", text: "Entrar" });
+    const form = h("form", { class: "form enter", novalidate: true, onsubmit: async (e) => {
+      e.preventDefault(); err.textContent = "";
+      const u = usuario.el.value.trim(), s = senha.input.value;
+      if (!u || !s) { err.textContent = "Preencha apelido e senha."; return; }
+      btn.disabled = true; btn.textContent = "Entrando…";
+      try {
+        const r = await fetch(CFG.SUPABASE_URL + "/functions/v1/login", {
+          method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.SUPABASE_KEY },
+          body: JSON.stringify({ usuario: u, senha: s }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.access_token) throw new Error(j.erro || "Não foi possível entrar agora.");
+        const { data, error } = await S.sb.auth.setSession({ access_token: j.access_token, refresh_token: j.refresh_token });
+        if (error) throw error;
+        S.sessao = data.session; senha.input.value = "";
+        go("/");
+      } catch (ex) {
+        err.textContent = ex.message === "Failed to fetch" ? "Sem conexão com o servidor." : ex.message;
+        btn.disabled = false; btn.textContent = "Entrar";
+      }
+    } },
+      h("h2", { text: "Entrar" }),
+      h("p", { class: "lead", text: "Catálogo fechado de ferramentas de IA. Entre com o apelido que você cadastrou." }),
+      avisoEntrada ? h("div", { class: "notice bad", text: avisoEntrada }) : null,
+      usuario.label, senha.label, err,
+      h("div", { class: "form-actions" }, btn, h("a", { class: "btn btn-quiet", href: "#/esqueci", text: "Esqueci minha senha" })),
+      h("p", { class: "muted", style: { fontSize: "13px", marginTop: "18px" }, text: "Ainda não tem conta? O acesso é só por convite: abra o link que você recebeu." }));
+    avisoEntrada = null;
+    telaPublica(form);
+    usuario.el.focus();
+  }
+
+  async function telaCadastro() {
+    if (!conviteToken) {
+      return telaPublica(h("div", { class: "form enter" }, h("h2", { text: "Convite necessário" }),
+        h("p", { class: "lead", text: "Para criar uma conta, abra o link de convite que você recebeu." }),
+        h("a", { class: "btn btn-ghost", href: "#/entrar", text: "Ir para o login" })));
+    }
+    telaPublica(h("div", { class: "loading", style: { minHeight: "200px" } }, "conferindo convite…"));
+    const { data: v } = await S.sb.rpc("validar_convite", { p_token: conviteToken });
+    if (!v || !v.valido) {
+      esquecerConvite();
+      return telaPublica(h("div", { class: "form enter" }, h("h2", { text: "Convite inválido" }),
+        h("div", { class: "notice bad", text: "Este link não vale mais: já foi usado, expirou ou foi cancelado. Peça um novo convite." }),
+        h("a", { class: "btn btn-ghost", href: "#/entrar", text: "Ir para o login" })));
+    }
+    const apelido = campo("apelido", "Apelido", { type: "text", autocomplete: "username", autocapitalize: "none", spellcheck: "false", required: true, maxlength: 24, pattern: "[a-z0-9_.\\-]{3,24}" },
+      "3 a 24 caracteres: letras minúsculas, números, ponto, traço ou _. É com ele que você entra.");
+    const situacao = h("small", { "aria-live": "polite" });
+    apelido.label.append(situacao);
+    const email = campo("email", "E-mail", { type: "email", autocomplete: "email", required: true, maxlength: 254 },
+      v.email_fixo ? "Use o mesmo e-mail para o qual o convite foi feito." : "Para confirmar a conta e recuperar a senha.");
+    const senha = campoSenha("nova", "Senha", { auto: "new-password", medidor: true, dica: "Mínimo de 10 caracteres, com letras e números." });
+    const conf = campoSenha("conf", "Repita a senha", { auto: "new-password" });
+    const err = h("p", { class: "err", role: "alert" });
+    const btn = h("button", { class: "btn btn-primary", type: "submit", text: "Criar minha conta" });
+
+    const checa = debounce(async () => {
+      const a = apelido.el.value.trim().toLowerCase();
+      if (!/^[a-z0-9_.-]{3,24}$/.test(a)) { situacao.className = "err"; situacao.textContent = a ? "Formato inválido." : ""; return; }
+      const { data } = await S.sb.rpc("validar_convite", { p_token: conviteToken, p_apelido: a });
+      if (apelido.el.value.trim().toLowerCase() !== a) return;
+      situacao.className = data?.apelido_livre ? "ok" : "err";
+      situacao.textContent = data?.apelido_livre ? "Disponível." : "Esse apelido já existe.";
+    }, 350);
+    apelido.el.addEventListener("input", () => { apelido.el.value = apelido.el.value.toLowerCase().replace(/\s/g, ""); checa(); });
+
+    const form = h("form", { class: "form enter", novalidate: true, onsubmit: async (e) => {
+      e.preventDefault(); err.textContent = "";
+      const a = apelido.el.value.trim().toLowerCase(), em = email.el.value.trim().toLowerCase(), s = senha.input.value;
+      if (!/^[a-z0-9_.-]{3,24}$/.test(a)) { err.textContent = "Apelido inválido."; apelido.el.focus(); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { err.textContent = "E-mail inválido."; email.el.focus(); return; }
+      const prob = problemaSenha(s, a); if (prob) { err.textContent = prob; senha.input.focus(); return; }
+      if (s !== conf.input.value) { err.textContent = "As senhas não são iguais."; conf.input.focus(); return; }
+      btn.disabled = true; btn.textContent = "Criando…";
+      const { data, error } = await S.sb.auth.signUp({ email: em, password: s,
+        options: { emailRedirectTo: SITE, data: { apelido: a, convite: conviteToken } } });
+      if (error) {
+        btn.disabled = false; btn.textContent = "Criar minha conta";
+        const msg = error.message || "";
+        if (/already|registered|exists/i.test(msg)) err.textContent = "Este e-mail já tem conta. Entre pelo login.";
+        else if (/database error|saving new user/i.test(msg)) err.textContent = "Não foi possível criar a conta. O apelido pode ter acabado de ser usado, o convite pode ter expirado ou ser para outro e-mail.";
+        else if (/password/i.test(msg)) err.textContent = "Senha recusada pelo servidor: escolha uma senha mais forte.";
+        else if (/rate|limit/i.test(msg)) err.textContent = "Muitas tentativas. Espere alguns minutos.";
+        else err.textContent = "Erro ao criar a conta: " + msg;
+        return;
+      }
+      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        btn.disabled = false; btn.textContent = "Criar minha conta";
+        err.textContent = "Este e-mail já tem conta. Entre pelo login."; return;
+      }
+      esquecerConvite();
+      if (data.session) { S.sessao = data.session; return go("/"); }
+      telaPublica(h("div", { class: "form enter" }, h("h2", { text: "Confirme seu e-mail" }),
+        h("p", { class: "lead" }, "Enviamos um link para ", h("b", { text: em }), ". Abra-o para ativar a conta. Depois é só entrar com o apelido ", h("b", { text: a }), " e a sua senha."),
+        h("p", { class: "muted", style: { fontSize: "13px" }, text: "Não chegou? Veja a caixa de spam ou promoções." }),
+        h("a", { class: "btn btn-ghost", href: "#/entrar", text: "Ir para o login" })));
+    } },
+      h("h2", { text: "Você foi convidado" }),
+      h("p", { class: "lead", text: "Crie sua conta para acessar o catálogo. O convite vale para uma conta só." }),
+      apelido.label, email.label, senha.label, conf.label, err, h("div", { class: "form-actions" }, btn));
+    telaPublica(form);
+    apelido.el.focus();
+  }
+
+  function telaEsqueci() {
+    const email = campo("email", "E-mail da conta", { type: "email", autocomplete: "email", required: true, maxlength: 254 });
+    const err = h("p", { class: "err", role: "alert" });
+    const btn = h("button", { class: "btn btn-primary", type: "submit", text: "Enviar link" });
+    telaPublica(h("form", { class: "form enter", novalidate: true, onsubmit: async (e) => {
+      e.preventDefault(); err.textContent = "";
+      const em = email.el.value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { err.textContent = "E-mail inválido."; return; }
+      btn.disabled = true;
+      const { error } = await S.sb.auth.resetPasswordForEmail(em, { redirectTo: SITE });
+      if (error && /rate|limit/i.test(error.message)) { err.textContent = "Muitos pedidos. Espere alguns minutos."; btn.disabled = false; return; }
+      telaPublica(h("div", { class: "form enter" }, h("h2", { text: "Veja seu e-mail" }),
+        h("p", { class: "lead", text: "Se existir uma conta com esse e-mail, chegou um link para criar uma senha nova. Ele vale por pouco tempo." }),
+        h("a", { class: "btn btn-ghost", href: "#/entrar", text: "Voltar ao login" })));
+    } },
+      h("h2", { text: "Recuperar senha" }),
+      h("p", { class: "lead", text: "Digite o e-mail da sua conta e enviaremos um link para trocar a senha." }),
+      email.label, err, h("div", { class: "form-actions" }, btn, h("a", { class: "btn btn-quiet", href: "#/entrar", text: "Voltar" }))));
+    email.el.focus();
+  }
+
+  function telaNovaSenha() {
+    const senha = campoSenha("nova", "Senha nova", { auto: "new-password", medidor: true, dica: "Mínimo de 10 caracteres, com letras e números." });
+    const conf = campoSenha("conf", "Repita a senha nova", { auto: "new-password" });
+    const err = h("p", { class: "err", role: "alert" });
+    const btn = h("button", { class: "btn btn-primary", type: "submit", text: "Salvar senha" });
+    telaPublica(h("form", { class: "form enter", novalidate: true, onsubmit: async (e) => {
+      e.preventDefault(); err.textContent = "";
+      const s = senha.input.value;
+      const prob = problemaSenha(s, S.perfil?.apelido); if (prob) { err.textContent = prob; return; }
+      if (s !== conf.input.value) { err.textContent = "As senhas não são iguais."; return; }
+      btn.disabled = true;
+      const { error } = await S.sb.auth.updateUser({ password: s });
+      if (error) { err.textContent = /same|different/i.test(error.message) ? "Use uma senha diferente da anterior." : "Não foi possível salvar: " + error.message; btn.disabled = false; return; }
+      S.recuperando = false; toast("Senha alterada"); go("/");
+    } },
+      h("h2", { text: "Senha nova" }),
+      h("p", { class: "lead", text: "Escolha a senha nova da sua conta." }),
+      senha.label, conf.label, err, h("div", { class: "form-actions" }, btn)));
+    senha.input.focus();
+  }
+
+  // ---------- estrutura do app logado ----------
+  function shell(atual, conteudo) {
+    const link = (href, txt, id) => h("a", { href, text: txt, "aria-current": atual === id ? "page" : null });
+    return h("div", null,
+      h("header", { class: "top" }, h("div", { class: "wrap" },
+        h("a", { class: "mark", href: "#/", "aria-label": "POOLSTACK AI, início" }, svg(ICO_MARK), h("b", { text: "POOLSTACK" }), h("i", { text: "AI" })),
+        h("nav", { class: "nav", "aria-label": "Principal" },
+          link("#/", "Catálogo", "catalogo"), link("#/recentes", "Recentes", "recentes"),
+          ehAdmin() ? link("#/admin", "Admin", "admin") : null, link("#/conta", "Conta", "conta")),
+        h("span", { class: "who", text: "@" + (S.perfil?.apelido || "") }))),
+      h("main", { id: "conteudo" }, conteudo));
+  }
+
+  // ---------- catálogo ----------
+  let R = {}; // referências da tela de catálogo
+  function filtrados(sem) {
+    const tokens = norm(S.f.q).split(/\s+/).filter(Boolean);
+    return S.itens.filter((x) => x.publicado &&
+      (sem === "tipo" || !S.f.tipo || x.tipo === S.f.tipo) &&
+      (sem === "cat" || S.f.cat == null || x.categoria_id === S.f.cat) &&
+      tokens.every((t) => x._b.includes(t)));
+  }
+  function ordenar(lista) {
+    const q = norm(S.f.q).trim();
+    const pts = (x) => !q ? 0 : x._n === q ? 4 : x._n.startsWith(q) ? 3 : x._n.includes(q) ? 2 : 1;
+    const porNome = (a, b) => a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" });
+    return lista.sort((a, b) => (pts(b) - pts(a)) ||
+      (S.f.ordem === "recentes" ? b.atualizado_em.localeCompare(a.atualizado_em) || porNome(a, b)
+        : S.f.ordem === "id" ? a.id - b.id : porNome(a, b)));
+  }
+
+  function telaCatalogo() {
+    S.vista = "catalogo"; document.title = "Catálogo — POOLSTACK AI";
+    const busca = h("input", { id: "q", class: "input", type: "search", placeholder: "Buscar por nome, função, link…", autocomplete: "off", spellcheck: "false", enterkeyhint: "search", "aria-label": "Buscar no catálogo", value: S.f.q });
+    busca.value = S.f.q;
+    busca.addEventListener("input", debounce(() => { S.f.q = busca.value; S.limite = 60; pintar(); }, 90));
+    R = { busca, tipos: h("div", { class: "types", role: "group", "aria-label": "Tipo" }),
+      cats: h("ol"), recentes: h("section", { class: "recent", "aria-labelledby": "rec-h" }),
+      titulo: h("h2", { id: "lista-h" }), total: h("span", { class: "mono muted" }), lista: h("ul", { class: "rows" }), mais: h("div", { class: "more" }) };
+    const ordem = h("select", { class: "select", "aria-label": "Ordenar" },
+      h("option", { value: "az", text: "A–Z" }), h("option", { value: "recentes", text: "Atualizados" }), h("option", { value: "id", text: "Nº de registro" }));
+    ordem.value = S.f.ordem;
+    ordem.addEventListener("change", () => { S.f.ordem = ordem.value; pintar(); });
+
+    const total = S.itens.filter((x) => x.publicado).length;
+    $app.replaceChildren(shell("catalogo", [
+      h("section", { class: "head" }, h("div", { class: "wrap" },
+        h("div", { class: "head-row" },
+          h("div", null, h("h1", null, "Explore. Conecte. Crie. ", h("em", { text: "Ferramentas de IA, organizadas." })),
+            h("p", { text: `${total} ferramentas em ${S.cats.length} categorias, com link direto para cada projeto.` })),
+          h("div", { class: "search" }, svg(ICO_LUPA), busca, h("kbd", { text: "/" }))),
+        R.tipos)),
+      h("div", { class: "wrap cat-layout" },
+        h("aside", { class: "cats", "aria-label": "Categorias" }, h("h2", { text: "Categorias" }), R.cats),
+        h("div", null, R.recentes,
+          h("section", { "aria-labelledby": "lista-h" },
+            h("div", { class: "list-head" }, h("div", null, R.titulo, " ", R.total), ordem),
+            R.lista, R.mais))),
+    ]));
+    pintar();
+  }
+
+  function pintar() {
+    if (S.vista !== "catalogo") return;
+    // tipos (contagem respeita busca e categoria)
+    const baseT = filtrados("tipo");
+    const contT = (t) => t ? baseT.filter((x) => x.tipo === t).length : baseT.length;
+    R.tipos.replaceChildren(...[["", "Todos"], ...TIPOS].map(([t, rot]) =>
+      h("button", { class: "chip", type: "button", "aria-pressed": String(S.f.tipo === t),
+        onclick: () => { S.f.tipo = S.f.tipo === t ? "" : t; S.limite = 60; pintar(); } }, rot, h("b", { text: contT(t) }))));
+    // categorias
+    const baseC = filtrados("cat");
+    const contC = new Map(); for (const x of baseC) contC.set(x.categoria_id, (contC.get(x.categoria_id) || 0) + 1);
+    const botaoCat = (id, nome, n, i) => h("li", null, h("button", { type: "button", "aria-pressed": String(S.f.cat === id),
+      onclick: () => { S.f.cat = S.f.cat === id ? null : id; S.limite = 60; pintar(); window.scrollTo({ top: Math.min(window.scrollY, R.lista.offsetTop - 200) }); } },
+      h("span", { text: i }), h("span", { text: nome }), h("span", { text: n })));
+    R.cats.replaceChildren(botaoCat(null, "Tudo", baseC.length, "00"),
+      ...S.cats.map((c, i) => botaoCat(c.id, c.nome, contC.get(c.id) || 0, pad(i + 1, 2))));
+    // recentes só na visão sem filtro
+    const semFiltro = !S.f.q && !S.f.tipo && S.f.cat == null;
+    R.recentes.hidden = !semFiltro;
+    if (semFiltro) {
+      const ult = S.atual.slice(0, 6);
+      R.recentes.replaceChildren(
+        h("div", { class: "list-head", style: { borderBottom: "0" } }, h("h2", { id: "rec-h", text: "Recentes" }), h("a", { class: "btn btn-quiet btn-sm", href: "#/recentes", text: "Ver tudo" })),
+        ult.length ? h("div", { class: "recent-row" }, ult.map(cartaoRecente)) : h("p", { class: "muted", text: "Nenhuma atualização ainda." }));
+    }
+    // lista
+    const lista = ordenar(filtrados());
+    const nomeCat = S.f.cat != null ? S.cats.find((c) => c.id === S.f.cat)?.nome : null;
+    R.titulo.textContent = S.f.q ? `Resultados para “${S.f.q.trim()}”` : nomeCat || (S.f.tipo ? (TIPOS.find((t) => t[0] === S.f.tipo) || [0, S.f.tipo])[1] : "Todo o catálogo");
+    R.total.textContent = lista.length + (lista.length === 1 ? " item" : " itens");
+    if (!lista.length) {
+      R.lista.replaceChildren(h("li", { class: "empty" }, h("b", { text: "Nada encontrado" }), "Tente outra palavra ou limpe os filtros.",
+        h("div", { class: "more" }, h("button", { class: "btn btn-ghost", type: "button", text: "Limpar filtros",
+          onclick: () => { S.f = { ...S.f, q: "", tipo: "", cat: null }; R.busca.value = ""; pintar(); } }))));
+      R.mais.replaceChildren(); return;
+    }
+    R.lista.replaceChildren(...lista.slice(0, S.limite).map(linhaItem));
+    R.mais.replaceChildren(lista.length > S.limite
+      ? h("button", { class: "btn btn-ghost", type: "button", text: `Mostrar mais ${Math.min(60, lista.length - S.limite)} de ${lista.length - S.limite}`,
+        onclick: () => { S.limite += 60; pintar(); } }) : "");
+  }
+
+  function linhaItem(x) {
+    const host = x.url ? hostDe(x.url) : (x.arquivo_local ? "arquivo: " + x.arquivo_local : "");
+    return h("li", null, h("button", { class: "row", type: "button", onclick: () => go("/item/" + x.id), "aria-label": x.nome + ", " + x.tipo },
+      icone(x),
+      h("div", { style: { minWidth: "0" } },
+        h("div", { class: "n" }, h("span", { text: x.nome }), host ? h("span", { class: "host", text: host }) : null),
+        h("div", { class: "d", text: x.descricao || x.subcategoria || x.cat })),
+      h("div", { class: "side" }, h("span", { class: "cat", text: x.cat }), h("span", { class: "tag", "data-t": x.tipo, text: x.tipo }))));
+  }
+
+  function cartaoRecente(a) {
+    const it = a.item_id ? S.porId.get(a.item_id) : null;
+    const conteudo = [
+      h("div", { class: "rmeta" }, h("span", { class: "badge " + a.tipo, text: a.tipo === "nota" ? "aviso" : a.tipo }), h("time", { datetime: a.em, text: quando(a.em) })),
+      h("div", { class: "t", text: it ? it.nome : a.titulo }),
+      h("div", { class: "d", text: it ? (it.descricao || it.cat) : (a.texto || "") })];
+    return it ? h("button", { class: "rcard", type: "button", onclick: () => go("/item/" + it.id) }, conteudo)
+      : h("div", { class: "rcard" }, conteudo);
+  }
+
+  // ---------- painel lateral ----------
+  let D = null; // { scrim, drawer, volta }
+  function abrirPainel(titulo, corpo, aoFechar) {
+    fecharDrawer(true);
+    const volta = document.activeElement;
+    const fechar = h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Fechar", onclick: () => (aoFechar ? aoFechar() : fecharDrawer()) });
+    const scrim = h("div", { class: "scrim", onclick: () => (aoFechar ? aoFechar() : fecharDrawer()) });
+    const drawer = h("aside", { class: "drawer", role: "dialog", "aria-modal": "true", "aria-label": titulo },
+      h("div", { class: "drawer-top" }, h("span", { class: "mono muted", text: titulo }), fechar),
+      h("div", { class: "drawer-body" }, corpo));
+    document.body.append(scrim, drawer);
+    document.body.style.overflow = "hidden";
+    requestAnimationFrame(() => { scrim.classList.add("on"); drawer.classList.add("on"); });
+    fechar.focus({ preventScroll: true });
+    D = { scrim, drawer, volta, aoFechar };
+  }
+  function fecharDrawer(silencioso) {
+    if (!D) return;
+    const { scrim, drawer, volta } = D; D = null;
+    scrim.classList.remove("on"); drawer.classList.remove("on");
+    setTimeout(() => { scrim.remove(); drawer.remove(); }, 260);
+    document.body.style.overflow = "";
+    if (!silencioso && /^#\/item\//.test(location.hash)) history.replaceState(null, "", "#/");
+    if (S.vista === "catalogo") document.title = "Catálogo — POOLSTACK AI";
+    if (volta && document.contains(volta)) volta.focus({ preventScroll: true });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && D) { D.aoFechar ? D.aoFechar() : fecharDrawer(); }
+    if (e.key === "/" && S.vista === "catalogo" && !D && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) { e.preventDefault(); R.busca?.focus(); }
+    if (e.key === "Tab" && D) { // mantém o foco dentro do painel
+      const f = [...D.drawer.querySelectorAll("a[href],button:not([disabled]),input,select,textarea")].filter((x) => x.offsetParent);
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+
+  function abrirItem(id) {
+    const x = S.porId.get(id);
+    if (!x || (!x.publicado && !ehAdmin())) { history.replaceState(null, "", "#/"); return toast("Item não encontrado"); }
+    if (D && D.itemId === id) return;
+    const url = urlSegura(x.url);
+    const corpo = h("article", null,
+      h("div", { class: "det-h" }, icone(x, true), h("h2", { text: x.nome })),
+      h("div", { class: "det-tags" }, h("span", { class: "tag", "data-t": x.tipo, text: x.tipo }), h("span", { class: "tag", text: x.cat }),
+        x.subcategoria ? h("span", { class: "tag", text: x.subcategoria }) : null, !x.publicado ? h("span", { class: "tag", text: "oculto" }) : null),
+      h("p", { class: "det-p", text: x.descricao || "Sem descrição ainda. Abra o projeto para ver detalhes." }),
+      x.observacoes ? h("div", { class: "det-notes" }, h("h3", { class: "sec-h", text: "Observações" }), h("p", { text: x.observacoes })) : null,
+      x.arquivo_local ? h("div", { class: "det-notes" }, h("h3", { class: "sec-h", text: "Arquivo" }), h("p", { text: x.arquivo_local })) : null,
+      url ? h("div", { class: "det-url", text: url }) : null,
+      h("div", { class: "det-actions" },
+        url ? h("a", { class: "btn btn-primary", href: url, target: "_blank", rel: "noopener noreferrer", text: "Abrir projeto ↗" }) : null,
+        url ? h("button", { class: "btn btn-ghost", type: "button", text: "Copiar link", onclick: () => copiar(url) }) : null,
+        ehAdmin() ? h("button", { class: "btn btn-ghost", type: "button", text: "Editar", onclick: () => editorItem(x.id) }) : null),
+      h("div", { class: "det-meta" }, h("span", { text: "Registro nº " + pad(x.id) }), h("span", { text: "Atualizado " + quando(x.atualizado_em) })));
+    abrirPainel("Ferramenta", corpo, () => { fecharDrawer(); });
+    D.itemId = id;
+    document.title = x.nome + " — POOLSTACK AI";
+  }
+
+  // ---------- recentes ----------
+  function telaRecentes() {
+    S.vista = "recentes"; document.title = "Recentes — POOLSTACK AI";
+    const linhas = S.atual.map((a) => {
+      const it = a.item_id ? S.porId.get(a.item_id) : null;
+      return h("li", { class: "tl" }, h("time", { datetime: a.em, text: quando(a.em) }),
+        h("span", null, h("span", { class: "badge " + a.tipo, text: a.tipo === "nota" ? "aviso" : a.tipo })),
+        h("div", null,
+          it ? h("button", { class: "t", type: "button", text: it.nome, onclick: () => { go("/item/" + it.id); } }) : h("div", { class: "t", text: a.titulo }),
+          h("div", { class: "x", text: it ? (it.descricao || it.cat) : (a.texto || "") })));
+    });
+    $app.replaceChildren(shell("recentes", h("div", { class: "wrap page" },
+      h("div", { class: "page-h" }, h("div", null, h("h1", { text: "Recentes" }), h("p", { text: "Tudo o que entrou ou mudou no catálogo, do mais novo para o mais antigo." }))),
+      linhas.length ? h("ol", { class: "timeline" }, linhas) : h("p", { class: "empty", text: "Nenhuma atualização ainda." }))));
+  }
+
+  // ---------- conta ----------
+  function telaConta() {
+    S.vista = "conta"; document.title = "Conta — POOLSTACK AI";
+    const atual = campoSenha("atual", "Senha atual");
+    const nova = campoSenha("nova", "Senha nova", { auto: "new-password", medidor: true, dica: "Mínimo de 10 caracteres, com letras e números." });
+    const conf = campoSenha("conf", "Repita a senha nova", { auto: "new-password" });
+    const err = h("p", { class: "err", role: "alert" });
+    const btn = h("button", { class: "btn btn-primary", type: "submit", text: "Trocar senha" });
+    const p = S.perfil;
+    $app.replaceChildren(shell("conta", h("div", { class: "wrap page" },
+      h("div", { class: "page-h" }, h("div", null, h("h1", { text: "@" + p.apelido }), h("p", { text: p.email + " · " + (p.papel === "admin" ? "administrador" : "membro") + " · desde " + fmtData.format(new Date(p.criado_em)) }))),
+      h("div", { class: "grid2", style: { marginTop: "28px" } },
+        h("form", { class: "card form", novalidate: true, onsubmit: async (e) => {
+          e.preventDefault(); err.textContent = "";
+          const s = nova.input.value;
+          const prob = problemaSenha(s, p.apelido); if (prob) { err.textContent = prob; return; }
+          if (s !== conf.input.value) { err.textContent = "As senhas novas não são iguais."; return; }
+          btn.disabled = true;
+          const r1 = await S.sb.auth.signInWithPassword({ email: p.email, password: atual.input.value });
+          if (r1.error) { err.textContent = "Senha atual incorreta."; btn.disabled = false; return; }
+          const r2 = await S.sb.auth.updateUser({ password: s });
+          btn.disabled = false;
+          if (r2.error) { err.textContent = /same|different/i.test(r2.error.message) ? "Use uma senha diferente da atual." : r2.error.message; return; }
+          atual.input.value = nova.input.value = conf.input.value = ""; toast("Senha trocada");
+        } }, h("h3", { text: "Trocar senha" }), atual.label, nova.label, conf.label, err, h("div", { class: "form-actions" }, btn)),
+        h("div", { class: "card" }, h("h3", { text: "Sessão" }),
+          h("p", { class: "muted", style: { marginTop: "0", fontSize: "14px" }, text: "Saia deste aparelho, ou de todos os aparelhos onde sua conta está aberta." }),
+          h("div", { class: "form-actions" },
+            h("button", { class: "btn btn-ghost", type: "button", text: "Sair", onclick: () => S.sb.auth.signOut() }),
+            h("button", { class: "btn btn-danger", type: "button", text: "Sair de todos os aparelhos", onclick: () => S.sb.auth.signOut({ scope: "global" }) })))))));
+  }
+
+  // ---------- admin ----------
+  const ABAS = [["ferramentas", "Ferramentas"], ["convites", "Convites"], ["membros", "Membros"], ["novidades", "Avisos"], ["categorias", "Categorias"]];
+  function telaAdmin(aba) {
+    if (!ABAS.some((a) => a[0] === aba)) aba = "ferramentas";
+    S.vista = "admin"; document.title = "Admin — POOLSTACK AI";
+    const corpo = h("div");
+    $app.replaceChildren(shell("admin", h("div", { class: "wrap page" },
+      h("div", { class: "page-h" }, h("div", null, h("h1", { text: "Administração" }), h("p", { text: "Ferramentas, convites e membros. Só você vê esta área." }))),
+      h("div", { class: "tabs", role: "tablist" }, ABAS.map(([id, rot]) =>
+        h("button", { role: "tab", type: "button", "aria-selected": String(id === aba), text: rot, onclick: () => go("/admin/" + id) }))),
+      corpo)));
+    ({ ferramentas: abaFerramentas, convites: abaConvites, membros: abaMembros, novidades: abaAvisos, categorias: abaCategorias })[aba](corpo);
+  }
+  function confirmar(btn, rotulo, acao) {
+    if (btn.dataset.arm === "1") { btn.dataset.arm = ""; return acao(); }
+    const antes = btn.textContent; btn.dataset.arm = "1"; btn.textContent = rotulo;
+    setTimeout(() => { if (btn.dataset.arm === "1") { btn.dataset.arm = ""; btn.textContent = antes; } }, 4000);
+  }
+  async function recarregar() { S.carregado = false; S.adminItens = null; await carregarDados(); }
+
+  // Ferramentas
+  function abaFerramentas(el) {
+    const busca = h("input", { class: "input", type: "search", placeholder: "Filtrar por nome ou nº", "aria-label": "Filtrar ferramentas" });
+    const corpoT = h("tbody");
+    const info = h("span", { class: "mono muted" });
+    const pintarT = () => {
+      const q = norm(busca.value).trim();
+      const lst = S.itens.filter((x) => !q || x._n.includes(q) || String(x.id) === q || x._b.includes(q)).sort((a, b) => b.id - a.id);
+      info.textContent = lst.length + " itens";
+      corpoT.replaceChildren(...lst.slice(0, 150).map((x) => h("tr", null,
+        h("td", { class: "mono", text: pad(x.id) }), h("td", { class: "wide", text: x.nome }), h("td", { class: "mono", text: x.tipo }),
+        h("td", null, h("span", { class: "st " + (x.publicado ? "on" : "off"), text: x.publicado ? "publicado" : "oculto" })),
+        h("td", null, h("div", { class: "acts" }, h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Editar", onclick: () => editorItem(x.id) }))))));
+    };
+    busca.addEventListener("input", debounce(pintarT, 120));
+    el.replaceChildren(
+      h("div", { class: "toolbar" }, busca, h("button", { class: "btn btn-primary", type: "button", text: "Nova ferramenta", onclick: () => editorItem(null) }), info),
+      h("table", { class: "table" }, h("thead", null, h("tr", null, h("th", { text: "Nº" }), h("th", { text: "Nome" }), h("th", { text: "Tipo" }), h("th", { text: "Situação" }), h("th"))), corpoT));
+    pintarT();
+  }
+
+  async function editorItem(id) {
+    let x = null;
+    if (id != null) {
+      try { x = (await carregarAdminItens()).get(id); } catch (e) { return toast("Erro ao abrir: " + e.message); }
+      if (!x) return toast("Item não encontrado");
+    }
+    const f = {
+      nome: campo("e-nome", "Nome", { type: "text", required: true, maxlength: 160 }),
+      url: campo("e-url", "Link do projeto", { type: "url", inputmode: "url", placeholder: "https://github.com/…", maxlength: 600 }),
+      cat: campo("e-cat", "Categoria", { tag: "select" }),
+      tipo: campo("e-tipo", "Tipo", { tag: "select" }),
+      sub: campo("e-sub", "Subcategoria", { type: "text", maxlength: 120 }, "Opcional."),
+      desc: campo("e-desc", "Descrição", { tag: "textarea", maxlength: 2000 }, "O que a ferramenta faz, em uma ou duas frases."),
+      obs: campo("e-obs", "Observações", { tag: "textarea", maxlength: 4000 }, "Aparece para os membros."),
+      nota: campo("e-nota", "Nota interna", { tag: "textarea", maxlength: 4000 }, "Só o admin vê."),
+    };
+    f.cat.el.append(...S.cats.map((c) => h("option", { value: c.id, text: c.nome })));
+    f.tipo.el.append(...TIPOS.map(([t]) => h("option", { value: t, text: t })));
+    const pub = h("input", { type: "checkbox", id: "e-pub" });
+    if (x) {
+      f.nome.el.value = x.nome || ""; f.url.el.value = x.url || ""; f.cat.el.value = x.categoria_id ?? ""; f.tipo.el.value = x.tipo;
+      f.sub.el.value = x.subcategoria || ""; f.desc.el.value = x.descricao || ""; f.obs.el.value = x.observacoes || ""; f.nota.el.value = x.nota_interna || "";
+      pub.checked = x.publicado;
+    } else { pub.checked = true; f.tipo.el.value = "Open Source"; }
+    const err = h("p", { class: "err", role: "alert" });
+    const salvar = h("button", { class: "btn btn-primary", type: "submit", text: x ? "Salvar alterações" : "Adicionar ao catálogo" });
+    const excluir = x ? h("button", { class: "btn btn-danger", type: "button", text: "Excluir",
+      onclick: () => confirmar(excluir, "Confirmar exclusão", async () => {
+        const { error } = await S.sb.from("itens").delete().eq("id", x.id);
+        if (error) return (err.textContent = error.message);
+        await recarregar(); fecharDrawer(true); toast("Excluído");
+        if (/^#\/item\//.test(location.hash)) history.replaceState(null, "", "#/");
+        S.vista = null; rota();
+      }) }) : null;
+    const form = h("form", { class: "form", novalidate: true, style: { maxWidth: "none" }, onsubmit: async (e) => {
+      e.preventDefault(); err.textContent = "";
+      const nome = f.nome.el.value.trim();
+      const bruto = f.url.el.value.trim();
+      const url = bruto ? urlSegura(bruto) : null;
+      if (!nome) { err.textContent = "Dê um nome."; f.nome.el.focus(); return; }
+      if (bruto && !url) { err.textContent = "Link inválido: precisa começar com http:// ou https://"; f.url.el.focus(); return; }
+      if (url) {
+        const chave = (u) => u.toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/[/#?]+$/, "");
+        const dup = S.itens.find((o) => o.url && o.id !== x?.id && chave(o.url) === chave(url));
+        if (dup) { err.textContent = `Esse link já está no catálogo: “${dup.nome}” (nº ${pad(dup.id)}).`; return; }
+      }
+      const dados = { nome, url, categoria_id: f.cat.el.value ? Number(f.cat.el.value) : null, tipo: f.tipo.el.value,
+        subcategoria: f.sub.el.value.trim() || null, descricao: f.desc.el.value.trim() || null, observacoes: f.obs.el.value.trim() || null,
+        nota_interna: f.nota.el.value.trim() || null, publicado: pub.checked };
+      salvar.disabled = true;
+      const r = x ? await S.sb.from("itens").update(dados).eq("id", x.id) : await S.sb.from("itens").insert(dados).select("id").single();
+      salvar.disabled = false;
+      if (r.error) { err.textContent = "Erro ao salvar: " + r.error.message; return; }
+      await recarregar(); fecharDrawer(); toast(x ? "Alterações salvas" : "Adicionado ao catálogo");
+      if (S.vista === "catalogo") { S.vista = null; } rota();
+    } },
+      f.nome.label, f.url.label, h("div", { class: "grid2", style: { gap: "16px", gridTemplateColumns: "1fr 1fr" } }, f.cat.label, f.tipo.label),
+      f.sub.label, f.desc.label, f.obs.label, f.nota.label,
+      h("label", { class: "check", for: "e-pub" }, pub, "Publicado (visível para os membros)"),
+      err, h("div", { class: "form-actions" }, salvar, excluir));
+    abrirPainel(x ? "Editar nº " + pad(x.id) : "Nova ferramenta", form);
+    f.nome.el.focus();
+  }
+
+  // Convites
+  async function abaConvites(el) {
+    const nota = campo("c-nota", "Para quem é?", { type: "text", maxlength: 120, placeholder: "Ex.: João do grupo" }, "Só para você lembrar. Não aparece para a pessoa.");
+    const email = campo("c-email", "E-mail da pessoa", { type: "email", maxlength: 254 }, "Opcional. Se preencher, o convite só vale para esse e-mail.");
+    const dias = campo("c-dias", "Validade", { tag: "select" });
+    dias.el.append(...[1, 3, 7, 14, 30].map((d) => h("option", { value: d, text: d === 1 ? "1 dia" : d + " dias" })));
+    dias.el.value = "7";
+    const err = h("p", { class: "err", role: "alert" });
+    const saida = h("div");
+    const btn = h("button", { class: "btn btn-primary", type: "submit", text: "Gerar link de convite" });
+    const tabela = h("tbody");
+    const form = h("form", { class: "card form", novalidate: true, onsubmit: async (e) => {
+      e.preventDefault(); err.textContent = "";
+      const em = email.el.value.trim().toLowerCase();
+      if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { err.textContent = "E-mail inválido."; return; }
+      btn.disabled = true;
+      const { data, error } = await S.sb.rpc("criar_convite", { p_nota: nota.el.value.trim() || null, p_dias: Number(dias.el.value), p_email: em || null });
+      btn.disabled = false;
+      if (error) { err.textContent = error.message; return; }
+      const link = SITE + "#convite=" + data;
+      const msg = "Você foi convidado para o POOLSTACK AI, catálogo de ferramentas de IA. Crie sua conta por este link (uso único): " + link;
+      saida.replaceChildren(h("div", { class: "linkbox" },
+        h("strong", { style: { fontSize: "13px" }, text: "Link criado. Ele aparece só agora: copie e envie." }),
+        h("code", { text: link }),
+        h("div", { class: "form-actions" },
+          h("button", { class: "btn btn-primary btn-sm", type: "button", text: "Copiar link", onclick: () => copiar(link) }),
+          h("a", { class: "btn btn-ghost btn-sm", href: "https://wa.me/?text=" + encodeURIComponent(msg), target: "_blank", rel: "noopener noreferrer", text: "Enviar no WhatsApp" }),
+          navigator.share ? h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Compartilhar", onclick: () => navigator.share({ title: "Convite POOLSTACK AI", text: msg }).catch(() => {}) }) : null)));
+      nota.el.value = ""; email.el.value = "";
+      listar();
+    } }, h("h3", { text: "Novo convite" }), nota.label, email.label, dias.label, err, h("div", { class: "form-actions" }, btn), saida);
+
+    async function listar() {
+      const { data, error } = await S.sb.from("convites")
+        .select("id,nota,email,papel,criado_em,expira_em,usado_em,revogado,usuario:perfis!convites_usado_por_fkey(apelido)")
+        .order("criado_em", { ascending: false }).limit(200);
+      if (error) { tabela.replaceChildren(h("tr", null, h("td", { colspan: 4, class: "err", text: error.message }))); return; }
+      const agora = Date.now();
+      tabela.replaceChildren(...(data.length ? data.map((c) => {
+        const st = c.usado_em ? ["on", "usado por @" + (c.usuario?.apelido || "?")] : c.revogado ? ["bad", "cancelado"]
+          : new Date(c.expira_em) < agora ? ["off", "expirado"] : ["on", "aberto até " + fmtData.format(new Date(c.expira_em)).replace(/\./g, "")];
+        const aberto = !c.usado_em && !c.revogado && new Date(c.expira_em) >= agora;
+        const rev = aberto ? h("button", { class: "btn btn-danger btn-sm", type: "button", text: "Cancelar",
+          onclick: () => confirmar(rev, "Confirmar", async () => { const { error } = await S.sb.from("convites").update({ revogado: true }).eq("id", c.id); if (error) toast(error.message); listar(); }) }) : null;
+        return h("tr", null, h("td", { class: "wide" }, h("div", { text: c.nota || "Sem nota" }), c.email ? h("div", { class: "mono muted", text: c.email }) : null,
+          c.papel === "admin" ? h("div", { class: "mono", style: { color: "var(--accent)" }, text: "admin" }) : null),
+          h("td", { class: "mono", text: fmtData.format(new Date(c.criado_em)).replace(/\./g, "") }),
+          h("td", null, h("span", { class: "st " + st[0], text: st[1] })), h("td", null, h("div", { class: "acts" }, rev)));
+      }) : [h("tr", null, h("td", { colspan: 4, class: "muted", text: "Nenhum convite ainda." }))]));
+    }
+    el.replaceChildren(h("div", { class: "grid2" }, form,
+      h("div", null, h("h3", { class: "sec-h", text: "Convites enviados" }),
+        h("table", { class: "table" }, h("thead", null, h("tr", null, h("th", { text: "Para" }), h("th", { text: "Criado" }), h("th", { text: "Situação" }), h("th"))), tabela))));
+    listar();
+  }
+
+  // Membros
+  async function abaMembros(el) {
+    const tabela = h("tbody");
+    el.replaceChildren(h("p", { class: "muted", style: { marginTop: "0", fontSize: "14px" }, text: "Desativar corta o acesso ao conteúdo na hora. A conta continua existindo e pode ser reativada." }),
+      h("table", { class: "table" }, h("thead", null, h("tr", null, h("th", { text: "Membro" }), h("th", { text: "Desde" }), h("th", { text: "Situação" }), h("th"))), tabela));
+    async function listar() {
+      const { data, error } = await S.sb.from("perfis").select("id,apelido,email,papel,ativo,criado_em").order("criado_em");
+      if (error) return tabela.replaceChildren(h("tr", null, h("td", { colspan: 4, class: "err", text: error.message })));
+      tabela.replaceChildren(...data.map((m) => {
+        const eu = m.id === S.perfil.id;
+        const muda = async (campos, msg) => { const { error } = await S.sb.from("perfis").update(campos).eq("id", m.id); toast(error ? error.message : msg); listar(); };
+        const bAtivo = eu ? null : h("button", { class: "btn btn-sm " + (m.ativo ? "btn-danger" : "btn-ghost"), type: "button", text: m.ativo ? "Desativar" : "Reativar",
+          onclick: () => m.ativo ? confirmar(bAtivo, "Confirmar", () => muda({ ativo: false }, "Acesso desativado")) : muda({ ativo: true }, "Acesso reativado") });
+        const bPapel = eu ? null : h("button", { class: "btn btn-ghost btn-sm", type: "button", text: m.papel === "admin" ? "Tirar admin" : "Tornar admin",
+          onclick: () => confirmar(bPapel, "Confirmar", () => muda({ papel: m.papel === "admin" ? "membro" : "admin" }, "Papel alterado")) });
+        return h("tr", null,
+          h("td", { class: "wide" }, h("div", { text: "@" + m.apelido + (eu ? " (você)" : "") }), h("div", { class: "mono muted", text: m.email })),
+          h("td", { class: "mono", text: fmtData.format(new Date(m.criado_em)).replace(/\./g, "") }),
+          h("td", null, h("span", { class: "st " + (m.ativo ? "on" : "bad"), text: (m.ativo ? "ativo" : "desativado") + (m.papel === "admin" ? " · admin" : "") })),
+          h("td", null, h("div", { class: "acts" }, bPapel, bAtivo)));
+      }));
+    }
+    listar();
+  }
+
+  // Avisos (entram em Recentes)
+  function abaAvisos(el) {
+    const titulo = campo("n-t", "Título", { type: "text", required: true, maxlength: 140, placeholder: "Ex.: 12 MCPs novos de automação" });
+    const texto = campo("n-x", "Texto", { tag: "textarea", maxlength: 1000 }, "Opcional.");
+    const err = h("p", { class: "err", role: "alert" });
+    const btn = h("button", { class: "btn btn-primary", type: "submit", text: "Publicar aviso" });
+    const lista = h("tbody");
+    const pintarL = () => {
+      const notas = S.atual.filter((a) => a.tipo === "nota");
+      lista.replaceChildren(...(notas.length ? notas.map((a) => {
+        const del = h("button", { class: "btn btn-danger btn-sm", type: "button", text: "Excluir",
+          onclick: () => confirmar(del, "Confirmar", async () => { const { error } = await S.sb.from("atualizacoes").delete().eq("id", a.id); if (error) return toast(error.message); await recarregar(); pintarL(); }) });
+        return h("tr", null, h("td", { class: "wide" }, h("div", { text: a.titulo }), a.texto ? h("div", { class: "muted", style: { fontSize: "13px" }, text: a.texto }) : null),
+          h("td", { class: "mono", text: quando(a.em) }), h("td", null, h("div", { class: "acts" }, del)));
+      }) : [h("tr", null, h("td", { colspan: 3, class: "muted", text: "Nenhum aviso." }))]));
+    };
+    el.replaceChildren(h("div", { class: "grid2" },
+      h("form", { class: "card form", novalidate: true, onsubmit: async (e) => {
+        e.preventDefault(); err.textContent = "";
+        if (!titulo.el.value.trim()) { err.textContent = "Escreva um título."; return; }
+        btn.disabled = true;
+        const { error } = await S.sb.from("atualizacoes").insert({ tipo: "nota", titulo: titulo.el.value.trim(), texto: texto.el.value.trim() || null });
+        btn.disabled = false;
+        if (error) { err.textContent = error.message; return; }
+        titulo.el.value = texto.el.value = ""; await recarregar(); pintarL(); toast("Aviso publicado em Recentes");
+      } }, h("h3", { text: "Novo aviso" }),
+        h("p", { class: "muted", style: { margin: "0", fontSize: "13px" }, text: "Itens novos e editados já entram sozinhos em Recentes. Use avisos para novidades gerais." }),
+        titulo.label, texto.label, err, h("div", { class: "form-actions" }, btn)),
+      h("div", null, h("h3", { class: "sec-h", text: "Avisos publicados" }), h("table", { class: "table" }, lista))));
+    pintarL();
+  }
+
+  // Categorias
+  function abaCategorias(el) {
+    const lista = h("tbody");
+    const novo = campo("k-n", "Nova categoria", { type: "text", maxlength: 80 });
+    const err = h("p", { class: "err", role: "alert" });
+    const pintarL = () => {
+      const cont = new Map(); for (const x of S.itens) cont.set(x.categoria_id, (cont.get(x.categoria_id) || 0) + 1);
+      lista.replaceChildren(...S.cats.map((c) => {
+        const nome = h("input", { class: "input", type: "text", value: c.nome, maxlength: 80, "aria-label": "Nome da categoria" }); nome.value = c.nome;
+        const ordem = h("input", { class: "input", type: "number", value: c.ordem, min: 0, max: 999, "aria-label": "Ordem", style: { width: "84px" } }); ordem.value = c.ordem;
+        const n = cont.get(c.id) || 0;
+        const salvar = h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Salvar", onclick: async () => {
+          const { error } = await S.sb.from("categorias").update({ nome: nome.value.trim(), ordem: Number(ordem.value) || 0 }).eq("id", c.id);
+          if (error) return toast(/duplicate|unique/.test(error.message) ? "Já existe uma categoria com esse nome" : error.message);
+          await recarregar(); pintarL(); toast("Categoria salva"); } });
+        const del = n ? null : h("button", { class: "btn btn-danger btn-sm", type: "button", text: "Excluir",
+          onclick: () => confirmar(del, "Confirmar", async () => { const { error } = await S.sb.from("categorias").delete().eq("id", c.id); if (error) return toast(error.message); await recarregar(); pintarL(); }) });
+        return h("tr", null, h("td", { class: "wide" }, nome), h("td", null, ordem), h("td", { class: "mono", text: n + " itens" }), h("td", null, h("div", { class: "acts" }, salvar, del)));
+      }));
+    };
+    el.replaceChildren(h("div", { class: "grid2" },
+      h("form", { class: "card form", novalidate: true, onsubmit: async (e) => {
+        e.preventDefault(); err.textContent = "";
+        const nome = novo.el.value.trim(); if (!nome) return;
+        const ordem = Math.max(0, ...S.cats.map((c) => c.ordem)) + 1;
+        const { error } = await S.sb.from("categorias").insert({ nome, ordem });
+        if (error) { err.textContent = /duplicate|unique/.test(error.message) ? "Essa categoria já existe." : error.message; return; }
+        novo.el.value = ""; await recarregar(); pintarL(); toast("Categoria criada");
+      } }, h("h3", { text: "Adicionar categoria" }), novo.label, err, h("div", { class: "form-actions" }, h("button", { class: "btn btn-primary", type: "submit", text: "Adicionar" }))),
+      h("div", null, h("h3", { class: "sec-h", text: "Categorias" }),
+        h("p", { class: "muted", style: { fontSize: "13px", marginTop: "0" }, text: "A ordem define a posição na lista. Só dá para excluir categoria vazia." }),
+        h("table", { class: "table" }, lista))));
+    pintarL();
+  }
+
+  // ---------- início ----------
+  (async () => {
+    if (CONFIGURADO) {
+      const { data } = await S.sb.auth.getSession();
+      S.sessao = data.session;
+      // limpa tokens de e-mail que o Supabase deixa no endereço
+      if (/access_token=|type=(signup|recovery|invite|magiclink)/.test(location.hash)) {
+        history.replaceState(null, "", location.pathname + location.search + (S.recuperando ? "#/nova-senha" : "#/"));
+      }
+    }
+    rota();
+  })();
+})();
