@@ -381,6 +381,7 @@
         if (/already|registered|exists/i.test(msg)) err.textContent = "Este e-mail já tem conta. Entre pelo login.";
         else if (/database error|saving new user/i.test(msg)) err.textContent = "Não foi possível criar a conta. O apelido pode ter acabado de ser usado, o convite pode ter expirado ou ser para outro e-mail.";
         else if (/password/i.test(msg)) err.textContent = "Senha recusada pelo servidor: escolha uma senha mais forte.";
+        else if (error.code === "over_email_send_rate_limit" || /email rate limit/i.test(msg)) err.textContent = "O envio de e-mails de confirmação atingiu o limite da hora. O convite continua valendo: tente de novo daqui a pouco (até 1 hora) ou avise o administrador.";
         else if (/rate|limit/i.test(msg)) err.textContent = "Muitas tentativas. Espere alguns minutos.";
         else err.textContent = "Erro ao criar a conta: " + msg;
         return;
