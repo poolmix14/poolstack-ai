@@ -121,6 +121,30 @@
     try { await navigator.clipboard.writeText(txt); toast("Copiado"); }
     catch { const t = h("textarea", { class: "sr" }); t.value = txt; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); toast("Copiado"); }
   }
+  // texto com links http(s) clicáveis (sem innerHTML)
+  function comLinks(texto) {
+    const frag = document.createDocumentFragment();
+    const re = /https?:\/\/[^\s<>"')\]]+/g;
+    let ult = 0, m;
+    while ((m = re.exec(texto))) {
+      let u = m[0].replace(/[.,;:!?]+$/, "");
+      if (m.index > ult) frag.append(texto.slice(ult, m.index));
+      const seg = urlSegura(u);
+      frag.append(seg ? h("a", { href: seg, target: "_blank", rel: "noopener noreferrer", class: "lnk", text: u }) : u);
+      ult = m.index + u.length;
+    }
+    if (ult < texto.length) frag.append(texto.slice(ult));
+    return frag;
+  }
+  async function baixar(path, nome, btn) {
+    const antes = btn.textContent; btn.disabled = true; btn.textContent = "Preparando…";
+    const { data, error } = await S.sb.storage.from("arquivos").createSignedUrl(path, 120, { download: nome || true });
+    btn.disabled = false; btn.textContent = antes;
+    if (error || !data?.signedUrl) return toast("Não foi possível baixar agora.");
+    const a = h("a", { href: data.signedUrl, rel: "noopener" }); document.body.append(a); a.click(); a.remove();
+  }
+  function nomeArquivoSeguro(n) { return (n || "arquivo").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9._-]+/g, "-").slice(0, 120); }
+
   function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
 
   function forca(p) {
@@ -180,7 +204,7 @@
     const { data } = await S.sb.from("perfis").select("id,apelido,email,papel,ativo,aprovado,criado_em").eq("id", uid).maybeSingle();
     return data;
   }
-  const COLS = "id,nome,categoria_id,subcategoria,tipo,url,descricao,observacoes,arquivo_local,publicado,criado_em,atualizado_em";
+  const COLS = "id,nome,categoria_id,subcategoria,tipo,url,descricao,observacoes,arquivo_local,arquivo_path,publicado,criado_em,atualizado_em";
   async function carregarDados() {
     const todos = [];
     for (let de = 0; ; de += 1000) {
@@ -662,8 +686,14 @@
       h("div", { class: "det-tags" }, h("span", { class: "tag", "data-t": x.tipo, text: x.tipo }), h("span", { class: "tag", text: x.cat }),
         x.subcategoria ? h("span", { class: "tag", text: x.subcategoria }) : null, !x.publicado ? h("span", { class: "tag", text: "oculto" }) : null),
       h("p", { class: "det-p", text: x.descricao || "Sem descrição ainda. Abra o projeto para ver detalhes." }),
-      x.observacoes ? h("div", { class: "det-notes" }, h("h3", { class: "sec-h", text: "Observações" }), h("p", { text: x.observacoes })) : null,
-      x.arquivo_local ? h("div", { class: "det-notes" }, h("h3", { class: "sec-h", text: "Arquivo" }), h("p", { text: x.arquivo_local })) : null,
+      x.observacoes ? h("div", { class: "det-notes" }, h("h3", { class: "sec-h", text: "Observações" }), h("p", null, comLinks(x.observacoes))) : null,
+      (x.arquivo_local || x.arquivo_path) ? (() => {
+        const nome = x.arquivo_path ? x.arquivo_path.split("/").pop() : x.arquivo_local;
+        const b = x.arquivo_path ? h("button", { class: "btn btn-primary", type: "button", text: "Baixar " + (nome.split(".").pop() || "").toUpperCase(), onclick: () => baixar(x.arquivo_path, nome, b) }) : null;
+        return h("div", { class: "det-notes" }, h("h3", { class: "sec-h", text: "Arquivo" }), h("p", { text: nome }),
+          b ? h("div", { class: "det-actions", style: { marginTop: "12px" } }, b)
+            : (ehAdmin() ? h("p", { class: "muted", style: { fontSize: "13px" }, text: "Arquivo ainda não enviado. Use Editar → Arquivo para download." }) : null));
+      })() : null,
       url ? h("div", { class: "det-url", text: url }) : null,
       h("div", { class: "det-actions" },
         url ? h("a", { class: "btn btn-primary", href: url, target: "_blank", rel: "noopener noreferrer", text: "Abrir projeto ↗" }) : null,
@@ -784,6 +814,9 @@
     f.cat.el.append(...S.cats.map((c) => h("option", { value: c.id, text: c.nome })));
     f.tipo.el.append(...TIPOS.map(([t]) => h("option", { value: t, text: t })));
     const pub = h("input", { type: "checkbox", id: "e-pub" });
+    const arq = h("input", { type: "file", id: "e-arq", class: "input", accept: ".zip,.pdf,.rar,.7z,.md,.txt,.json,.png,.jpg,.mp4" });
+    const arqInfo = h("small", { text: x?.arquivo_path ? "Atual: " + x.arquivo_path.split("/").pop() + ". Escolha outro para trocar." : "Opcional. Até 50 MB. Só membros aprovados conseguem baixar." });
+    const arqLabel = h("label", { class: "field", for: "e-arq" }, h("span", { text: "Arquivo para download" }), arq, arqInfo);
     if (x) {
       f.nome.el.value = x.nome || ""; f.url.el.value = x.url || ""; f.cat.el.value = x.categoria_id ?? ""; f.tipo.el.value = x.tipo;
       f.sub.el.value = x.subcategoria || ""; f.desc.el.value = x.descricao || ""; f.obs.el.value = x.observacoes || ""; f.nota.el.value = x.nota_interna || "";
@@ -818,11 +851,26 @@
       const r = x ? await S.sb.from("itens").update(dados).eq("id", x.id) : await S.sb.from("itens").insert(dados).select("id").single();
       salvar.disabled = false;
       if (r.error) { err.textContent = "Erro ao salvar: " + r.error.message; return; }
+      const arquivo = arq.files && arq.files[0];
+      if (arquivo) {
+        if (arquivo.size > 50 * 1024 * 1024) { err.textContent = "O arquivo passa de 50 MB."; return; }
+        const id = x ? x.id : r.data.id;
+        const caminho = "itens/" + id + "/" + nomeArquivoSeguro(arquivo.name);
+        salvar.disabled = true; salvar.textContent = "Enviando arquivo…";
+        const up = await S.sb.storage.from("arquivos").upload(caminho, arquivo, { upsert: true, contentType: arquivo.type || "application/octet-stream" });
+        if (!up.error) {
+          if (x?.arquivo_path && x.arquivo_path !== caminho) await S.sb.storage.from("arquivos").remove([x.arquivo_path]);
+          const u2 = await S.sb.from("itens").update({ arquivo_path: caminho, arquivo_local: arquivo.name }).eq("id", id);
+          if (u2.error) up.error = u2.error;
+        }
+        salvar.disabled = false; salvar.textContent = x ? "Salvar alterações" : "Adicionar ao catálogo";
+        if (up.error) { err.textContent = "Item salvo, mas o arquivo não subiu: " + up.error.message; await recarregar(); return; }
+      }
       await recarregar(); fecharDrawer(); toast(x ? "Alterações salvas" : "Adicionado ao catálogo");
       if (S.vista === "catalogo") { S.vista = null; } rota();
     } },
       f.nome.label, f.url.label, h("div", { class: "grid2", style: { gap: "16px", gridTemplateColumns: "1fr 1fr" } }, f.cat.label, f.tipo.label),
-      f.sub.label, f.desc.label, f.obs.label, f.nota.label,
+      f.sub.label, f.desc.label, f.obs.label, arqLabel, f.nota.label,
       h("label", { class: "check", for: "e-pub" }, pub, "Publicado (visível para os membros)"),
       err, h("div", { class: "form-actions" }, salvar, excluir));
     abrirPainel(x ? "Editar nº " + pad(x.id) : "Nova ferramenta", form);
