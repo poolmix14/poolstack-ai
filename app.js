@@ -244,6 +244,18 @@
     if (n && (avisar || mudou)) toast(n === 1 ? "1 cadastro aguardando sua aprovação" : n + " cadastros aguardando sua aprovação");
   }
 
+  // Limite de 2 aparelhos por conta: se esta sessão foi encerrada no servidor
+  // (a conta entrou num 3º aparelho, ou o admin desconectou), sai e explica.
+  async function checaSessao() {
+    if (!S.sessao) return false;
+    const { data, error } = await S.sb.rpc("sessao_valida");
+    if (error || data !== false) return true;
+    avisoEntrada = "Você foi desconectado porque esta conta entrou em outro aparelho. Cada conta pode ficar conectada em no máximo 2 aparelhos (ex.: PC e celular). Se não foi você, troque a senha.";
+    S.perfil = null;
+    await S.sb.auth.signOut({ scope: "local" });
+    return false;
+  }
+
   // ---------- roteador ----------
   const PUBLICAS = ["/entrar", "/cadastro", "/esqueci", "/nova-senha"];
   function go(path) { if (location.hash !== "#" + path) location.hash = path; else rota(); }
@@ -273,6 +285,11 @@
         S.perfil = null;
         await S.sb.auth.signOut();
         return;
+      }
+      if (!(await checaSessao())) return;
+      if (!S.timerSessao) {
+        S.timerSessao = setInterval(checaSessao, 60000);
+        document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checaSessao(); });
       }
       if (ehAdmin()) { atualizaPendentes(true); if (!S.timerPend) S.timerPend = setInterval(() => atualizaPendentes(false), 60000); }
     }
@@ -739,15 +756,15 @@
           const prob = problemaSenha(s, p.apelido); if (prob) { err.textContent = prob; return; }
           if (s !== conf.input.value) { err.textContent = "As senhas novas não são iguais."; return; }
           btn.disabled = true;
-          const r1 = await S.sb.auth.signInWithPassword({ email: p.email, password: atual.input.value });
-          if (r1.error) { err.textContent = "Senha atual incorreta."; btn.disabled = false; return; }
+          const r1 = await S.sb.rpc("confere_senha", { senha: atual.input.value });
+          if (r1.error || r1.data !== true) { err.textContent = "Senha atual incorreta."; btn.disabled = false; return; }
           const r2 = await S.sb.auth.updateUser({ password: s });
           btn.disabled = false;
           if (r2.error) { err.textContent = /same|different/i.test(r2.error.message) ? "Use uma senha diferente da atual." : r2.error.message; return; }
           atual.input.value = nova.input.value = conf.input.value = ""; toast("Senha trocada");
         } }, h("h3", { text: "Trocar senha" }), atual.label, nova.label, conf.label, err, h("div", { class: "form-actions" }, btn)),
         h("div", { class: "card" }, h("h3", { text: "Sessão" }),
-          h("p", { class: "muted", style: { marginTop: "0", fontSize: "14px" }, text: "Saia deste aparelho, ou de todos os aparelhos onde sua conta está aberta." }),
+          h("p", { class: "muted", style: { marginTop: "0", fontSize: "14px" }, text: "Sua conta pode ficar conectada em no máximo 2 aparelhos (ex.: PC e celular). Ao entrar num terceiro, o mais antigo é desconectado." }),
           h("div", { class: "form-actions" },
             h("button", { class: "btn btn-ghost", type: "button", text: "Sair", onclick: () => S.sb.auth.signOut() }),
             h("button", { class: "btn btn-danger", type: "button", text: "Sair de todos os aparelhos", onclick: () => S.sb.auth.signOut({ scope: "global" }) })))))));
@@ -941,11 +958,14 @@
     const pend = h("div"), tabela = h("tbody");
     el.replaceChildren(pend,
       h("h3", { class: "sec-h", text: "Membros" }),
-      h("p", { class: "muted", style: { marginTop: "0", fontSize: "14px" }, text: "Desativar corta o acesso ao conteúdo na hora. A conta continua existindo e pode ser reativada." }),
-      h("table", { class: "table" }, h("thead", null, h("tr", null, h("th", { text: "Membro" }), h("th", { text: "Desde" }), h("th", { text: "Situação" }), h("th"))), tabela));
+      h("p", { class: "muted", style: { marginTop: "0", fontSize: "14px" }, text: "Desativar corta o acesso ao conteúdo na hora. A conta continua existindo e pode ser reativada. Cada membro fica em no máximo 2 aparelhos; trocas frequentes de aparelho podem indicar senha compartilhada." }),
+      h("table", { class: "table" }, h("thead", null, h("tr", null, h("th", { text: "Membro" }), h("th", { text: "Desde" }), h("th", { text: "Situação" }), h("th", { text: "Aparelhos" }), h("th"))), tabela));
     async function listar() {
-      const { data, error } = await S.sb.from("perfis").select("id,apelido,email,papel,ativo,aprovado,email_verificado,criado_em").order("criado_em");
-      if (error) return tabela.replaceChildren(h("tr", null, h("td", { colspan: 4, class: "err", text: error.message })));
+      const [{ data, error }, ses] = await Promise.all([
+        S.sb.from("perfis").select("id,apelido,email,papel,ativo,aprovado,email_verificado,criado_em").order("criado_em"),
+        S.sb.rpc("sessoes_resumo")]);
+      if (error) return tabela.replaceChildren(h("tr", null, h("td", { colspan: 5, class: "err", text: error.message })));
+      const sesPor = new Map((ses.data || []).map((x) => [x.user_id, x]));
       const muda = async (id, campos, msg) => { const { error } = await S.sb.from("perfis").update(campos).eq("id", id); toast(error ? error.message : msg); await listar(); atualizaPendentes(false); };
       const pendentes = data.filter((m) => !m.aprovado && m.ativo);
       pend.replaceChildren(...(pendentes.length ? [
@@ -971,11 +991,22 @@
         const bPapel = eu || recusado ? null : h("button", { class: "btn btn-ghost btn-sm", type: "button", text: m.papel === "admin" ? "Tirar admin" : "Tornar admin",
           onclick: () => confirmar(bPapel, "Confirmar", () => muda(m.id, { papel: m.papel === "admin" ? "membro" : "admin" }, "Papel alterado")) });
         const st = recusado ? ["bad", "recusado"] : m.ativo ? ["on", "ativo"] : ["bad", "desativado"];
+        const se = sesPor.get(m.id) || { ativas: 0, derrubadas_7d: 0 };
+        const suspeito = se.derrubadas_7d >= 3;
+        const bDesc = eu || !se.ativas ? null : h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Desconectar",
+          onclick: () => confirmar(bDesc, "Confirmar", async () => {
+            const { error } = await S.sb.rpc("encerrar_sessoes", { alvo: m.id });
+            toast(error ? error.message : "@" + m.apelido + " desconectado de todos os aparelhos"); await listar(); }) });
+        const celAp = h("td", null,
+          h("div", { class: "mono", text: m.papel === "admin" ? se.ativas + " (sem limite)" : se.ativas + " de 2" }),
+          se.derrubadas_7d ? h("div", { class: suspeito ? "pend-aviso" : "muted", style: { fontSize: "12px" },
+            text: se.derrubadas_7d + (se.derrubadas_7d === 1 ? " troca de aparelho" : " trocas de aparelho") + " em 7 dias" + (suspeito ? " — possível senha compartilhada" : "") }) : null);
         return h("tr", null,
           h("td", { class: "wide" }, h("div", { text: "@" + m.apelido + (eu ? " (você)" : "") }), h("div", { class: "mono muted", text: m.email })),
           h("td", { class: "mono", text: fmtData.format(new Date(m.criado_em)).replace(/\./g, "") }),
           h("td", null, h("span", { class: "st " + st[0], text: st[1] + (m.papel === "admin" ? " · admin" : "") })),
-          h("td", null, h("div", { class: "acts" }, bPapel, bAtivo)));
+          celAp,
+          h("td", null, h("div", { class: "acts" }, bDesc, bPapel, bAtivo)));
       }));
     }
     listar();
