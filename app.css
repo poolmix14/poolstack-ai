@@ -378,3 +378,31 @@ button.rcard:active { transform: scale(.98); }
 .det-capa { display: flex; justify-content: center; max-height: 320px; overflow: hidden; }
 .det-capa img { display: block; max-width: 100%; max-height: 320px; object-fit: contain; }
 .det-fig figcaption { font-family: var(--mono); font-size: 11px; color: var(--faint); padding: 8px 24px; border-top: 1px solid var(--line); }
+
+/* avaliação: estrela colorida pela saúde do projeto */
+.estrela { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 999px; font: 600 11px/1 var(--mono); white-space: nowrap;
+  color: var(--st); background: color-mix(in srgb, var(--st) 14%, transparent); border: 1px solid color-mix(in srgb, var(--st) 45%, transparent); }
+.estrela[data-s="boa"] { --st: #ffd23f; }
+.estrela[data-s="atencao"] { --st: #ff9a2e; }
+.estrela[data-s="ruim"] { --st: #ff4d4d; }
+.estrela .est-i { font-size: 1.15em; line-height: 1; }
+.estrela .est-r { font-size: 1em; }
+.estrela.g { font-size: 13px; padding: 5px 10px; }
+.estrela.no-card { position: absolute; right: 10px; top: 10px; background: #000c; box-shadow: 0 2px 10px #0008; }
+.sec-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sec-row .sec-h { margin: 0; }
+.aval { margin-top: 10px; display: grid; gap: 4px; font-size: 13.5px; color: var(--ink-2); }
+.aval b { font-weight: 600; }
+.aval[data-s="boa"] b { color: #ffd23f; }
+.aval[data-s="atencao"] b { color: #ff9a2e; }
+.aval[data-s="ruim"] b { color: #ff4d4d; }
+.aval .dec { color: var(--new); font-weight: 500; }
+.aval .muted { color: var(--faint); font-size: 12px; }
+@media (max-width: 640px) { .estrela.no-card { right: 7px; top: 7px; font-size: 9.5px; padding: 2px 6px; } }
+.estrela.so-cel { display: none; }
+@media (max-width: 640px) {
+  .row .n { align-items: center; }
+  .row .n .host { display: none; }
+  .row .n .estrela.so-cel { display: inline-flex; flex-shrink: 0; margin-left: auto; font-size: 10px; padding: 2px 6px; overflow: visible; }
+  .row .n .estrela.so-cel span { overflow: visible; }
+}

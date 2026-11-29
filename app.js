@@ -221,10 +221,12 @@
       if (error) throw error;
       todos.push(...data); if (data.length < 1000) break;
     }
-    const [c, a] = await Promise.all([
+    const [c, a, av] = await Promise.all([
       S.sb.from("categorias").select("id,nome,ordem").order("ordem").order("nome"),
       S.sb.from("atualizacoes").select("id,item_id,tipo,titulo,texto,em").order("em", { ascending: false }).order("id", { ascending: false }).limit(200),
+      S.sb.from("avaliacoes").select("item_id,estrelas,ganho7,issues,saude,motivo,decolando,manual,nota,conferido_em").limit(5000),
     ]);
+    S.aval = new Map(av.error ? [] : av.data.map((v) => [v.item_id, v]));
     if (c.error) throw c.error; if (a.error) throw a.error;
     S.cats = c.data; S.atual = a.data;
     const nomeCat = new Map(S.cats.map((x) => [x.id, x.nome]));
@@ -650,15 +652,45 @@
         onclick: () => { S.limite += 60; pintar(); } }) : "");
   }
 
+  // ---------- avaliação (estrela) ----------
+  const SAUDE = { boa: "bem avaliado", atencao: "atenção", ruim: "evite / problemático" };
+  function avalDe(x) {
+    const v = S.aval?.get(x.id); if (!v) return null;
+    const s = v.manual || v.saude; if (!s && v.estrelas == null) return null;
+    return { ...v, s: s || "boa" };
+  }
+  function fmtEstrelas(n) {
+    if (n == null) return "–";
+    if (n < 1000) return String(n);
+    if (n < 1e6) { const k = n / 1000; return (k < 100 ? k.toFixed(1).replace(".", ",").replace(",0", "") : Math.round(k)) + " mil"; }
+    return (n / 1e6).toFixed(1).replace(".", ",").replace(",0", "") + " mi";
+  }
+  function estrela(x, grande) {
+    const v = avalDe(x); if (!v) return null;
+    const dica = "Avaliação: " + SAUDE[v.s] + (v.estrelas != null ? " · " + v.estrelas.toLocaleString("pt-BR") + " estrelas no GitHub" : "") + (v.decolando ? " · decolando" : "");
+    return h("span", { class: "estrela" + (grande ? " g" : ""), "data-s": v.s, title: dica, "aria-label": dica },
+      h("span", { class: "est-i", "aria-hidden": "true", text: "★" }), h("span", { text: fmtEstrelas(v.estrelas) }),
+      v.decolando ? h("span", { class: "est-r", "aria-hidden": "true", text: "🚀" }) : null);
+  }
+  function blocoAvaliacao(x) {
+    const v = avalDe(x); if (!v) return null;
+    const motivo = v.manual ? (v.nota || "avaliação do admin") : (v.motivo || "");
+    return h("div", { class: "aval", "data-s": v.s },
+      h("div", { class: "aval-l" }, h("b", { text: SAUDE[v.s] }), motivo ? " — " + motivo : ""),
+      v.decolando ? h("div", { class: "aval-l dec", text: "🚀 Decolando: +" + (v.ganho7 || 0).toLocaleString("pt-BR") + " estrelas por semana" }) : null,
+      (!v.manual && v.nota) ? h("div", { class: "aval-l", text: v.nota }) : null,
+      v.conferido_em ? h("div", { class: "aval-l muted", text: "Números do GitHub conferidos " + quando(v.conferido_em) }) : null);
+  }
+
   function linhaItem(x) {
     const host = x.url ? hostDe(x.url) : (x.arquivo_local ? "arquivo: " + x.arquivo_local : "");
     return h("li", null, h("button", { class: "row", type: "button", onclick: () => go("/item/" + x.id), "aria-label": x.nome + ", " + x.tipo },
       icone(x),
       h("div", { style: { minWidth: "0" } },
-        h("div", { class: "n" }, h("span", { text: x.nome }), host ? h("span", { class: "host", text: host }) : null),
+        h("div", { class: "n" }, h("span", { text: x.nome }), host ? h("span", { class: "host", text: host }) : null, (() => { const e = estrela(x); if (e) e.classList.add("so-cel"); return e; })()),
         h("div", { class: "d", text: x.descricao || x.subcategoria || x.cat })),
       x.imagem_leve ? capa(x, "thumb") : h("span"),
-      h("div", { class: "side" }, h("span", { class: "cat", text: x.cat }), h("span", { class: "tag", "data-t": x.tipo, text: x.tipo }))));
+      h("div", { class: "side" }, estrela(x), h("span", { class: "cat", text: x.cat }), h("span", { class: "tag", "data-t": x.tipo, text: x.tipo }))));
   }
 
   // Card só com a arte do item e o selo (novo / atualizado) em cima.
@@ -673,7 +705,8 @@
       img.addEventListener("error", () => { img.remove(); card.classList.add("sem-img"); }, { once: true });
       card.append(img);
     } else card.classList.add("sem-img");
-    card.append(h("span", { class: "rnome", text: it.nome }), selo);
+    const est = estrela(it); if (est) est.classList.add("no-card");
+    card.append(h("span", { class: "rnome", text: it.nome }), selo, est || "");
     return card;
   }
 
@@ -728,7 +761,10 @@
       h("div", { class: "det-tags" }, h("span", { class: "tag", "data-t": x.tipo, text: x.tipo }), h("span", { class: "tag", text: x.cat }),
         x.subcategoria ? h("span", { class: "tag", text: x.subcategoria }) : null, !x.publicado ? h("span", { class: "tag", text: "oculto" }) : null),
       h("p", { class: "det-p", text: x.descricao || "Sem descrição ainda. Abra o projeto para ver detalhes." }),
-      x.observacoes ? h("div", { class: "det-notes" }, h("h3", { class: "sec-h", text: "Observações" }), h("p", null, comLinks(x.observacoes))) : null,
+      (x.observacoes || avalDe(x)) ? h("div", { class: "det-notes" },
+        h("div", { class: "sec-row" }, h("h3", { class: "sec-h", text: x.observacoes ? "Observações" : "Avaliação" }), estrela(x, true)),
+        blocoAvaliacao(x),
+        x.observacoes ? h("p", null, comLinks(x.observacoes)) : null) : null,
       (x.arquivo_local || x.arquivo_path) ? (() => {
         const nome = x.arquivo_path ? x.arquivo_path.split("/").pop() : x.arquivo_local;
         const b = x.arquivo_path ? h("button", { class: "btn btn-primary", type: "button", text: "Baixar " + (nome.split(".").pop() || "").toUpperCase(), onclick: () => baixar(x.arquivo_path, nome, b) }) : null;
@@ -856,7 +892,10 @@
       img: campo("e-img", "Imagem de capa (link)", { type: "url", inputmode: "url", placeholder: "https://raw.githubusercontent.com/…/imagem.png", maxlength: 600 }, "Opcional. Aparece no topo do item. Use o link direto de uma imagem do projeto."),
       obs: campo("e-obs", "Observações", { tag: "textarea", maxlength: 4000 }, "Aparece para os membros."),
       nota: campo("e-nota", "Nota interna", { tag: "textarea", maxlength: 4000 }, "Só o admin vê."),
+      aval: campo("e-aval", "Avaliação (cor da estrela)", { tag: "select" }, "Automática usa os números do GitHub. Escolha outra se o projeto é mal falado ou cheio de bugs."),
+      avalNota: campo("e-avaln", "Motivo da avaliação", { type: "text", maxlength: 200, placeholder: "ex.: muita reclamação de bugs no Reddit" }, "Aparece para os membros ao lado da estrela."),
     };
+    f.aval.el.append(...[["", "Automática (GitHub)"], ["boa", "Amarela — bem avaliado"], ["atencao", "Laranja — atenção / bugs"], ["ruim", "Vermelha — muito ruim"]].map(([v, t]) => h("option", { value: v, text: t })));
     f.cat.el.append(...S.cats.map((c) => h("option", { value: c.id, text: c.nome })));
     f.tipo.el.append(...TIPOS.map(([t]) => h("option", { value: t, text: t })));
     const pub = h("input", { type: "checkbox", id: "e-pub" });
@@ -867,6 +906,7 @@
       f.nome.el.value = x.nome || ""; f.url.el.value = x.url || ""; f.cat.el.value = x.categoria_id ?? ""; f.tipo.el.value = x.tipo;
       f.sub.el.value = x.subcategoria || ""; f.desc.el.value = x.descricao || ""; f.obs.el.value = x.observacoes || ""; f.img.el.value = x.imagem_url || ""; f.nota.el.value = x.nota_interna || "";
       pub.checked = x.publicado;
+      const av0 = S.aval?.get(x.id); f.aval.el.value = av0?.manual || ""; f.avalNota.el.value = av0?.nota || "";
     } else { pub.checked = true; f.tipo.el.value = "Open Source"; }
     const err = h("p", { class: "err", role: "alert" });
     const salvar = h("button", { class: "btn btn-primary", type: "submit", text: x ? "Salvar alterações" : "Adicionar ao catálogo" });
@@ -900,6 +940,12 @@
       const r = x ? await S.sb.from("itens").update(dados).eq("id", x.id) : await S.sb.from("itens").insert(dados).select("id").single();
       salvar.disabled = false;
       if (r.error) { err.textContent = "Erro ao salvar: " + r.error.message; return; }
+      const av0 = x ? S.aval?.get(x.id) : null;
+      const manual = f.aval.el.value || null, notaAv = f.avalNota.el.value.trim() || null;
+      if ((manual || null) !== (av0?.manual || null) || (notaAv || null) !== (av0?.nota || null)) {
+        const ra = await S.sb.from("avaliacoes").upsert({ item_id: x ? x.id : r.data.id, manual, nota: notaAv }, { onConflict: "item_id" });
+        if (ra.error) { err.textContent = "Item salvo, mas a avaliação não: " + ra.error.message; await recarregar(); return; }
+      }
       const arquivo = arq.files && arq.files[0];
       if (arquivo) {
         if (arquivo.size > 50 * 1024 * 1024) { err.textContent = "O arquivo passa de 50 MB."; return; }
@@ -919,7 +965,7 @@
       if (S.vista === "catalogo") { S.vista = null; } rota();
     } },
       f.nome.label, f.url.label, h("div", { class: "grid2", style: { gap: "16px", gridTemplateColumns: "1fr 1fr" } }, f.cat.label, f.tipo.label),
-      f.sub.label, f.desc.label, f.img.label, f.obs.label, arqLabel, f.nota.label,
+      f.sub.label, f.desc.label, f.img.label, f.obs.label, h("div", { class: "grid2", style: { gap: "16px", gridTemplateColumns: "1fr 1fr" } }, f.aval.label, f.avalNota.label), arqLabel, f.nota.label,
       h("label", { class: "check", for: "e-pub" }, pub, "Publicado (visível para os membros)"),
       err, h("div", { class: "form-actions" }, salvar, excluir));
     abrirPainel(x ? "Editar nº " + pad(x.id) : "Nova ferramenta", form);
