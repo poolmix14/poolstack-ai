@@ -384,6 +384,7 @@ button.rcard:active { transform: scale(.98); }
 .estrela[data-s="boa"] { --st: #ffd23f; }
 .estrela[data-s="atencao"] { --st: #ff9a2e; }
 .estrela[data-s="ruim"] { --st: #ff4d4d; }
+.estrela[data-s="sem"] { --st: #8a8a8a; }
 .estrela .est-i { font-size: 1.15em; line-height: 1; }
 .estrela .est-r { font-size: 1em; }
 .estrela.g { font-size: 13px; padding: 5px 10px; }
@@ -395,6 +396,7 @@ button.rcard:active { transform: scale(.98); }
 .aval[data-s="boa"] b { color: #ffd23f; }
 .aval[data-s="atencao"] b { color: #ff9a2e; }
 .aval[data-s="ruim"] b { color: #ff4d4d; }
+.aval[data-s="sem"] { color: var(--muted); font-size: 13px; }
 .aval .dec { color: var(--new); font-weight: 500; }
 .aval .muted { color: var(--faint); font-size: 12px; }
 @media (max-width: 640px) { .estrela.no-card { right: 7px; top: 7px; font-size: 9.5px; padding: 2px 6px; } }

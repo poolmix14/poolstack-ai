@@ -653,10 +653,12 @@
   }
 
   // ---------- avaliação (estrela) ----------
-  const SAUDE = { boa: "bem avaliado", atencao: "atenção", ruim: "evite / problemático" };
+  const SAUDE = { boa: "bem avaliado", atencao: "atenção", ruim: "evite / problemático", sem: "sem avaliação" };
+  const ehGitHub = (u) => /^https?:\/\/(www\.)?github\.com\/[^/]+\/[^/?#]+/i.test(u || "");
   function avalDe(x) {
-    const v = S.aval?.get(x.id); if (!v) return null;
-    const s = v.manual || v.saude; if (!s && v.estrelas == null) return null;
+    const v = S.aval?.get(x.id) || {};
+    const s = v.manual || v.saude;
+    if (!s && v.estrelas == null) return { s: "sem", estrelas: null, foraGh: !ehGitHub(x.url), nota: v.nota };
     return { ...v, s: s || "boa" };
   }
   function fmtEstrelas(n) {
@@ -670,11 +672,14 @@
     const dica = "Avaliação: " + SAUDE[v.s] + (v.estrelas != null ? " · " + v.estrelas.toLocaleString("pt-BR") + " estrelas no GitHub" : "") + (v.decolando ? " · decolando" : "");
     return h("span", { class: "estrela" + (grande ? " g" : ""), "data-s": v.s, title: dica, "aria-label": dica },
       h("span", { class: "est-i", "aria-hidden": "true", text: "★" }),
-      h("span", { text: v.existe === false ? "fora do ar" : v.estrelas != null ? fmtEstrelas(v.estrelas) : ({ boa: "ok", atencao: "atenção", ruim: "ruim" })[v.s] }),
+      h("span", { text: v.existe === false ? "fora do ar" : v.estrelas != null ? fmtEstrelas(v.estrelas) : ({ boa: "ok", atencao: "atenção", ruim: "ruim", sem: "–" })[v.s] }),
       v.decolando ? h("span", { class: "est-r", "aria-hidden": "true", text: "🚀" }) : null);
   }
   function blocoAvaliacao(x) {
     const v = avalDe(x); if (!v) return null;
+    if (v.s === "sem") return h("div", { class: "aval", "data-s": "sem" }, h("div", { class: "aval-l" },
+      v.foraGh ? "Projeto fora do GitHub: não tem contagem de estrelas. O admin pode dar a nota em Editar → Avaliação."
+               : "Aguardando a primeira conferência no GitHub (acontece sozinha em poucos minutos)."));
     const motivo = v.manual ? (v.nota || "avaliação do admin") : v.existe === false ? "o link do projeto saiu do ar (repositório apagado ou fechado)" : (v.motivo || "");
     return h("div", { class: "aval", "data-s": v.s },
       h("div", { class: "aval-l" }, h("b", { text: SAUDE[v.s] }), motivo ? " — " + motivo : ""),
@@ -763,10 +768,10 @@
       h("div", { class: "det-tags" }, h("span", { class: "tag", "data-t": x.tipo, text: x.tipo }), h("span", { class: "tag", text: x.cat }),
         x.subcategoria ? h("span", { class: "tag", text: x.subcategoria }) : null, !x.publicado ? h("span", { class: "tag", text: "oculto" }) : null),
       h("p", { class: "det-p", text: x.descricao || "Sem descrição ainda. Abra o projeto para ver detalhes." }),
-      (x.observacoes || avalDe(x)) ? h("div", { class: "det-notes" },
+      h("div", { class: "det-notes" },
         h("div", { class: "sec-row" }, h("h3", { class: "sec-h", text: x.observacoes ? "Observações" : "Avaliação" }), estrela(x, true)),
         blocoAvaliacao(x),
-        x.observacoes ? h("p", null, comLinks(x.observacoes)) : null) : null,
+        x.observacoes ? h("p", null, comLinks(x.observacoes)) : null),
       (x.arquivo_local || x.arquivo_path) ? (() => {
         const nome = x.arquivo_path ? x.arquivo_path.split("/").pop() : x.arquivo_local;
         const b = x.arquivo_path ? h("button", { class: "btn btn-primary", type: "button", text: "Baixar " + (nome.split(".").pop() || "").toUpperCase(), onclick: () => baixar(x.arquivo_path, nome, b) }) : null;
