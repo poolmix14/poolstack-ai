@@ -375,12 +375,12 @@
     if (S.publico) pintar(S.publico);
     else if (S.sb) S.sb.rpc("numeros_publicos").then(({ data }) => { if (data) { S.publico = data; pintar(data); } });
     return h("section", { class: "gate-art" },
-      h("div", { class: "enter" },
-        h("a", { class: "mark", href: "#/entrar", "aria-label": "POOLSTACK AI" }, svg(ICO_MARK), h("b", { text: "POOLSTACK" }), h("i", { text: "AI" })),
-        h("h1", { class: "gate-title", style: { marginTop: "clamp(40px, 9vh, 110px)" } }, "Pool", h("br"), "stack", h("span", { text: "." })),
-        h("p", { class: "gate-tag", text: "Explore. Conecte. Crie." }),
+      h("div", { class: "enter gate-top" },
+        h("a", { class: "mark gate-logo", href: "#/entrar", "aria-label": "POOLSTACK AI" }, svg(ICO_MARK), h("b", { text: "POOLSTACK" }), h("i", { text: "AI" })),
+        mascote("gate-mascote"),
+        h("h1", { class: "gate-tag" }, "Explore. Conecte. ", h("span", { text: "Crie." })),
         h("p", { class: "gate-kinds", text: "Skills • Agents • MCPs • Apps • Open Source" })),
-      h("div", null, idx, h("div", { class: "gate-foot" }, num, h("p", { class: "mono muted", text: "Pool Tecnologia" }))));
+      h("div", { class: "gate-bottom" }, idx, h("div", { class: "gate-foot" }, num, h("p", { class: "mono muted", text: "Pool Tecnologia" }))));
   }
   function telaPublica(painel) {
     S.vista = "publica";
@@ -399,7 +399,7 @@
     const senha = campoSenha("senha", "Senha");
     const err = h("p", { class: "err", role: "alert" });
     const btn = h("button", { class: "btn btn-primary", type: "submit", text: "Entrar" });
-    const form = h("form", { class: "form enter", novalidate: true, onsubmit: async (e) => {
+    const form = h("form", { class: "form enter login", novalidate: true, onsubmit: async (e) => {
       e.preventDefault(); err.textContent = "";
       const u = usuario.el.value.trim(), s = senha.input.value;
       if (!u || !s) { err.textContent = "Preencha apelido e senha."; return; }
