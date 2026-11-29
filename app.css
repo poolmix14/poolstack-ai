@@ -521,7 +521,7 @@ button.rcard:active { transform: scale(.98); }
   .head-row { padding-right: 270px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mascote img, .m-glow, .m-tw, .head-top, .load-logo, .gb-icone img, .gb-texto, .gate-top > * { animation: none; } .m-tw { display: none; }
+  .mascote img, .m-glow, .m-tw, .head-top, .load-logo, .gb-icone img, .gb-ascii, .gb-texto, .gate-top > * { animation: none; } .m-tw { display: none; }
 }
 
 /* ---------- login refinado ---------- */
@@ -530,6 +530,11 @@ button.rcard:active { transform: scale(.98); }
 .gb-icone { position: relative; display: block; width: clamp(140px, 40vw, 210px); margin-bottom: -6px; }
 .gb-icone img { position: relative; display: block; width: 100%; height: auto; animation: m-float 5s ease-in-out infinite, gb-brilho 4s ease-in-out infinite; }
 .gb-icone .m-glow { inset: 0 8% 6%; }
+.gb-ascii { position: absolute; left: 0; top: 0; width: 100%; display: none; animation: m-float 5s ease-in-out infinite;
+  -webkit-mask-image: linear-gradient(transparent, #000 6%, #000 92%, transparent); mask-image: linear-gradient(transparent, #000 6%, #000 92%, transparent); }
+.gb-icone.ascii-on .gb-ascii { display: block; }
+.gb-icone.ascii-on img { visibility: hidden; }
+.gb-icone.ascii-on { width: clamp(190px, 58vw, 290px); }
 .gb-texto { display: block; width: clamp(170px, 50vw, 260px); height: auto; animation: m-in .7s var(--ease, ease-out) .1s both; }
 @keyframes gb-brilho { 0%, 100% { filter: drop-shadow(0 0 6px rgba(147, 241, 247, .25)) brightness(1); } 50% { filter: drop-shadow(0 0 18px rgba(147, 241, 247, .55)) brightness(1.12); } }
 .gate-tag { margin: clamp(22px, 4vh, 40px) 0 0; font-weight: 600; font-size: 34px; line-height: 1.05; letter-spacing: -.045em; white-space: nowrap; }

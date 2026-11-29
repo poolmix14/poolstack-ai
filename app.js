@@ -377,12 +377,67 @@
     return h("section", { class: "gate-art" },
       h("div", { class: "enter gate-top" },
         h("a", { class: "gate-brand", href: "#/entrar", "aria-label": "PoolStack AI" },
-          h("span", { class: "gb-icone" }, h("span", { class: "m-glow" }), h("span", { class: "m-tw t1" }), h("span", { class: "m-tw t2" }), h("span", { class: "m-tw t3" }),
-            h("img", { src: "img/logo-icone.webp", alt: "", width: "520", height: "532", decoding: "async" })),
+          logoAscii(),
           h("img", { class: "gb-texto", src: "img/logo-texto.webp", alt: "PoolStack AI", width: "900", height: "125", decoding: "async" })),
         h("h1", { class: "gate-tag" }, "Explore. Conecte. ", h("span", { text: "Crie." })),
         h("p", { class: "gate-kinds", text: "Skills • Agents • MCPs • Apps • Open Source" })),
       h("div", { class: "gate-bottom" }, idx, h("div", { class: "gate-foot" }, num, h("p", { class: "mono muted", text: "Pool Tecnologia" }))));
+  }
+  // logo desenhada em caracteres coloridos (estilo ascii-diorama, sem Three.js)
+  function logoAscii() {
+    const img = h("img", { src: "img/logo-icone.webp", alt: "", width: "520", height: "532", decoding: "async" });
+    const cv = h("canvas", { class: "gb-ascii", "aria-hidden": "true" });
+    const box = h("span", { class: "gb-icone" }, h("span", { class: "m-glow" }), img, cv);
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const RAMPA = " .:-=+*#%@", COLS = 58;
+    const iniciar = () => {
+      const iw = img.naturalWidth, ih = img.naturalHeight; if (!iw) return;
+      const rows = Math.round(COLS * ih / iw * 0.62);
+      const oc = document.createElement("canvas"); oc.width = COLS; oc.height = rows;
+      const ox = oc.getContext("2d", { willReadFrequently: true }); ox.drawImage(img, 0, 0, COLS, rows);
+      const px = ox.getImageData(0, 0, COLS, rows).data, cel = [];
+      for (let y = 0; y < rows; y++) for (let x = 0; x < COLS; x++) {
+        const i = (y * COLS + x) * 4, a = px[i + 3] / 255; if (a < .22) continue;
+        const r = px[i], g = px[i + 1], b = px[i + 2], l = Math.max(r, g, b) / 255;
+        // classe da superfície: laranja vira "água" (~ -), branco vira brilho (* +), azul vira pedra (= #)
+        const cls = r > 170 && b < 120 ? "~=#~" : (r + g + b) / 3 > 215 ? "@*#@" : null;
+        cel.push({ x, y, r, g, b, a, l, cls, f: Math.random() * 6.28 });
+      }
+      box.classList.add("ascii-on");
+      const ctx = cv.getContext("2d");
+      let W = 0, H = 0, cw = 0, chh = 0;
+      const medir = () => { const dpr = Math.min(devicePixelRatio || 1, 2); W = box.clientWidth; H = W * ih / iw;
+        cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cw = W / COLS; chh = H / rows; ctx.font = `700 ${(chh * 1.15).toFixed(1)}px ui-monospace, Menlo, monospace`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; };
+      medir();
+      const quadro = (t) => {
+        ctx.clearRect(0, 0, W, H);
+        const s = t / 1000, sweep = Math.sin(s * .5) * .06, onda = (s * .35 % 1.4) - .2;
+        for (const c of cel) {
+          const ny = c.y / rows, scan = Math.max(0, 1 - Math.abs(ny - onda) * 9);
+          const luz = Math.min(1, c.l + scan * .35 + Math.sin(s * 2 + c.f) * .05);
+          let ch = c.cls ? c.cls[(Math.floor(s * 3 + c.f) & 3)] : RAMPA[Math.min(9, 3 + Math.floor(luz * 7))];
+          if (!quieto && Math.random() < .004) ch = RAMPA[1 + (Math.random() * 9 | 0)];
+          const k = 1.05 + scan * .45;
+          ctx.globalAlpha = Math.min(1, .25 + c.a * .9);
+          ctx.fillStyle = `rgb(${Math.min(255, c.r * k) | 0},${Math.min(255, c.g * k) | 0},${Math.min(255, c.b * k) | 0})`;
+          const dx = (c.y - rows / 2) * chh * sweep;  // câmera "balançando" (inclinação)
+          ctx.fillText(ch, (c.x + .5) * cw + dx, (c.y + .5) * chh);
+        }
+        ctx.globalAlpha = 1;
+      };
+      if (quieto) { quadro(0); return; }
+      let ult = 0;
+      const loop = (t) => {
+        if (!cv.isConnected) return;
+        if (!document.hidden && t - ult > 40) { ult = t; quadro(t); }
+        requestAnimationFrame(loop);
+      };
+      addEventListener("resize", () => { if (cv.isConnected) medir(); });
+      requestAnimationFrame(loop);
+    };
+    if (img.complete) requestAnimationFrame(iniciar); else img.addEventListener("load", iniciar, { once: true });
+    return box;
   }
   // estica "Explore. Conecte. Crie." de ponta a ponta da coluna
   function ajustaTag() {
