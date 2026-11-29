@@ -223,7 +223,7 @@
     }
     const [c, a] = await Promise.all([
       S.sb.from("categorias").select("id,nome,ordem").order("ordem").order("nome"),
-      S.sb.from("atualizacoes").select("id,item_id,tipo,titulo,texto,em").order("em", { ascending: false }).limit(200),
+      S.sb.from("atualizacoes").select("id,item_id,tipo,titulo,texto,em").order("em", { ascending: false }).order("id", { ascending: false }).limit(200),
     ]);
     if (c.error) throw c.error; if (a.error) throw a.error;
     S.cats = c.data; S.atual = a.data;
@@ -623,7 +623,12 @@
     const semFiltro = !S.f.q && !S.f.tipo && S.f.cat == null;
     R.recentes.hidden = !semFiltro;
     if (semFiltro) {
-      const ult = S.atual.slice(0, 6);
+      const vistos = new Set(), ult = [];
+      for (const a of S.atual) {
+        const it = a.item_id ? S.porId.get(a.item_id) : null;
+        if (!it || !it.imagem_url || vistos.has(it.id)) continue;
+        vistos.add(it.id); ult.push(a); if (ult.length === 6) break;
+      }
       R.recentes.replaceChildren(
         h("div", { class: "list-head", style: { borderBottom: "0" } }, h("h2", { id: "rec-h", text: "Recentes" }), h("a", { class: "btn btn-quiet btn-sm", href: "#/recentes", text: "Ver tudo" })),
         ult.length ? h("div", { class: "recent-row" }, ult.map(cartaoRecente)) : h("p", { class: "muted", text: "Nenhuma atualização ainda." }));
@@ -656,19 +661,20 @@
       h("div", { class: "side" }, h("span", { class: "cat", text: x.cat }), h("span", { class: "tag", "data-t": x.tipo, text: x.tipo }))));
   }
 
+  // Card só com a arte do item e o selo (novo / atualizado) em cima.
   function cartaoRecente(a) {
-    const it = a.item_id ? S.porId.get(a.item_id) : null;
+    const it = S.porId.get(a.item_id);
     const selo = h("span", { class: "badge " + a.tipo, text: a.tipo === "nota" ? "aviso" : a.tipo });
-    const img = it && it.imagem_url ? capa(it, "rcapa") : null;
-    if (img) img.append(selo);
-    const conteudo = [
-      img,
-      h("div", { class: "rbody" },
-        h("div", { class: "rmeta" }, img ? null : selo, h("time", { datetime: a.em, text: quando(a.em) })),
-        h("div", { class: "t", text: it ? it.nome : a.titulo }),
-        h("div", { class: "d", text: it ? (it.descricao || it.cat) : (a.texto || "") }))];
-    return it ? h("button", { class: "rcard" + (img ? " com-capa" : ""), type: "button", onclick: () => go("/item/" + it.id) }, conteudo)
-      : h("div", { class: "rcard" }, conteudo);
+    const card = h("button", { class: "rcard", type: "button", title: it.nome, "aria-label": it.nome + " — " + (a.tipo === "novo" ? "novo" : "atualizado"),
+      onclick: () => go("/item/" + it.id) });
+    const src = urlSegura(it.imagem_url);
+    if (src) {
+      const img = h("img", { src, alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" });
+      img.addEventListener("error", () => { img.remove(); card.classList.add("sem-img"); }, { once: true });
+      card.append(img);
+    } else card.classList.add("sem-img");
+    card.append(h("span", { class: "rnome", text: it.nome }), selo);
+    return card;
   }
 
   // ---------- painel lateral ----------
