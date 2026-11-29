@@ -1,8 +1,7 @@
-// Cloudflare (Workers com arquivos estáticos): publica o site direto da raiz do repositório.
 {
   "name": "poolstack-ai",
   "compatibility_date": "2026-11-01",
-  "assets": {
-    "directory": "./"
-  }
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./" }
 }
