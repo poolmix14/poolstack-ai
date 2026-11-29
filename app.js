@@ -376,16 +376,27 @@
     else if (S.sb) S.sb.rpc("numeros_publicos").then(({ data }) => { if (data) { S.publico = data; pintar(data); } });
     return h("section", { class: "gate-art" },
       h("div", { class: "enter gate-top" },
-        h("a", { class: "mark gate-logo", href: "#/entrar", "aria-label": "POOLSTACK AI" }, svg(ICO_MARK), h("b", { text: "POOLSTACK" }), h("i", { text: "AI" })),
-        mascote("gate-mascote"),
+        h("a", { class: "gate-brand", href: "#/entrar", "aria-label": "PoolStack AI" },
+          h("span", { class: "gb-icone" }, h("span", { class: "m-glow" }), h("span", { class: "m-tw t1" }), h("span", { class: "m-tw t2" }), h("span", { class: "m-tw t3" }),
+            h("img", { src: "img/logo-icone.webp", alt: "", width: "520", height: "399", decoding: "async" })),
+          h("img", { class: "gb-texto", src: "img/logo-texto.webp", alt: "PoolStack AI", width: "900", height: "143", decoding: "async" })),
         h("h1", { class: "gate-tag" }, "Explore. Conecte. ", h("span", { text: "Crie." })),
         h("p", { class: "gate-kinds", text: "Skills • Agents • MCPs • Apps • Open Source" })),
       h("div", { class: "gate-bottom" }, idx, h("div", { class: "gate-foot" }, num, h("p", { class: "mono muted", text: "Pool Tecnologia" }))));
+  }
+  // estica "Explore. Conecte. Crie." de ponta a ponta da coluna
+  function ajustaTag() {
+    const t = document.querySelector(".gate-tag"); if (!t) return;
+    const fit = () => { const w = t.parentElement.clientWidth; if (!w) return;
+      t.style.fontSize = "100px"; t.style.fontSize = Math.min(150, Math.floor(100 * w / t.scrollWidth * 0.995)) + "px"; };
+    fit(); if (document.fonts) document.fonts.ready.then(fit);
+    if (!ajustaTag.ro) { ajustaTag.ro = true; addEventListener("resize", () => { const x = document.querySelector(".gate-tag"); if (x) ajustaTag(); }); }
   }
   function telaPublica(painel) {
     S.vista = "publica";
     document.title = "POOLSTACK AI — Explore. Conecte. Crie.";
     $app.replaceChildren(h("main", { class: "gate" }, arteEntrada(), h("section", { class: "gate-panel" }, painel)));
+    ajustaTag();
   }
 
   function telaConfig() {
