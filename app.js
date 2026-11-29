@@ -256,7 +256,8 @@
     const n = data || 0, mudou = n !== S.pendentes;
     S.pendentes = n;
     document.querySelectorAll("[data-pendentes]").forEach((b) => { b.textContent = n || ""; b.hidden = !n;
-      b.setAttribute("aria-label", n + " cadastros aguardando aprovação"); b.parentElement.setAttribute("href", "#/admin" + (n ? "/membros" : "")); });
+      b.setAttribute("aria-label", n + " cadastros aguardando aprovação"); });
+    document.querySelectorAll("[data-admin-link]").forEach((a) => a.setAttribute("href", "#/admin" + (n ? "/membros" : "")));
     document.querySelectorAll("[data-pend-tab]").forEach((b) => { b.textContent = n ? " (" + n + ")" : ""; });
     if (n && (avisar || mudou)) toast(n === 1 ? "1 cadastro aguardando sua aprovação" : n + " cadastros aguardando sua aprovação");
   }
@@ -570,17 +571,31 @@
   }
 
   // ---------- estrutura do app logado ----------
+  const ICO_TAB = {
+    catalogo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>',
+    recentes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+    favoritos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.7 8 3.6 4.9 6.8 4.9c2 0 3.5 1.1 5.2 3 1.7-1.9 3.2-3 5.2-3 3.2 0 5.1 3.1 4 6.3-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg>',
+    conta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.9-3.6 3.9-5.5 7.5-5.5s6.6 1.9 7.5 5.5"/></svg>'
+  };
+  // selos do admin (limite do Supabase e cadastros pendentes) ficam no item "Conta"
+  function selosAdmin() {
+    if (!ehAdmin()) return [];
+    return [h("span", { class: "nbadge lim", "data-limite": "", "data-nivel": S.limNivel || "", hidden: !S.limNivel, title: "Perto do limite grátis do Supabase", "aria-label": "Perto do limite grátis do Supabase", text: "!" }),
+      h("span", { class: "nbadge", "data-pendentes": "", hidden: !S.pendentes, "aria-label": S.pendentes + " cadastros aguardando aprovação", text: S.pendentes || "" })];
+  }
   function shell(atual, conteudo) {
-    const link = (href, txt, id) => h("a", { href, text: txt, "aria-current": atual === id ? "page" : null });
+    const ITENS = [["#/", "Catálogo", "catalogo"], ["#/recentes", "Recentes", "recentes"], ["#/favoritos", "Favoritos", "favoritos"], ["#/conta", "Conta", "conta"]];
+    const ativo = (id) => atual === id || (id === "conta" && atual === "admin");
+    const link = ([href, txt, id]) => h("a", { href, "aria-current": ativo(id) ? "page" : null }, txt, id === "conta" ? selosAdmin() : null);
+    const aba = ([href, txt, id]) => h("a", { href, "aria-current": ativo(id) ? "page" : null },
+      h("span", { class: "tab-ico" }, svg(ICO_TAB[id]), id === "conta" ? selosAdmin() : null), h("span", { text: txt }));
     return h("div", null,
       h("header", { class: "top" }, h("div", { class: "wrap" },
         h("a", { class: "mark", href: "#/", "aria-label": "POOLSTACK AI, início" }, svg(ICO_MARK), h("b", { text: "POOLSTACK" }), h("i", { text: "AI" })),
-        h("nav", { class: "nav", "aria-label": "Principal" },
-          link("#/", "Catálogo", "catalogo"), link("#/recentes", "Recentes", "recentes"), link("#/favoritos", "Favoritos", "favoritos"),
-          ehAdmin() ? h("a", { href: "#/admin" + (S.pendentes ? "/membros" : ""), "aria-current": atual === "admin" ? "page" : null },
-            "Admin", h("span", { class: "nbadge lim", "data-limite": "", "data-nivel": S.limNivel || "", hidden: !S.limNivel, title: "Perto do limite grátis do Supabase", "aria-label": "Perto do limite grátis do Supabase", text: "!" }), h("span", { class: "nbadge", "data-pendentes": "", hidden: !S.pendentes, "aria-label": S.pendentes + " cadastros aguardando aprovação", text: S.pendentes || "" })) : null, link("#/conta", "Conta", "conta")),
+        h("nav", { class: "nav", "aria-label": "Principal" }, ITENS.map(link)),
         h("span", { class: "who", text: "@" + (S.perfil?.apelido || "") }))),
-      h("main", { id: "conteudo" }, conteudo));
+      h("main", { id: "conteudo" }, conteudo),
+      h("nav", { class: "tabbar", "aria-label": "Navegação" }, ITENS.map(aba)));
   }
 
 
@@ -1033,6 +1048,10 @@
     const p = S.perfil;
     $app.replaceChildren(shell("conta", h("div", { class: "wrap page" },
       h("div", { class: "page-h" }, h("div", null, h("h1", { text: "@" + p.apelido }), h("p", { text: p.email + " · " + (p.papel === "admin" ? "administrador" : "membro") + " · desde " + fmtData.format(new Date(p.criado_em)) }))),
+      ehAdmin() ? h("div", { class: "card admin-card" }, h("div", null, h("h3", { text: "Administração" }),
+        h("p", { class: "muted", style: { margin: "0", fontSize: "14px" }, text: "Ferramentas, convites, membros, avisos e limites. Só você vê esta área." })),
+        h("a", { class: "btn btn-primary", href: "#/admin" + (S.pendentes ? "/membros" : ""), "data-admin-link": "" }, "Abrir painel",
+          h("span", { class: "nbadge", "data-pendentes": "", hidden: !S.pendentes, "aria-label": S.pendentes + " cadastros aguardando aprovação", text: S.pendentes || "" }))) : null,
       h("div", { class: "grid2", style: { marginTop: "28px" } },
         h("form", { class: "card form", novalidate: true, onsubmit: async (e) => {
           e.preventDefault(); err.textContent = "";

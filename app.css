@@ -461,3 +461,25 @@ button.rcard:active { transform: scale(.98); }
 .fav-acoes:empty { display: none; }
 .chip-add { border-style: dashed; color: var(--muted); }
 .page .nova-lista { max-width: 440px; margin: 14px 0 0; }
+
+/* ---------- barra de abas (celular) ---------- */
+.tabbar { display: none; }
+.admin-card { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 24px; border-color: var(--line-2); }
+.admin-card h3 { margin: 0 0 4px; }
+.nav a .nbadge { margin-left: 6px; }
+@media (max-width: 760px) {
+  .top .nav { display: none; }
+  .top .who { display: inline; margin-left: auto; }
+  #conteudo { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: rgba(8, 8, 8, .94);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  .tabbar a { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 58px;
+    color: var(--muted); text-decoration: none; font-size: 11px; letter-spacing: 0; -webkit-tap-highlight-color: transparent; }
+  .tabbar a[aria-current="page"] { color: var(--accent); }
+  .tabbar a:active { background: var(--surface-2); }
+  .tab-ico { position: relative; display: inline-grid; place-items: center; }
+  .tab-ico svg { width: 23px; height: 23px; }
+  .tab-ico .nbadge { position: absolute; top: -6px; left: 13px; margin: 0; min-width: 16px; height: 16px; font-size: 10px; padding: 0 4px; }
+  .tab-ico .nbadge.lim { left: -15px; }
+  .toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
