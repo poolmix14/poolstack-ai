@@ -522,7 +522,7 @@ button.rcard:active { transform: scale(.98); }
 }
 @media (prefers-reduced-motion: reduce) {
   /* a regra geral desliga tudo; logo e mascote seguem com efeito suave (flutuar devagar + brilho) */
-  .mascote img, .gb-ascii { animation: m-float-suave 6s ease-in-out infinite, gb-brilho 4s ease-in-out infinite !important; }
+  .mascote img, .gb-ascii, .gb-icone img { animation: m-float-suave 6s ease-in-out infinite, gb-brilho 4s ease-in-out infinite !important; }
   .m-glow { animation: m-pulse 4.5s ease-in-out infinite !important; }
   .m-tw { animation: m-tw 3.2s ease-in-out infinite !important; }
   .load-logo { animation: m-pulse 2.4s ease-in-out infinite !important; }
@@ -573,5 +573,6 @@ button.rcard:active { transform: scale(.98); }
 @media (max-width: 900px) { .head-row { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 901px) { .head-row { grid-template-columns: minmax(0, 1fr); gap: 18px; } .head-row .search { max-width: 560px; } }
 /* logo ASCII no topo do catálogo */
-.gb-icone.gb-topo, .gb-icone.gb-topo.ascii-on { width: 132px; flex: none; }
-@media (min-width: 1000px) { .gb-icone.gb-topo, .gb-icone.gb-topo.ascii-on { width: 190px; } .head-top:has(.gb-topo) { top: -14px; } .head-row { padding-right: 230px; } }
+.gb-icone.gb-topo { width: 118px; flex: none; margin: 0; }
+@media (min-width: 1000px) { .gb-icone.gb-topo { width: 180px; } .head-top:has(.gb-topo) { top: -14px; } .head-row { padding-right: 230px; } }
+.head h1.tag-linha { overflow: visible; }

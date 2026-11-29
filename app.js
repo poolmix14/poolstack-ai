@@ -383,6 +383,12 @@
         h("p", { class: "gate-kinds", text: "Skills • Agents • MCPs • Apps • Open Source" })),
       h("div", { class: "gate-bottom" }, idx, h("div", { class: "gate-foot" }, num, h("p", { class: "mono muted", text: "Pool Tecnologia" }))));
   }
+  // logo normal com flutuação, brilho e faíscas (CSS)
+  function logoAnimada(extra) {
+    return h("span", { class: "gb-icone " + (extra || ""), "aria-hidden": "true" }, h("span", { class: "m-glow" }),
+      h("span", { class: "m-tw t1" }), h("span", { class: "m-tw t2" }), h("span", { class: "m-tw t3" }),
+      h("img", { src: "img/logo-icone.webp", alt: "", width: "520", height: "532", decoding: "async" }));
+  }
   // logo desenhada em caracteres coloridos (estilo ascii-diorama, sem Three.js)
   function logoAscii(extra) {
     const img = h("img", { src: "img/logo-icone.webp", alt: "", width: "520", height: "532", decoding: "async" });
@@ -442,11 +448,13 @@
   // estica "Explore. Conecte. Crie." de ponta a ponta do bloco (elementos com data-esticar)
   function ajustaTag() {
     document.querySelectorAll("[data-esticar]").forEach((t) => {
-      const fit = () => { const w = t.parentElement.clientWidth; if (!w) return;
-        t.style.fontSize = "100px"; t.style.fontSize = Math.min(+t.dataset.esticar || 150, Math.floor(100 * w / t.scrollWidth * 0.995)) + "px"; };
-      fit(); if (document.fonts) document.fonts.ready.then(fit);
+      const fit = () => { const w = t.parentElement.clientWidth; if (!w || !t.isConnected) return;
+        t.style.fontSize = "100px"; const sw = t.scrollWidth || 1;
+        t.style.fontSize = Math.min(+t.dataset.esticar || 150, Math.floor(100 * w / sw * 0.98)) + "px"; };
+      fit(); requestAnimationFrame(fit); setTimeout(fit, 400);
+      if (document.fonts) document.fonts.ready.then(fit);
+      if (window.ResizeObserver && !t._ro) { let ultW = 0; t._ro = new ResizeObserver(() => { const w = t.parentElement && t.parentElement.clientWidth; if (w && w !== ultW) { ultW = w; fit(); } }); t._ro.observe(t.parentElement); }
     });
-    if (!ajustaTag.ro) { ajustaTag.ro = true; addEventListener("resize", ajustaTag); }
   }
   function telaPublica(painel) {
     S.vista = "publica";
@@ -863,7 +871,7 @@
     const total = S.itens.filter((x) => x.publicado).length;
     $app.replaceChildren(shell("catalogo", [
       h("section", { class: "head" }, h("div", { class: "wrap" },
-        h("div", { class: "head-top" }, logoAscii("gb-topo"),
+        h("div", { class: "head-top" }, logoAnimada("gb-topo"),
           h("div", { class: "head-stats" }, h("div", null, h("b", { text: String(total) }), h("span", { text: "ferramentas" })), h("div", null, h("b", { text: String(S.cats.length) }), h("span", { text: "categorias" })))),
         h("div", { class: "head-row" },
           h("div", null, h("h1", { class: "tag-linha", "data-esticar": "84" }, "Explore. Conecte. ", h("em", { text: "Crie." })),
