@@ -707,7 +707,7 @@
   }
 
   function telaFavoritos() {
-    S.vista = "favoritos"; document.title = "Favoritos — POOLSTACK AI";
+    S.vista = "favoritos"; document.title = "POOLSTACK AI — Favoritos";
     if (S.favLista == null) S.favLista = "todos";
     R = { chips: h("div", { class: "types", role: "group", "aria-label": "Listas" }), acoes: h("div", { class: "fav-acoes" }),
       lista: h("ul", { class: "rows" }), nova: h("div") };
@@ -775,7 +775,7 @@
   }
 
   function telaCatalogo() {
-    S.vista = "catalogo"; document.title = "Catálogo — POOLSTACK AI";
+    S.vista = "catalogo"; document.title = "POOLSTACK AI — Catálogo";
     const busca = h("input", { id: "q", class: "input", type: "search", placeholder: "Buscar por nome, função, link…", autocomplete: "off", spellcheck: "false", enterkeyhint: "search", "aria-label": "Buscar no catálogo", value: S.f.q });
     busca.value = S.f.q;
     busca.addEventListener("input", debounce(() => { S.f.q = busca.value; S.limite = 60; pintar(); }, 90));
@@ -946,7 +946,7 @@
     setTimeout(() => { scrim.remove(); drawer.remove(); }, 260);
     document.body.style.overflow = "";
     if (!silencioso && /^#\/item\//.test(location.hash)) history.replaceState(null, "", "#/");
-    if (S.vista === "catalogo") document.title = "Catálogo — POOLSTACK AI";
+    if (S.vista === "catalogo") document.title = "POOLSTACK AI — Catálogo";
     if (volta && document.contains(volta)) volta.focus({ preventScroll: true });
   }
   document.addEventListener("keydown", (e) => {
@@ -1015,12 +1015,12 @@
       h("div", { class: "det-meta" }, h("span", { text: "Registro nº " + pad(x.id) }), h("span", { text: "Atualizado " + quando(x.atualizado_em) })));
     abrirPainel("Ferramenta", corpo, () => { fecharDrawer(); });
     D.itemId = id;
-    document.title = x.nome + " — POOLSTACK AI";
+    document.title = "POOLSTACK AI — " + x.nome;
   }
 
   // ---------- recentes ----------
   function telaRecentes() {
-    S.vista = "recentes"; document.title = "Recentes — POOLSTACK AI";
+    S.vista = "recentes"; document.title = "POOLSTACK AI — Recentes";
     const linhas = S.atual.map((a) => {
       const it = a.item_id ? S.porId.get(a.item_id) : null;
       const abrir = it ? () => go("/item/" + it.id) : null;
@@ -1039,7 +1039,7 @@
 
   // ---------- conta ----------
   function telaConta() {
-    S.vista = "conta"; document.title = "Conta — POOLSTACK AI";
+    S.vista = "conta"; document.title = "POOLSTACK AI — Conta";
     const atual = campoSenha("atual", "Senha atual");
     const nova = campoSenha("nova", "Senha nova", { auto: "new-password", medidor: true, dica: "Mínimo de 10 caracteres, com letras e números." });
     const conf = campoSenha("conf", "Repita a senha nova", { auto: "new-password" });
@@ -1077,7 +1077,7 @@
   const ABAS = [["ferramentas", "Ferramentas"], ["convites", "Convites"], ["membros", "Membros"], ["novidades", "Avisos"], ["categorias", "Categorias"], ["limites", "Limites"]];
   function telaAdmin(aba) {
     if (!ABAS.some((a) => a[0] === aba)) aba = "ferramentas";
-    S.vista = "admin"; document.title = "Admin — POOLSTACK AI";
+    S.vista = "admin"; document.title = "POOLSTACK AI — Admin";
     const corpo = h("div");
     $app.replaceChildren(shell("admin", h("div", { class: "wrap page" },
       h("div", { class: "page-h" }, h("div", null, h("h1", { text: "Administração" }), h("p", { text: "Ferramentas, convites e membros. Só você vê esta área." }))),
