@@ -214,7 +214,7 @@
     const { data } = await S.sb.from("perfis").select("id,apelido,email,papel,ativo,aprovado,criado_em").eq("id", uid).maybeSingle();
     return data;
   }
-  const COLS = "id,nome,categoria_id,subcategoria,tipo,url,descricao,observacoes,arquivo_local,arquivo_path,imagem_url,imagem_leve,publicado,criado_em,atualizado_em";
+  const COLS = "id,nome,categoria_id,subcategoria,tipo,url,descricao,observacoes,arquivo_local,arquivo_path,imagem_url,imagem_leve,galeria,publicado,criado_em,atualizado_em";
   async function carregarDados() {
     const todos = [];
     for (let de = 0; ; de += 1000) {
@@ -785,6 +785,45 @@
     }
   });
 
+  // ---------- galeria de imagens do projeto (vem do README no GitHub) ----------
+  function ampliar(src) {
+    const img = h("img", { src, alt: "", referrerpolicy: "no-referrer", decoding: "async" });
+    const fecha = () => { ov.remove(); document.removeEventListener("keydown", tecla, true); };
+    const tecla = (e) => { if (e.key === "Escape") { e.stopPropagation(); fecha(); } };
+    const ov = h("div", { class: "lightbox", role: "dialog", "aria-label": "Imagem ampliada", onclick: fecha },
+      img, h("button", { class: "lb-x", type: "button", text: "Fechar", onclick: fecha }));
+    document.addEventListener("keydown", tecla, true);
+    document.body.append(ov);
+  }
+  function figuraGaleria(src) {
+    const u = urlSegura(src);
+    if (!u || !/^https:/.test(u)) return null;
+    const img = h("img", { src: u, alt: "Imagem do projeto", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" });
+    const b = h("button", { class: "gal-it", type: "button", "aria-label": "Ampliar imagem", onclick: () => ampliar(u) }, img);
+    img.addEventListener("error", () => b.remove(), { once: true });
+    img.addEventListener("load", () => { if (img.naturalWidth < 120 || img.naturalHeight < 80) b.remove(); }, { once: true });
+    return b;
+  }
+  // 4 primeiras na tira do topo; as outras entram entre os parágrafos da descrição
+  function galeriaDe(x) {
+    const todas = Array.isArray(x.galeria) ? x.galeria.filter(Boolean) : [];
+    const topo = todas.slice(0, 4).map(figuraGaleria).filter(Boolean);
+    const resto = todas.slice(4);
+    const tira = topo.length ? h("div", { class: "gal", role: "group", "aria-label": "Imagens do projeto" }, topo) : null;
+    const txt = x.descricao || "Sem descrição ainda. Abra o projeto para ver detalhes.";
+    const partes = txt.split(/\n{2,}/).filter((t) => t.trim());
+    const blocos = [];
+    partes.forEach((t, i) => {
+      blocos.push(h("p", { class: "det-p", text: t }));
+      const im = resto[i] ? figuraGaleria(resto[i]) : null;
+      if (im) blocos.push(h("div", { class: "gal-meio" }, im));
+    });
+    for (let i = partes.length; i < resto.length; i++) {   // sobrou imagem: vai depois do texto
+      const im = figuraGaleria(resto[i]); if (im) blocos.push(h("div", { class: "gal-meio" }, im));
+    }
+    return { tira, blocos };
+  }
+
   function abrirItem(id) {
     const x = S.porId.get(id);
     if (!x || (!x.publicado && !ehAdmin())) { history.replaceState(null, "", "#/"); return toast("Item não encontrado"); }
@@ -793,12 +832,14 @@
     const fig = x.imagem_url ? (() => { const c = capa(x, "det-capa"); if (!c) return null;
       const f = h("figure", { class: "det-fig" }, c, h("figcaption", { text: "Imagem do próprio projeto" + (hostDe(x.url || "") ? " · " + hostDe(x.url) : "") }));
       c.querySelector("img").addEventListener("error", () => f.remove(), { once: true }); return f; })() : null;
+    const gal = galeriaDe(x);
     const corpo = h("article", null,
       fig,
       h("div", { class: "det-h" }, icone(x, true), h("h2", { text: x.nome })),
       h("div", { class: "det-tags" }, h("span", { class: "tag", "data-t": x.tipo, text: x.tipo }), h("span", { class: "tag", text: x.cat }),
         x.subcategoria ? h("span", { class: "tag", text: x.subcategoria }) : null, !x.publicado ? h("span", { class: "tag", text: "oculto" }) : null),
-      h("p", { class: "det-p", text: x.descricao || "Sem descrição ainda. Abra o projeto para ver detalhes." }),
+      gal.tira,
+      gal.blocos,
       h("div", { class: "det-notes" },
         h("div", { class: "sec-row" }, h("h3", { class: "sec-h", text: x.observacoes ? "Observações" : "Avaliação" }), estrela(x, true)),
         blocoAvaliacao(x),
