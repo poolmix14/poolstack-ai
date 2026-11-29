@@ -435,3 +435,29 @@ button.rcard:active { transform: scale(.98); }
 .det-p + .det-p { margin-top: 14px; }
 .det-aval { margin-top: 20px; padding: 14px 0 4px; border-top: 1px solid var(--line); }
 .det-aval + .det-p { margin-top: 14px; }
+
+/* ---------- favoritos ---------- */
+.fav-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--faint);
+  cursor: pointer; border-radius: 999px; transition: color .15s, transform .12s var(--ease); }
+.fav-btn svg { width: 20px; height: 20px; }
+.fav-btn[aria-pressed="true"] { color: #ff7a8a; }
+.fav-btn[aria-pressed="true"] svg { fill: currentColor; }
+.fav-btn:active { transform: scale(.9); }
+@media (hover: hover) { .fav-btn:hover { color: var(--ink); } .fav-btn[aria-pressed="true"]:hover { color: #ff7a8a; } }
+.rows li.has-fav { position: relative; }
+.rows li.has-fav .row { padding-right: 50px; }
+.fav-btn.na-linha { position: absolute; right: 0; top: 50%; transform: translateY(-50%); z-index: 1; }
+.fav-btn.na-linha:active { transform: translateY(-50%) scale(.9); }
+.det-fav { margin-top: 18px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.fav-toggle svg { width: 16px; height: 16px; margin-right: 6px; }
+.fav-toggle[aria-pressed="true"] svg { fill: currentColor; }
+.fav-listas { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 2px; }
+.fav-listas .check { min-height: 40px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.fav-dica { font-size: 13px; margin: 12px 0 0; }
+.nova-lista { display: flex; gap: 8px; margin-top: 12px; }
+.nova-lista .input { min-height: 40px; padding: 8px 12px; }
+.nova-lista .btn { min-height: 40px; }
+.fav-acoes { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.fav-acoes:empty { display: none; }
+.chip-add { border-style: dashed; color: var(--muted); }
+.page .nova-lista { max-width: 440px; margin: 14px 0 0; }

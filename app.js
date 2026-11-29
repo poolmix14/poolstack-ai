@@ -234,6 +234,7 @@
     S.itens = todos.map((x) => ({ ...x, cat: nomeCat.get(x.categoria_id) || "Sem categoria",
       _n: norm(x.nome), _b: norm([x.nome, x.descricao, x.observacoes, x.url, nomeCat.get(x.categoria_id), x.subcategoria, x.tipo].join(" ")) }));
     S.porId = new Map(S.itens.map((x) => [x.id, x]));
+    await carregarFav();
     S.carregado = true;
     try { // estimativa de tráfego para o monitor de limites (Admin → Limites)
       const bytes = new Blob([JSON.stringify([todos, c.data, a.data, av.data])]).size;
@@ -348,6 +349,7 @@
     }
     fecharDrawer(true);
     if (p === "/recentes") return telaRecentes();
+    if (p === "/favoritos") return telaFavoritos();
     if (p === "/conta") return telaConta();
     if (p.startsWith("/admin")) return ehAdmin() ? telaAdmin(p.split("/")[2] || "ferramentas") : go("/");
     go("/");
@@ -574,11 +576,169 @@
       h("header", { class: "top" }, h("div", { class: "wrap" },
         h("a", { class: "mark", href: "#/", "aria-label": "POOLSTACK AI, início" }, svg(ICO_MARK), h("b", { text: "POOLSTACK" }), h("i", { text: "AI" })),
         h("nav", { class: "nav", "aria-label": "Principal" },
-          link("#/", "Catálogo", "catalogo"), link("#/recentes", "Recentes", "recentes"),
+          link("#/", "Catálogo", "catalogo"), link("#/recentes", "Recentes", "recentes"), link("#/favoritos", "Favoritos", "favoritos"),
           ehAdmin() ? h("a", { href: "#/admin" + (S.pendentes ? "/membros" : ""), "aria-current": atual === "admin" ? "page" : null },
             "Admin", h("span", { class: "nbadge lim", "data-limite": "", "data-nivel": S.limNivel || "", hidden: !S.limNivel, title: "Perto do limite grátis do Supabase", "aria-label": "Perto do limite grátis do Supabase", text: "!" }), h("span", { class: "nbadge", "data-pendentes": "", hidden: !S.pendentes, "aria-label": S.pendentes + " cadastros aguardando aprovação", text: S.pendentes || "" })) : null, link("#/conta", "Conta", "conta")),
         h("span", { class: "who", text: "@" + (S.perfil?.apelido || "") }))),
       h("main", { id: "conteudo" }, conteudo));
+  }
+
+
+  // ---------- favoritos e listas (por usuário) ----------
+  const ICO_CORACAO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.7 8 3.6 4.9 6.8 4.9c2 0 3.5 1.1 5.2 3 1.7-1.9 3.2-3 5.2-3 3.2 0 5.1 3.1 4 6.3-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg>';
+  async function carregarFav() {
+    S.listas = []; S.fav = new Map();
+    try {
+      const [l, f] = await Promise.all([
+        S.sb.from("listas").select("id,nome,criado_em").order("nome"),
+        S.sb.from("favoritos").select("item_id,lista_id").limit(5000)]);
+      if (!l.error) S.listas = l.data;
+      if (!f.error) for (const r of f.data) {
+        if (!S.porId.has(r.item_id)) continue;
+        let st = S.fav.get(r.item_id); if (!st) S.fav.set(r.item_id, st = new Set());
+        st.add(r.lista_id || 0);
+      }
+    } catch (e) { console.error(e); }
+  }
+  const ehFav = (id) => S.fav && S.fav.has(id);
+  const erroFav = (e) => toast(/Limite/.test(e?.message || "") ? e.message : "Não foi possível salvar. Tente de novo.");
+  function sincFav() {
+    document.querySelectorAll("[data-fav]").forEach((b) => {
+      const on = ehFav(Number(b.dataset.fav));
+      b.setAttribute("aria-pressed", String(on));
+      b.setAttribute("aria-label", (on ? "Tirar dos favoritos: " : "Favoritar: ") + b.dataset.nome);
+    });
+    if (favPainel && favPainel.el.isConnected) pintaPainelFav(); else favPainel = null;
+    if (S.vista === "favoritos") pintaFavoritos();
+  }
+  async function alternarFav(id) {
+    const uid = S.sessao?.user?.id; if (!uid) return;
+    if (ehFav(id)) {
+      const { error } = await S.sb.from("favoritos").delete().eq("item_id", id).eq("usuario_id", uid);
+      if (error) return erroFav(error);
+      S.fav.delete(id); toast("Removido dos favoritos");
+    } else {
+      const { error } = await S.sb.from("favoritos").insert({ item_id: id });
+      if (error) return erroFav(error);
+      S.fav.set(id, new Set([0])); toast("Salvo nos favoritos");
+    }
+    sincFav();
+  }
+  async function marcarNaLista(itemId, listaId, on) {
+    const uid = S.sessao?.user?.id; if (!uid) return;
+    let st = S.fav.get(itemId); if (!st) S.fav.set(itemId, st = new Set());
+    if (on) {
+      const { error } = await S.sb.from("favoritos").insert({ item_id: itemId, lista_id: listaId });
+      if (error) return erroFav(error);
+      st.add(listaId);
+      if (st.has(0)) { await S.sb.from("favoritos").delete().eq("item_id", itemId).eq("usuario_id", uid).is("lista_id", null); st.delete(0); }
+    } else {
+      const { error } = await S.sb.from("favoritos").delete().eq("item_id", itemId).eq("lista_id", listaId);
+      if (error) return erroFav(error);
+      st.delete(listaId);
+      if (!st.size) { // continua favorito, só que sem lista
+        const r = await S.sb.from("favoritos").insert({ item_id: itemId });
+        if (r.error) { S.fav.delete(itemId); return sincFav(); }
+        st.add(0);
+      }
+    }
+    sincFav();
+  }
+  async function criarLista(nome) {
+    const n = nome.replace(/\s+/g, " ").trim();
+    if (!n) { toast("Dê um nome para a lista"); return null; }
+    if (n.length > 40) { toast("Nome muito longo (máx. 40 letras)"); return null; }
+    const { data, error } = await S.sb.from("listas").insert({ nome: n }).select("id,nome,criado_em").single();
+    if (error) { toast(error.code === "23505" ? "Você já tem uma lista com esse nome" : /Limite/.test(error.message) ? error.message : "Não foi possível criar a lista"); return null; }
+    S.listas.push(data); S.listas.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }));
+    return data;
+  }
+  function botaoFav(x, extra) {
+    const on = ehFav(x.id);
+    return h("button", { class: "fav-btn " + (extra || ""), type: "button", "data-fav": x.id, "data-nome": x.nome, "aria-pressed": String(on),
+      "aria-label": (on ? "Tirar dos favoritos: " : "Favoritar: ") + x.nome,
+      onclick: (e) => { e.stopPropagation(); alternarFav(x.id); } }, svg(ICO_CORACAO));
+  }
+  // campo de texto + botão; aoEnviar(texto, campo) decide o que fazer
+  function formTexto(aoEnviar, rotulo, placeholder, inicial) {
+    const inp = h("input", { class: "input", type: "text", maxlength: "40", placeholder, "aria-label": placeholder, autocomplete: "off", enterkeyhint: "done" });
+    if (inicial) inp.value = inicial;
+    const enviar = () => aoEnviar(inp.value, inp);
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); enviar(); } });
+    return h("div", { class: "nova-lista" }, inp, h("button", { class: "btn btn-ghost", type: "button", text: rotulo, onclick: enviar }));
+  }
+  function formNovaLista(aoCriar, rotulo) {
+    return formTexto(async (v, inp) => { const l = await criarLista(v); if (l) { inp.value = ""; aoCriar(l); } }, rotulo || "Criar", "Nome da nova lista");
+  }
+  let favPainel = null;
+  function painelFav(x) {
+    favPainel = { el: h("div", { class: "det-fav" }), x };
+    pintaPainelFav();
+    return favPainel.el;
+  }
+  function pintaPainelFav() {
+    const { el, x } = favPainel;
+    const st = S.fav.get(x.id) || new Set();
+    const on = ehFav(x.id);
+    el.replaceChildren(
+      h("div", { class: "sec-row" }, h("h3", { class: "sec-h", text: "Favoritos" }),
+        h("button", { class: "btn " + (on ? "btn-primary" : "btn-ghost") + " btn-sm fav-toggle", type: "button", "aria-pressed": String(on),
+          onclick: () => alternarFav(x.id) }, svg(ICO_CORACAO), on ? "Salvo" : "Salvar")),
+      S.listas.length ? h("ul", { class: "fav-listas", "aria-label": "Listas" }, S.listas.map((l) =>
+        h("li", null, h("label", { class: "check" },
+          h("input", { type: "checkbox", checked: st.has(l.id) ? "" : null, onchange: (e) => marcarNaLista(x.id, l.id, e.target.checked) }),
+          h("span", { text: l.nome }))))) : h("p", { class: "muted fav-dica", text: "Você ainda não tem listas. Salve direto ou crie uma abaixo." }),
+      formNovaLista(async (l) => { await marcarNaLista(x.id, l.id, true); toast("Lista criada: " + l.nome); }, "Criar e salvar"));
+  }
+
+  function telaFavoritos() {
+    S.vista = "favoritos"; document.title = "Favoritos — POOLSTACK AI";
+    if (S.favLista == null) S.favLista = "todos";
+    R = { chips: h("div", { class: "types", role: "group", "aria-label": "Listas" }), acoes: h("div", { class: "fav-acoes" }),
+      lista: h("ul", { class: "rows" }), nova: h("div") };
+    $app.replaceChildren(shell("favoritos", h("div", { class: "wrap page" },
+      h("div", { class: "page-h" }, h("div", null, h("h1", { text: "Favoritos" }),
+        h("p", { text: "Seus itens salvos, só seus. Salve solto ou organize em listas." }))),
+      R.chips, R.acoes, R.nova, R.lista)));
+    pintaFavoritos();
+  }
+  function pintaFavoritos() {
+    if (S.vista !== "favoritos") return;
+    const ids = [...S.fav.keys()].filter((id) => S.porId.has(id));
+    const sem = ids.filter((id) => S.fav.get(id).has(0));
+    const naLista = (lid) => ids.filter((id) => S.fav.get(id).has(lid));
+    if (typeof S.favLista === "number" && !S.listas.some((l) => l.id === S.favLista)) S.favLista = "todos";
+    const sel = (v) => () => { S.favLista = v; R.nova.replaceChildren(); pintaFavoritos(); };
+    const chip = (v, rot, n) => h("button", { class: "chip", type: "button", "aria-pressed": String(S.favLista === v), onclick: sel(v) }, rot, h("b", { text: n }));
+    R.chips.replaceChildren(chip("todos", "Todos", ids.length), chip("sem", "Sem lista", sem.length),
+      ...S.listas.map((l) => chip(l.id, l.nome, naLista(l.id).length)),
+      h("button", { class: "chip chip-add", type: "button", text: "+ Nova lista", onclick: () => {
+        const f = formNovaLista((l) => { S.favLista = l.id; R.nova.replaceChildren(); pintaFavoritos(); toast("Lista criada: " + l.nome); });
+        R.nova.replaceChildren(f); f.querySelector("input").focus(); } }));
+    R.acoes.replaceChildren();
+    if (typeof S.favLista === "number") {
+      const l = S.listas.find((z) => z.id === S.favLista);
+      const ren = h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Renomear", onclick: () => {
+        const f = formTexto(async (v) => {
+          const n = v.replace(/\s+/g, " ").trim();
+          if (!n || n.length > 40) return toast("Nome de 1 a 40 letras");
+          const { error } = await S.sb.from("listas").update({ nome: n }).eq("id", l.id);
+          if (error) return toast(error.code === "23505" ? "Você já tem uma lista com esse nome" : "Não foi possível renomear");
+          l.nome = n; S.listas.sort((x, y) => x.nome.localeCompare(y.nome, "pt-BR", { sensitivity: "base" }));
+          R.nova.replaceChildren(); pintaFavoritos();
+        }, "Salvar", "Novo nome", l.nome);
+        R.nova.replaceChildren(f); const inp = f.querySelector("input"); inp.focus(); inp.select(); } });
+      const apg = h("button", { class: "btn btn-danger btn-sm", type: "button", text: "Apagar lista", onclick: () => confirmar(apg, "Confirmar: apagar lista", async () => {
+        const { error } = await S.sb.from("listas").delete().eq("id", l.id);
+        if (error) return toast("Não foi possível apagar");
+        await carregarFav(); S.favLista = "todos"; pintaFavoritos(); toast("Lista apagada. Os itens continuam salvos soltos."); }) });
+      R.acoes.append(h("span", { class: "mono muted", text: l.nome }), ren, apg);
+    }
+    const alvo = S.favLista === "todos" ? ids : S.favLista === "sem" ? sem : naLista(S.favLista);
+    const itens = alvo.map((id) => S.porId.get(id)).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }));
+    R.lista.replaceChildren(...(itens.length ? itens.map(linhaItem) : [h("li", { class: "empty" }, h("b", { text: "Nada aqui ainda" }),
+      ids.length || S.favLista === "todos" ? "Toque no coração de um item para salvar." : "Abra um item e marque esta lista.")]));
+    // linhaItem leva ao catálogo ao abrir; aqui não precisa de ações extras
   }
 
   // ---------- catálogo ----------
@@ -722,7 +882,7 @@
 
   function linhaItem(x) {
     const host = x.url ? hostDe(x.url) : (x.arquivo_local ? "arquivo: " + x.arquivo_local : "");
-    return h("li", null, h("button", { class: "row", type: "button", onclick: () => go("/item/" + x.id), "aria-label": x.nome + ", " + x.tipo },
+    return h("li", { class: "has-fav" }, botaoFav(x, "na-linha"), h("button", { class: "row", type: "button", onclick: () => go("/item/" + x.id), "aria-label": x.nome + ", " + x.tipo },
       icone(x),
       h("div", { style: { minWidth: "0" } },
         h("div", { class: "n" }, h("span", { text: x.nome }), host ? h("span", { class: "host", text: host }) : null, (() => { const e = estrela(x); if (e) e.classList.add("so-cel"); return e; })()),
@@ -819,6 +979,7 @@
       h("div", { class: "det-tags" }, h("span", { class: "tag", "data-t": x.tipo, text: x.tipo }), h("span", { class: "tag", text: x.cat }),
         x.subcategoria ? h("span", { class: "tag", text: x.subcategoria }) : null, !x.publicado ? h("span", { class: "tag", text: "oculto" }) : null),
       gal.tira,
+      painelFav(x),
       h("div", { class: "det-aval" },
         h("div", { class: "sec-row" }, h("h3", { class: "sec-h", text: "Avaliação" }), estrela(x, true)),
         blocoAvaliacao(x)),
