@@ -353,7 +353,6 @@ button.rcard:active { transform: scale(.98); }
   .rcard .badge { left: 7px; top: 7px; font-size: 9.5px; }
   .rcard, .rcard:nth-child(n) { border-right: 0; border-bottom: 1px solid var(--line); }
   .rcard:last-child { border-bottom: 0; }
-  .rcard:nth-child(n+4) { display: none; }
   .row { grid-template-columns: 36px minmax(0, 1fr); gap: 12px; }
   .row .thumb, .row > span:empty { display: none; }
   .row .side { display: none; }
