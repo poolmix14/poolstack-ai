@@ -658,11 +658,16 @@
 
   function cartaoRecente(a) {
     const it = a.item_id ? S.porId.get(a.item_id) : null;
+    const selo = h("span", { class: "badge " + a.tipo, text: a.tipo === "nota" ? "aviso" : a.tipo });
+    const img = it && it.imagem_url ? capa(it, "rcapa") : null;
+    if (img) img.append(selo);
     const conteudo = [
-      h("div", { class: "rmeta" }, h("span", { class: "badge " + a.tipo, text: a.tipo === "nota" ? "aviso" : a.tipo }), h("time", { datetime: a.em, text: quando(a.em) })),
-      h("div", { class: "t", text: it ? it.nome : a.titulo }),
-      h("div", { class: "d", text: it ? (it.descricao || it.cat) : (a.texto || "") })];
-    return it ? h("button", { class: "rcard", type: "button", onclick: () => go("/item/" + it.id) }, conteudo)
+      img,
+      h("div", { class: "rbody" },
+        h("div", { class: "rmeta" }, img ? null : selo, h("time", { datetime: a.em, text: quando(a.em) })),
+        h("div", { class: "t", text: it ? it.nome : a.titulo }),
+        h("div", { class: "d", text: it ? (it.descricao || it.cat) : (a.texto || "") }))];
+    return it ? h("button", { class: "rcard" + (img ? " com-capa" : ""), type: "button", onclick: () => go("/item/" + it.id) }, conteudo)
       : h("div", { class: "rcard" }, conteudo);
   }
 
@@ -741,11 +746,14 @@
     S.vista = "recentes"; document.title = "Recentes — POOLSTACK AI";
     const linhas = S.atual.map((a) => {
       const it = a.item_id ? S.porId.get(a.item_id) : null;
-      return h("li", { class: "tl" }, h("time", { datetime: a.em, text: quando(a.em) }),
-        h("span", null, h("span", { class: "badge " + a.tipo, text: a.tipo === "nota" ? "aviso" : a.tipo })),
-        h("div", null,
-          it ? h("button", { class: "t", type: "button", text: it.nome, onclick: () => { go("/item/" + it.id); } }) : h("div", { class: "t", text: a.titulo }),
-          h("div", { class: "x", text: it ? (it.descricao || it.cat) : (a.texto || "") })));
+      const abrir = it ? () => go("/item/" + it.id) : null;
+      const mini = it && it.imagem_url ? capa(it, "tlcapa") : null;
+      if (mini) { mini.setAttribute("role", "button"); mini.setAttribute("tabindex", "-1"); mini.addEventListener("click", abrir); }
+      return h("li", { class: "tl" + (mini ? " com-capa" : "") }, h("time", { class: "tl-q", datetime: a.em, text: quando(a.em) }),
+        h("span", { class: "tl-b" }, h("span", { class: "badge " + a.tipo, text: a.tipo === "nota" ? "aviso" : a.tipo })),
+        it ? h("button", { class: "t tl-t", type: "button", text: it.nome, onclick: abrir }) : h("div", { class: "t tl-t", text: a.titulo }),
+        h("div", { class: "x tl-x", text: it ? (it.descricao || it.cat) : (a.texto || "") }),
+        mini);
     });
     $app.replaceChildren(shell("recentes", h("div", { class: "wrap page" },
       h("div", { class: "page-h" }, h("div", null, h("h1", { text: "Recentes" }), h("p", { text: "Tudo o que entrou ou mudou no catálogo, do mais novo para o mais antigo." }))),
