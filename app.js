@@ -791,8 +791,8 @@
     $app.replaceChildren(shell("catalogo", [
       h("section", { class: "head" }, h("div", { class: "wrap" },
         h("div", { class: "head-row" },
-          h("div", null, h("h1", null, "Explore. Conecte. Crie. ", h("em", { text: "Ferramentas de IA, organizadas." })),
-            h("p", { text: `${total} ferramentas em ${S.cats.length} categorias, com link direto para cada projeto.` })),
+          h("div", null, h("h1", null, "Explore. Conecte. ", h("em", { text: "Crie." })),
+            h("p", { text: `${total} ferramentas de IA em ${S.cats.length} categorias, com link direto para cada projeto.` })),
           h("div", { class: "search" }, svg(ICO_LUPA), busca, h("kbd", { text: "/" }))),
         R.tipos)),
       h("div", { class: "wrap cat-layout" },
@@ -838,7 +838,7 @@
         vistos.add(it.id); ult.push(a); if (ult.length === 6) break;
       }
       R.recentes.replaceChildren(
-        h("div", { class: "list-head", style: { borderBottom: "0" } }, h("h2", { id: "rec-h", text: "Recentes" }), h("a", { class: "btn btn-quiet btn-sm", href: "#/recentes", text: "Ver tudo" })),
+        h("div", { class: "list-head", style: { borderBottom: "0" } }, h("h2", { id: "rec-h", text: "Novidades" }), h("a", { class: "btn btn-quiet btn-sm", href: "#/recentes", text: "Ver tudo" })),
         ult.length ? h("div", { class: "recent-row" }, ult.map(cartaoRecente)) : h("p", { class: "muted", text: "Nenhuma atualização ainda." }));
     }
     // lista
