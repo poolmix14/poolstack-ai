@@ -379,7 +379,7 @@
         h("a", { class: "gate-brand", href: "#/entrar", "aria-label": "PoolStack AI" },
           logoAscii(),
           h("img", { class: "gb-texto", src: "img/logo-texto.webp", alt: "PoolStack AI", width: "900", height: "125", decoding: "async" })),
-        h("h1", { class: "gate-tag" }, "Explore. Conecte. ", h("span", { text: "Crie." })),
+        h("h1", { class: "gate-tag", "data-esticar": "150" }, "Explore. Conecte. ", h("span", { text: "Crie." })),
         h("p", { class: "gate-kinds", text: "Skills • Agents • MCPs • Apps • Open Source" })),
       h("div", { class: "gate-bottom" }, idx, h("div", { class: "gate-foot" }, num, h("p", { class: "mono muted", text: "Pool Tecnologia" }))));
   }
@@ -412,7 +412,7 @@
       medir();
       const quadro = (t) => {
         ctx.clearRect(0, 0, W, H);
-        const s = t / 1000, sweep = quieto ? 0 : Math.sin(s * .5) * .06, onda = (s * .35 % 1.4) - .2;
+        const s = t / 1000, sweep = Math.sin(s * .5) * (quieto ? .03 : .06), onda = (s * .35 % 1.4) - .2;
         for (const c of cel) {
           const ny = c.y / rows, scan = Math.max(0, 1 - Math.abs(ny - onda) * 9);
           const luz = Math.min(1, c.l + scan * .35 + Math.sin(s * 2 + c.f) * .05);
@@ -438,13 +438,14 @@
     if (img.complete) requestAnimationFrame(iniciar); else img.addEventListener("load", iniciar, { once: true });
     return box;
   }
-  // estica "Explore. Conecte. Crie." de ponta a ponta da coluna
+  // estica "Explore. Conecte. Crie." de ponta a ponta do bloco (elementos com data-esticar)
   function ajustaTag() {
-    const t = document.querySelector(".gate-tag"); if (!t) return;
-    const fit = () => { const w = t.parentElement.clientWidth; if (!w) return;
-      t.style.fontSize = "100px"; t.style.fontSize = Math.min(150, Math.floor(100 * w / t.scrollWidth * 0.995)) + "px"; };
-    fit(); if (document.fonts) document.fonts.ready.then(fit);
-    if (!ajustaTag.ro) { ajustaTag.ro = true; addEventListener("resize", () => { const x = document.querySelector(".gate-tag"); if (x) ajustaTag(); }); }
+    document.querySelectorAll("[data-esticar]").forEach((t) => {
+      const fit = () => { const w = t.parentElement.clientWidth; if (!w) return;
+        t.style.fontSize = "100px"; t.style.fontSize = Math.min(+t.dataset.esticar || 150, Math.floor(100 * w / t.scrollWidth * 0.995)) + "px"; };
+      fit(); if (document.fonts) document.fonts.ready.then(fit);
+    });
+    if (!ajustaTag.ro) { ajustaTag.ro = true; addEventListener("resize", ajustaTag); }
   }
   function telaPublica(painel) {
     S.vista = "publica";
@@ -864,7 +865,7 @@
         h("div", { class: "head-top" }, mascote("grande"),
           h("div", { class: "head-stats" }, h("div", null, h("b", { text: String(total) }), h("span", { text: "ferramentas" })), h("div", null, h("b", { text: String(S.cats.length) }), h("span", { text: "categorias" })))),
         h("div", { class: "head-row" },
-          h("div", null, h("h1", null, "Explore. Conecte. ", h("em", { text: "Crie." })),
+          h("div", null, h("h1", { class: "tag-linha", "data-esticar": "84" }, "Explore. Conecte. ", h("em", { text: "Crie." })),
             h("p", { text: `${total} ferramentas de IA em ${S.cats.length} categorias, com link direto para cada projeto.` })),
           h("div", { class: "search" }, svg(ICO_LUPA), busca, h("kbd", { text: "/" }))),
         R.tipos)),
@@ -875,6 +876,7 @@
             h("div", { class: "list-head" }, h("div", null, R.titulo, " ", R.total), ordem),
             R.lista, R.mais))),
     ]));
+    ajustaTag();
     pintar();
   }
 

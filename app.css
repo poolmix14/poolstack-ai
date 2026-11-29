@@ -521,8 +521,13 @@ button.rcard:active { transform: scale(.98); }
   .head-row { padding-right: 270px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mascote img, .m-glow, .m-tw, .head-top, .load-logo, .gb-icone img, .gb-ascii, .gb-texto, .gate-top > * { animation: none; } .m-tw { display: none; }
+  /* a regra geral desliga tudo; logo e mascote seguem com efeito suave (flutuar devagar + brilho) */
+  .mascote img, .gb-ascii { animation: m-float-suave 6s ease-in-out infinite, gb-brilho 4s ease-in-out infinite !important; }
+  .m-glow { animation: m-pulse 4.5s ease-in-out infinite !important; }
+  .m-tw { animation: m-tw 3.2s ease-in-out infinite !important; }
+  .load-logo { animation: m-pulse 2.4s ease-in-out infinite !important; }
 }
+@keyframes m-float-suave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 
 /* ---------- login refinado ---------- */
 .gate-top { display: flex; flex-direction: column; align-items: stretch; }
@@ -560,3 +565,10 @@ button.rcard:active { transform: scale(.98); }
 }
 @media (min-width: 901px) { .gate-art { justify-content: flex-start; gap: 0; } .gate-bottom { margin-top: auto; } }
 .gate-kinds { text-align: center; }
+
+/* "Explore. Conecte. Crie." em uma linha, de ponta a ponta */
+.head h1.tag-linha { white-space: nowrap; line-height: 1.05; }
+.head h1.tag-linha em { display: inline; }
+.head-row > div { min-width: 0; }
+@media (max-width: 900px) { .head-row { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 901px) { .head-row { grid-template-columns: minmax(0, 1fr); gap: 18px; } .head-row .search { max-width: 560px; } }
