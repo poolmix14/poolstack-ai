@@ -150,6 +150,7 @@
     const { data, error } = await S.sb.storage.from("arquivos").createSignedUrl(path, 120, { download: nome || true });
     btn.disabled = false; btn.textContent = antes;
     if (error || !data?.signedUrl) return toast("Não foi possível baixar agora.");
+    S.sb.rpc("registra_trafego", { tipo: "download", caminho: path }).then(() => {}, () => {});
     const a = h("a", { href: data.signedUrl, rel: "noopener" }); document.body.append(a); a.click(); a.remove();
   }
   function nomeArquivoSeguro(n) { return (n || "arquivo").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9._-]+/g, "-").slice(0, 120); }
@@ -234,6 +235,10 @@
       _n: norm(x.nome), _b: norm([x.nome, x.descricao, x.observacoes, x.url, nomeCat.get(x.categoria_id), x.subcategoria, x.tipo].join(" ")) }));
     S.porId = new Map(S.itens.map((x) => [x.id, x]));
     S.carregado = true;
+    try { // estimativa de tráfego para o monitor de limites (Admin → Limites)
+      const bytes = new Blob([JSON.stringify([todos, c.data, a.data, av.data])]).size;
+      S.sb.rpc("registra_trafego", { tipo: "catalogo", bytes }).then(() => {}, () => {});
+    } catch { /* */ }
   }
   async function carregarAdminItens(forcar) {
     if (S.adminItens && !forcar) return S.adminItens;
@@ -253,6 +258,32 @@
       b.setAttribute("aria-label", n + " cadastros aguardando aprovação"); b.parentElement.setAttribute("href", "#/admin" + (n ? "/membros" : "")); });
     document.querySelectorAll("[data-pend-tab]").forEach((b) => { b.textContent = n ? " (" + n + ")" : ""; });
     if (n && (avisar || mudou)) toast(n === 1 ? "1 cadastro aguardando sua aprovação" : n + " cadastros aguardando sua aprovação");
+  }
+
+  // ---------- monitor dos limites do plano grátis do Supabase ----------
+  const LIM = [
+    ["mau", "Usuários ativos", "nos últimos 30 dias", (n) => n.toLocaleString("pt-BR")],
+    ["banco", "Banco de dados", "tamanho total", fmtBytes],
+    ["arquivos", "Arquivos (ZIPs)", "armazenamento", fmtBytes],
+    ["trafego", "Tráfego", "estimado · últimos 30 dias", fmtBytes],
+  ];
+  function fmtBytes(b) {
+    b = Number(b) || 0;
+    if (b < 1024 * 1024) return (b / 1024).toFixed(0) + " KB";
+    if (b < 1024 ** 3) return (b / 1024 / 1024).toFixed(b < 10 * 1024 * 1024 ? 1 : 0).replace(".", ",") + " MB";
+    return (b / 1024 ** 3).toFixed(2).replace(".", ",") + " GB";
+  }
+  const pctUso = (u, k) => Math.min(100, (Number(u[k]) || 0) / u.limites[k] * 100);
+  async function checaLimites() {
+    const { data: u, error } = await S.sb.rpc("uso_atual");
+    if (error || !u) return;
+    S.uso = u;
+    const altos = LIM.map(([k, nome]) => [nome, pctUso(u, k)]).filter(([, p]) => p >= 80).sort((a, b) => b[1] - a[1]);
+    S.limNivel = !altos.length ? "" : altos[0][1] >= 95 ? "critico" : "alto";
+    document.querySelectorAll("[data-limite]").forEach((b) => { b.hidden = !S.limNivel; b.dataset.nivel = S.limNivel; });
+    if (!altos.length) return;
+    let ja = false; try { ja = sessionStorage.getItem("ps_lim_aviso") === "1"; sessionStorage.setItem("ps_lim_aviso", "1"); } catch { /* */ }
+    if (!ja) toast("Atenção: " + altos.map(([n, p]) => n.toLowerCase() + " em " + Math.round(p) + "%").join(", ") + " do limite grátis do Supabase.");
   }
 
   // Limite de 2 aparelhos por conta: se esta sessão foi encerrada no servidor
@@ -302,7 +333,7 @@
         S.timerSessao = setInterval(checaSessao, 60000);
         document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checaSessao(); });
       }
-      if (ehAdmin()) { atualizaPendentes(true); if (!S.timerPend) S.timerPend = setInterval(() => atualizaPendentes(false), 60000); }
+      if (ehAdmin()) { atualizaPendentes(true); checaLimites(); if (!S.timerPend) S.timerPend = setInterval(() => atualizaPendentes(false), 60000); }
     }
     if (PUBLICAS.includes(p)) return go("/");
     if (!S.carregado) {
@@ -545,7 +576,7 @@
         h("nav", { class: "nav", "aria-label": "Principal" },
           link("#/", "Catálogo", "catalogo"), link("#/recentes", "Recentes", "recentes"),
           ehAdmin() ? h("a", { href: "#/admin" + (S.pendentes ? "/membros" : ""), "aria-current": atual === "admin" ? "page" : null },
-            "Admin", h("span", { class: "nbadge", "data-pendentes": "", hidden: !S.pendentes, "aria-label": S.pendentes + " cadastros aguardando aprovação", text: S.pendentes || "" })) : null, link("#/conta", "Conta", "conta")),
+            "Admin", h("span", { class: "nbadge lim", "data-limite": "", "data-nivel": S.limNivel || "", hidden: !S.limNivel, title: "Perto do limite grátis do Supabase", "aria-label": "Perto do limite grátis do Supabase", text: "!" }), h("span", { class: "nbadge", "data-pendentes": "", hidden: !S.pendentes, "aria-label": S.pendentes + " cadastros aguardando aprovação", text: S.pendentes || "" })) : null, link("#/conta", "Conta", "conta")),
         h("span", { class: "who", text: "@" + (S.perfil?.apelido || "") }))),
       h("main", { id: "conteudo" }, conteudo));
   }
@@ -842,7 +873,7 @@
   }
 
   // ---------- admin ----------
-  const ABAS = [["ferramentas", "Ferramentas"], ["convites", "Convites"], ["membros", "Membros"], ["novidades", "Avisos"], ["categorias", "Categorias"]];
+  const ABAS = [["ferramentas", "Ferramentas"], ["convites", "Convites"], ["membros", "Membros"], ["novidades", "Avisos"], ["categorias", "Categorias"], ["limites", "Limites"]];
   function telaAdmin(aba) {
     if (!ABAS.some((a) => a[0] === aba)) aba = "ferramentas";
     S.vista = "admin"; document.title = "Admin — POOLSTACK AI";
@@ -853,7 +884,7 @@
         h("button", { role: "tab", type: "button", "aria-selected": String(id === aba), onclick: () => go("/admin/" + id) },
           rot, id === "membros" ? h("span", { "data-pend-tab": "", class: "pend-tab", text: S.pendentes ? " (" + S.pendentes + ")" : "" }) : null))),
       corpo)));
-    ({ ferramentas: abaFerramentas, convites: abaConvites, membros: abaMembros, novidades: abaAvisos, categorias: abaCategorias })[aba](corpo);
+    ({ ferramentas: abaFerramentas, convites: abaConvites, membros: abaMembros, novidades: abaAvisos, categorias: abaCategorias, limites: abaLimites })[aba](corpo);
   }
   function confirmar(btn, rotulo, acao) {
     if (btn.dataset.arm === "1") { btn.dataset.arm = ""; return acao(); }
@@ -1130,6 +1161,35 @@
   }
 
   // Categorias
+  async function abaLimites(el) {
+    el.replaceChildren(h("p", { class: "muted", text: "Medindo…" }));
+    const { data: u, error } = await S.sb.rpc("uso_atual");
+    if (error || !u) { el.replaceChildren(h("p", { class: "err", text: "Não foi possível medir agora: " + (error?.message || "") })); return; }
+    S.uso = u;
+    const cards = LIM.map(([k, nome, sub, fmt]) => {
+      const p = pctUso(u, k), nivel = p >= 95 ? "critico" : p >= 80 ? "alto" : p >= 60 ? "medio" : "ok";
+      const extra = k === "mau" ? (u.usuarios + " contas cadastradas no total")
+        : k === "arquivos" ? (u.arquivos_qtd + " arquivo" + (u.arquivos_qtd === 1 ? "" : "s"))
+        : k === "trafego" ? ("catálogo " + fmtBytes(u.trafego_catalogo) + " · downloads " + fmtBytes(u.trafego_download)) : "";
+      return h("div", { class: "lim-card", "data-nivel": nivel },
+        h("div", { class: "lim-top" }, h("b", { text: nome }), h("span", { class: "lim-pct", text: (p < 1 && p > 0 ? "<1" : Math.round(p)) + "%" })),
+        h("div", { class: "lim-val" }, h("span", { text: fmt(u[k]) }), h("span", { class: "muted", text: " de " + fmt(u.limites[k]) })),
+        h("div", { class: "lim-bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(p)), "aria-label": nome },
+          h("i", { style: { width: Math.max(p, 1.5) + "%" } })),
+        h("div", { class: "lim-sub muted", text: sub + (extra ? " · " + extra : "") }));
+    });
+    const altos = LIM.filter(([k]) => pctUso(u, k) >= 80);
+    el.replaceChildren(
+      altos.length ? h("div", { class: "lim-alerta" }, h("b", { text: "Perto do limite: " }),
+        altos.map(([, n]) => n).join(", ") + ". Ao chegar a 100% o Supabase pode limitar o projeto. Hora de liberar espaço ou passar para o plano Pro (US$ 25/mês).") : null,
+      h("div", { class: "lim-grid" }, cards),
+      h("p", { class: "muted lim-nota" },
+        "Plano grátis do Supabase. Os avisos aparecem a partir de 80%. O tráfego é uma estimativa feita pelo próprio site (catálogo + downloads); o número oficial fica no ",
+        h("a", { class: "lnk", href: "https://supabase.com/dashboard/org/_/usage", target: "_blank", rel: "noopener noreferrer", text: "painel de uso do Supabase" }),
+        ". Medido " + quando(u.medido_em) + "."),
+      h("div", { class: "acts" }, h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Medir de novo", onclick: () => { abaLimites(el); checaLimites(); } })));
+  }
+
   function abaCategorias(el) {
     const lista = h("tbody");
     const novo = campo("k-n", "Nova categoria", { type: "text", maxlength: 80 });

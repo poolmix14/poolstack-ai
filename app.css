@@ -407,3 +407,22 @@ button.rcard:active { transform: scale(.98); }
   .row .n .estrela.so-cel { display: inline-flex; flex-shrink: 0; margin-left: auto; font-size: 10px; padding: 2px 6px; overflow: visible; }
   .row .n .estrela.so-cel span { overflow: visible; }
 }
+
+/* Admin → Limites */
+.nbadge.lim { background: #ff9a2e; color: #111; }
+.nbadge.lim[data-nivel="critico"] { background: #ff4d4d; color: #fff; }
+.lim-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 6px; }
+@media (max-width: 640px) { .lim-grid { grid-template-columns: 1fr; } }
+.lim-card { --c: #4ade80; border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 8px; background: color-mix(in srgb, var(--c) 4%, transparent); }
+.lim-card[data-nivel="medio"] { --c: #ffd23f; }
+.lim-card[data-nivel="alto"] { --c: #ff9a2e; }
+.lim-card[data-nivel="critico"] { --c: #ff4d4d; }
+.lim-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.lim-pct { font: 600 13px/1 var(--mono); color: var(--c); }
+.lim-val { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+.lim-val .muted { font-size: 14px; font-weight: 400; }
+.lim-bar { height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--c) 14%, #ffffff10); overflow: hidden; }
+.lim-bar i { display: block; height: 100%; border-radius: inherit; background: var(--c); }
+.lim-sub { font-size: 12.5px; }
+.lim-alerta { border: 1px solid #ff9a2e88; background: #ff9a2e14; color: var(--ink); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 14px; }
+.lim-nota { margin-top: 16px; font-size: 13px; }
