@@ -378,8 +378,8 @@
       h("div", { class: "enter gate-top" },
         h("a", { class: "gate-brand", href: "#/entrar", "aria-label": "PoolStack AI" },
           h("span", { class: "gb-icone" }, h("span", { class: "m-glow" }), h("span", { class: "m-tw t1" }), h("span", { class: "m-tw t2" }), h("span", { class: "m-tw t3" }),
-            h("img", { src: "img/logo-icone.webp", alt: "", width: "520", height: "399", decoding: "async" })),
-          h("img", { class: "gb-texto", src: "img/logo-texto.webp", alt: "PoolStack AI", width: "900", height: "143", decoding: "async" })),
+            h("img", { src: "img/logo-icone.webp", alt: "", width: "520", height: "532", decoding: "async" })),
+          h("img", { class: "gb-texto", src: "img/logo-texto.webp", alt: "PoolStack AI", width: "900", height: "125", decoding: "async" })),
         h("h1", { class: "gate-tag" }, "Explore. Conecte. ", h("span", { text: "Crie." })),
         h("p", { class: "gate-kinds", text: "Skills • Agents • MCPs • Apps • Open Source" })),
       h("div", { class: "gate-bottom" }, idx, h("div", { class: "gate-foot" }, num, h("p", { class: "mono muted", text: "Pool Tecnologia" }))));

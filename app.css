@@ -527,7 +527,7 @@ button.rcard:active { transform: scale(.98); }
 /* ---------- login refinado ---------- */
 .gate-top { display: flex; flex-direction: column; align-items: stretch; }
 .gate-brand { align-self: center; display: flex; flex-direction: column; align-items: center; gap: 10px; text-decoration: none; margin-top: clamp(4px, 2vh, 24px); }
-.gb-icone { position: relative; display: block; width: clamp(150px, 44vw, 230px); }
+.gb-icone { position: relative; display: block; width: clamp(140px, 40vw, 210px); margin-bottom: -6px; }
 .gb-icone img { position: relative; display: block; width: 100%; height: auto; animation: m-float 5s ease-in-out infinite, gb-brilho 4s ease-in-out infinite; }
 .gb-icone .m-glow { inset: 0 8% 6%; }
 .gb-texto { display: block; width: clamp(170px, 50vw, 260px); height: auto; animation: m-in .7s var(--ease, ease-out) .1s both; }
