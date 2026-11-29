@@ -224,7 +224,7 @@
     const [c, a, av] = await Promise.all([
       S.sb.from("categorias").select("id,nome,ordem").order("ordem").order("nome"),
       S.sb.from("atualizacoes").select("id,item_id,tipo,titulo,texto,em").order("em", { ascending: false }).order("id", { ascending: false }).limit(200),
-      S.sb.from("avaliacoes").select("item_id,estrelas,ganho7,issues,saude,motivo,decolando,manual,nota,conferido_em").limit(5000),
+      S.sb.from("avaliacoes").select("item_id,estrelas,ganho7,issues,existe,saude,motivo,decolando,manual,nota,conferido_em").limit(5000),
     ]);
     S.aval = new Map(av.error ? [] : av.data.map((v) => [v.item_id, v]));
     if (c.error) throw c.error; if (a.error) throw a.error;
@@ -669,16 +669,18 @@
     const v = avalDe(x); if (!v) return null;
     const dica = "Avaliação: " + SAUDE[v.s] + (v.estrelas != null ? " · " + v.estrelas.toLocaleString("pt-BR") + " estrelas no GitHub" : "") + (v.decolando ? " · decolando" : "");
     return h("span", { class: "estrela" + (grande ? " g" : ""), "data-s": v.s, title: dica, "aria-label": dica },
-      h("span", { class: "est-i", "aria-hidden": "true", text: "★" }), h("span", { text: fmtEstrelas(v.estrelas) }),
+      h("span", { class: "est-i", "aria-hidden": "true", text: "★" }),
+      h("span", { text: v.existe === false ? "fora do ar" : v.estrelas != null ? fmtEstrelas(v.estrelas) : ({ boa: "ok", atencao: "atenção", ruim: "ruim" })[v.s] }),
       v.decolando ? h("span", { class: "est-r", "aria-hidden": "true", text: "🚀" }) : null);
   }
   function blocoAvaliacao(x) {
     const v = avalDe(x); if (!v) return null;
-    const motivo = v.manual ? (v.nota || "avaliação do admin") : (v.motivo || "");
+    const motivo = v.manual ? (v.nota || "avaliação do admin") : v.existe === false ? "o link do projeto saiu do ar (repositório apagado ou fechado)" : (v.motivo || "");
     return h("div", { class: "aval", "data-s": v.s },
       h("div", { class: "aval-l" }, h("b", { text: SAUDE[v.s] }), motivo ? " — " + motivo : ""),
       v.decolando ? h("div", { class: "aval-l dec", text: "🚀 Decolando: +" + (v.ganho7 || 0).toLocaleString("pt-BR") + " estrelas por semana" }) : null,
       (!v.manual && v.nota) ? h("div", { class: "aval-l", text: v.nota }) : null,
+      v.existe === false ? h("div", { class: "aval-l", text: "Mantido no catálogo para referência. Se achar um link novo confiável, avise o admin." }) : null,
       v.conferido_em ? h("div", { class: "aval-l muted", text: "Números do GitHub conferidos " + quando(v.conferido_em) }) : null);
   }
 
