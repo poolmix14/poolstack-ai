@@ -819,11 +819,11 @@
       h("div", { class: "det-tags" }, h("span", { class: "tag", "data-t": x.tipo, text: x.tipo }), h("span", { class: "tag", text: x.cat }),
         x.subcategoria ? h("span", { class: "tag", text: x.subcategoria }) : null, !x.publicado ? h("span", { class: "tag", text: "oculto" }) : null),
       gal.tira,
+      h("div", { class: "det-aval" },
+        h("div", { class: "sec-row" }, h("h3", { class: "sec-h", text: "Avaliação" }), estrela(x, true)),
+        blocoAvaliacao(x)),
       gal.blocos,
-      h("div", { class: "det-notes" },
-        h("div", { class: "sec-row" }, h("h3", { class: "sec-h", text: x.observacoes ? "Observações" : "Avaliação" }), estrela(x, true)),
-        blocoAvaliacao(x),
-        x.observacoes ? h("p", null, comLinks(x.observacoes)) : null),
+      x.observacoes ? h("div", { class: "det-notes" }, h("h3", { class: "sec-h", text: "Observações" }), h("p", null, comLinks(x.observacoes))) : null,
       (x.arquivo_local || x.arquivo_path) ? (() => {
         const nome = x.arquivo_path ? x.arquivo_path.split("/").pop() : x.arquivo_local;
         const b = x.arquivo_path ? h("button", { class: "btn btn-primary", type: "button", text: "Baixar " + (nome.split(".").pop() || "").toUpperCase(), onclick: () => baixar(x.arquivo_path, nome, b) }) : null;

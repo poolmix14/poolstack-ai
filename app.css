@@ -433,3 +433,5 @@ button.rcard:active { transform: scale(.98); }
 .gal-it { flex: 0 0 82%; max-width: 420px; scroll-snap-align: start; border: 1px solid var(--line); border-radius: 10px; background: #050505; overflow: hidden; }
 .gal-it img { display: block; width: 100%; height: 210px; object-fit: cover; -webkit-user-drag: none; user-select: none; }
 .det-p + .det-p { margin-top: 14px; }
+.det-aval { margin-top: 20px; padding: 14px 0 4px; border-top: 1px solid var(--line); }
+.det-aval + .det-p { margin-top: 14px; }
