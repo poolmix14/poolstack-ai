@@ -785,42 +785,22 @@
     }
   });
 
-  // ---------- galeria de imagens do projeto (vem do README no GitHub) ----------
-  function ampliar(src) {
-    const img = h("img", { src, alt: "", referrerpolicy: "no-referrer", decoding: "async" });
-    const fecha = () => { ov.remove(); document.removeEventListener("keydown", tecla, true); };
-    const tecla = (e) => { if (e.key === "Escape") { e.stopPropagation(); fecha(); } };
-    const ov = h("div", { class: "lightbox", role: "dialog", "aria-label": "Imagem ampliada", onclick: fecha },
-      img, h("button", { class: "lb-x", type: "button", text: "Fechar", onclick: fecha }));
-    document.addEventListener("keydown", tecla, true);
-    document.body.append(ov);
-  }
+  // ---------- galeria de imagens do projeto (vem do README no GitHub): carrossel só para ver ----------
   function figuraGaleria(src) {
     const u = urlSegura(src);
     if (!u || !/^https:/.test(u)) return null;
-    const img = h("img", { src: u, alt: "Imagem do projeto", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" });
-    const b = h("button", { class: "gal-it", type: "button", "aria-label": "Ampliar imagem", onclick: () => ampliar(u) }, img);
-    img.addEventListener("error", () => b.remove(), { once: true });
-    img.addEventListener("load", () => { if (img.naturalWidth < 120 || img.naturalHeight < 80) b.remove(); }, { once: true });
-    return b;
+    const img = h("img", { src: u, alt: "Imagem do projeto", loading: "lazy", decoding: "async", draggable: "false", referrerpolicy: "no-referrer" });
+    const f = h("div", { class: "gal-it" }, img);
+    img.addEventListener("error", () => f.remove(), { once: true });
+    img.addEventListener("load", () => { if (img.naturalWidth < 120 || img.naturalHeight < 80) f.remove(); }, { once: true });
+    return f;
   }
-  // 4 primeiras na tira do topo; as outras entram entre os parágrafos da descrição
   function galeriaDe(x) {
     const todas = Array.isArray(x.galeria) ? x.galeria.filter(Boolean) : [];
-    const topo = todas.slice(0, 4).map(figuraGaleria).filter(Boolean);
-    const resto = todas.slice(4);
-    const tira = topo.length ? h("div", { class: "gal", role: "group", "aria-label": "Imagens do projeto" }, topo) : null;
+    const figs = todas.map(figuraGaleria).filter(Boolean);
+    const tira = figs.length ? h("div", { class: "gal", role: "group", "aria-label": "Imagens do projeto" }, figs) : null;
     const txt = x.descricao || "Sem descrição ainda. Abra o projeto para ver detalhes.";
-    const partes = txt.split(/\n{2,}/).filter((t) => t.trim());
-    const blocos = [];
-    partes.forEach((t, i) => {
-      blocos.push(h("p", { class: "det-p", text: t }));
-      const im = resto[i] ? figuraGaleria(resto[i]) : null;
-      if (im) blocos.push(h("div", { class: "gal-meio" }, im));
-    });
-    for (let i = partes.length; i < resto.length; i++) {   // sobrou imagem: vai depois do texto
-      const im = figuraGaleria(resto[i]); if (im) blocos.push(h("div", { class: "gal-meio" }, im));
-    }
+    const blocos = txt.split(/\n{2,}/).filter((t) => t.trim()).map((t) => h("p", { class: "det-p", text: t }));
     return { tira, blocos };
   }
 
