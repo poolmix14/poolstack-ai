@@ -572,3 +572,6 @@ button.rcard:active { transform: scale(.98); }
 .head-row > div { min-width: 0; }
 @media (max-width: 900px) { .head-row { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 901px) { .head-row { grid-template-columns: minmax(0, 1fr); gap: 18px; } .head-row .search { max-width: 560px; } }
+/* logo ASCII no topo do catálogo */
+.gb-icone.gb-topo, .gb-icone.gb-topo.ascii-on { width: 132px; flex: none; }
+@media (min-width: 1000px) { .gb-icone.gb-topo, .gb-icone.gb-topo.ascii-on { width: 190px; } .head-top:has(.gb-topo) { top: -14px; } .head-row { padding-right: 230px; } }

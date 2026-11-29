@@ -384,14 +384,15 @@
       h("div", { class: "gate-bottom" }, idx, h("div", { class: "gate-foot" }, num, h("p", { class: "mono muted", text: "Pool Tecnologia" }))));
   }
   // logo desenhada em caracteres coloridos (estilo ascii-diorama, sem Three.js)
-  function logoAscii() {
+  function logoAscii(extra) {
     const img = h("img", { src: "img/logo-icone.webp", alt: "", width: "520", height: "532", decoding: "async" });
     const cv = h("canvas", { class: "gb-ascii", "aria-hidden": "true" });
-    const box = h("span", { class: "gb-icone" }, h("span", { class: "m-glow" }), img, cv);
+    const box = h("span", { class: "gb-icone" + (extra ? " " + extra : "") }, h("span", { class: "m-glow" }), img, cv);
     const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const RAMPA = " .:-=+*#%@", COLS = 58;
+    const RAMPA = " .:-=+*#%@";
     const iniciar = () => {
       const iw = img.naturalWidth, ih = img.naturalHeight; if (!iw) return;
+      const COLS = Math.max(28, Math.min(58, Math.round((box.clientWidth || 200) / 4.6)));
       const rows = Math.round(COLS * ih / iw * 0.62);
       const oc = document.createElement("canvas"); oc.width = COLS; oc.height = rows;
       const ox = oc.getContext("2d", { willReadFrequently: true }); ox.drawImage(img, 0, 0, COLS, rows);
@@ -862,7 +863,7 @@
     const total = S.itens.filter((x) => x.publicado).length;
     $app.replaceChildren(shell("catalogo", [
       h("section", { class: "head" }, h("div", { class: "wrap" },
-        h("div", { class: "head-top" }, mascote("grande"),
+        h("div", { class: "head-top" }, logoAscii("gb-topo"),
           h("div", { class: "head-stats" }, h("div", null, h("b", { text: String(total) }), h("span", { text: "ferramentas" })), h("div", null, h("b", { text: String(S.cats.length) }), h("span", { text: "categorias" })))),
         h("div", { class: "head-row" },
           h("div", null, h("h1", { class: "tag-linha", "data-esticar": "84" }, "Explore. Conecte. ", h("em", { text: "Crie." })),
