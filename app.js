@@ -1187,7 +1187,28 @@
         "Plano grátis do Supabase. Os avisos aparecem a partir de 80%. O tráfego é uma estimativa feita pelo próprio site (catálogo + downloads); o número oficial fica no ",
         h("a", { class: "lnk", href: "https://supabase.com/dashboard/org/_/usage", target: "_blank", rel: "noopener noreferrer", text: "painel de uso do Supabase" }),
         ". Medido " + quando(u.medido_em) + "."),
-      h("div", { class: "acts" }, h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Medir de novo", onclick: () => { abaLimites(el); checaLimites(); } })));
+      h("div", { class: "acts" }, h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Medir de novo", onclick: () => { abaLimites(el); checaLimites(); } })),
+      caixaTelegram());
+  }
+  function caixaTelegram() {
+    const st = h("p", { class: "muted", text: "Verificando…" });
+    const btn = h("button", { class: "btn btn-sm", type: "button", text: "Enviar teste para o Telegram" });
+    const pinta = async () => {
+      const { data } = await S.sb.rpc("aviso_status");
+      st.textContent = data?.ligado
+        ? "Ligado" + (data.nome ? " (conversa com " + data.nome + ")" : "") + ". Todo dia às 8h57 o servidor confere e só manda mensagem se algo passar de 80%." + (data.ultimo_aviso ? " Último alerta: " + quando(data.ultimo_aviso) + "." : "")
+        : "Ainda não ligado. Depois de colar a chave do robô no Supabase e mandar um \"oi\" para ele, toque em Enviar teste.";
+    };
+    btn.onclick = async () => {
+      btn.disabled = true; const antes = btn.textContent; btn.textContent = "Enviando…";
+      const { data, error } = await S.sb.functions.invoke("aviso-limites", { body: { acao: "teste" } });
+      let msg = data?.erro;
+      if (error) { try { msg = (await error.context.json()).erro; } catch { msg = msg || "Não foi possível enviar agora."; } }
+      toast(msg || "Teste enviado. Confira o Telegram.");
+      btn.disabled = false; btn.textContent = antes; pinta();
+    };
+    pinta();
+    return h("div", { class: "card lim-tg" }, h("h3", { class: "sec-h", text: "Aviso no Telegram" }), st, h("div", { class: "acts" }, btn));
   }
 
   function abaCategorias(el) {

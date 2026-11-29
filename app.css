@@ -426,3 +426,4 @@ button.rcard:active { transform: scale(.98); }
 .lim-sub { font-size: 12.5px; }
 .lim-alerta { border: 1px solid #ff9a2e88; background: #ff9a2e14; color: var(--ink); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 14px; }
 .lim-nota { margin-top: 16px; font-size: 13px; }
+.lim-tg { margin-top: 22px; padding: 16px; display: grid; gap: 10px; }
