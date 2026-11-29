@@ -339,7 +339,7 @@
     }
     if (PUBLICAS.includes(p)) return go("/");
     if (!S.carregado) {
-      $app.replaceChildren(h("div", { class: "loading" }, "carregando o catálogo…"));
+      $app.replaceChildren(h("div", { class: "loading" }, h("img", { class: "load-logo", src: "img/pilha.webp", alt: "", width: "120", height: "101" }), h("span", { text: "carregando o catálogo…" })));
       try { await carregarDados(); } catch (e) { console.error(e); return erroTela("Não foi possível carregar o catálogo. Verifique a conexão e tente de novo."); }
     }
     const m = p.match(/^\/item\/(\d+)$/);
@@ -599,6 +599,12 @@
   }
 
 
+  // mascote animado (flutua, brilho pulsa, três faíscas orbitam); imagem decorativa
+  function mascote(tam) {
+    return h("div", { class: "mascote " + (tam || ""), "aria-hidden": "true" },
+      h("span", { class: "m-glow" }), h("span", { class: "m-tw t1" }), h("span", { class: "m-tw t2" }), h("span", { class: "m-tw t3" }),
+      h("img", { src: "img/mascote.webp", alt: "", width: "380", height: "258", decoding: "async" }));
+  }
   // ---------- favoritos e listas (por usuário) ----------
   const ICO_CORACAO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.7 8 3.6 4.9 6.8 4.9c2 0 3.5 1.1 5.2 3 1.7-1.9 3.2-3 5.2-3 3.2 0 5.1 3.1 4 6.3-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg>';
   async function carregarFav() {
@@ -751,7 +757,7 @@
     }
     const alvo = S.favLista === "todos" ? ids : S.favLista === "sem" ? sem : naLista(S.favLista);
     const itens = alvo.map((id) => S.porId.get(id)).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }));
-    R.lista.replaceChildren(...(itens.length ? itens.map(linhaItem) : [h("li", { class: "empty" }, h("b", { text: "Nada aqui ainda" }),
+    R.lista.replaceChildren(...(itens.length ? itens.map(linhaItem) : [h("li", { class: "empty" }, mascote("mini"), h("b", { text: "Nada aqui ainda" }),
       ids.length || S.favLista === "todos" ? "Toque no coração de um item para salvar." : "Abra um item e marque esta lista.")]));
     // linhaItem leva ao catálogo ao abrir; aqui não precisa de ações extras
   }
@@ -790,6 +796,8 @@
     const total = S.itens.filter((x) => x.publicado).length;
     $app.replaceChildren(shell("catalogo", [
       h("section", { class: "head" }, h("div", { class: "wrap" },
+        h("div", { class: "head-top" }, mascote("grande"),
+          h("div", { class: "head-stats" }, h("div", null, h("b", { text: String(total) }), h("span", { text: "ferramentas" })), h("div", null, h("b", { text: String(S.cats.length) }), h("span", { text: "categorias" })))),
         h("div", { class: "head-row" },
           h("div", null, h("h1", null, "Explore. Conecte. ", h("em", { text: "Crie." })),
             h("p", { text: `${total} ferramentas de IA em ${S.cats.length} categorias, com link direto para cada projeto.` })),
