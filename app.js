@@ -412,12 +412,12 @@
       medir();
       const quadro = (t) => {
         ctx.clearRect(0, 0, W, H);
-        const s = t / 1000, sweep = Math.sin(s * .5) * .06, onda = (s * .35 % 1.4) - .2;
+        const s = t / 1000, sweep = quieto ? 0 : Math.sin(s * .5) * .06, onda = (s * .35 % 1.4) - .2;
         for (const c of cel) {
           const ny = c.y / rows, scan = Math.max(0, 1 - Math.abs(ny - onda) * 9);
           const luz = Math.min(1, c.l + scan * .35 + Math.sin(s * 2 + c.f) * .05);
           let ch = c.cls ? c.cls[(Math.floor(s * 3 + c.f) & 3)] : RAMPA[Math.min(9, 3 + Math.floor(luz * 7))];
-          if (!quieto && Math.random() < .004) ch = RAMPA[1 + (Math.random() * 9 | 0)];
+          if (Math.random() < .004) ch = RAMPA[1 + (Math.random() * 9 | 0)];
           const k = 1.05 + scan * .45;
           ctx.globalAlpha = Math.min(1, .25 + c.a * .9);
           ctx.fillStyle = `rgb(${Math.min(255, c.r * k) | 0},${Math.min(255, c.g * k) | 0},${Math.min(255, c.b * k) | 0})`;
@@ -426,7 +426,6 @@
         }
         ctx.globalAlpha = 1;
       };
-      if (quieto) { quadro(0); return; }
       let ult = 0;
       const loop = (t) => {
         if (!cv.isConnected) return;
