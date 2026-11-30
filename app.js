@@ -805,10 +805,10 @@
         "Criar", "Nome (até " + MAX_LISTA + ")", "", MAX_LISTA);
       f.classList.add("pf-form"); nova.replaceWith(f); f.querySelector("input").focus(); posicionaPopFav(); } });
     el.replaceChildren(
-      h("div", { class: "pf-h" }, st.has(0) ? "Salvo em Todos" : "Salvo em " + (st.size === 1 ? "1 lista" : st.size + " listas")),
+      h("div", { class: "pf-h" }, h("button", { class: "pf-remover", type: "button", text: "Remover", "aria-label": "Remover dos favoritos",
+        onclick: async () => { fecharPopFav(); await alternarFav(x.id); } })),
       itens.length ? h("ul", { class: "pf-listas" }, itens) : h("p", { class: "pf-vazio", text: "Crie uma lista para organizar." }),
-      h("div", { class: "pf-pe" }, nova,
-        h("button", { class: "pf-tirar", type: "button", text: "Remover dos favoritos", onclick: async () => { fecharPopFav(); await alternarFav(x.id); } })));
+      h("div", { class: "pf-pe" }, nova));
     posicionaPopFav();
   }
   // campo de texto + botão; aoEnviar(texto, campo) decide o que fazer
@@ -834,7 +834,7 @@
     const on = ehFav(x.id);
     const nomes = S.listas.filter((l) => st.has(l.id)).map((l) => l.nome);
     const btn = h("button", { class: "btn btn-ghost btn-sm fav-toggle", type: "button", "aria-pressed": String(on), "aria-haspopup": "dialog",
-      onclick: (e) => { e.stopPropagation(); abrirPopFav(btn, x); } }, svg(ICO_CORACAO), on ? "Salvo" : "Salvar");
+      onclick: (e) => { e.stopPropagation(); abrirPopFav(btn, x); } }, svg(ICO_CORACAO), on ? "SALVO" : "SALVAR");
     el.replaceChildren(h("div", { class: "sec-row" },
       h("div", null, h("h3", { class: "sec-h", text: "Favoritos" }), on ? h("p", { class: "muted fav-dica", text: nomes.length ? nomes.join(" · ") : "Em Todos" }) : null), btn));
     // a janelinha aberta passa a apontar para o botão novo

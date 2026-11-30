@@ -622,7 +622,7 @@ button.rcard:active { transform: scale(.98); }
   scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
 .pf-listas::-webkit-scrollbar { width: 6px; } .pf-listas::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 9px; }
 .pf-it { width: 100%; min-height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px;
-  border: 0; border-radius: 6px; background: none; color: var(--ink); font: 500 13.5px/1.2 inherit; text-transform: uppercase; letter-spacing: .02em; text-align: left; cursor: pointer; }
+  border: 0; border-radius: 6px; background: none; color: var(--ink); font-family: inherit; font-size: 14px; font-weight: 500; line-height: 1.2; text-transform: uppercase; letter-spacing: .02em; text-align: left; cursor: pointer; }
 .pf-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pf-ok { width: 16px; height: 16px; flex: none; color: var(--accent); opacity: 0; }
 .pf-ok svg { width: 16px; height: 16px; display: block; }
@@ -631,7 +631,7 @@ button.rcard:active { transform: scale(.98); }
 @media (hover: hover) { .pf-it:hover { background: var(--surface-2); } }
 .pf-vazio { color: var(--muted); font-size: 13px; margin: 0; padding: 6px 8px; }
 .pf-pe { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; display: grid; gap: 2px; }
-.pf-nova, .pf-tirar { min-height: 36px; border: 0; border-radius: 6px; background: none; text-align: left; padding: 0 8px; cursor: pointer; font: 500 13.5px inherit; }
+.pf-nova, .pf-tirar { min-height: 36px; border: 0; border-radius: 6px; background: none; text-align: left; padding: 0 8px; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 500; }
 .pf-nova { color: var(--ink); text-transform: uppercase; letter-spacing: .02em; }
 .pf-tirar { color: var(--faint); font-size: 12.5px; }
 @media (hover: hover) { .pf-nova:hover, .pf-tirar:hover { background: var(--surface-2); } }
@@ -641,3 +641,8 @@ button.rcard:active { transform: scale(.98); }
 .det-fav .fav-dica { margin: 4px 0 0; font-size: 12.5px; }
 .fav-toggle[aria-pressed="true"] svg { color: #ff4d5e; fill: #ff4d5e; }
 .fav-btn[aria-pressed="true"] { color: #ff4d5e; }
+.pf-h { display: flex; justify-content: flex-end; padding: 0 0 4px; }
+.pf-remover { min-height: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: none; color: #ff4d5e; font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+@media (hover: hover) { .pf-remover:hover { background: #ff4d5e1a; } }
+.fav-toggle { letter-spacing: .04em; }
+.fav-toggle[aria-pressed="false"] svg { color: var(--faint); fill: none; }
