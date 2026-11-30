@@ -666,3 +666,8 @@ button.rcard:active { transform: scale(.98); }
 .modal .form-actions { justify-content: flex-end; }
 .criar-usuario { margin: 0 0 18px; max-width: 520px; }
 @media (max-width: 760px) { .table.membros .ap-cel { min-width: 0; } .ap-linha { white-space: normal; } }
+.ajuda-link { margin-top: 18px; font-size: 13.5px; text-align: center; }
+.ajuda-link a { color: var(--accent); }
+.ajuda-card { border-color: #ffb34766; }
+.ajuda-msg { margin-top: 6px; font-size: 13.5px; color: var(--ink); white-space: pre-wrap; }
+.ajuda-card a { color: var(--accent); }

@@ -252,14 +252,17 @@
 
   async function atualizaPendentes(avisar) {
     if (!ehAdmin()) return;
-    const { data } = await S.sb.rpc("pendentes");
-    const n = data || 0, mudou = n !== S.pendentes;
+    const [{ data }, aj] = await Promise.all([S.sb.rpc("pendentes"), S.sb.rpc("pedidos_abertos")]);
+    const nAj = aj.data || 0, mudouAj = nAj !== S.pedidos; S.pedidos = nAj;
+    const n = (data || 0) + nAj, mudou = n !== S.pendentes;
     S.pendentes = n;
     document.querySelectorAll("[data-pendentes]").forEach((b) => { b.textContent = n || ""; b.hidden = !n;
-      b.setAttribute("aria-label", n + " cadastros aguardando aprovação"); });
+      b.setAttribute("aria-label", n + " pendências no painel de membros"); });
     document.querySelectorAll("[data-admin-link]").forEach((a) => a.setAttribute("href", "#/admin" + (n ? "/membros" : "")));
     document.querySelectorAll("[data-pend-tab]").forEach((b) => { b.textContent = n ? " (" + n + ")" : ""; });
-    if (n && (avisar || mudou)) toast(n === 1 ? "1 cadastro aguardando sua aprovação" : n + " cadastros aguardando sua aprovação");
+    const nCad = n - nAj;
+    if (nAj && (avisar || mudouAj)) toast(nAj === 1 ? "1 usuário com problema para entrar mandou mensagem" : nAj + " usuários com problema para entrar mandaram mensagem");
+    else if (nCad && (avisar || mudou)) toast(nCad === 1 ? "1 cadastro aguardando sua aprovação" : nCad + " cadastros aguardando sua aprovação");
   }
 
   // ---------- monitor dos limites do plano grátis do Supabase ----------
@@ -301,7 +304,7 @@
   }
 
   // ---------- roteador ----------
-  const PUBLICAS = ["/entrar", "/cadastro", "/esqueci", "/nova-senha"];
+  const PUBLICAS = ["/entrar", "/cadastro", "/esqueci", "/ajuda", "/nova-senha"];
   function go(path) { if (location.hash !== "#" + path) location.hash = path; else rota(); }
   function caminho() { const p = location.hash.replace(/^#/, ""); return p.startsWith("/") ? p : "/"; }
 
@@ -317,6 +320,7 @@
       if (!PUBLICAS.includes(p)) return go("/entrar");
       if (p === "/cadastro") return telaCadastro();
       if (p === "/esqueci") return telaEsqueci();
+      if (p === "/ajuda") return telaAjuda();
       if (p === "/nova-senha") return go("/entrar");
       return telaEntrar();
     }
@@ -605,24 +609,59 @@
     apelido.el.focus();
   }
 
+  async function chamaRecuperar(corpo) {
+    const r = await fetch(CFG.SUPABASE_URL + "/functions/v1/recuperar", { method: "POST",
+      headers: { "Content-Type": "application/json", apikey: CFG.SUPABASE_KEY }, body: JSON.stringify(corpo) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erro || "Não foi possível agora. Tente de novo.");
+    return j;
+  }
   function telaEsqueci() {
-    const email = campo("email", "E-mail da conta", { type: "email", autocomplete: "email", required: true, maxlength: 254 });
+    const usuario = campo("rec-u", "Apelido ou e-mail", { type: "text", autocomplete: "username", autocapitalize: "none", spellcheck: "false", required: true, maxlength: 254 },
+      "Use o que você lembrar: o apelido ou o e-mail da conta.");
     const err = h("p", { class: "err", role: "alert" });
     const btn = h("button", { class: "btn btn-primary", type: "submit", text: "Enviar link" });
-    telaPublica(h("form", { class: "form enter", novalidate: true, onsubmit: async (e) => {
+    telaPublica(h("form", { class: "form enter login", novalidate: true, onsubmit: async (e) => {
       e.preventDefault(); err.textContent = "";
-      const em = email.el.value.trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { err.textContent = "E-mail inválido."; return; }
-      btn.disabled = true;
-      const { error } = await S.sb.auth.resetPasswordForEmail(em, { redirectTo: SITE });
-      if (error && /rate|limit/i.test(error.message)) { err.textContent = "Muitos pedidos. Espere alguns minutos."; btn.disabled = false; return; }
+      const u = usuario.el.value.trim();
+      if (!u) { err.textContent = "Digite o apelido ou o e-mail."; return; }
+      btn.disabled = true; btn.textContent = "Enviando…";
+      try { await chamaRecuperar({ acao: "link", usuario: u }); }
+      catch (ex) { err.textContent = ex.message === "Failed to fetch" ? "Sem conexão com o servidor." : ex.message; btn.disabled = false; btn.textContent = "Enviar link"; return; }
       telaPublica(h("div", { class: "form enter" }, h("h2", { text: "Veja seu e-mail" }),
-        h("p", { class: "lead", text: "Se existir uma conta com esse e-mail, chegou um link para criar uma senha nova. Ele vale por pouco tempo." }),
-        h("a", { class: "btn btn-ghost", href: "#/entrar", text: "Voltar ao login" })));
+        h("p", { class: "lead", text: "Se existir uma conta com esse apelido ou e-mail, chegou um link no e-mail cadastrado para criar uma senha nova. Ele vale por pouco tempo. Olhe também a caixa de spam." }),
+        h("div", { class: "form-actions" }, h("a", { class: "btn btn-ghost", href: "#/entrar", text: "Voltar ao login" }),
+          h("a", { class: "btn btn-quiet", href: "#/ajuda", text: "Não chegou? Falar com o administrador" }))));
     } },
       h("h2", { text: "Recuperar senha" }),
-      h("p", { class: "lead", text: "Digite o e-mail da sua conta e enviaremos um link para trocar a senha." }),
-      email.label, err, h("div", { class: "form-actions" }, btn, h("a", { class: "btn btn-quiet", href: "#/entrar", text: "Voltar" }))));
+      h("p", { class: "lead", text: "Digite o apelido ou o e-mail da sua conta e enviaremos um link para o e-mail cadastrado." }),
+      usuario.label, err, h("div", { class: "form-actions" }, btn, h("a", { class: "btn btn-quiet", href: "#/entrar", text: "Voltar" })),
+      h("p", { class: "muted ajuda-link" }, "Não lembra o apelido nem o e-mail? ", h("a", { href: "#/ajuda", text: "Enviar mensagem para o administrador" }))));
+    usuario.el.focus();
+  }
+
+  function telaAjuda() {
+    const email = campo("aj-e", "Seu e-mail para contato *", { type: "email", autocomplete: "email", required: true, maxlength: 254 });
+    const whats = campo("aj-w", "Seu WhatsApp *", { type: "tel", autocomplete: "tel", inputmode: "tel", required: true, maxlength: 30, placeholder: "(21) 99999-9999" }, "Com DDD.");
+    const quem = campo("aj-q", "Apelido ou nome (se lembrar)", { type: "text", maxlength: 120 });
+    const msg = campo("aj-m", "Mensagem", { tag: "textarea", maxlength: 1000, placeholder: "Conte o que aconteceu (opcional)." });
+    const err = h("p", { class: "err", role: "alert" });
+    const btn = h("button", { class: "btn btn-primary", type: "submit", text: "Enviar ao administrador" });
+    telaPublica(h("form", { class: "form enter login", novalidate: true, onsubmit: async (e) => {
+      e.preventDefault(); err.textContent = "";
+      const em = email.el.value.trim(), w = whats.el.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { err.textContent = "Digite um e-mail válido para contato."; return; }
+      if ((w.match(/\d/g) || []).length < 10) { err.textContent = "Digite o WhatsApp com DDD."; return; }
+      btn.disabled = true; btn.textContent = "Enviando…";
+      try { await chamaRecuperar({ acao: "ajuda", email: em, whatsapp: w, usuario: quem.el.value.trim(), mensagem: msg.el.value.trim() }); }
+      catch (ex) { err.textContent = ex.message === "Failed to fetch" ? "Sem conexão com o servidor." : ex.message; btn.disabled = false; btn.textContent = "Enviar ao administrador"; return; }
+      telaPublica(h("div", { class: "form enter" }, h("h2", { text: "Mensagem enviada" }),
+        h("p", { class: "lead", text: "O administrador recebeu seu pedido e vai falar com você pelo WhatsApp ou e-mail que você informou." }),
+        h("a", { class: "btn btn-ghost", href: "#/entrar", text: "Voltar ao login" })));
+    } },
+      h("h2", { text: "Falar com o administrador" }),
+      h("p", { class: "lead", text: "Não lembra o apelido nem o e-mail? Deixe um contato e o administrador te ajuda a entrar." }),
+      email.label, whats.label, quem.label, msg.label, err, h("div", { class: "form-actions" }, btn, h("a", { class: "btn btn-quiet", href: "#/entrar", text: "Voltar" }))));
     email.el.focus();
   }
 
@@ -1529,7 +1568,7 @@
     return j;
   }
   async function abaMembros(el) {
-    const pend = h("div"), tabela = h("tbody"), criarBox = h("div");
+    const pend = h("div"), tabela = h("tbody"), criarBox = h("div"), ajuda = h("div");
     const bCriar = h("button", { class: "btn btn-primary btn-sm", type: "button", text: "+ Criar usuário", onclick: () => {
       if (criarBox.firstChild) return criarBox.replaceChildren();
       const ap = campo("u-ap", "Apelido", { type: "text", autocapitalize: "none", spellcheck: "false", maxlength: 24, placeholder: "ex.: joao" }, "3 a 24 letras minúsculas, números, ponto, traço ou _.");
@@ -1547,11 +1586,30 @@
         h("div", { class: "form-actions" }, ok, h("button", { class: "btn btn-quiet", type: "button", text: "Cancelar", onclick: () => criarBox.replaceChildren() }))));
       ap.el.focus();
     } });
-    el.replaceChildren(pend,
+    el.replaceChildren(ajuda, pend,
       h("div", { class: "sec-row" }, h("h3", { class: "sec-h", text: "Membros" }), bCriar),
       criarBox,
       h("p", { class: "muted", style: { marginTop: "0", fontSize: "14px" }, text: "Desativar corta o acesso ao conteúdo na hora. A conta continua existindo e pode ser reativada. Cada membro fica em no máximo 2 aparelhos; trocas frequentes de aparelho podem indicar senha compartilhada." }),
       h("table", { class: "table membros" }, h("thead", null, h("tr", null, h("th", { text: "Membro" }), h("th", { text: "Desde" }), h("th", { text: "Situação" }), h("th", { text: "Aparelhos" }), h("th"))), tabela));
+    async function listarAjuda() {
+      const { data } = await S.sb.from("pedidos_ajuda").select("id,criado_em,email,whatsapp,usuario,mensagem").eq("resolvido", false).order("criado_em", { ascending: false }).limit(50);
+      const lst = data || [];
+      ajuda.replaceChildren(...(lst.length ? [h("div", { class: "card pend-card ajuda-card" },
+        h("h3", { text: lst.length === 1 ? "1 usuário com problema para entrar" : lst.length + " usuários com problema para entrar" }),
+        h("ul", { class: "pend-list" }, lst.map((p) => {
+          const dig = (p.whatsapp.match(/\d/g) || []).join(""), wa = "https://wa.me/" + (dig.length <= 11 ? "55" + dig : dig);
+          const ok = h("button", { class: "btn btn-primary btn-sm", type: "button", text: "Resolvido", onclick: async () => {
+            ok.disabled = true; const { error } = await S.sb.from("pedidos_ajuda").update({ resolvido: true, resolvido_em: new Date().toISOString() }).eq("id", p.id);
+            toast(error ? error.message : "Marcado como resolvido"); await listarAjuda(); atualizaPendentes(false); } });
+          return h("li", null,
+            h("div", null,
+              h("div", { class: "pend-nome", text: p.usuario ? "Diz ser: " + p.usuario : "Não lembra o apelido" }),
+              h("div", { class: "mono muted" }, h("a", { href: "mailto:" + p.email, text: p.email }), " · ", h("a", { href: wa, target: "_blank", rel: "noopener noreferrer", text: "WhatsApp " + p.whatsapp }), " · " + quando(p.criado_em)),
+              p.mensagem ? h("div", { class: "ajuda-msg", text: p.mensagem }) : null),
+            h("div", { class: "acts" }, ok));
+        })))] : []));
+    }
+    listarAjuda();
     async function listar() {
       const [{ data, error }, ses, det] = await Promise.all([
         S.sb.from("perfis").select("id,apelido,email,papel,ativo,aprovado,email_verificado,criado_em,trocar_senha,reset_ate").order("criado_em"),
