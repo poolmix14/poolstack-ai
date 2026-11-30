@@ -1065,6 +1065,12 @@
   }
   function estrela(x, grande) {
     const v = avalDe(x); if (!v) return null;
+    // fora do GitHub não há estrelas para contar: mostra o que é o link
+    if (v.s === "sem" && v.foraGh) {
+      const t = x.url ? "Site" : (x.arquivo_local || x.arquivo_path) ? "Arquivo" : "Site";
+      const dica = x.url ? "Projeto fora do GitHub (sem contagem de estrelas)" : "Arquivo guardado no catálogo (sem contagem de estrelas)";
+      return h("span", { class: "estrela fora" + (grande ? " g" : ""), title: dica, "aria-label": dica }, h("span", { text: t }));
+    }
     const dica = "Avaliação: " + SAUDE[v.s] + (v.estrelas != null ? " · " + v.estrelas.toLocaleString("pt-BR") + " estrelas no GitHub" : "") + (v.decolando ? " · decolando" : "");
     return h("span", { class: "estrela" + (grande ? " g" : ""), "data-s": v.s, title: dica, "aria-label": dica },
       h("span", { class: "est-i", "aria-hidden": "true", text: "★" }),

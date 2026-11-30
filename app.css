@@ -687,3 +687,4 @@ button.rcard:active { transform: scale(.98); }
 /* gancho: a frase curta que chama para o item */
 .row .d.gancho { color: var(--ink); font-size: 14.5px; line-height: 1.45; -webkit-line-clamp: 2; }
 .det-gancho { margin: 6px 0 14px; font-size: 16.5px; line-height: 1.45; color: var(--ink); font-weight: 500; }
+.estrela.fora { --st: #8fa8ff; justify-content: center; letter-spacing: .04em; }
