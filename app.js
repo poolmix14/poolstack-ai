@@ -1573,7 +1573,7 @@
       if (criarBox.firstChild) return criarBox.replaceChildren();
       const ap = campo("u-ap", "Apelido", { type: "text", autocapitalize: "none", spellcheck: "false", maxlength: 24, placeholder: "ex.: joao" }, "3 a 24 letras minúsculas, números, ponto, traço ou _.");
       const em = campo("u-em", "E-mail", { type: "email", maxlength: 254 }, "Usado para entrar e para recuperar a senha.");
-      const se = campo("u-se", "Senha provisória", { type: "text", autocomplete: "off", maxlength: 72 }, "Passe para a pessoa. No primeiro acesso ela cria a senha dela.");
+      const se = campo("u-se", "Senha provisória", { type: "text", autocomplete: "off", maxlength: 72 }, "Pode ser qualquer uma (ex.: 12345). Passe para a pessoa: no primeiro acesso ela cria a senha dela.");
       const er = h("p", { class: "err", role: "alert" });
       const ok = h("button", { class: "btn btn-primary", type: "submit", text: "Criar usuário" });
       criarBox.replaceChildren(h("form", { class: "card form criar-usuario", novalidate: true, onsubmit: async (e) => {
