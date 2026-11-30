@@ -805,7 +805,7 @@
         "Criar", "Nome (até " + MAX_LISTA + ")", "", MAX_LISTA);
       f.classList.add("pf-form"); nova.replaceWith(f); f.querySelector("input").focus(); posicionaPopFav(); } });
     el.replaceChildren(
-      h("div", { class: "pf-h" }, st.has(0) ? "Salvo sem lista" : "Salvo em " + (st.size === 1 ? "1 lista" : st.size + " listas")),
+      h("div", { class: "pf-h" }, st.has(0) ? "Salvo em Todos" : "Salvo em " + (st.size === 1 ? "1 lista" : st.size + " listas")),
       itens.length ? h("ul", { class: "pf-listas" }, itens) : h("p", { class: "pf-vazio", text: "Crie uma lista para organizar." }),
       h("div", { class: "pf-pe" }, nova,
         h("button", { class: "pf-tirar", type: "button", text: "Remover dos favoritos", onclick: async () => { fecharPopFav(); await alternarFav(x.id); } })));
@@ -836,7 +836,7 @@
     const btn = h("button", { class: "btn btn-ghost btn-sm fav-toggle", type: "button", "aria-pressed": String(on), "aria-haspopup": "dialog",
       onclick: (e) => { e.stopPropagation(); abrirPopFav(btn, x); } }, svg(ICO_CORACAO), on ? "Salvo" : "Salvar");
     el.replaceChildren(h("div", { class: "sec-row" },
-      h("div", null, h("h3", { class: "sec-h", text: "Favoritos" }), on ? h("p", { class: "muted fav-dica", text: nomes.length ? nomes.join(" · ") : "Sem lista" }) : null), btn));
+      h("div", null, h("h3", { class: "sec-h", text: "Favoritos" }), on ? h("p", { class: "muted fav-dica", text: nomes.length ? nomes.join(" · ") : "Em Todos" }) : null), btn));
     // a janelinha aberta passa a apontar para o botão novo
     if (popFav && popFav.x.id === x.id && !popFav.btn.isConnected) popFav.btn = btn;
   }
@@ -848,7 +848,7 @@
       lista: h("ul", { class: "rows" }), nova: h("div") };
     $app.replaceChildren(shell("favoritos", h("div", { class: "wrap page" },
       h("div", { class: "page-h" }, h("div", null, h("h1", { text: "Favoritos" }),
-        h("p", { text: "Seus itens salvos, só seus. Salve solto ou organize em listas." }))),
+        h("p", { text: "Seus itens salvos, só seus. Tudo fica em Todos; organize em listas se quiser." }))),
       R.chips, R.acoes, R.nova, R.lista)));
     pintaFavoritos();
   }
@@ -857,10 +857,10 @@
     const ids = [...S.fav.keys()].filter((id) => S.porId.has(id));
     const sem = ids.filter((id) => S.fav.get(id).has(0));
     const naLista = (lid) => ids.filter((id) => S.fav.get(id).has(lid));
-    if (typeof S.favLista === "number" && !S.listas.some((l) => l.id === S.favLista)) S.favLista = "todos";
+    if (S.favLista === "sem" || (typeof S.favLista === "number" && !S.listas.some((l) => l.id === S.favLista))) S.favLista = "todos";
     const sel = (v) => () => { S.favLista = v; R.nova.replaceChildren(); pintaFavoritos(); };
     const chip = (v, rot, n) => h("button", { class: "chip", type: "button", "aria-pressed": String(S.favLista === v), onclick: sel(v) }, rot, h("b", { text: n }));
-    R.chips.replaceChildren(chip("todos", "Todos", ids.length), chip("sem", "Sem lista", sem.length),
+    R.chips.replaceChildren(chip("todos", "Todos", ids.length),
       ...S.listas.map((l) => chip(l.id, l.nome, naLista(l.id).length)),
       h("button", { class: "chip chip-add", type: "button", text: "+ Nova lista", onclick: () => {
         const f = formNovaLista((l) => { S.favLista = l.id; R.nova.replaceChildren(); pintaFavoritos(); toast("Lista criada: " + l.nome); });
@@ -881,7 +881,7 @@
       const apg = h("button", { class: "btn btn-danger btn-sm", type: "button", text: "Apagar lista", onclick: () => confirmar(apg, "Confirmar: apagar lista", async () => {
         const { error } = await S.sb.from("listas").delete().eq("id", l.id);
         if (error) return toast("Não foi possível apagar");
-        await carregarFav(); S.favLista = "todos"; pintaFavoritos(); toast("Lista apagada. Os itens continuam salvos soltos."); }) });
+        await carregarFav(); S.favLista = "todos"; pintaFavoritos(); toast("Lista apagada. Os itens continuam em Todos."); }) });
       R.acoes.append(h("span", { class: "mono muted", text: l.nome }), ren, apg);
     }
     const alvo = S.favLista === "todos" ? ids : S.favLista === "sem" ? sem : naLista(S.favLista);
