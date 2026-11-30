@@ -1739,7 +1739,7 @@
         : k === "arquivos" ? (u.arquivos_qtd + " arquivo" + (u.arquivos_qtd === 1 ? "" : "s"))
         : k === "trafego" ? ("catálogo " + fmtBytes(u.trafego_catalogo) + " · downloads " + fmtBytes(u.trafego_download)) : "";
       return h("div", { class: "lim-card", "data-nivel": nivel },
-        h("div", { class: "lim-top" }, h("b", { text: nome }), h("span", { class: "lim-pct", text: (p < 1 && p > 0 ? "<1" : Math.round(p)) + "%" })),
+        h("div", { class: "lim-top" }, h("b", { text: nome }), h("span", { class: "lim-pct", text: (p > 0 && p < 1 ? (p < 0.01 ? "0,01" : p.toFixed(2).replace(".", ",")) : String(Math.round(p))) + "%", title: "Usado: " + p.toFixed(3).replace(".", ",") + "% do limite" })),
         h("div", { class: "lim-val" }, h("span", { text: fmt(u[k]) }), h("span", { class: "muted", text: " de " + fmt(u.limites[k]) })),
         h("div", { class: "lim-bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(p)), "aria-label": nome },
           h("i", { style: { width: Math.max(p, 1.5) + "%" } })),
