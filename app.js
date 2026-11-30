@@ -712,7 +712,7 @@
       h("span", { class: "tab-ico" }, svg(ICO_TAB[id]), id === "conta" ? selosAdmin() : null), h("span", { text: txt }));
     return h("div", null,
       h("header", { class: "top" }, h("div", { class: "wrap" },
-        h("a", { class: "mark", href: "#/", "aria-label": "POOLSTACK AI, início" }, svg(ICO_MARK), h("b", { text: "POOLSTACK" }), h("i", { text: "AI" })),
+        h("a", { class: "mark mark-logo", href: "#/", "aria-label": "PoolStack AI, início" }, h("span", { class: "ml-img" }, h("img", { src: "img/logo-nav.webp", alt: "PoolStack AI", width: "136", height: "19", decoding: "async" }))),
         h("nav", { class: "nav", "aria-label": "Principal" }, ITENS.map(link)),
         h("span", { class: "who", text: "@" + (S.perfil?.apelido || "") }))),
       h("main", { id: "conteudo" }, conteudo),

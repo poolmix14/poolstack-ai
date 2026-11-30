@@ -671,3 +671,16 @@ button.rcard:active { transform: scale(.98); }
 .ajuda-card { border-color: #ffb34766; }
 .ajuda-msg { margin-top: 6px; font-size: 13.5px; color: var(--ink); white-space: pre-wrap; }
 .ajuda-card a { color: var(--accent); }
+
+/* logo no topo: brilho leve passando de tempos em tempos */
+.mark-logo .ml-img { position: relative; display: block; line-height: 0; }
+.mark-logo img { display: block; width: 136px; height: auto; animation: ml-entra .6s ease-out both; }
+.mark-logo .ml-img::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  -webkit-mask: url(img/logo-nav.webp) center / 100% 100% no-repeat; mask: url(img/logo-nav.webp) center / 100% 100% no-repeat;
+  background: linear-gradient(105deg, transparent 38%, rgba(147, 241, 247, .95) 47%, rgba(255, 179, 71, .85) 53%, transparent 62%) no-repeat;
+  background-size: 250% 100%; background-position: 130% 0; animation: ml-brilho 6s ease-in-out 1.2s infinite; }
+@keyframes ml-brilho { 0% { background-position: 130% 0; } 30%, 100% { background-position: -30% 0; } }
+@keyframes ml-entra { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+@media (hover: hover) { .mark-logo:hover img { filter: drop-shadow(0 0 8px rgba(147, 241, 247, .45)); } }
+@media (max-width: 760px) { .mark-logo img { width: 122px; } }
+@media (prefers-reduced-motion: reduce) { .mark-logo .ml-img::after { animation: ml-brilho 6s ease-in-out 1.2s infinite !important; } }
