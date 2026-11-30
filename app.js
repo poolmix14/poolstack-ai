@@ -384,7 +384,7 @@
       h("div", { class: "enter gate-top" },
         h("a", { class: "gate-brand", href: "#/entrar", "aria-label": "PoolStack AI" },
           logoAscii(),
-          h("img", { class: "gb-texto", src: "img/logo-texto.webp", alt: "PoolStack AI", width: "900", height: "125", decoding: "async" })),
+          h("img", { class: "gb-texto", src: "img/logo-texto.webp?v=202611301312", alt: "PoolStack AI", width: "900", height: "141", decoding: "async" })),
         h("h1", { class: "gate-tag", "data-esticar": "150" }, "Explore. Conecte. ", h("span", { text: "Crie." })),
         h("p", { class: "gate-kinds", text: "Skills • Agents • MCPs • Apps • Open Source" })),
       h("div", { class: "gate-bottom" }, idx, h("div", { class: "gate-foot" }, num, h("p", { class: "mono muted", text: "Pool Tecnologia" }))));
@@ -712,7 +712,7 @@
       h("span", { class: "tab-ico" }, svg(ICO_TAB[id]), id === "conta" ? selosAdmin() : null), h("span", { text: txt }));
     return h("div", null,
       h("header", { class: "top" }, h("div", { class: "wrap" },
-        h("a", { class: "mark mark-logo", href: "#/", "aria-label": "PoolStack AI, início" }, h("span", { class: "ml-img" }, h("img", { src: "img/logo-nav.webp", alt: "PoolStack AI", width: "136", height: "19", decoding: "async" }))),
+        h("a", { class: "mark mark-logo", href: "#/", "aria-label": "PoolStack AI, início" }, h("span", { class: "ml-img" }, h("img", { src: "img/logo-nav.webp?v=202611301312", alt: "PoolStack AI", width: "136", height: "21", decoding: "async" }))),
         h("nav", { class: "nav", "aria-label": "Principal" }, ITENS.map(link)),
         h("span", { class: "who", text: "@" + (S.perfil?.apelido || "") }))),
       h("main", { id: "conteudo" }, conteudo),

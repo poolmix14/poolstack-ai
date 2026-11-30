@@ -676,7 +676,7 @@ button.rcard:active { transform: scale(.98); }
 .mark-logo .ml-img { position: relative; display: block; line-height: 0; }
 .mark-logo img { display: block; width: 136px; height: auto; animation: ml-entra .6s ease-out both; }
 .mark-logo .ml-img::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-  -webkit-mask: url(img/logo-nav.webp) center / 100% 100% no-repeat; mask: url(img/logo-nav.webp) center / 100% 100% no-repeat;
+  -webkit-mask: url(img/logo-nav.webp?v=202611301312) center / 100% 100% no-repeat; mask: url(img/logo-nav.webp?v=202611301312) center / 100% 100% no-repeat;
   background: linear-gradient(105deg, transparent 38%, rgba(147, 241, 247, .95) 47%, rgba(255, 179, 71, .85) 53%, transparent 62%) no-repeat;
   background-size: 250% 100%; background-position: 130% 0; animation: ml-brilho 6s ease-in-out 1.2s infinite; }
 @keyframes ml-brilho { 0% { background-position: 130% 0; } 30%, 100% { background-position: -30% 0; } }
