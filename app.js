@@ -211,7 +211,7 @@
 
   async function carregarPerfil() {
     const uid = S.sessao?.user?.id; if (!uid) return null;
-    const { data } = await S.sb.from("perfis").select("id,apelido,email,papel,ativo,aprovado,criado_em").eq("id", uid).maybeSingle();
+    const { data } = await S.sb.from("perfis").select("id,apelido,email,papel,ativo,aprovado,criado_em,trocar_senha").eq("id", uid).maybeSingle();
     return data;
   }
   const COLS = "id,nome,categoria_id,subcategoria,tipo,url,descricao,observacoes,arquivo_local,arquivo_path,imagem_url,imagem_leve,galeria,publicado,criado_em,atualizado_em";
@@ -330,6 +330,8 @@
         await S.sb.auth.signOut();
         return;
       }
+      // conta criada pelo admin ou senha resetada: cria a senha nova antes de tudo
+      if (S.perfil.trocar_senha) { S.recuperando = true; S.obrigaSenha = true; return go("/nova-senha"); }
       if (!(await checaSessao())) return;
       if (!S.timerSessao) {
         S.timerSessao = setInterval(checaSessao, 60000);
@@ -637,11 +639,16 @@
       btn.disabled = true;
       const { error } = await S.sb.auth.updateUser({ password: s });
       if (error) { err.textContent = /same|different/i.test(error.message) ? "Use uma senha diferente da anterior." : "Não foi possível salvar: " + error.message; btn.disabled = false; return; }
-      S.recuperando = false; toast("Senha alterada"); go("/");
+      await S.sb.rpc("senha_trocada");
+      const obrigou = S.obrigaSenha;
+      S.recuperando = false; S.obrigaSenha = false;
+      if (obrigou) S.perfil = null;   // recarrega o perfil e segue a entrada normal
+      toast("Senha salva"); go("/");
     } },
-      h("h2", { text: "Senha nova" }),
-      h("p", { class: "lead", text: "Escolha a senha nova da sua conta." }),
-      senha.label, conf.label, err, h("div", { class: "form-actions" }, btn)));
+      h("h2", { text: S.obrigaSenha ? "Crie sua senha" : "Senha nova" }),
+      h("p", { class: "lead", text: S.obrigaSenha ? "Sua senha foi definida pelo administrador. Para continuar, escolha uma senha nova só sua e repita para confirmar." : "Escolha a senha nova da sua conta." }),
+      senha.label, conf.label, err, h("div", { class: "form-actions" }, btn,
+        S.obrigaSenha ? h("button", { class: "btn btn-quiet", type: "button", text: "Sair", onclick: () => { S.recuperando = false; S.obrigaSenha = false; S.sb.auth.signOut(); } }) : null)));
     senha.input.focus();
   }
 
@@ -1472,18 +1479,86 @@
   }
 
   // Membros
+  // "CEL · Safari (iPhone)" a partir do user-agent da sessão
+  function aparelhoDe(ua) {
+    ua = ua || "";
+    const tipo = /iPad|Tablet|Tab(?!le)|SM-T|Kindle|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua) && /Android \d/.test(ua) && !/; K\)/.test(ua)) ? "TABLET"
+      : /Mobi|iPhone|iPod|Android/i.test(ua) ? "CEL" : "PC";
+    const nav = /Edg\//.test(ua) ? "Edge" : /OPR\/|Opera/.test(ua) ? "Opera" : /SamsungBrowser/.test(ua) ? "Samsung Internet" : /FxiOS|Firefox/.test(ua) ? "Firefox"
+      : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : /Chrome|AppleWebKit/.test(ua) ? "Chrome" : "navegador";
+    const so = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X|Macintosh/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : "";
+    return { tipo, txt: nav + (so ? " (" + so + ")" : "") };
+  }
+  // janelinha de confirmação (ações que não dá para desfazer)
+  function confirmarModal(titulo, texto, rotulo, acao) {
+    const fechar = () => { fundo.remove(); document.removeEventListener("keydown", esc, true); };
+    const esc = (e) => { if (e.key === "Escape") { e.stopPropagation(); fechar(); } };
+    const ok = h("button", { class: "btn btn-danger", type: "button", text: rotulo, onclick: async () => { ok.disabled = true; await acao(); fechar(); } });
+    const fundo = h("div", { class: "modal-fundo", onclick: (e) => { if (e.target === fundo) fechar(); } },
+      h("div", { class: "modal", role: "alertdialog", "aria-modal": "true", "aria-label": titulo },
+        h("h3", { text: titulo }), h("p", { class: "muted", text: texto }),
+        h("div", { class: "form-actions" }, h("button", { class: "btn btn-ghost", type: "button", text: "Cancelar", onclick: fechar }), ok)));
+    document.body.append(fundo); document.addEventListener("keydown", esc, true); ok.focus();
+  }
+  // menu de ações de cada membro
+  let menuAberto = null;
+  function fecharMenuMembro() { if (menuAberto) { menuAberto.el.remove(); document.removeEventListener("pointerdown", menuAberto.fora, true); menuAberto = null; } }
+  function abrirMenuMembro(btn, itens) {
+    if (menuAberto && menuAberto.btn === btn) return fecharMenuMembro();
+    fecharMenuMembro();
+    const el = h("div", { class: "menu-membro", role: "menu" }, itens.map((it) => it === "-" ? h("hr")
+      : h("button", { type: "button", role: "menuitem", class: it.perigo ? "perigo" : "", text: it.txt, onclick: () => { fecharMenuMembro(); it.fn(); } })));
+    document.body.append(el);
+    const r = btn.getBoundingClientRect();
+    const W = el.offsetWidth, H = el.offsetHeight;
+    let left = r.left - W - 6, top = r.top;
+    if (left < 8) { left = Math.max(8, r.right - W); top = r.bottom + 6; }
+    if (top + H > innerHeight - 8) top = Math.max(8, innerHeight - H - 8);
+    el.style.left = left + "px"; el.style.top = top + "px";
+    menuAberto = { el, btn, fora: (e) => { if (!el.contains(e.target) && !btn.contains(e.target)) fecharMenuMembro(); } };
+    document.addEventListener("pointerdown", menuAberto.fora, true);
+    addEventListener("scroll", fecharMenuMembro, { once: true, capture: true });
+  }
+  async function chamaAdminMembros(corpo) {
+    const { data: s } = await S.sb.auth.getSession();
+    const r = await fetch(CFG.SUPABASE_URL + "/functions/v1/admin-membros", { method: "POST",
+      headers: { "Content-Type": "application/json", apikey: CFG.SUPABASE_KEY, Authorization: "Bearer " + (s.session?.access_token || "") },
+      body: JSON.stringify(corpo) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erro || "Não foi possível agora.");
+    return j;
+  }
   async function abaMembros(el) {
-    const pend = h("div"), tabela = h("tbody");
+    const pend = h("div"), tabela = h("tbody"), criarBox = h("div");
+    const bCriar = h("button", { class: "btn btn-primary btn-sm", type: "button", text: "+ Criar usuário", onclick: () => {
+      if (criarBox.firstChild) return criarBox.replaceChildren();
+      const ap = campo("u-ap", "Apelido", { type: "text", autocapitalize: "none", spellcheck: "false", maxlength: 24, placeholder: "ex.: joao" }, "3 a 24 letras minúsculas, números, ponto, traço ou _.");
+      const em = campo("u-em", "E-mail", { type: "email", maxlength: 254 }, "Usado para entrar e para recuperar a senha.");
+      const se = campo("u-se", "Senha provisória", { type: "text", autocomplete: "off", maxlength: 72 }, "Passe para a pessoa. No primeiro acesso ela cria a senha dela.");
+      const er = h("p", { class: "err", role: "alert" });
+      const ok = h("button", { class: "btn btn-primary", type: "submit", text: "Criar usuário" });
+      criarBox.replaceChildren(h("form", { class: "card form criar-usuario", novalidate: true, onsubmit: async (e) => {
+        e.preventDefault(); er.textContent = ""; ok.disabled = true;
+        try {
+          await chamaAdminMembros({ acao: "criar", apelido: ap.el.value.trim().toLowerCase(), email: em.el.value.trim().toLowerCase(), senha: se.el.value });
+          toast("Usuário @" + ap.el.value.trim().toLowerCase() + " criado"); criarBox.replaceChildren(); await listar();
+        } catch (ex) { er.textContent = ex.message; ok.disabled = false; }
+      } }, h("h3", { text: "Criar usuário" }), ap.label, em.label, se.label, er,
+        h("div", { class: "form-actions" }, ok, h("button", { class: "btn btn-quiet", type: "button", text: "Cancelar", onclick: () => criarBox.replaceChildren() }))));
+      ap.el.focus();
+    } });
     el.replaceChildren(pend,
-      h("h3", { class: "sec-h", text: "Membros" }),
+      h("div", { class: "sec-row" }, h("h3", { class: "sec-h", text: "Membros" }), bCriar),
+      criarBox,
       h("p", { class: "muted", style: { marginTop: "0", fontSize: "14px" }, text: "Desativar corta o acesso ao conteúdo na hora. A conta continua existindo e pode ser reativada. Cada membro fica em no máximo 2 aparelhos; trocas frequentes de aparelho podem indicar senha compartilhada." }),
-      h("table", { class: "table" }, h("thead", null, h("tr", null, h("th", { text: "Membro" }), h("th", { text: "Desde" }), h("th", { text: "Situação" }), h("th", { text: "Aparelhos" }), h("th"))), tabela));
+      h("table", { class: "table membros" }, h("thead", null, h("tr", null, h("th", { text: "Membro" }), h("th", { text: "Desde" }), h("th", { text: "Situação" }), h("th", { text: "Aparelhos" }), h("th"))), tabela));
     async function listar() {
-      const [{ data, error }, ses] = await Promise.all([
-        S.sb.from("perfis").select("id,apelido,email,papel,ativo,aprovado,email_verificado,criado_em").order("criado_em"),
-        S.sb.rpc("sessoes_resumo")]);
+      const [{ data, error }, ses, det] = await Promise.all([
+        S.sb.from("perfis").select("id,apelido,email,papel,ativo,aprovado,email_verificado,criado_em,trocar_senha,reset_ate").order("criado_em"),
+        S.sb.rpc("sessoes_resumo"), S.sb.rpc("sessoes_detalhe")]);
       if (error) return tabela.replaceChildren(h("tr", null, h("td", { colspan: 5, class: "err", text: error.message })));
       const sesPor = new Map((ses.data || []).map((x) => [x.user_id, x]));
+      const detPor = new Map(); (det.data || []).forEach((d) => { if (!detPor.has(d.user_id)) detPor.set(d.user_id, []); detPor.get(d.user_id).push(d); });
       const muda = async (id, campos, msg) => { const { error } = await S.sb.from("perfis").update(campos).eq("id", id); toast(error ? error.message : msg); await listar(); atualizaPendentes(false); };
       const pendentes = data.filter((m) => !m.aprovado && m.ativo);
       pend.replaceChildren(...(pendentes.length ? [
@@ -1502,29 +1577,42 @@
       tabela.replaceChildren(...data.filter((m) => m.aprovado || !m.ativo).map((m) => {
         const eu = m.id === S.perfil.id;
         const recusado = !m.aprovado && !m.ativo;
-        const bAtivo = eu ? null : recusado
-          ? h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Aprovar", onclick: () => muda(m.id, { ativo: true, aprovado: true, aprovado_em: new Date().toISOString() }, "@" + m.apelido + " aprovado") })
-          : h("button", { class: "btn btn-sm " + (m.ativo ? "btn-danger" : "btn-ghost"), type: "button", text: m.ativo ? "Desativar" : "Reativar",
-            onclick: () => m.ativo ? confirmar(bAtivo, "Confirmar", () => muda(m.id, { ativo: false }, "Acesso desativado")) : muda(m.id, { ativo: true }, "Acesso reativado") });
-        const bPapel = eu || recusado ? null : h("button", { class: "btn btn-ghost btn-sm", type: "button", text: m.papel === "admin" ? "Tirar admin" : "Tornar admin",
-          onclick: () => confirmar(bPapel, "Confirmar", () => muda(m.id, { papel: m.papel === "admin" ? "membro" : "admin" }, "Papel alterado")) });
-        const st = recusado ? ["bad", "recusado"] : m.ativo ? ["on", "ativo"] : ["bad", "desativado"];
+        const resetPend = m.reset_ate && new Date(m.reset_ate) > new Date();
+        const st = recusado ? ["bad", "recusado"] : !m.ativo ? ["bad", "desativado"] : resetPend ? ["warn", "senha resetada"] : m.trocar_senha ? ["warn", "aguarda 1º acesso"] : ["on", "ativo"];
         const se = sesPor.get(m.id) || { ativas: 0, derrubadas_7d: 0 };
         const suspeito = se.derrubadas_7d >= 3;
-        const bDesc = eu || !se.ativas ? null : h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Desconectar",
-          onclick: () => confirmar(bDesc, "Confirmar", async () => {
-            const { error } = await S.sb.rpc("encerrar_sessoes", { alvo: m.id });
-            toast(error ? error.message : "@" + m.apelido + " desconectado de todos os aparelhos"); await listar(); }) });
-        const celAp = h("td", null,
-          h("div", { class: "mono", text: m.papel === "admin" ? se.ativas + " (sem limite)" : se.ativas + " de 2" }),
+        const aps = (detPor.get(m.id) || []).map((d) => { const a = aparelhoDe(d.user_agent);
+          return h("div", { class: "ap-linha", title: d.user_agent || "" }, h("b", { text: a.tipo }), " ", h("span", { text: a.txt }),
+            h("span", { class: "muted", text: " · IP " + (d.ip || "?") + " · " + quando(d.ultimo) })); });
+        const celAp = h("td", { class: "ap-cel" },
+          aps.length ? aps : h("div", { class: "muted", text: "nenhum conectado" }),
           se.derrubadas_7d ? h("div", { class: suspeito ? "pend-aviso" : "muted", style: { fontSize: "12px" },
             text: se.derrubadas_7d + (se.derrubadas_7d === 1 ? " troca de aparelho" : " trocas de aparelho") + " em 7 dias" + (suspeito ? " — possível senha compartilhada" : "") }) : null);
+        const itens = [];
+        if (!m.aprovado) itens.push({ txt: "Aprovar cadastro", fn: () => muda(m.id, { ativo: true, aprovado: true, aprovado_em: new Date().toISOString() }, "@" + m.apelido + " aprovado") });
+        if (!eu) {
+          itens.push({ txt: "Resetar senha", fn: () => confirmarModal("Resetar a senha de @" + m.apelido + "?",
+            "Os aparelhos dele são desconectados. Nas próximas 24 horas ele entra com o e-mail cadastrado e qualquer senha, uma vez, e cria uma senha nova.",
+            "Resetar senha", async () => { const { error } = await S.sb.rpc("admin_resetar_senha", { alvo: m.id }); toast(error ? error.message : "Senha de @" + m.apelido + " resetada"); await listar(); }) });
+          if (m.aprovado) itens.push(m.ativo
+            ? { txt: "Desativar", fn: () => confirmarModal("Desativar @" + m.apelido + "?", "O acesso ao conteúdo é cortado na hora. Dá para reativar depois.", "Desativar", () => muda(m.id, { ativo: false }, "Acesso desativado")) }
+            : { txt: "Reativar", fn: () => muda(m.id, { ativo: true }, "Acesso reativado") });
+          if (m.aprovado) itens.push({ txt: m.papel === "admin" ? "Tirar admin" : "Tornar admin", fn: () => confirmarModal(m.papel === "admin" ? "Tirar o admin de @" + m.apelido + "?" : "Tornar @" + m.apelido + " administrador?",
+            m.papel === "admin" ? "Ele volta a ser membro comum." : "Ele vai ver e mexer em tudo do painel, inclusive membros.", "Confirmar", () => muda(m.id, { papel: m.papel === "admin" ? "membro" : "admin" }, "Papel alterado")) });
+          if (se.ativas) itens.push({ txt: "Desconectar", fn: async () => { const { error } = await S.sb.rpc("encerrar_sessoes", { alvo: m.id }); toast(error ? error.message : "@" + m.apelido + " desconectado de todos os aparelhos"); await listar(); } });
+          itens.push("-", { txt: "Excluir usuário", perigo: true, fn: () => confirmarModal("Excluir @" + m.apelido + "?",
+            "A conta, as listas e os favoritos dele são apagados para sempre. Não dá para desfazer.", "Excluir", async () => {
+              try { await chamaAdminMembros({ acao: "excluir", id: m.id }); toast("@" + m.apelido + " excluído"); } catch (ex) { toast(ex.message); }
+              await listar(); atualizaPendentes(false); }) });
+        }
+        const bMenu = itens.length ? h("button", { class: "btn btn-ghost btn-sm btn-menu", type: "button", "aria-haspopup": "menu", text: "Menu",
+          onclick: (e) => { e.stopPropagation(); abrirMenuMembro(bMenu, itens); } }) : null;
         return h("tr", null,
           h("td", { class: "wide" }, h("div", { text: "@" + m.apelido + (eu ? " (você)" : "") }), h("div", { class: "mono muted", text: m.email })),
           h("td", { class: "mono", text: fmtData.format(new Date(m.criado_em)).replace(/\./g, "") }),
           h("td", null, h("span", { class: "st " + st[0], text: st[1] + (m.papel === "admin" ? " · admin" : "") })),
           celAp,
-          h("td", null, h("div", { class: "acts" }, bDesc, bPapel, bAtivo)));
+          h("td", null, h("div", { class: "acts" }, bMenu)));
       }));
     }
     listar();
