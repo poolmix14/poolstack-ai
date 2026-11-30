@@ -771,6 +771,10 @@
     fecharPopFav();
     if (!ehFav(x.id)) await alternarFav(x.id);   // primeiro clique já salva (sem lista)
     if (!ehFav(x.id)) return;
+    // salvar redesenha o botão do detalhe: ancora a janelinha no botão que está na tela agora
+    if (!btn.isConnected) btn = (favPainel && favPainel.x.id === x.id && favPainel.el.querySelector(".fav-toggle"))
+      || document.querySelector('.fav-btn[data-fav="' + x.id + '"]');
+    if (!btn || !btn.isConnected) return;
     const el = h("div", { class: "pop-fav", role: "dialog", "aria-label": "Listas de favoritos: " + x.nome });
     el.addEventListener("click", (e) => e.stopPropagation());
     popFav = { el, btn, x,
@@ -829,7 +833,7 @@
     const st = S.fav.get(x.id) || new Set();
     const on = ehFav(x.id);
     const nomes = S.listas.filter((l) => st.has(l.id)).map((l) => l.nome);
-    const btn = h("button", { class: "btn " + (on ? "btn-primary" : "btn-ghost") + " btn-sm fav-toggle", type: "button", "aria-pressed": String(on), "aria-haspopup": "dialog",
+    const btn = h("button", { class: "btn btn-ghost btn-sm fav-toggle", type: "button", "aria-pressed": String(on), "aria-haspopup": "dialog",
       onclick: (e) => { e.stopPropagation(); abrirPopFav(btn, x); } }, svg(ICO_CORACAO), on ? "Salvo" : "Salvar");
     el.replaceChildren(h("div", { class: "sec-row" },
       h("div", null, h("h3", { class: "sec-h", text: "Favoritos" }), on ? h("p", { class: "muted fav-dica", text: nomes.length ? nomes.join(" · ") : "Sem lista" }) : null), btn));

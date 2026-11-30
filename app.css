@@ -639,3 +639,5 @@ button.rcard:active { transform: scale(.98); }
 .pf-form .input { min-height: 36px; font-size: 16px; padding: 0 8px; min-width: 0; }
 .pf-form .btn { min-height: 36px; padding: 0 10px; }
 .det-fav .fav-dica { margin: 4px 0 0; font-size: 12.5px; }
+.fav-toggle[aria-pressed="true"] svg { color: #ff4d5e; fill: #ff4d5e; }
+.fav-btn[aria-pressed="true"] { color: #ff4d5e; }
