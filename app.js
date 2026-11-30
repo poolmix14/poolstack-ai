@@ -980,15 +980,30 @@
   }
 
   // capa do item à esquerda da linha; sem capa leve (ou se falhar), mostra o ícone do criador no lugar
+  // miniaturas estáticas já recortadas (capas/mini/<id>.webp) dos banners pesados/animados
+  const MINIS = new Set([4,11,44,45,65,69,71,79,87,89,94,99,100,104,109,113,114,120,122,129,141,150,158,161,165,167,186,193,194,197,198,199,201,207,212,214,228,234,237,247,250,251,252,259,260,261,271,273,276,277,282,286,291,293,295,297,303,315,318,328,333,340,341,342,343,344,345,346,348,351,354,355,364,366,369,375,376,377,378,387,388,403,409,413,415,418,425,429,432,435,438,440,444,445,446,447,448,453,463,466,471]);
   function miniatura(x) {
     const box = h("span", { class: "thumb", "aria-hidden": "true" });
     const semCapa = () => { box.replaceChildren(icone(x)); box.classList.add("thumb-ico"); };
-    const src = urlSegura(x.imagem_url);  // banner do projeto (o mesmo do detalhe), leve ou não
-    if (src && /^https:/.test(src)) {
-      const img = h("img", { src, alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" });
-      img.addEventListener("error", semCapa, { once: true });
-      box.append(img);
-    } else semCapa();
+    const src = urlSegura(x.imagem_url);
+    const ok = src && /^https:/.test(src);
+    const comImg = (u, falha) => { const img = h("img", { src: u, alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" });
+      img.addEventListener("error", falha, { once: true }); box.replaceChildren(img); };
+    // congela um quadro do banner num canvas (GIF não fica animado na lista)
+    const congelado = () => {
+      if (!ok) return semCapa();
+      const cv = h("canvas", { width: "320", height: "180" }); const im = new Image();
+      im.referrerPolicy = "no-referrer"; im.decoding = "async";
+      im.onload = () => { try { const c = cv.getContext("2d"), r = Math.max(320 / im.naturalWidth, 180 / im.naturalHeight);
+        const w = im.naturalWidth * r, hh = im.naturalHeight * r; c.drawImage(im, (320 - w) / 2, (180 - hh) / 2, w, hh); box.replaceChildren(cv); } catch { semCapa(); } };
+      im.onerror = semCapa;
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); im.src = src; } }, { rootMargin: "300px" });
+      io.observe(box);
+    };
+    if (x.imagem_leve && ok) comImg(src, semCapa);
+    else if (MINIS.has(x.id)) comImg("capas/mini/" + x.id + ".webp", congelado);
+    else if (ok) congelado();
+    else semCapa();
     return box;
   }
   function linhaItem(x) {

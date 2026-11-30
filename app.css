@@ -602,3 +602,4 @@ button.rcard:active { transform: scale(.98); }
   .row .side { display: none; }
   .row .d { -webkit-line-clamp: 3; }
 }
+.thumb canvas { width: 100%; height: 100%; display: block; }
