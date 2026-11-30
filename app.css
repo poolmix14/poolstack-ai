@@ -588,3 +588,17 @@ button.rcard:active { transform: scale(.98); }
   .row .thumb.thumb-ico { display: grid; }
   .thumb.thumb-ico .ico { width: 26px; height: 26px; }
 }
+
+/* linha: banner maior, resumo em até 3 linhas, estrelas e tipo em colunas fixas */
+.row { grid-template-columns: 128px minmax(0, 1fr) auto; align-items: center; }
+.row .thumb { width: 128px; height: 72px; }
+.row .d { -webkit-line-clamp: 3; line-height: 1.45; margin-top: 4px; }
+.row .side { display: grid; grid-template-columns: 92px 104px; gap: 8px; align-items: center; }
+.row .side .estrela { justify-content: center; justify-self: stretch; }
+.row .side .tag { justify-content: center; }
+@media (max-width: 760px) {
+  .row { grid-template-columns: 92px minmax(0, 1fr); align-items: start; }
+  .row .thumb { width: 92px; height: 52px; margin-top: 2px; }
+  .row .side { display: none; }
+  .row .d { -webkit-line-clamp: 3; }
+}

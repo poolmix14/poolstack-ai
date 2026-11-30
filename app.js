@@ -983,7 +983,7 @@
   function miniatura(x) {
     const box = h("span", { class: "thumb", "aria-hidden": "true" });
     const semCapa = () => { box.replaceChildren(icone(x)); box.classList.add("thumb-ico"); };
-    const src = x.imagem_leve ? urlSegura(x.imagem_url) : null;
+    const src = urlSegura(x.imagem_url);  // banner do projeto (o mesmo do detalhe), leve ou não
     if (src && /^https:/.test(src)) {
       const img = h("img", { src, alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" });
       img.addEventListener("error", semCapa, { once: true });
@@ -996,9 +996,9 @@
     return h("li", { class: "has-fav" }, botaoFav(x, "na-linha"), h("button", { class: "row", type: "button", onclick: () => go("/item/" + x.id), "aria-label": x.nome + ", " + x.tipo },
       miniatura(x),
       h("div", { style: { minWidth: "0" } },
-        h("div", { class: "n" }, h("span", { text: x.nome }), host ? h("span", { class: "host", text: host }) : null, (() => { const e = estrela(x); if (e) e.classList.add("so-cel"); return e; })()),
+        h("div", { class: "n" }, h("span", { text: x.nome }), (() => { const e = estrela(x); if (e) e.classList.add("so-cel"); return e; })()),
         h("div", { class: "d", text: x.descricao || x.subcategoria || x.cat })),
-      h("div", { class: "side" }, estrela(x), h("span", { class: "tag", "data-t": x.tipo, text: x.tipo }))));
+      h("div", { class: "side" }, estrela(x) || h("span"), h("span", { class: "tag", "data-t": x.tipo, text: x.tipo }))));
   }
 
   // Card só com a arte do item e o selo (novo / atualizado) em cima.
