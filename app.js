@@ -979,15 +979,26 @@
       v.conferido_em ? h("div", { class: "aval-l muted", text: "Números do GitHub conferidos " + quando(v.conferido_em) }) : null);
   }
 
+  // capa do item à esquerda da linha; sem capa leve (ou se falhar), mostra o ícone do criador no lugar
+  function miniatura(x) {
+    const box = h("span", { class: "thumb", "aria-hidden": "true" });
+    const semCapa = () => { box.replaceChildren(icone(x)); box.classList.add("thumb-ico"); };
+    const src = x.imagem_leve ? urlSegura(x.imagem_url) : null;
+    if (src && /^https:/.test(src)) {
+      const img = h("img", { src, alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" });
+      img.addEventListener("error", semCapa, { once: true });
+      box.append(img);
+    } else semCapa();
+    return box;
+  }
   function linhaItem(x) {
     const host = x.url ? hostDe(x.url) : (x.arquivo_local ? "arquivo: " + x.arquivo_local : "");
     return h("li", { class: "has-fav" }, botaoFav(x, "na-linha"), h("button", { class: "row", type: "button", onclick: () => go("/item/" + x.id), "aria-label": x.nome + ", " + x.tipo },
-      icone(x),
+      miniatura(x),
       h("div", { style: { minWidth: "0" } },
         h("div", { class: "n" }, h("span", { text: x.nome }), host ? h("span", { class: "host", text: host }) : null, (() => { const e = estrela(x); if (e) e.classList.add("so-cel"); return e; })()),
         h("div", { class: "d", text: x.descricao || x.subcategoria || x.cat })),
-      x.imagem_leve ? capa(x, "thumb") : h("span"),
-      h("div", { class: "side" }, estrela(x), h("span", { class: "cat", text: x.cat }), h("span", { class: "tag", "data-t": x.tipo, text: x.tipo }))));
+      h("div", { class: "side" }, estrela(x), h("span", { class: "tag", "data-t": x.tipo, text: x.tipo }))));
   }
 
   // Card só com a arte do item e o selo (novo / atualizado) em cima.

@@ -576,3 +576,15 @@ button.rcard:active { transform: scale(.98); }
 .gb-icone.gb-topo { width: 118px; flex: none; margin: 0; }
 @media (min-width: 1000px) { .gb-icone.gb-topo { width: 180px; } .head-top:has(.gb-topo) { top: -14px; } .head-row { padding-right: 230px; } }
 .head h1.tag-linha { overflow: visible; }
+
+/* linha do catálogo: capa à esquerda, sem a categoria */
+.row { grid-template-columns: 96px minmax(0, 1fr) auto; }
+.row .thumb { width: 96px; height: 54px; }
+.thumb.thumb-ico { display: grid; place-items: center; }
+.thumb.thumb-ico .ico { width: 30px; height: 30px; }
+@media (max-width: 760px) {
+  .row { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; }
+  .row .thumb { display: block; width: 72px; height: 42px; }
+  .row .thumb.thumb-ico { display: grid; }
+  .thumb.thumb-ico .ico { width: 26px; height: 26px; }
+}
