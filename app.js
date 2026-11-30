@@ -682,6 +682,7 @@
   }
   // ---------- favoritos e listas (por usuário) ----------
   const ICO_CORACAO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.7 8 3.6 4.9 6.8 4.9c2 0 3.5 1.1 5.2 3 1.7-1.9 3.2-3 5.2-3 3.2 0 5.1 3.1 4 6.3-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg>';
+  const ICO_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>';
   async function carregarFav() {
     S.listas = []; S.fav = new Map();
     try {
@@ -705,6 +706,7 @@
       b.setAttribute("aria-label", (on ? "Tirar dos favoritos: " : "Favoritar: ") + b.dataset.nome);
     });
     if (favPainel && favPainel.el.isConnected) pintaPainelFav(); else favPainel = null;
+    if (popFav) { if (popFav.btn.isConnected) pintaPopFav(); else fecharPopFav(); }
     if (S.vista === "favoritos") pintaFavoritos();
   }
   async function alternarFav(id) {
@@ -740,10 +742,11 @@
     }
     sincFav();
   }
+  const MAX_LISTA = 15;
   async function criarLista(nome) {
     const n = nome.replace(/\s+/g, " ").trim();
     if (!n) { toast("Dê um nome para a lista"); return null; }
-    if (n.length > 40) { toast("Nome muito longo (máx. 40 letras)"); return null; }
+    if (n.length > MAX_LISTA) { toast("Nome muito longo (máx. " + MAX_LISTA + " letras)"); return null; }
     const { data, error } = await S.sb.from("listas").insert({ nome: n }).select("id,nome,criado_em").single();
     if (error) { toast(error.code === "23505" ? "Você já tem uma lista com esse nome" : /Limite/.test(error.message) ? error.message : "Não foi possível criar a lista"); return null; }
     S.listas.push(data); S.listas.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }));
@@ -753,18 +756,67 @@
     const on = ehFav(x.id);
     return h("button", { class: "fav-btn " + (extra || ""), type: "button", "data-fav": x.id, "data-nome": x.nome, "aria-pressed": String(on),
       "aria-label": (on ? "Tirar dos favoritos: " : "Favoritar: ") + x.nome,
-      onclick: (e) => { e.stopPropagation(); alternarFav(x.id); } }, svg(ICO_CORACAO));
+      onclick: (e) => { e.stopPropagation(); abrirPopFav(e.currentTarget, x); } }, svg(ICO_CORACAO));
+  }
+  // ---------- janelinha de listas ao lado do coração ----------
+  let popFav = null;
+  function fecharPopFav() {
+    if (!popFav) return;
+    const p = popFav; popFav = null; p.el.remove();
+    document.removeEventListener("pointerdown", p.fora, true); document.removeEventListener("keydown", p.esc, true);
+    document.removeEventListener("scroll", p.rolou, true); removeEventListener("resize", fecharPopFav);
+  }
+  async function abrirPopFav(btn, x) {
+    if (popFav && popFav.btn === btn) return fecharPopFav();
+    fecharPopFav();
+    if (!ehFav(x.id)) await alternarFav(x.id);   // primeiro clique já salva (sem lista)
+    if (!ehFav(x.id)) return;
+    const el = h("div", { class: "pop-fav", role: "dialog", "aria-label": "Listas de favoritos: " + x.nome });
+    el.addEventListener("click", (e) => e.stopPropagation());
+    popFav = { el, btn, x,
+      fora: (e) => { if (!el.contains(e.target) && !btn.contains(e.target)) fecharPopFav(); },
+      esc: (e) => { if (e.key === "Escape") { e.stopPropagation(); fecharPopFav(); btn.focus(); } },
+      rolou: (e) => { if (!el.contains(e.target)) fecharPopFav(); } };
+    document.body.append(el);
+    pintaPopFav();
+    document.addEventListener("pointerdown", popFav.fora, true); document.addEventListener("keydown", popFav.esc, true);
+    document.addEventListener("scroll", popFav.rolou, true); addEventListener("resize", fecharPopFav);
+  }
+  function posicionaPopFav() {
+    if (!popFav) return;
+    const { el, btn } = popFav, r = btn.getBoundingClientRect(), W = el.offsetWidth, H = el.offsetHeight, m = 8;
+    let left = r.left - W - m, top = r.top + r.height / 2 - 24;
+    if (left < m) { left = Math.max(m, Math.min(innerWidth - W - m, r.right - W)); top = r.bottom + 6; }   // sem espaço à esquerda: abre embaixo
+    if (top + H > innerHeight - m) top = Math.max(m, (left === r.left - W - m ? innerHeight - H - m : r.top - H - 6));
+    el.style.left = Math.round(left) + "px"; el.style.top = Math.round(Math.max(m, top)) + "px";
+  }
+  function pintaPopFav() {
+    if (!popFav) return;
+    const { el, x } = popFav, st = S.fav.get(x.id) || new Set();
+    const itens = S.listas.map((l) => { const on = st.has(l.id);
+      return h("li", null, h("button", { class: "pf-it", type: "button", "aria-pressed": String(on), title: l.nome,
+        onclick: () => marcarNaLista(x.id, l.id, !on) }, h("span", { class: "pf-n", text: l.nome }), h("span", { class: "pf-ok", "aria-hidden": "true" }, svg(ICO_CHECK)))); });
+    const nova = h("button", { class: "pf-nova", type: "button", text: "+ Nova lista", onclick: () => {
+      const f = formTexto(async (v, inp) => { const l = await criarLista(v); if (l) { inp.value = ""; await marcarNaLista(x.id, l.id, true); toast("Lista criada: " + l.nome); } },
+        "Criar", "Nome (até " + MAX_LISTA + ")", "", MAX_LISTA);
+      f.classList.add("pf-form"); nova.replaceWith(f); f.querySelector("input").focus(); posicionaPopFav(); } });
+    el.replaceChildren(
+      h("div", { class: "pf-h" }, st.has(0) ? "Salvo sem lista" : "Salvo em " + (st.size === 1 ? "1 lista" : st.size + " listas")),
+      itens.length ? h("ul", { class: "pf-listas" }, itens) : h("p", { class: "pf-vazio", text: "Crie uma lista para organizar." }),
+      h("div", { class: "pf-pe" }, nova,
+        h("button", { class: "pf-tirar", type: "button", text: "Remover dos favoritos", onclick: async () => { fecharPopFav(); await alternarFav(x.id); } })));
+    posicionaPopFav();
   }
   // campo de texto + botão; aoEnviar(texto, campo) decide o que fazer
-  function formTexto(aoEnviar, rotulo, placeholder, inicial) {
-    const inp = h("input", { class: "input", type: "text", maxlength: "40", placeholder, "aria-label": placeholder, autocomplete: "off", enterkeyhint: "done" });
+  function formTexto(aoEnviar, rotulo, placeholder, inicial, maxlen) {
+    const inp = h("input", { class: "input", type: "text", maxlength: String(maxlen || 40), placeholder, "aria-label": placeholder, autocomplete: "off", enterkeyhint: "done" });
     if (inicial) inp.value = inicial;
     const enviar = () => aoEnviar(inp.value, inp);
     inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); enviar(); } });
     return h("div", { class: "nova-lista" }, inp, h("button", { class: "btn btn-ghost", type: "button", text: rotulo, onclick: enviar }));
   }
   function formNovaLista(aoCriar, rotulo) {
-    return formTexto(async (v, inp) => { const l = await criarLista(v); if (l) { inp.value = ""; aoCriar(l); } }, rotulo || "Criar", "Nome da nova lista");
+    return formTexto(async (v, inp) => { const l = await criarLista(v); if (l) { inp.value = ""; aoCriar(l); } }, rotulo || "Criar", "Nome da lista (até " + MAX_LISTA + ")", "", MAX_LISTA);
   }
   let favPainel = null;
   function painelFav(x) {
@@ -776,15 +828,13 @@
     const { el, x } = favPainel;
     const st = S.fav.get(x.id) || new Set();
     const on = ehFav(x.id);
-    el.replaceChildren(
-      h("div", { class: "sec-row" }, h("h3", { class: "sec-h", text: "Favoritos" }),
-        h("button", { class: "btn " + (on ? "btn-primary" : "btn-ghost") + " btn-sm fav-toggle", type: "button", "aria-pressed": String(on),
-          onclick: () => alternarFav(x.id) }, svg(ICO_CORACAO), on ? "Salvo" : "Salvar")),
-      S.listas.length ? h("ul", { class: "fav-listas", "aria-label": "Listas" }, S.listas.map((l) =>
-        h("li", null, h("label", { class: "check" },
-          h("input", { type: "checkbox", checked: st.has(l.id) ? "" : null, onchange: (e) => marcarNaLista(x.id, l.id, e.target.checked) }),
-          h("span", { text: l.nome }))))) : h("p", { class: "muted fav-dica", text: "Você ainda não tem listas. Salve direto ou crie uma abaixo." }),
-      formNovaLista(async (l) => { await marcarNaLista(x.id, l.id, true); toast("Lista criada: " + l.nome); }, "Criar e salvar"));
+    const nomes = S.listas.filter((l) => st.has(l.id)).map((l) => l.nome);
+    const btn = h("button", { class: "btn " + (on ? "btn-primary" : "btn-ghost") + " btn-sm fav-toggle", type: "button", "aria-pressed": String(on), "aria-haspopup": "dialog",
+      onclick: (e) => { e.stopPropagation(); abrirPopFav(btn, x); } }, svg(ICO_CORACAO), on ? "Salvo" : "Salvar");
+    el.replaceChildren(h("div", { class: "sec-row" },
+      h("div", null, h("h3", { class: "sec-h", text: "Favoritos" }), on ? h("p", { class: "muted fav-dica", text: nomes.length ? nomes.join(" · ") : "Sem lista" }) : null), btn));
+    // a janelinha aberta passa a apontar para o botão novo
+    if (popFav && popFav.x.id === x.id && !popFav.btn.isConnected) popFav.btn = btn;
   }
 
   function telaFavoritos() {
@@ -817,12 +867,12 @@
       const ren = h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Renomear", onclick: () => {
         const f = formTexto(async (v) => {
           const n = v.replace(/\s+/g, " ").trim();
-          if (!n || n.length > 40) return toast("Nome de 1 a 40 letras");
+          if (!n || n.length > MAX_LISTA) return toast("Nome de 1 a " + MAX_LISTA + " letras");
           const { error } = await S.sb.from("listas").update({ nome: n }).eq("id", l.id);
           if (error) return toast(error.code === "23505" ? "Você já tem uma lista com esse nome" : "Não foi possível renomear");
           l.nome = n; S.listas.sort((x, y) => x.nome.localeCompare(y.nome, "pt-BR", { sensitivity: "base" }));
           R.nova.replaceChildren(); pintaFavoritos();
-        }, "Salvar", "Novo nome", l.nome);
+        }, "Salvar", "Novo nome", l.nome, MAX_LISTA);
         R.nova.replaceChildren(f); const inp = f.querySelector("input"); inp.focus(); inp.select(); } });
       const apg = h("button", { class: "btn btn-danger btn-sm", type: "button", text: "Apagar lista", onclick: () => confirmar(apg, "Confirmar: apagar lista", async () => {
         const { error } = await S.sb.from("listas").delete().eq("id", l.id);
@@ -1050,6 +1100,7 @@
     D = { scrim, drawer, volta, aoFechar };
   }
   function fecharDrawer(silencioso) {
+    fecharPopFav();
     if (!D) return;
     const { scrim, drawer, volta } = D; D = null;
     scrim.classList.remove("on"); drawer.classList.remove("on");
@@ -1089,21 +1140,54 @@
     return { tira, blocos };
   }
 
+  // banner do projeto em cima; depois de 5 s vai passando pelas fotos do projeto, em loop
+  function capaRotativa(x) {
+    // mesma imagem com endereço diferente (main/HEAD/master, ?v=) conta uma vez; fotos de perfil do GitHub ficam de fora
+    const chave = (u) => u.replace(/\/(HEAD|main|master)\//, "/@/").replace(/[?#].*$/, "");
+    const vistos = new Set(), fontes = [];
+    [x.imagem_url, ...(Array.isArray(x.galeria) ? x.galeria : [])].forEach((s) => {
+      const u = s && urlSegura(s); if (!u || !/^https:/.test(u) || /^https:\/\/github\.com\/[^/]+\.png/.test(u)) return;
+      const k = chave(u); if (vistos.has(k)) return; vistos.add(k); fontes.push(u); });
+    if (!fontes.length) return null;
+    const palco = h("div", { class: "det-capa rot" });
+    const pontos = h("div", { class: "rot-pontos", role: "group", "aria-label": "Imagens do projeto" });
+    const fig = h("figure", { class: "det-fig" }, palco, pontos, h("figcaption", { text: "Imagem do próprio projeto" + (hostDe(x.url || "") ? " · " + hostDe(x.url) : "") }));
+    const slides = []; let atual = 0, timer = null;
+    const mostra = (i) => { if (!slides.length) return; atual = (i + slides.length) % slides.length;
+      slides.forEach((s, k) => s.classList.toggle("on", k === atual));
+      [...pontos.children].forEach((p, k) => p.setAttribute("aria-current", String(k === atual))); };
+    const pintaPontos = () => { pontos.replaceChildren(...slides.map((_, k) => h("button", { type: "button", "aria-label": "Imagem " + (k + 1),
+      onclick: () => { mostra(k); inicia(); } }))); pontos.hidden = slides.length < 2; mostra(atual); };
+    const tira = (img) => { const i = slides.indexOf(img); if (i < 0) return; slides.splice(i, 1); img.remove();
+      if (i < atual || atual >= slides.length) atual = Math.max(0, atual - 1);
+      if (!slides.length) { clearInterval(timer); fig.remove(); return; } pintaPontos(); };
+    fontes.forEach((u, i) => {
+      const img = h("img", { src: u, alt: i ? "Imagem do projeto" : "", decoding: "async", referrerpolicy: "no-referrer", draggable: "false" });
+      img.addEventListener("error", () => tira(img), { once: true });
+      img.addEventListener("load", () => { if (i && (img.naturalWidth < 200 || img.naturalHeight < 120)) tira(img); }, { once: true });
+      slides.push(img); palco.append(img);
+    });
+    const inicia = () => { clearInterval(timer); if (slides.length < 2) return;
+      timer = setInterval(() => { if (!palco.isConnected) return clearInterval(timer); if (!document.hidden) mostra(atual + 1); }, 5000); };
+    // arrastar para o lado no celular
+    let x0 = null;
+    palco.addEventListener("pointerdown", (e) => { x0 = e.clientX; });
+    palco.addEventListener("pointerup", (e) => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { mostra(atual + (dx < 0 ? 1 : -1)); inicia(); } });
+    pintaPontos(); inicia();
+    return fig;
+  }
   function abrirItem(id) {
     const x = S.porId.get(id);
     if (!x || (!x.publicado && !ehAdmin())) { history.replaceState(null, "", "#/"); return toast("Item não encontrado"); }
     if (D && D.itemId === id) return;
     const url = urlSegura(x.url);
-    const fig = x.imagem_url ? (() => { const c = capa(x, "det-capa"); if (!c) return null;
-      const f = h("figure", { class: "det-fig" }, c, h("figcaption", { text: "Imagem do próprio projeto" + (hostDe(x.url || "") ? " · " + hostDe(x.url) : "") }));
-      c.querySelector("img").addEventListener("error", () => f.remove(), { once: true }); return f; })() : null;
+    const fig = capaRotativa(x);
     const gal = galeriaDe(x);
     const corpo = h("article", null,
       fig,
       h("div", { class: "det-h" }, icone(x, true), h("h2", { text: x.nome })),
       h("div", { class: "det-tags" }, h("span", { class: "tag", "data-t": x.tipo, text: x.tipo }), h("span", { class: "tag", text: x.cat }),
         x.subcategoria ? h("span", { class: "tag", text: x.subcategoria }) : null, !x.publicado ? h("span", { class: "tag", text: "oculto" }) : null),
-      gal.tira,
       painelFav(x),
       h("div", { class: "det-aval" },
         h("div", { class: "sec-row" }, h("h3", { class: "sec-h", text: "Avaliação" }), estrela(x, true)),
