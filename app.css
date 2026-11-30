@@ -697,3 +697,6 @@ button.rcard:active { transform: scale(.98); }
 .lim-ciclo-dia .input { min-height: 38px; font-size: 16px; }
 .lim-zera { margin-top: 6px; font-size: 12.5px; color: var(--accent); font-family: var(--mono); }
 .lim-zera.fixo { color: var(--faint); }
+/* a miniatura que ainda vai carregar começa vazia: não pode sumir no celular */
+@media (max-width: 760px) { .row > .thumb, .row > .thumb:empty { display: block; } .row > .thumb.thumb-ico { display: grid; } }
+.row > .thumb:empty { background: var(--surface-2); }
