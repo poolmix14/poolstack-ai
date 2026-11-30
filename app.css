@@ -688,3 +688,12 @@ button.rcard:active { transform: scale(.98); }
 .row .d.gancho { color: var(--ink); font-size: 14.5px; line-height: 1.45; -webkit-line-clamp: 2; }
 .det-gancho { margin: 6px 0 14px; font-size: 16.5px; line-height: 1.45; color: var(--ink); font-weight: 500; }
 .estrela.fora { --st: #8fa8ff; justify-content: center; letter-spacing: .04em; }
+/* limites: contador do ciclo */
+.lim-ciclo { margin-bottom: 16px; }
+.lim-ciclo-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.lim-ciclo-n { font-size: 34px; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; margin-top: 6px; }
+.lim-ciclo-n span { font-size: 15px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+.lim-ciclo-dia { display: flex; align-items: center; gap: 8px; }
+.lim-ciclo-dia .input { min-height: 38px; font-size: 16px; }
+.lim-zera { margin-top: 6px; font-size: 12.5px; color: var(--accent); font-family: var(--mono); }
+.lim-zera.fixo { color: var(--faint); }

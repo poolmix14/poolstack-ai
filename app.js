@@ -267,10 +267,10 @@
 
   // ---------- monitor dos limites do plano grátis do Supabase ----------
   const LIM = [
-    ["mau", "Usuários ativos", "nos últimos 30 dias", (n) => n.toLocaleString("pt-BR")],
+    ["mau", "Usuários ativos", "neste ciclo", (n) => n.toLocaleString("pt-BR")],
     ["banco", "Banco de dados", "tamanho total", fmtBytes],
     ["arquivos", "Arquivos (ZIPs)", "armazenamento", fmtBytes],
-    ["trafego", "Tráfego", "estimado · últimos 30 dias", fmtBytes],
+    ["trafego", "Tráfego", "estimado · neste ciclo", fmtBytes],
   ];
   function fmtBytes(b) {
     b = Number(b) || 0;
@@ -1727,6 +1727,12 @@
     const { data: u, error } = await S.sb.rpc("uso_atual");
     if (error || !u) { el.replaceChildren(h("p", { class: "err", text: "Não foi possível medir agora: " + (error?.message || "") })); return; }
     S.uso = u;
+    // ciclo do plano grátis: usuários ativos e tráfego zeram todo mês; banco e arquivos são acumulados e não zeram
+    const ZERA = { mau: true, trafego: true };
+    const fim = u.ciclo_fim ? new Date(u.ciclo_fim) : null, ini = u.ciclo_inicio ? new Date(u.ciclo_inicio) : null;
+    const dDia = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", timeZone: "UTC" });
+    const faltam = fim ? Math.max(0, Math.ceil((fim - Date.now()) / 86400000)) : null;
+    const txtZera = fim ? (faltam === 0 ? "zera hoje" : faltam === 1 ? "zera amanhã" : "zera em " + faltam + " dias") + " (" + dDia.format(fim).replace(".", "") + ")" : "";
     const cards = LIM.map(([k, nome, sub, fmt]) => {
       const p = pctUso(u, k), nivel = p >= 95 ? "critico" : p >= 80 ? "alto" : p >= 60 ? "medio" : "ok";
       const extra = k === "mau" ? (u.usuarios + " contas cadastradas no total")
@@ -1737,19 +1743,38 @@
         h("div", { class: "lim-val" }, h("span", { text: fmt(u[k]) }), h("span", { class: "muted", text: " de " + fmt(u.limites[k]) })),
         h("div", { class: "lim-bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(p)), "aria-label": nome },
           h("i", { style: { width: Math.max(p, 1.5) + "%" } })),
-        h("div", { class: "lim-sub muted", text: sub + (extra ? " · " + extra : "") }));
+        h("div", { class: "lim-sub muted", text: sub + (extra ? " · " + extra : "") }),
+        h("div", { class: "lim-zera" + (ZERA[k] ? "" : " fixo"), text: ZERA[k] ? "↻ " + txtZera : "acumulado · não zera" }));
     });
+    // contador do ciclo
+    const pctCiclo = ini && fim ? Math.min(100, Math.max(0, (Date.now() - ini) / (fim - ini) * 100)) : 0;
+    const diaInp = h("input", { class: "input", type: "number", min: "1", max: "28", value: String(u.ciclo_dia || 16), "aria-label": "Dia em que o ciclo vira", style: { width: "76px" } });
+    diaInp.value = String(u.ciclo_dia || 16);
+    const ciclo = h("div", { class: "card lim-ciclo" },
+      h("div", { class: "lim-ciclo-top" },
+        h("div", null, h("h3", { class: "sec-h", text: "Ciclo do plano grátis" }),
+          h("div", { class: "lim-ciclo-n" }, faltam == null ? "–" : String(faltam), h("span", { text: faltam === 1 ? " dia para zerar" : " dias para zerar" })),
+          h("p", { class: "muted", style: { margin: "4px 0 0", fontSize: "13px" },
+            text: ini && fim ? "De " + dDia.format(ini).replace(".", "") + " a " + dDia.format(fim).replace(".", "") + ". Usuários ativos e tráfego voltam a zero; banco e arquivos continuam somando." : "" })),
+        h("div", { class: "lim-ciclo-dia" }, h("label", { class: "muted", text: "Vira todo dia" }), diaInp,
+          h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Salvar", onclick: async () => {
+            const d = Number(diaInp.value);
+            const { error } = await S.sb.rpc("admin_ciclo_dia", { p_dia: d });
+            if (error) return toast(error.message);
+            toast("Ciclo ajustado para o dia " + d); abaLimites(el); } }))),
+      h("div", { class: "lim-bar", role: "progressbar", "aria-label": "Andamento do ciclo", "aria-valuenow": String(Math.round(pctCiclo)) }, h("i", { style: { width: Math.max(pctCiclo, 1.5) + "%" } })));
     const altos = LIM.filter(([k]) => pctUso(u, k) >= 80);
-    el.replaceChildren(
+    el.replaceChildren(...[
       altos.length ? h("div", { class: "lim-alerta" }, h("b", { text: "Perto do limite: " }),
         altos.map(([, n]) => n).join(", ") + ". Ao chegar a 100% o Supabase pode limitar o projeto. Hora de liberar espaço ou passar para o plano Pro (US$ 25/mês).") : null,
+      ciclo,
       h("div", { class: "lim-grid" }, cards),
       h("p", { class: "muted lim-nota" },
         "Plano grátis do Supabase. Os avisos aparecem a partir de 80%. O tráfego é uma estimativa feita pelo próprio site (catálogo + downloads); o número oficial fica no ",
         h("a", { class: "lnk", href: "https://supabase.com/dashboard/org/_/usage", target: "_blank", rel: "noopener noreferrer", text: "painel de uso do Supabase" }),
         ". Medido " + quando(u.medido_em) + "."),
       h("div", { class: "acts" }, h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Medir de novo", onclick: () => { abaLimites(el); checaLimites(); } })),
-      caixaTelegram());
+      caixaTelegram()].filter(Boolean));
   }
   function caixaTelegram() {
     const st = h("p", { class: "muted", text: "Verificando…" });
