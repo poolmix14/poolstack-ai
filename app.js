@@ -764,7 +764,8 @@
     if (!popFav) return;
     const p = popFav; popFav = null; p.el.remove();
     document.removeEventListener("pointerdown", p.fora, true); document.removeEventListener("keydown", p.esc, true);
-    document.removeEventListener("scroll", p.rolou, true); removeEventListener("resize", fecharPopFav);
+    document.removeEventListener("scroll", p.rolou, true); removeEventListener("resize", p.mudou);
+    if (window.visualViewport) visualViewport.removeEventListener("resize", p.mudou);
   }
   async function abrirPopFav(btn, x) {
     if (popFav && popFav.btn === btn) return fecharPopFav();
@@ -780,18 +781,23 @@
     popFav = { el, btn, x,
       fora: (e) => { if (!el.contains(e.target) && !btn.contains(e.target)) fecharPopFav(); },
       esc: (e) => { if (e.key === "Escape") { e.stopPropagation(); fecharPopFav(); btn.focus(); } },
-      rolou: (e) => { if (!el.contains(e.target)) fecharPopFav(); } };
+      // no celular o teclado abre e rola/redimensiona a tela: com o campo da nova lista em foco, só reposiciona
+      rolou: (e) => { if (el.contains(e.target)) return; if (el.contains(document.activeElement)) posicionaPopFav(); else fecharPopFav(); },
+      mudou: () => posicionaPopFav() };
     document.body.append(el);
     pintaPopFav();
     document.addEventListener("pointerdown", popFav.fora, true); document.addEventListener("keydown", popFav.esc, true);
-    document.addEventListener("scroll", popFav.rolou, true); addEventListener("resize", fecharPopFav);
+    document.addEventListener("scroll", popFav.rolou, true); addEventListener("resize", popFav.mudou);
+    if (window.visualViewport) visualViewport.addEventListener("resize", popFav.mudou);
   }
   function posicionaPopFav() {
     if (!popFav) return;
-    const { el, btn } = popFav, r = btn.getBoundingClientRect(), W = el.offsetWidth, H = el.offsetHeight, m = 8;
+    const { el, btn } = popFav; if (!btn.isConnected) return;
+    const r = btn.getBoundingClientRect(), W = el.offsetWidth, H = el.offsetHeight, m = 8;
+    const vv = window.visualViewport, altura = vv ? vv.height + vv.offsetTop : innerHeight;   // desconta o teclado do celular
     let left = r.left - W - m, top = r.top + r.height / 2 - 24;
     if (left < m) { left = Math.max(m, Math.min(innerWidth - W - m, r.right - W)); top = r.bottom + 6; }   // sem espaço à esquerda: abre embaixo
-    if (top + H > innerHeight - m) top = Math.max(m, (left === r.left - W - m ? innerHeight - H - m : r.top - H - 6));
+    if (top + H > altura - m) top = Math.max(m, (left === r.left - W - m ? altura - H - m : r.top - H - 6));
     el.style.left = Math.round(left) + "px"; el.style.top = Math.round(Math.max(m, top)) + "px";
   }
   function pintaPopFav() {
