@@ -684,3 +684,6 @@ button.rcard:active { transform: scale(.98); }
 @media (hover: hover) { .mark-logo:hover img { filter: drop-shadow(0 0 8px rgba(147, 241, 247, .45)); } }
 @media (max-width: 760px) { .mark-logo img { width: 122px; } }
 @media (prefers-reduced-motion: reduce) { .mark-logo .ml-img::after { animation: ml-brilho 6s ease-in-out 1.2s infinite !important; } }
+/* gancho: a frase curta que chama para o item */
+.row .d.gancho { color: var(--ink); font-size: 14.5px; line-height: 1.45; -webkit-line-clamp: 2; }
+.det-gancho { margin: 6px 0 14px; font-size: 16.5px; line-height: 1.45; color: var(--ink); font-weight: 500; }
