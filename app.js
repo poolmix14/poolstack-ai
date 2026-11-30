@@ -1652,6 +1652,11 @@
           itens.push({ txt: "Resetar senha", fn: () => confirmarModal("Resetar a senha de @" + m.apelido + "?",
             "Os aparelhos dele são desconectados. Nas próximas 24 horas ele entra com o e-mail cadastrado e qualquer senha, uma vez, e cria uma senha nova.",
             "Resetar senha", async () => { const { error } = await S.sb.rpc("admin_resetar_senha", { alvo: m.id }); toast(error ? error.message : "Senha de @" + m.apelido + " resetada"); await listar(); }) });
+          itens.push({ txt: "Resetar senha (e-mail)", fn: () => confirmarModal("Mandar link de nova senha para @" + m.apelido + "?",
+            "Ele recebe no e-mail cadastrado (" + m.email + ") um link para criar uma senha nova. A senha atual continua valendo até ele usar o link.",
+            "Enviar link", async () => {
+              const { error } = await S.sb.auth.resetPasswordForEmail(m.email, { redirectTo: SITE });
+              toast(error ? (/rate|limit/i.test(error.message) ? "Limite de e-mails atingido. Espere alguns minutos." : error.message) : "Link enviado para " + m.email); }) });
           if (m.aprovado) itens.push(m.ativo
             ? { txt: "Desativar", fn: () => confirmarModal("Desativar @" + m.apelido + "?", "O acesso ao conteúdo é cortado na hora. Dá para reativar depois.", "Desativar", () => muda(m.id, { ativo: false }, "Acesso desativado")) }
             : { txt: "Reativar", fn: () => muda(m.id, { ativo: true }, "Acesso reativado") });
