@@ -1244,7 +1244,6 @@
   // ---------- conta ----------
   function telaConta() {
     S.vista = "conta"; document.title = "POOLSTACK AI — Conta";
-    const atual = campoSenha("atual", "Senha atual");
     const nova = campoSenha("nova", "Senha nova", { auto: "new-password", medidor: true, dica: "Mínimo de 10 caracteres, com letras e números." });
     const conf = campoSenha("conf", "Repita a senha nova", { auto: "new-password" });
     const err = h("p", { class: "err", role: "alert" });
@@ -1263,13 +1262,11 @@
           const prob = problemaSenha(s, p.apelido); if (prob) { err.textContent = prob; return; }
           if (s !== conf.input.value) { err.textContent = "As senhas novas não são iguais."; return; }
           btn.disabled = true;
-          const r1 = await S.sb.rpc("confere_senha", { senha: atual.input.value });
-          if (r1.error || r1.data !== true) { err.textContent = "Senha atual incorreta."; btn.disabled = false; return; }
           const r2 = await S.sb.auth.updateUser({ password: s });
           btn.disabled = false;
           if (r2.error) { err.textContent = /same|different/i.test(r2.error.message) ? "Use uma senha diferente da atual." : r2.error.message; return; }
-          atual.input.value = nova.input.value = conf.input.value = ""; toast("Senha trocada");
-        } }, h("h3", { text: "Trocar senha" }), atual.label, nova.label, conf.label, err, h("div", { class: "form-actions" }, btn)),
+          nova.input.value = conf.input.value = ""; toast("Senha trocada");
+        } }, h("h3", { text: "Trocar senha" }), nova.label, conf.label, err, h("div", { class: "form-actions" }, btn)),
         h("div", { class: "card" }, h("h3", { text: "Sessão" }),
           h("p", { class: "muted", style: { marginTop: "0", fontSize: "14px" }, text: "Sua conta pode ficar conectada em no máximo 2 aparelhos (ex.: PC e celular). Ao entrar num terceiro, o mais antigo é desconectado." }),
           h("div", { class: "form-actions" },
