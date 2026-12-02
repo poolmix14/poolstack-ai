@@ -1334,6 +1334,7 @@
     const url = urlSegura(x.url);
     const fig = capaRotativa(x);
     const gal = galeriaDe(x);
+    const rep = blocoReporte(x);
     const corpo = h("article", null,
       fig,
       h("div", { class: "det-h" }, icone(x, true), h("h2", { text: x.nome })),
@@ -1357,8 +1358,9 @@
       h("div", { class: "det-actions" },
         url ? h("a", { class: "btn btn-primary", href: url, target: "_blank", rel: "noopener noreferrer", text: "Abrir projeto ↗" }) : null,
         url ? h("button", { class: "btn btn-ghost", type: "button", text: "Copiar link", onclick: () => copiar(url) }) : null,
-        ehAdmin() ? h("button", { class: "btn btn-ghost", type: "button", text: "Editar", onclick: () => editorItem(x.id) }) : null),
-      blocoReporte(x),
+        ehAdmin() ? h("button", { class: "btn btn-ghost", type: "button", text: "Editar", onclick: () => editorItem(x.id) }) : null,
+        rep.abrir),
+      rep.caixa,
       h("div", { class: "det-meta" }, h("span", { text: "Registro nº " + pad(x.id) }), h("span", { text: "Atualizado " + quando(x.atualizado_em) })));
     abrirPainel("Ferramenta", corpo, () => { fecharDrawer(); });
     D.itemId = id;
@@ -1368,7 +1370,7 @@
   // ---------- reportar erro ----------
   function blocoReporte(x) {
     const caixa = h("div", { class: "rep-box", hidden: true });
-    const abrir = h("button", { class: "btn btn-quiet btn-sm", type: "button", text: "⚑ Reportar erro" });
+    const abrir = h("button", { class: "btn btn-ghost", type: "button", text: "⚑ Reportar erro" });
     const txt = h("textarea", { class: "input", rows: "4", maxlength: "1000", placeholder: "O que está errado? Ex.: link quebrado, descrição incorreta, projeto abandonado…", "aria-label": "Explique o erro" });
     const cont = h("span", { class: "mono muted", text: "0/1000" });
     const err = h("p", { class: "err", role: "alert" });
@@ -1389,7 +1391,7 @@
     });
     caixa.append(h("p", { class: "muted", style: { margin: "0 0 8px", fontSize: "13.5px" }, text: "Descreva o erro. O suporte responde aqui no site: você vê o aviso no sininho do topo." }),
       txt, h("div", { class: "rep-acts" }, cont, h("div", { class: "acts" }, cancelar, enviar)), err);
-    return h("div", { class: "det-rep" }, abrir, caixa);
+    return { abrir, caixa: h("div", { class: "det-rep" }, caixa) };
   }
 
   // ---------- recentes ----------
