@@ -735,3 +735,6 @@ button.rcard:active { transform: scale(.98); }
 .cats ol li button[aria-pressed="true"] .cc { color: var(--ink); border-color: var(--line-2); }
 .cats button[aria-pressed="true"] { border: 1px solid var(--line-2); padding: 7px 9px; }
 @media (hover: hover) { .cats ol li button:hover .ci { color: var(--ink); } }
+
+.cats h2 { display: flex; align-items: center; gap: 8px; }
+.cats h2 .cats-n { font: 500 11px/1 var(--mono); color: var(--muted); padding: 3px 6px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--line); }

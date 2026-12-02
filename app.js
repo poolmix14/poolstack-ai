@@ -1003,7 +1003,7 @@
           h("div", { class: "search" }, svg(ICO_LUPA), busca, h("kbd", { text: "/" }))),
         R.tipos)),
       h("div", { class: "wrap cat-layout" },
-        h("aside", { class: "cats", "aria-label": "Categorias" }, h("h2", { text: "Categorias" }), R.cats),
+        h("aside", { class: "cats", "aria-label": "Categorias" }, h("h2", null, "Categorias", h("b", { class: "cats-n", text: String(S.cats.length) })), R.cats),
         h("div", null, R.recentes,
           h("section", { "aria-labelledby": "lista-h" },
             h("div", { class: "list-head" }, h("div", null, R.titulo, " ", R.total), ordem),
