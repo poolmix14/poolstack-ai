@@ -738,3 +738,12 @@ button.rcard:active { transform: scale(.98); }
 
 .cats h2 { display: flex; align-items: center; gap: 8px; }
 .cats h2 .cats-n { font: 500 11px/1 var(--mono); color: var(--muted); padding: 3px 6px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--line); }
+
+/* reportar erro */
+.det-rep { margin-top: 14px; }
+.rep-box { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.rep-box[hidden] { display: none; }
+.rep-box textarea { min-height: 96px; resize: vertical; font-size: 15px; }
+.rep-acts { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rep-acts .acts { display: flex; gap: 8px; }
+.rep-box .err:empty { display: none; }

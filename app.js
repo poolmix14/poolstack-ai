@@ -1287,10 +1287,38 @@
         url ? h("a", { class: "btn btn-primary", href: url, target: "_blank", rel: "noopener noreferrer", text: "Abrir projeto ↗" }) : null,
         url ? h("button", { class: "btn btn-ghost", type: "button", text: "Copiar link", onclick: () => copiar(url) }) : null,
         ehAdmin() ? h("button", { class: "btn btn-ghost", type: "button", text: "Editar", onclick: () => editorItem(x.id) }) : null),
+      blocoReporte(x),
       h("div", { class: "det-meta" }, h("span", { text: "Registro nº " + pad(x.id) }), h("span", { text: "Atualizado " + quando(x.atualizado_em) })));
     abrirPainel("Ferramenta", corpo, () => { fecharDrawer(); });
     D.itemId = id;
     document.title = "POOLSTACK AI — " + x.nome;
+  }
+
+  // ---------- reportar erro ----------
+  function blocoReporte(x) {
+    const caixa = h("div", { class: "rep-box", hidden: true });
+    const abrir = h("button", { class: "btn btn-quiet btn-sm", type: "button", text: "⚑ Reportar erro" });
+    const txt = h("textarea", { class: "input", rows: "4", maxlength: "1000", placeholder: "O que está errado? Ex.: link quebrado, descrição incorreta, projeto abandonado…", "aria-label": "Explique o erro" });
+    const cont = h("span", { class: "mono muted", text: "0/1000" });
+    const err = h("p", { class: "err", role: "alert" });
+    const enviar = h("button", { class: "btn btn-primary btn-sm", type: "button", text: "Enviar" });
+    const cancelar = h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Cancelar" });
+    txt.addEventListener("input", () => { cont.textContent = txt.value.length + "/1000"; err.textContent = ""; });
+    abrir.addEventListener("click", () => { caixa.hidden = !caixa.hidden; abrir.hidden = !caixa.hidden ? true : false; if (!caixa.hidden) txt.focus(); });
+    cancelar.addEventListener("click", () => { caixa.hidden = true; abrir.hidden = false; err.textContent = ""; });
+    enviar.addEventListener("click", async () => {
+      const m = txt.value.trim();
+      if (m.length < 5) { err.textContent = "Explique o erro com pelo menos 5 letras."; return; }
+      enviar.disabled = true; enviar.textContent = "Enviando…";
+      const { error } = await S.sb.from("reportes").insert({ item_id: x.id, mensagem: m });
+      enviar.disabled = false; enviar.textContent = "Enviar";
+      if (error) { err.textContent = /Muitos reportes/.test(error.message) ? "Muitos reportes em pouco tempo. Tente mais tarde." : "Não foi possível enviar agora. Tente de novo."; return; }
+      txt.value = ""; cont.textContent = "0/1000"; caixa.hidden = true; abrir.hidden = false;
+      toast("Reporte enviado. Você receberá a resposta no e-mail da sua conta.");
+    });
+    caixa.append(h("p", { class: "muted", style: { margin: "0 0 8px", fontSize: "13.5px" }, text: "Descreva o erro. O administrador vê seu apelido e e-mail e responde por e-mail." }),
+      txt, h("div", { class: "rep-acts" }, cont, h("div", { class: "acts" }, cancelar, enviar)), err);
+    return h("div", { class: "det-rep" }, abrir, caixa);
   }
 
   // ---------- recentes ----------
@@ -1347,7 +1375,7 @@
   }
 
   // ---------- admin ----------
-  const ABAS = [["ferramentas", "Ferramentas"], ["convites", "Convites"], ["membros", "Membros"], ["novidades", "Avisos"], ["categorias", "Categorias"], ["limites", "Limites"]];
+  const ABAS = [["ferramentas", "Ferramentas"], ["convites", "Convites"], ["membros", "Membros"], ["novidades", "Avisos"], ["categorias", "Categorias"], ["limites", "Limites"], ["reportes", "Reportes"]];
   function telaAdmin(aba) {
     if (!ABAS.some((a) => a[0] === aba)) aba = "ferramentas";
     S.vista = "admin"; document.title = "POOLSTACK AI — Admin";
@@ -1356,9 +1384,11 @@
       h("div", { class: "page-h" }, h("div", null, h("h1", { text: "Administração" }), h("p", { text: "Ferramentas, convites e membros. Só você vê esta área." }))),
       h("div", { class: "tabs", role: "tablist" }, ABAS.map(([id, rot]) =>
         h("button", { role: "tab", type: "button", "aria-selected": String(id === aba), onclick: () => go("/admin/" + id) },
-          rot, id === "membros" ? h("span", { "data-pend-tab": "", class: "pend-tab", text: S.pendentes ? " (" + S.pendentes + ")" : "" }) : null))),
+          rot, id === "membros" ? h("span", { "data-pend-tab": "", class: "pend-tab", text: S.pendentes ? " (" + S.pendentes + ")" : "" }) : null, id === "reportes" ? h("span", { "data-rep-tab": "", class: "pend-tab" }) : null))),
       corpo)));
-    ({ ferramentas: abaFerramentas, convites: abaConvites, membros: abaMembros, novidades: abaAvisos, categorias: abaCategorias, limites: abaLimites })[aba](corpo);
+    S.sb.from("reportes").select("id", { count: "exact", head: true }).eq("resolvido", false).then(({ count }) => {
+      const t = document.querySelector("[data-rep-tab]"); if (t && count) t.textContent = " (" + count + ")"; });
+    ({ ferramentas: abaFerramentas, convites: abaConvites, membros: abaMembros, novidades: abaAvisos, categorias: abaCategorias, limites: abaLimites, reportes: abaReportes })[aba](corpo);
   }
   function confirmar(btn, rotulo, acao) {
     if (btn.dataset.arm === "1") { btn.dataset.arm = ""; return acao(); }
@@ -1366,6 +1396,33 @@
     setTimeout(() => { if (btn.dataset.arm === "1") { btn.dataset.arm = ""; btn.textContent = antes; } }, 4000);
   }
   async function recarregar() { S.carregado = false; S.adminItens = null; await carregarDados(); }
+
+  // Reportes
+  function abaReportes(el) {
+    const lista = h("div");
+    el.replaceChildren(h("p", { class: "muted", style: { marginTop: "0", fontSize: "14px" }, text: "Erros enviados pelos membros. Responda pelo e-mail e marque como resolvido." }), lista);
+    async function carregar() {
+      const { data, error } = await S.sb.from("reportes").select("id,criado_em,item_id,item_nome,apelido,email,mensagem").eq("resolvido", false).order("criado_em", { ascending: false }).limit(100);
+      if (error) { lista.replaceChildren(h("p", { class: "err", text: "Não foi possível carregar os reportes." })); return; }
+      if (!data.length) { lista.replaceChildren(h("p", { class: "empty", text: "Nenhum reporte pendente." })); return; }
+      lista.replaceChildren(h("div", { class: "card pend-card" }, h("h3", { text: data.length === 1 ? "1 reporte pendente" : data.length + " reportes pendentes" }),
+        h("ul", { class: "pend-list" }, data.map((r) => {
+          const ok = h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Resolvido", onclick: async () => {
+            ok.disabled = true; const { error: e } = await S.sb.from("reportes").update({ resolvido: true, resolvido_em: new Date().toISOString() }).eq("id", r.id);
+            toast(e ? "Não foi possível atualizar" : "Marcado como resolvido"); await carregar(); const t = document.querySelector("[data-rep-tab]"); if (t) t.textContent = ""; } });
+          const assunto = "POOLSTACK AI — sobre o seu reporte" + (r.item_nome ? " (" + r.item_nome + ")" : "");
+          const corpo = "Olá, " + (r.apelido || "") + "!\n\nSobre o seu reporte:\n\"" + r.mensagem + "\"\n\n";
+          const mail = "mailto:" + encodeURIComponent(r.email || "").replace(/%40/g, "@") + "?subject=" + encodeURIComponent(assunto) + "&body=" + encodeURIComponent(corpo);
+          return h("li", null,
+            h("div", { style: { minWidth: "0", flex: "1" } },
+              h("div", { class: "pend-nome" }, r.item_id ? h("a", { href: "#/item/" + r.item_id, text: (r.item_nome || "Item") + " · nº " + pad(r.item_id) }) : "Geral"),
+              h("div", { class: "mono muted", text: "@" + (r.apelido || "?") + " · " + (r.email || "sem e-mail") + " · " + quando(r.criado_em) }),
+              h("div", { class: "ajuda-msg", text: r.mensagem })),
+            h("div", { class: "acts" }, h("a", { class: "btn btn-primary btn-sm", href: mail, text: "Responder por e-mail" }), ok));
+        }))));
+    }
+    carregar();
+  }
 
   // Ferramentas
   function abaFerramentas(el) {
