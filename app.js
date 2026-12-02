@@ -362,6 +362,11 @@
       }
       if (ehAdmin()) { atualizaPendentes(true); checaLimites(); if (!S.timerPend) S.timerPend = setInterval(() => atualizaPendentes(false), 60000); }
       else carregarNotifs();
+      if (!S.timerPres) {
+        const aviso = () => { S.sb.rpc("presenca").then(() => {}, () => {}); };
+        aviso(); S.timerPres = setInterval(aviso, 45000);
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) aviso(); });
+      }
       if (!S.timerNot) {
         S.timerNot = setInterval(() => { if (!document.hidden) carregarNotifs(); }, 10000);
         document.addEventListener("visibilitychange", () => { if (!document.hidden) carregarNotifs(); });
@@ -1828,7 +1833,7 @@
     listarAjuda();
     async function listar() {
       const [{ data, error }, ses, det] = await Promise.all([
-        S.sb.from("perfis").select("id,apelido,email,papel,ativo,aprovado,email_verificado,criado_em,trocar_senha,reset_ate").order("criado_em"),
+        S.sb.from("perfis").select("id,apelido,email,papel,ativo,aprovado,email_verificado,criado_em,trocar_senha,reset_ate,visto_em").order("criado_em"),
         S.sb.rpc("sessoes_resumo"), S.sb.rpc("sessoes_detalhe")]);
       if (error) return tabela.replaceChildren(h("tr", null, h("td", { colspan: 5, class: "err", text: error.message })));
       const sesPor = new Map((ses.data || []).map((x) => [x.user_id, x]));
@@ -1855,6 +1860,7 @@
         const st = recusado ? ["bad", "recusado"] : !m.ativo ? ["bad", "desativado"] : resetPend ? ["warn", "senha resetada"] : m.trocar_senha ? ["warn", "aguarda 1º acesso"] : ["on", "ativo"];
         const se = sesPor.get(m.id) || { ativas: 0, derrubadas_7d: 0 };
         const suspeito = se.derrubadas_7d >= 3;
+        const on = !!m.visto_em && Date.now() - new Date(m.visto_em).getTime() < 120000 && m.ativo;
         const aps = (detPor.get(m.id) || []).map((d) => { const a = aparelhoDe(d.user_agent);
           return h("div", { class: "ap-linha", title: d.user_agent || "" }, h("b", { text: a.tipo }), " ", h("span", { text: a.txt }),
             h("span", { class: "muted", text: " · IP " + (d.ip || "?") + " · " + quando(d.ultimo) })); });
@@ -1889,7 +1895,7 @@
         return h("tr", null,
           h("td", { class: "wide" }, h("div", { text: "@" + m.apelido + (eu ? " (você)" : "") }), h("div", { class: "mono muted", text: m.email })),
           h("td", { class: "mono", text: fmtData.format(new Date(m.criado_em)).replace(/\./g, "") }),
-          h("td", null, h("span", { class: "st " + st[0], text: st[1] + (m.papel === "admin" ? " · admin" : "") })),
+          h("td", null, h("span", { class: "st " + st[0] }, h("span", { class: "pres " + (on ? "on" : "off"), title: on ? "online agora" : (m.visto_em ? "offline · visto " + quando(m.visto_em) : "offline · ainda não entrou"), "aria-label": on ? "online" : "offline" }), st[1] + (m.papel === "admin" ? " · admin" : ""))),
           celAp,
           h("td", null, h("div", { class: "acts" }, bMenu)));
       }));
