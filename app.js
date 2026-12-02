@@ -361,7 +361,11 @@
         document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checaSessao(); });
       }
       if (ehAdmin()) { atualizaPendentes(true); checaLimites(); if (!S.timerPend) S.timerPend = setInterval(() => atualizaPendentes(false), 60000); }
-      else { carregarNotifs(); if (!S.timerNot) S.timerNot = setInterval(carregarNotifs, 60000); }
+      else carregarNotifs();
+      if (!S.timerNot) {
+        S.timerNot = setInterval(() => { if (!document.hidden) carregarNotifs(); }, 10000);
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) carregarNotifs(); });
+      }
     }
     if (PUBLICAS.includes(p)) return go("/");
     if (!S.carregado) {
@@ -752,7 +756,10 @@
         titulo: adm ? "Erro em " + (r.item_nome || "uma ferramenta") : (nao ? "Suporte respondeu: " : "Conversa: ") + (r.item_nome || "uma ferramenta"),
         sub: (adm ? "@" + (r.apelido || "?") + ": " : (r.ultima_de_admin ? "Suporte: " : "Você: ")) + (r.ultima_previa || "") });
     }
+    const antes = new Set((S.notifs || []).filter((x) => x.nao && x.tipo === "reporte").map((x) => x.href + "|" + x.em));
+    const novas = S.notifs ? l.filter((x) => x.nao && x.tipo === "reporte" && !antes.has(x.href + "|" + x.em) && location.hash !== "#" + x.href) : [];
     S.notifs = l; pintarSino();
+    if (novas.length) toast(adm ? "Nova mensagem de usuário 🔔" : "O suporte respondeu 🔔");
   }
   function pintarSino() {
     const n = (S.notifs || []).filter((x) => x.nao).length;
@@ -1461,7 +1468,7 @@
     });
     txt.addEventListener("input", () => { err.textContent = ""; });
     carregar(false);
-    const tm = setInterval(() => { if (S.vista !== "mensagem" || !chat.isConnected) clearInterval(tm); else carregar(false); }, 15000);
+    const tm = setInterval(() => { if (S.vista !== "mensagem" || !chat.isConnected) clearInterval(tm); else carregar(false); }, 5000);
   }
 
   // ---------- conta ----------
