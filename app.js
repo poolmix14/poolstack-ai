@@ -1370,7 +1370,7 @@
   // ---------- reportar erro ----------
   function blocoReporte(x) {
     const caixa = h("div", { class: "rep-box", hidden: true });
-    const abrir = h("button", { class: "btn btn-ghost", type: "button", text: "⚑ Reportar erro" });
+    const abrir = h("button", { class: "btn btn-ghost btn-rep", type: "button" }, h("span", { class: "rep-flag", "aria-hidden": "true", text: "⚑" }), " Reportar erro");
     const txt = h("textarea", { class: "input", rows: "4", maxlength: "1000", placeholder: "O que está errado? Ex.: link quebrado, descrição incorreta, projeto abandonado…", "aria-label": "Explique o erro" });
     const cont = h("span", { class: "mono muted", text: "0/1000" });
     const err = h("p", { class: "err", role: "alert" });

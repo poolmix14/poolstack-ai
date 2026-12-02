@@ -794,3 +794,4 @@ button.rcard:active { transform: scale(.98); }
   .top .sino { margin-left: auto; }
   .top .who { display: inline; margin-left: 2px; font-size: 12px; }
 }
+.btn-rep .rep-flag { color: #ff4d5e; }
