@@ -700,3 +700,27 @@ button.rcard:active { transform: scale(.98); }
 /* a miniatura que ainda vai carregar começa vazia: não pode sumir no celular */
 @media (max-width: 760px) { .row > .thumb, .row > .thumb:empty { display: block; } .row > .thumb.thumb-ico { display: grid; } }
 .row > .thumb:empty { background: var(--surface-2); }
+
+/* ---------- telas largas (PC): aproveita a largura ---------- */
+@media (min-width: 1400px) {
+  .top .wrap, .head .wrap, .cat-layout { max-width: min(1840px, 100%); --pad: clamp(28px, 2.6vw, 56px); }
+  .cat-layout { grid-template-columns: 280px minmax(0, 1fr); gap: 48px; }
+  .head-row { grid-template-columns: minmax(0, 1fr); }
+  .head .search { max-width: 640px; }
+}
+@media (min-width: 1500px) {
+  .rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .rows > li { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow: hidden; transition: border-color .15s; }
+  .rows > li.empty { grid-column: 1 / -1; }
+  .rows .row { border-bottom: 0; height: 100%; padding: 14px 16px 14px 14px; }
+  .rows .row .d { -webkit-line-clamp: 2; }
+  .rows .row .side { grid-template-columns: 84px 96px; }
+  .recent-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .recent-row .rcard:nth-child(n+5) { display: none; }
+}
+@media (min-width: 1500px) and (hover: hover) { .rows > li:hover { border-color: var(--line-2); } .rows > li:hover .row { background: var(--surface-2); } }
+@media (min-width: 2000px) {
+  .rows { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .recent-row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .recent-row .rcard:nth-child(n+5) { display: block; }
+}
