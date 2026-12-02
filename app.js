@@ -1296,7 +1296,8 @@
   // ---------- recentes ----------
   function telaRecentes() {
     S.vista = "recentes"; document.title = "POOLSTACK AI — Recentes";
-    const linhas = S.atual.map((a) => {
+    const vistosR = new Set();
+    const linhas = S.atual.filter((a) => { if (!a.item_id) return true; const k = a.item_id + ":" + a.tipo; if (vistosR.has(k)) return false; vistosR.add(k); return true; }).map((a) => {
       const it = a.item_id ? S.porId.get(a.item_id) : null;
       const abrir = it ? () => go("/item/" + it.id) : null;
       const mini = it && it.imagem_url ? capa(it, "tlcapa") : null;
