@@ -1446,7 +1446,7 @@
         h("h1", { text: "Erro em " + (cur.item_nome || "uma ferramenta") }),
         h("p", null, cur.item_id ? h("a", { href: "#/item/" + cur.item_id, text: "Abrir a ferramenta nº " + pad(cur.item_id) }) : "",
           adm ? "  ·  @" + (cur.apelido || "?") + " · " + (cur.email || "") : "  ·  Conversa com o suporte",
-          cur.resolvido ? "  ·  resolvido" : "")), resolve);
+          cur.resolvido ? "  ·  resolvido" : "")), ...(resolve ? [resolve] : []));
       const todas = [{ de_admin: false, texto: cur.mensagem, criado_em: cur.criado_em }, ...lst];
       chat.replaceChildren(...todas.map((x) => {
         const meu = x.de_admin === adm;
