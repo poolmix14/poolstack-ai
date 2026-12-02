@@ -4,5 +4,5 @@
 window.POOLSTACK_CONFIG = {
   SUPABASE_URL: "https://knlwnvqkcxnymlfgmumw.supabase.co",
   SUPABASE_KEY: "sb_publishable_wF3JW6MZSZyo-hjbY7XCEQ_shnjcczv",
-  SITE_URL: "https://poolstack-ai.poolstack.workers.dev/"
+  SITE_URL: "https://poolstackai.com.br/"
 };
