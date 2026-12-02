@@ -747,3 +747,29 @@ button.rcard:active { transform: scale(.98); }
 .rep-acts { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .rep-acts .acts { display: flex; gap: 8px; }
 .rep-box .err:empty { display: none; }
+
+/* ---------- sino de notificações ---------- */
+.sino { position: relative; margin-left: auto; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: var(--r);
+  background: transparent; color: var(--muted); cursor: pointer; transition: color .15s, background-color .15s; }
+.sino svg { width: 21px; height: 21px; }
+.sino + .nav { margin-left: 2px; }
+.sino[aria-expanded="true"] { color: var(--ink); background: var(--surface-2); }
+@media (hover: hover) { .sino:hover { color: var(--ink); } }
+.sino .nbadge { position: absolute; top: 3px; right: 1px; margin: 0; min-width: 17px; height: 17px; font-size: 10.5px; background: #ff4d5e; color: #fff; }
+.pop-not { position: fixed; z-index: 450; width: min(360px, calc(100vw - 16px)); background: #0d0d0d; border: 1px solid var(--line-2); border-radius: 10px;
+  box-shadow: 0 12px 40px #000c; padding: 8px; animation: m-in .18s ease-out both; }
+.pn-h { justify-content: flex-start; padding: 4px 8px 8px; }
+.pn-lista { list-style: none; margin: 0; padding: 0 2px 0 0; max-height: min(60dvh, 420px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+.pn-it { width: 100%; display: flex; gap: 10px; align-items: flex-start; padding: 10px 8px; border: 0; border-radius: 6px; background: none; color: var(--ink); text-align: left; font-family: inherit; cursor: pointer; }
+.pn-it:active { background: var(--surface-2); }
+@media (hover: hover) { .pn-it:hover { background: var(--surface-2); } }
+.pn-pt { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--accent); }
+.pn-it[data-tipo="reporte"] .pn-pt { background: #ff4d5e; }
+.pn-it[data-tipo="cadastro"] .pn-pt { background: var(--new); }
+.pn-it[data-tipo="ajuda"] .pn-pt { background: #f2c46b; }
+.pn-tx { display: grid; gap: 2px; min-width: 0; }
+.pn-t { font-size: 14px; font-weight: 500; line-height: 1.3; }
+.pn-s { font-size: 12.5px; color: var(--muted); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pn-q { font: 11px var(--mono); color: var(--faint); }
+.pn-vazio { padding: 14px 8px; color: var(--muted); font-size: 13.5px; }
+.pend-list li.rep-destaque { background: #93f1f70f; outline: 1px solid var(--accent); outline-offset: 4px; border-radius: 6px; }

@@ -281,6 +281,7 @@
     const nCad = n - nAj;
     if (nAj && (avisar || mudouAj)) toast(nAj === 1 ? "1 usuário com problema para entrar mandou mensagem" : nAj + " usuários com problema para entrar mandaram mensagem");
     else if (nCad && (avisar || mudou)) toast(nCad === 1 ? "1 cadastro aguardando sua aprovação" : nCad + " cadastros aguardando sua aprovação");
+    carregarNotifs();
   }
 
   // ---------- monitor dos limites do plano grátis do Supabase ----------
@@ -376,7 +377,7 @@
     if (p === "/recentes") return telaRecentes();
     if (p === "/favoritos") return telaFavoritos();
     if (p === "/conta") return telaConta();
-    if (p.startsWith("/admin")) return ehAdmin() ? telaAdmin(p.split("/")[2] || "ferramentas") : go("/");
+    if (p.startsWith("/admin")) return ehAdmin() ? telaAdmin(p.split("/")[2] || "ferramentas", p.split("/")[3]) : go("/");
     go("/");
   }
   window.addEventListener("hashchange", rota);
@@ -722,6 +723,61 @@
     return [h("span", { class: "nbadge lim", "data-limite": "", "data-nivel": S.limNivel || "", hidden: !S.limNivel, title: "Perto do limite grátis do Supabase", "aria-label": "Perto do limite grátis do Supabase", text: "!" }),
       h("span", { class: "nbadge", "data-pendentes": "", hidden: !S.pendentes, "aria-label": S.pendentes + " cadastros aguardando aprovação", text: S.pendentes || "" })];
   }
+  // ---------- sino de notificações (administrador) ----------
+  const ICO_SINO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+  let popNot = null;
+  function botaoSino() {
+    const n = (S.notifs || []).length;
+    return h("button", { class: "sino", type: "button", "aria-label": "Notificações", "aria-haspopup": "true", onclick: (e) => abrirPopNot(e.currentTarget) },
+      svg(ICO_SINO), h("span", { class: "nbadge sino-n", "data-notif": "", hidden: !n, text: n > 99 ? "99+" : String(n || "") }));
+  }
+  async function carregarNotifs() {
+    if (!ehAdmin()) { S.notifs = []; return; }
+    const { data } = await S.sb.from("reportes").select("id,item_nome,apelido,mensagem,criado_em").eq("resolvido", false).order("criado_em", { ascending: false }).limit(30);
+    const nAj = S.pedidos || 0, nCad = Math.max(0, (S.pendentes || 0) - nAj), l = [];
+    if (nAj) l.push({ tipo: "ajuda", titulo: nAj === 1 ? "1 usuário com problema para entrar" : nAj + " usuários com problema para entrar", sub: "Abrir em Membros", href: "/admin/membros" });
+    if (nCad) l.push({ tipo: "cadastro", titulo: nCad === 1 ? "1 cadastro aguardando aprovação" : nCad + " cadastros aguardando aprovação", sub: "Abrir em Membros", href: "/admin/membros" });
+    for (const r of data || []) l.push({ tipo: "reporte", titulo: "Erro em " + (r.item_nome || "uma ferramenta"), sub: "@" + (r.apelido || "?") + ": " + r.mensagem, em: r.criado_em, href: "/admin/reportes/" + r.id });
+    S.notifs = l; pintarSino();
+  }
+  function pintarSino() {
+    const n = (S.notifs || []).length;
+    document.querySelectorAll("[data-notif]").forEach((b) => { b.textContent = n > 99 ? "99+" : String(n || ""); b.hidden = !n; });
+    document.querySelectorAll(".sino").forEach((b) => b.setAttribute("aria-label", n ? "Notificações: " + n + " novas" : "Notificações"));
+    if (popNot) { if (popNot.btn.isConnected) popNot.pinta(); else fecharPopNot(); }
+  }
+  function fecharPopNot() {
+    if (!popNot) return;
+    const p = popNot; popNot = null; p.el.remove();
+    document.removeEventListener("pointerdown", p.fora, true); document.removeEventListener("keydown", p.esc, true); removeEventListener("resize", p.mudou);
+    p.btn.setAttribute("aria-expanded", "false");
+  }
+  function abrirPopNot(btn) {
+    if (popNot && popNot.btn === btn) return fecharPopNot();
+    fecharPopNot();
+    const lista = h("ul", { class: "pn-lista" });
+    const el = h("div", { class: "pop-not", role: "menu", "aria-label": "Notificações" }, h("div", { class: "pf-h pn-h", text: "Notificações" }), lista);
+    const pinta = () => {
+      const l = S.notifs || [];
+      lista.replaceChildren(...(l.length ? l.map((n) => h("li", null, h("button", { class: "pn-it", type: "button", role: "menuitem", "data-tipo": n.tipo,
+        onclick: () => { fecharPopNot(); go(n.href); } },
+        h("span", { class: "pn-pt", "aria-hidden": "true" }),
+        h("span", { class: "pn-tx" }, h("span", { class: "pn-t", text: n.titulo }), h("span", { class: "pn-s", text: n.sub }), n.em ? h("span", { class: "pn-q", text: quando(n.em) }) : null))))
+        : [h("li", { class: "pn-vazio", text: "Nada novo por aqui." })]));
+    };
+    document.body.append(el);
+    const pos = () => {
+      const r = btn.getBoundingClientRect(), W = el.offsetWidth;
+      el.style.left = Math.max(8, Math.min(r.left, innerWidth - W - 8)) + "px"; el.style.top = (r.bottom + 8) + "px";
+    };
+    popNot = { el, btn, pinta, mudou: pos,
+      fora: (e) => { if (!el.contains(e.target) && !btn.contains(e.target)) fecharPopNot(); },
+      esc: (e) => { if (e.key === "Escape") { fecharPopNot(); btn.focus(); } } };
+    pinta(); pos(); btn.setAttribute("aria-expanded", "true");
+    document.addEventListener("pointerdown", popNot.fora, true); document.addEventListener("keydown", popNot.esc, true); addEventListener("resize", popNot.mudou);
+    carregarNotifs();
+  }
+
   function shell(atual, conteudo) {
     const ITENS = [["#/", "Catálogo", "catalogo"], ["#/recentes", "Recentes", "recentes"], ["#/favoritos", "Favoritos", "favoritos"], ["#/conta", "Conta", "conta"]];
     const ativo = (id) => atual === id || (id === "conta" && atual === "admin");
@@ -731,6 +787,7 @@
     return h("div", null,
       h("header", { class: "top" }, h("div", { class: "wrap" },
         h("a", { class: "mark mark-logo", href: "#/", "aria-label": "PoolStack AI, início" }, h("span", { class: "ml-img" }, h("img", { src: "img/logo-nav.webp?v=202611301312", alt: "PoolStack AI", width: "136", height: "21", decoding: "async" }))),
+        ehAdmin() ? botaoSino() : null,
         h("nav", { class: "nav", "aria-label": "Principal" }, ITENS.map(link)),
         h("span", { class: "who", text: "@" + (S.perfil?.apelido || "") }))),
       h("main", { id: "conteudo" }, conteudo),
@@ -1376,7 +1433,7 @@
 
   // ---------- admin ----------
   const ABAS = [["ferramentas", "Ferramentas"], ["convites", "Convites"], ["membros", "Membros"], ["novidades", "Avisos"], ["categorias", "Categorias"], ["limites", "Limites"], ["reportes", "Reportes"]];
-  function telaAdmin(aba) {
+  function telaAdmin(aba, extra) {
     if (!ABAS.some((a) => a[0] === aba)) aba = "ferramentas";
     S.vista = "admin"; document.title = "POOLSTACK AI — Admin";
     const corpo = h("div");
@@ -1388,7 +1445,7 @@
       corpo)));
     S.sb.from("reportes").select("id", { count: "exact", head: true }).eq("resolvido", false).then(({ count }) => {
       const t = document.querySelector("[data-rep-tab]"); if (t && count) t.textContent = " (" + count + ")"; });
-    ({ ferramentas: abaFerramentas, convites: abaConvites, membros: abaMembros, novidades: abaAvisos, categorias: abaCategorias, limites: abaLimites, reportes: abaReportes })[aba](corpo);
+    ({ ferramentas: abaFerramentas, convites: abaConvites, membros: abaMembros, novidades: abaAvisos, categorias: abaCategorias, limites: abaLimites, reportes: abaReportes })[aba](corpo, extra);
   }
   function confirmar(btn, rotulo, acao) {
     if (btn.dataset.arm === "1") { btn.dataset.arm = ""; return acao(); }
@@ -1398,7 +1455,7 @@
   async function recarregar() { S.carregado = false; S.adminItens = null; await carregarDados(); }
 
   // Reportes
-  function abaReportes(el) {
+  function abaReportes(el, destaque) {
     const lista = h("div");
     el.replaceChildren(h("p", { class: "muted", style: { marginTop: "0", fontSize: "14px" }, text: "Erros enviados pelos membros. Responda pelo e-mail e marque como resolvido." }), lista);
     async function carregar() {
@@ -1409,17 +1466,19 @@
         h("ul", { class: "pend-list" }, data.map((r) => {
           const ok = h("button", { class: "btn btn-ghost btn-sm", type: "button", text: "Resolvido", onclick: async () => {
             ok.disabled = true; const { error: e } = await S.sb.from("reportes").update({ resolvido: true, resolvido_em: new Date().toISOString() }).eq("id", r.id);
-            toast(e ? "Não foi possível atualizar" : "Marcado como resolvido"); await carregar(); const t = document.querySelector("[data-rep-tab]"); if (t) t.textContent = ""; } });
+            toast(e ? "Não foi possível atualizar" : "Marcado como resolvido"); await carregar(); const t = document.querySelector("[data-rep-tab]"); if (t) t.textContent = ""; carregarNotifs(); } });
           const assunto = "POOLSTACK AI — sobre o seu reporte" + (r.item_nome ? " (" + r.item_nome + ")" : "");
           const corpo = "Olá, " + (r.apelido || "") + "!\n\nSobre o seu reporte:\n\"" + r.mensagem + "\"\n\n";
           const mail = "mailto:" + encodeURIComponent(r.email || "").replace(/%40/g, "@") + "?subject=" + encodeURIComponent(assunto) + "&body=" + encodeURIComponent(corpo);
-          return h("li", null,
+          return h("li", { "data-rep": String(r.id), class: String(r.id) === String(destaque) ? "rep-destaque" : "" },
             h("div", { style: { minWidth: "0", flex: "1" } },
               h("div", { class: "pend-nome" }, r.item_id ? h("a", { href: "#/item/" + r.item_id, text: (r.item_nome || "Item") + " · nº " + pad(r.item_id) }) : "Geral"),
               h("div", { class: "mono muted", text: "@" + (r.apelido || "?") + " · " + (r.email || "sem e-mail") + " · " + quando(r.criado_em) }),
               h("div", { class: "ajuda-msg", text: r.mensagem })),
             h("div", { class: "acts" }, h("a", { class: "btn btn-primary btn-sm", href: mail, text: "Responder por e-mail" }), ok));
         }))));
+      const alvo = destaque && lista.querySelector('[data-rep="' + CSS.escape(String(destaque)) + '"]');
+      if (alvo) alvo.scrollIntoView({ block: "center", behavior: "smooth" });
     }
     carregar();
   }
