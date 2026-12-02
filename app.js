@@ -1860,10 +1860,13 @@
         const st = recusado ? ["bad", "recusado"] : !m.ativo ? ["bad", "desativado"] : resetPend ? ["warn", "senha resetada"] : m.trocar_senha ? ["warn", "aguarda 1º acesso"] : ["on", "ativo"];
         const se = sesPor.get(m.id) || { ativas: 0, derrubadas_7d: 0 };
         const suspeito = se.derrubadas_7d >= 3;
-        const on = !!m.visto_em && Date.now() - new Date(m.visto_em).getTime() < 120000 && m.ativo;
-        const aps = (detPor.get(m.id) || []).map((d) => { const a = aparelhoDe(d.user_agent);
-          return h("div", { class: "ap-linha", title: d.user_agent || "" }, h("b", { text: a.tipo }), " ", h("span", { text: a.txt }),
-            h("span", { class: "muted", text: " · IP " + (d.ip || "?") + " · " + quando(d.ultimo) })); });
+        const on = m.ativo && ((detPor.get(m.id) || []).some((d) => !!d.online_em && Date.now() - new Date(d.online_em).getTime() < 120000) || (!!m.visto_em && Date.now() - new Date(m.visto_em).getTime() < 120000));
+        const aparelhoOn = (d) => !!d.online_em && Date.now() - new Date(d.online_em).getTime() < 120000;
+        const aps = (detPor.get(m.id) || []).map((d) => { const a = aparelhoDe(d.user_agent), ap_on = aparelhoOn(d);
+          return h("div", { class: "ap-linha", title: d.user_agent || "" }, h("b", { text: a.tipo }), " ",
+            h("span", { class: "pres " + (ap_on ? "on" : "off"), title: ap_on ? "online agora" : "offline", "aria-label": ap_on ? "online" : "offline" }),
+            h("span", { text: a.txt }),
+            h("span", { class: "muted", text: " · IP " + (d.ip || "?") + " · " + (ap_on ? "online agora" : quando(d.ultimo)) })); });
         const celAp = h("td", { class: "ap-cel" },
           aps.length ? aps : h("div", { class: "muted", text: "nenhum conectado" }),
           se.derrubadas_7d ? h("div", { class: suspeito ? "pend-aviso" : "muted", style: { fontSize: "12px" },

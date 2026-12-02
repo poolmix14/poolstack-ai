@@ -801,3 +801,4 @@ button.rcard:active { transform: scale(.98); }
 .pres { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: 0; flex: none; }
 .pres.on { background: #34d399; box-shadow: 0 0 0 3px rgba(52,211,153,.18), 0 0 8px rgba(52,211,153,.7); }
 .pres.off { background: #ff4d5e; box-shadow: 0 0 0 3px rgba(255,77,94,.12); }
+.ap-linha .pres { margin-right: 8px; vertical-align: 1px; }
