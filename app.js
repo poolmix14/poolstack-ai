@@ -1860,7 +1860,6 @@
         const st = recusado ? ["bad", "recusado"] : !m.ativo ? ["bad", "desativado"] : resetPend ? ["warn", "senha resetada"] : m.trocar_senha ? ["warn", "aguarda 1º acesso"] : ["on", "ativo"];
         const se = sesPor.get(m.id) || { ativas: 0, derrubadas_7d: 0 };
         const suspeito = se.derrubadas_7d >= 3;
-        const on = m.ativo && ((detPor.get(m.id) || []).some((d) => !!d.online_em && Date.now() - new Date(d.online_em).getTime() < 120000) || (!!m.visto_em && Date.now() - new Date(m.visto_em).getTime() < 120000));
         const aparelhoOn = (d) => !!d.online_em && Date.now() - new Date(d.online_em).getTime() < 120000;
         const aps = (detPor.get(m.id) || []).map((d) => { const a = aparelhoDe(d.user_agent), ap_on = aparelhoOn(d);
           return h("div", { class: "ap-linha", title: d.user_agent || "" }, h("b", { text: a.tipo }), " ",
@@ -1898,7 +1897,7 @@
         return h("tr", null,
           h("td", { class: "wide" }, h("div", { text: "@" + m.apelido + (eu ? " (você)" : "") }), h("div", { class: "mono muted", text: m.email })),
           h("td", { class: "mono", text: fmtData.format(new Date(m.criado_em)).replace(/\./g, "") }),
-          h("td", null, h("span", { class: "st " + st[0] }, h("span", { class: "pres " + (on ? "on" : "off"), title: on ? "online agora" : (m.visto_em ? "offline · visto " + quando(m.visto_em) : "offline · ainda não entrou"), "aria-label": on ? "online" : "offline" }), st[1] + (m.papel === "admin" ? " · admin" : ""))),
+          h("td", null, h("span", { class: "st " + st[0], text: st[1] + (m.papel === "admin" ? " · admin" : "") })),
           celAp,
           h("td", null, h("div", { class: "acts" }, bMenu)));
       }));
