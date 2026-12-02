@@ -361,6 +361,7 @@
         document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checaSessao(); });
       }
       if (ehAdmin()) { atualizaPendentes(true); checaLimites(); if (!S.timerPend) S.timerPend = setInterval(() => atualizaPendentes(false), 60000); }
+      else { carregarNotifs(); if (!S.timerNot) S.timerNot = setInterval(carregarNotifs, 60000); }
     }
     if (PUBLICAS.includes(p)) return go("/");
     if (!S.carregado) {
@@ -377,6 +378,7 @@
     if (p === "/recentes") return telaRecentes();
     if (p === "/favoritos") return telaFavoritos();
     if (p === "/conta") return telaConta();
+    { const mm = p.match(/^\/mensagem\/(\d+)$/); if (mm) return telaMensagem(Number(mm[1])); }
     if (p.startsWith("/admin")) return ehAdmin() ? telaAdmin(p.split("/")[2] || "ferramentas", p.split("/")[3]) : go("/");
     go("/");
   }
@@ -727,21 +729,33 @@
   const ICO_SINO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
   let popNot = null;
   function botaoSino() {
-    const n = (S.notifs || []).length;
+    const n = (S.notifs || []).filter((x) => x.nao).length;
     return h("button", { class: "sino", type: "button", "aria-label": "Notificações", "aria-haspopup": "true", onclick: (e) => abrirPopNot(e.currentTarget) },
       svg(ICO_SINO), h("span", { class: "nbadge sino-n", "data-notif": "", hidden: !n, text: n > 99 ? "99+" : String(n || "") }));
   }
   async function carregarNotifs() {
-    if (!ehAdmin()) { S.notifs = []; return; }
-    const { data } = await S.sb.from("reportes").select("id,item_nome,apelido,mensagem,criado_em").eq("resolvido", false).order("criado_em", { ascending: false }).limit(30);
-    const nAj = S.pedidos || 0, nCad = Math.max(0, (S.pendentes || 0) - nAj), l = [];
-    if (nAj) l.push({ tipo: "ajuda", titulo: nAj === 1 ? "1 usuário com problema para entrar" : nAj + " usuários com problema para entrar", sub: "Abrir em Membros", href: "/admin/membros" });
-    if (nCad) l.push({ tipo: "cadastro", titulo: nCad === 1 ? "1 cadastro aguardando aprovação" : nCad + " cadastros aguardando aprovação", sub: "Abrir em Membros", href: "/admin/membros" });
-    for (const r of data || []) l.push({ tipo: "reporte", titulo: "Erro em " + (r.item_nome || "uma ferramenta"), sub: "@" + (r.apelido || "?") + ": " + r.mensagem, em: r.criado_em, href: "/admin/reportes/" + r.id });
+    if (!S.perfil || !S.sb) return;
+    const adm = ehAdmin();
+    let q = S.sb.from("reportes").select("id,item_nome,apelido,resolvido,ultima_msg_em,ultima_de_admin,ultima_previa,user_visto_em,admin_visto_em").order("ultima_msg_em", { ascending: false }).limit(30);
+    if (adm) q = q.eq("resolvido", false);
+    const { data } = await q;
+    const l = [];
+    if (adm) {
+      const nAj = S.pedidos || 0, nCad = Math.max(0, (S.pendentes || 0) - nAj);
+      if (nAj) l.push({ tipo: "ajuda", nao: true, titulo: nAj === 1 ? "1 usuário com problema para entrar" : nAj + " usuários com problema para entrar", sub: "Abrir em Membros", href: "/admin/membros" });
+      if (nCad) l.push({ tipo: "cadastro", nao: true, titulo: nCad === 1 ? "1 cadastro aguardando aprovação" : nCad + " cadastros aguardando aprovação", sub: "Abrir em Membros", href: "/admin/membros" });
+    }
+    const t = (v) => (v ? new Date(v).getTime() : 0);
+    for (const r of data || []) {
+      const nao = adm ? (!r.ultima_de_admin && t(r.admin_visto_em) < t(r.ultima_msg_em)) : (r.ultima_de_admin && t(r.user_visto_em) < t(r.ultima_msg_em));
+      l.push({ tipo: "reporte", nao, href: "/mensagem/" + r.id, em: r.ultima_msg_em,
+        titulo: adm ? "Erro em " + (r.item_nome || "uma ferramenta") : (nao ? "Suporte respondeu: " : "Conversa: ") + (r.item_nome || "uma ferramenta"),
+        sub: (adm ? "@" + (r.apelido || "?") + ": " : (r.ultima_de_admin ? "Suporte: " : "Você: ")) + (r.ultima_previa || "") });
+    }
     S.notifs = l; pintarSino();
   }
   function pintarSino() {
-    const n = (S.notifs || []).length;
+    const n = (S.notifs || []).filter((x) => x.nao).length;
     document.querySelectorAll("[data-notif]").forEach((b) => { b.textContent = n > 99 ? "99+" : String(n || ""); b.hidden = !n; });
     document.querySelectorAll(".sino").forEach((b) => b.setAttribute("aria-label", n ? "Notificações: " + n + " novas" : "Notificações"));
     if (popNot) { if (popNot.btn.isConnected) popNot.pinta(); else fecharPopNot(); }
@@ -759,11 +773,11 @@
     const el = h("div", { class: "pop-not", role: "menu", "aria-label": "Notificações" }, h("div", { class: "pf-h pn-h", text: "Notificações" }), lista);
     const pinta = () => {
       const l = S.notifs || [];
-      lista.replaceChildren(...(l.length ? l.map((n) => h("li", null, h("button", { class: "pn-it", type: "button", role: "menuitem", "data-tipo": n.tipo,
+      lista.replaceChildren(...(l.length ? l.map((n) => h("li", null, h("button", { class: "pn-it" + (n.nao ? "" : " pn-lido"), type: "button", role: "menuitem", "data-tipo": n.tipo,
         onclick: () => { fecharPopNot(); go(n.href); } },
         h("span", { class: "pn-pt", "aria-hidden": "true" }),
         h("span", { class: "pn-tx" }, h("span", { class: "pn-t", text: n.titulo }), h("span", { class: "pn-s", text: n.sub }), n.em ? h("span", { class: "pn-q", text: quando(n.em) }) : null))))
-        : [h("li", { class: "pn-vazio", text: "Nada novo por aqui." })]));
+        : [h("li", { class: "pn-vazio", text: ehAdmin() ? "Nada novo por aqui." : "Nenhuma mensagem ainda. Use “Reportar erro” na tela de uma ferramenta para falar com o suporte." })]));
     };
     document.body.append(el);
     const pos = () => {
@@ -787,7 +801,7 @@
     return h("div", null,
       h("header", { class: "top" }, h("div", { class: "wrap" },
         h("a", { class: "mark mark-logo", href: "#/", "aria-label": "PoolStack AI, início" }, h("span", { class: "ml-img" }, h("img", { src: "img/logo-nav.webp?v=202611301312", alt: "PoolStack AI", width: "136", height: "21", decoding: "async" }))),
-        ehAdmin() ? botaoSino() : null,
+        botaoSino(),
         h("nav", { class: "nav", "aria-label": "Principal" }, ITENS.map(link)),
         h("span", { class: "who", text: "@" + (S.perfil?.apelido || "") }))),
       h("main", { id: "conteudo" }, conteudo),
@@ -1371,9 +1385,9 @@
       enviar.disabled = false; enviar.textContent = "Enviar";
       if (error) { err.textContent = /Muitos reportes/.test(error.message) ? "Muitos reportes em pouco tempo. Tente mais tarde." : "Não foi possível enviar agora. Tente de novo."; return; }
       txt.value = ""; cont.textContent = "0/1000"; caixa.hidden = true; abrir.hidden = false;
-      toast("Reporte enviado. Você receberá a resposta no e-mail da sua conta.");
+      toast("Reporte enviado. A resposta chega no sininho 🔔 aqui no topo."); carregarNotifs();
     });
-    caixa.append(h("p", { class: "muted", style: { margin: "0 0 8px", fontSize: "13.5px" }, text: "Descreva o erro. O administrador vê seu apelido e e-mail e responde por e-mail." }),
+    caixa.append(h("p", { class: "muted", style: { margin: "0 0 8px", fontSize: "13.5px" }, text: "Descreva o erro. O suporte responde aqui no site: você vê o aviso no sininho do topo." }),
       txt, h("div", { class: "rep-acts" }, cont, h("div", { class: "acts" }, cancelar, enviar)), err);
     return h("div", { class: "det-rep" }, abrir, caixa);
   }
@@ -1396,6 +1410,56 @@
     $app.replaceChildren(shell("recentes", h("div", { class: "wrap page" },
       h("div", { class: "page-h" }, h("div", null, h("h1", { text: "Recentes" }), h("p", { text: "Tudo o que entrou ou mudou no catálogo, do mais novo para o mais antigo." }))),
       linhas.length ? h("ol", { class: "timeline" }, linhas) : h("p", { class: "empty", text: "Nenhuma atualização ainda." }))));
+  }
+
+  // ---------- conversa de suporte (reporte) ----------
+  function telaMensagem(id) {
+    S.vista = "mensagem"; document.title = "POOLSTACK AI — Mensagens";
+    const adm = ehAdmin();
+    const topo = h("div", { class: "page-h" }), chat = h("div", { class: "chat", "aria-live": "polite" });
+    const txt = h("textarea", { class: "input", rows: "3", maxlength: "1000", placeholder: adm ? "Escreva a resposta…" : "Escreva sua mensagem…", "aria-label": "Mensagem" });
+    const err = h("p", { class: "err", role: "alert" });
+    const enviar = h("button", { class: "btn btn-primary", type: "button", text: "Enviar" });
+    let ultimo = -1, cur = null;
+    txt.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); enviar.click(); } });
+    $app.replaceChildren(shell("mensagem", h("div", { class: "wrap page chat-page" }, topo, chat,
+      h("div", { class: "chat-form" }, txt, err, h("div", { class: "rep-acts" }, h("span", { class: "mono muted", text: "Ctrl+Enter envia" }), enviar)))));
+    async function carregar(forcarRolar) {
+      const [r, m] = await Promise.all([
+        S.sb.from("reportes").select("id,item_id,item_nome,apelido,email,mensagem,criado_em,resolvido").eq("id", id).maybeSingle(),
+        S.sb.from("reportes_msgs").select("id,de_admin,texto,criado_em").eq("reporte_id", id).order("criado_em", { ascending: true }).limit(500)]);
+      if (!r.data) { topo.replaceChildren(h("div", null, h("h1", { text: "Conversa não encontrada" }), h("p", { text: "Ela não existe ou você não tem acesso." }))); chat.replaceChildren(); return; }
+      cur = r.data; const lst = m.data || [];
+      const resolve = adm ? h("button", { class: "btn btn-ghost btn-sm", type: "button", text: cur.resolvido ? "Reabrir" : "Marcar como resolvido", onclick: async () => {
+        const { error } = await S.sb.from("reportes").update({ resolvido: !cur.resolvido, resolvido_em: cur.resolvido ? null : new Date().toISOString() }).eq("id", id);
+        toast(error ? "Não foi possível atualizar" : (cur.resolvido ? "Conversa reaberta" : "Marcada como resolvida")); await carregar(); carregarNotifs(); } }) : null;
+      topo.replaceChildren(h("div", null,
+        h("h1", { text: "Erro em " + (cur.item_nome || "uma ferramenta") }),
+        h("p", null, cur.item_id ? h("a", { href: "#/item/" + cur.item_id, text: "Abrir a ferramenta nº " + pad(cur.item_id) }) : "",
+          adm ? "  ·  @" + (cur.apelido || "?") + " · " + (cur.email || "") : "  ·  Conversa com o suporte",
+          cur.resolvido ? "  ·  resolvido" : "")), resolve);
+      const todas = [{ de_admin: false, texto: cur.mensagem, criado_em: cur.criado_em }, ...lst];
+      chat.replaceChildren(...todas.map((x) => {
+        const meu = x.de_admin === adm;
+        return h("div", { class: "bolha " + (meu ? "eu" : "outro") },
+          h("div", { class: "bolha-q", text: (x.de_admin ? "Suporte" : (adm ? "@" + (cur.apelido || "?") : "Você")) + " · " + quando(x.criado_em) }),
+          h("div", { class: "bolha-t", text: x.texto }));
+      }));
+      if (todas.length !== ultimo || forcarRolar) { const novo = ultimo !== -1; ultimo = todas.length; await S.sb.rpc("reporte_visto", { p_id: id }); carregarNotifs();
+        if (novo || forcarRolar) chat.lastElementChild?.scrollIntoView({ block: "end", behavior: "smooth" }); }
+    }
+    enviar.addEventListener("click", async () => {
+      const t = txt.value.trim();
+      if (!t) { err.textContent = "Escreva uma mensagem."; return; }
+      enviar.disabled = true; err.textContent = "";
+      const { error } = await S.sb.from("reportes_msgs").insert({ reporte_id: id, texto: t });
+      enviar.disabled = false;
+      if (error) { err.textContent = /Muitas mensagens/.test(error.message) ? "Muitas mensagens em pouco tempo. Tente mais tarde." : "Não foi possível enviar agora. Tente de novo."; return; }
+      txt.value = ""; await carregar(true);
+    });
+    txt.addEventListener("input", () => { err.textContent = ""; });
+    carregar(false);
+    const tm = setInterval(() => { if (S.vista !== "mensagem" || !chat.isConnected) clearInterval(tm); else carregar(false); }, 15000);
   }
 
   // ---------- conta ----------
@@ -1475,7 +1539,7 @@
               h("div", { class: "pend-nome" }, r.item_id ? h("a", { href: "#/item/" + r.item_id, text: (r.item_nome || "Item") + " · nº " + pad(r.item_id) }) : "Geral"),
               h("div", { class: "mono muted", text: "@" + (r.apelido || "?") + " · " + (r.email || "sem e-mail") + " · " + quando(r.criado_em) }),
               h("div", { class: "ajuda-msg", text: r.mensagem })),
-            h("div", { class: "acts" }, h("a", { class: "btn btn-primary btn-sm", href: mail, text: "Responder por e-mail" }), ok));
+            h("div", { class: "acts" }, h("a", { class: "btn btn-primary btn-sm", href: "#/mensagem/" + r.id, text: "Abrir conversa" }), h("a", { class: "btn btn-ghost btn-sm", href: mail, text: "E-mail" }), ok));
         }))));
       const alvo = destaque && lista.querySelector('[data-rep="' + CSS.escape(String(destaque)) + '"]');
       if (alvo) alvo.scrollIntoView({ block: "center", behavior: "smooth" });
