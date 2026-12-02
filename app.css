@@ -789,3 +789,8 @@ button.rcard:active { transform: scale(.98); }
 .chat-form textarea { min-height: 76px; resize: vertical; font-size: 16px; }
 .chat-form .err:empty { display: none; }
 @media (max-width: 760px) { .chat-form { bottom: calc(58px + env(safe-area-inset-bottom)); padding-bottom: 12px; background: var(--bg); } }
+/* celular: sino colado no apelido, na ponta direita do topo */
+@media (max-width: 760px) {
+  .top .sino { margin-left: auto; }
+  .top .who { display: inline; margin-left: 2px; font-size: 12px; }
+}
