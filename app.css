@@ -724,3 +724,14 @@ button.rcard:active { transform: scale(.98); }
   .recent-row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .recent-row .rcard:nth-child(n+5) { display: block; }
 }
+
+/* categorias na lateral: ícone + nome + contagem em pílula */
+.cats button { grid-template-columns: 22px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 42px; padding: 8px 10px; font-size: 14px; }
+.cats ol li button .ci { display: grid; place-items: center; padding: 0; color: var(--muted); font-size: inherit; }
+.cats ol li button .ci svg { width: 20px; height: 20px; }
+.cats ol li button .cn { font-family: var(--font); font-size: 14px; color: inherit; padding: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cats ol li button .cc { font: 500 11.5px/1 var(--mono); color: var(--muted); padding: 4px 7px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--line); }
+.cats ol li button[aria-pressed="true"] .ci { color: var(--accent); }
+.cats ol li button[aria-pressed="true"] .cc { color: var(--ink); border-color: var(--line-2); }
+.cats button[aria-pressed="true"] { border: 1px solid var(--line-2); padding: 7px 9px; }
+@media (hover: hover) { .cats ol li button:hover .ci { color: var(--ink); } }

@@ -66,6 +66,24 @@
   const ICO_MARK = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="8" width="52" height="13" rx="2" fill="#93f1f7"/><rect x="6" y="26" width="40" height="13" rx="2" fill="#fff"/><rect x="6" y="44" width="28" height="13" rx="2" fill="#fff" opacity=".55"/></svg>';
   const ICO_LUPA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
 
+  const IC = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const ICO_CAT = {
+    1: IC('<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M12 4v4M9 13h.01M15 13h.01M9 16h6"/>'),
+    2: IC('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'),
+    3: IC('<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>'),
+    4: IC('<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.6-2-.5-1.2.2-2.5 1.6-2.5H17a4 4 0 0 0 4-4c0-5-4-9.5-9-9.5Z"/><path d="M7.5 11h.01M10 7.5h.01M14.5 7.5h.01"/>'),
+    5: IC('<rect x="3" y="6" width="14" height="12" rx="2"/><path d="m17 10 4-2.5v9L17 14"/>'),
+    6: IC('<path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="M12 12 4 7.5M12 12l8-4.5M12 12v9"/>'),
+    7: IC('<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>'),
+    8: IC('<path d="M4 13v-2a1 1 0 0 1 1-1h2l9-5v14l-9-5H5a1 1 0 0 1-1-1Z"/><path d="M19 9.5a4 4 0 0 1 0 5"/>'),
+    9: IC('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>'),
+    10: IC('<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2-.5-.5-2 2.5-2.5Z"/>'),
+    11: IC('<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>'),
+    12: IC('<rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4M15.5 12h.01M17.5 14h.01"/>'),
+    13: IC('<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>'),
+  };
+  const ICO_CAT_PADRAO = IC('<path d="M4 7h16M4 12h16M4 17h10"/>');
+
   const norm = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const pad = (n, w = 3) => String(n).padStart(w, "0");
 
@@ -1015,7 +1033,7 @@
     // categorias na lateral (computador)
     const botaoCat = (id, nome, n, i) => h("li", null, h("button", { type: "button", "aria-pressed": String(S.f.cat === id),
       onclick: () => { S.f.cat = S.f.cat === id ? null : id; S.limite = 60; pintar(); window.scrollTo({ top: Math.min(window.scrollY, R.lista.offsetTop - 200) }); } },
-      h("span", { text: i }), h("span", { text: nome }), h("span", { text: n })));
+      h("span", { class: "ci" }, svg(ICO_CAT[id] || ICO_CAT_PADRAO)), h("span", { class: "cn", text: nome }), h("span", { class: "cc", text: n })));
     R.cats.replaceChildren(...S.cats.map((c, i) => botaoCat(c.id, c.nome, contC.get(c.id) || 0, pad(i + 1, 2))));
     // recentes só na visão sem filtro
     const semFiltro = !S.f.q && !S.f.tipo && S.f.cat == null;
