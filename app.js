@@ -1777,7 +1777,7 @@
     return j;
   }
   async function abaMembros(el) {
-    const pend = h("div"), tabela = h("tbody"), criarBox = h("div"), ajuda = h("div");
+    const pend = h("div"), tabela = h("tbody"), criarBox = h("div"), ajuda = h("div"), vivo = h("span", { class: "vivo", "aria-live": "off" });
     const bCriar = h("button", { class: "btn btn-primary btn-sm", type: "button", text: "+ Criar usuário", onclick: () => {
       if (criarBox.firstChild) return criarBox.replaceChildren();
       const ap = campo("u-ap", "Apelido", { type: "text", autocapitalize: "none", spellcheck: "false", maxlength: 24, placeholder: "ex.: joao" }, "3 a 24 letras minúsculas, números, ponto, traço ou _.");
@@ -1796,7 +1796,7 @@
       ap.el.focus();
     } });
     el.replaceChildren(ajuda, pend,
-      h("div", { class: "sec-row" }, h("h3", { class: "sec-h", text: "Membros" }), bCriar),
+      h("div", { class: "sec-row" }, h("h3", { class: "sec-h" }, "Membros  ", vivo), bCriar),
       criarBox,
       h("p", { class: "muted", style: { marginTop: "0", fontSize: "14px" }, text: "Desativar corta o acesso ao conteúdo na hora. A conta continua existindo e pode ser reativada. Cada membro fica em no máximo 2 aparelhos; trocas frequentes de aparelho podem indicar senha compartilhada." }),
       h("table", { class: "table membros" }, h("thead", null, h("tr", null, h("th", { text: "Membro" }), h("th", { text: "Desde" }), h("th", { text: "Situação" }), h("th", { text: "Aparelhos" }), h("th"))), tabela));
@@ -1886,8 +1886,19 @@
           celAp,
           h("td", null, h("div", { class: "acts" }, bMenu)));
       }));
+      vivo.textContent = "● ao vivo · " + new Date().toLocaleTimeString("pt-BR");
     }
     listar();
+    // atualiza sozinho enquanto o painel de membros está aberto (pausa se a aba está escondida ou há menu/janela/formulário aberto)
+    let ocupado = false;
+    const atualizar = async () => {
+      if (ocupado || document.hidden || menuAberto || document.querySelector(".modal-fundo") || criarBox.firstChild) return;
+      ocupado = true;
+      try { await Promise.all([listar(), listarAjuda(), atualizaPendentes(false)]); } finally { ocupado = false; }
+    };
+    const tm = setInterval(() => { if (!el.isConnected || S.vista !== "admin") { clearInterval(tm); document.removeEventListener("visibilitychange", vis); } else atualizar(); }, 10000);
+    const vis = () => { if (!document.hidden && el.isConnected) atualizar(); };
+    document.addEventListener("visibilitychange", vis);
   }
 
   // Avisos (entram em Recentes)

@@ -795,3 +795,4 @@ button.rcard:active { transform: scale(.98); }
   .top .who { display: inline; margin-left: 2px; font-size: 12px; }
 }
 .btn-rep .rep-flag { color: #ff4d5e; }
+.sec-h .vivo { margin-left: 8px; font: 11px var(--mono); letter-spacing: 0; text-transform: none; color: var(--new); }
