@@ -163,6 +163,20 @@
     if (ult < texto.length) frag.append(texto.slice(ult));
     return frag;
   }
+  async function baixarProtegido(arq, btn) {
+    const antes = btn.textContent; btn.disabled = true; btn.textContent = "Preparando…";
+    try {
+      const { data: ses } = await S.sb.auth.getSession();
+      const r = await fetch(CFG.SUPABASE_URL + "/functions/v1/baixar", { method: "POST",
+        headers: { "Content-Type": "application/json", apikey: CFG.SUPABASE_KEY, Authorization: "Bearer " + (ses.session?.access_token || "") },
+        body: JSON.stringify({ arquivo_id: arq.id }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.url) return toast(j.erro || "Não foi possível baixar agora.");
+      const a = h("a", { href: j.url, rel: "noopener" }); document.body.append(a); a.click(); a.remove();
+      toast("Download iniciado. O link vale por 5 minutos.");
+    } catch { toast("Não foi possível baixar agora."); }
+    finally { btn.disabled = false; btn.textContent = antes; }
+  }
   async function baixar(path, nome, btn) {
     const antes = btn.textContent; btn.disabled = true; btn.textContent = "Preparando…";
     const { data, error } = await S.sb.storage.from("arquivos").createSignedUrl(path, 120, { download: nome || true });
@@ -240,11 +254,13 @@
       if (error) throw error;
       todos.push(...data); if (data.length < 1000) break;
     }
-    const [c, a, av] = await Promise.all([
+    const [c, a, av, ad] = await Promise.all([
       S.sb.from("categorias").select("id,nome,ordem").order("ordem").order("nome"),
       S.sb.from("atualizacoes").select("id,item_id,tipo,titulo,texto,em").order("em", { ascending: false }).order("id", { ascending: false }).limit(200),
       S.sb.from("avaliacoes").select("item_id,estrelas,ganho7,issues,existe,saude,motivo,decolando,manual,nota,conferido_em").limit(5000),
+      S.sb.from("arquivos_download").select("id,item_id,nome,tamanho_mb,versao").order("id"),
     ]);
+    S.arqs = ad.error ? [] : ad.data;
     S.aval = new Map(av.error ? [] : av.data.map((v) => [v.item_id, v]));
     if (c.error) throw c.error; if (a.error) throw a.error;
     S.cats = c.data; S.atual = a.data;
@@ -1360,6 +1376,12 @@
         blocoAvaliacao(x)),
       gal.blocos,
       x.observacoes ? h("div", { class: "det-notes" }, h("h3", { class: "sec-h", text: "Observações" }), h("p", null, comLinks(x.observacoes))) : null,
+      ...(S.arqs || []).filter((q) => q.item_id === x.id).map((q) => {
+        const b = h("button", { class: "btn btn-primary", type: "button", text: "Baixar" + (q.versao ? " " + q.versao : "") + (q.tamanho_mb ? " (" + (q.tamanho_mb >= 1024 ? (q.tamanho_mb / 1024).toFixed(1).replace(".", ",") + " GB" : Math.round(q.tamanho_mb) + " MB") + ")" : ""), onclick: () => baixarProtegido(q, b) });
+        return h("div", { class: "det-notes" }, h("h3", { class: "sec-h", text: "Download" }), h("p", { text: q.nome }),
+          h("div", { class: "det-actions", style: { marginTop: "12px" } }, b),
+          h("p", { class: "muted", style: { fontSize: "13px" }, text: "Só para membros logados. O link é temporário (5 minutos) e o download fica registrado na sua conta." }));
+      }),
       (x.arquivo_local || x.arquivo_path) ? (() => {
         const nome = x.arquivo_path ? x.arquivo_path.split("/").pop() : x.arquivo_local;
         const b = x.arquivo_path ? h("button", { class: "btn btn-primary", type: "button", text: "Baixar " + (nome.split(".").pop() || "").toUpperCase(), onclick: () => baixar(x.arquivo_path, nome, b) }) : null;
