@@ -1151,6 +1151,7 @@
 
   // ---------- avaliação (estrela) ----------
   const SAUDE = { boa: "bem avaliado", atencao: "atenção", ruim: "evite / problemático", sem: "sem avaliação" };
+  const ehHF = (u) => /^https?:\/\/(www\.)?huggingface\.co\/[^/]+\/[^/?#]+/i.test(u || "");
   const ehGitHub = (u) => /^https?:\/\/(www\.)?github\.com\/[^/]+\/[^/?#]+/i.test(u || "");
   function avalDe(x) {
     const v = S.aval?.get(x.id) || {};
@@ -1172,7 +1173,7 @@
       const dica = x.url ? "Projeto fora do GitHub (sem contagem de estrelas)" : "Arquivo guardado no catálogo (sem contagem de estrelas)";
       return h("span", { class: "estrela fora" + (grande ? " g" : ""), title: dica, "aria-label": dica }, h("span", { text: t }));
     }
-    const dica = "Avaliação: " + SAUDE[v.s] + (v.estrelas != null ? " · " + v.estrelas.toLocaleString("pt-BR") + " estrelas no GitHub" : "") + (v.decolando ? " · decolando" : "");
+    const dica = "Avaliação: " + SAUDE[v.s] + (v.estrelas != null ? " · " + v.estrelas.toLocaleString("pt-BR") + (ehHF(x.url) ? " curtidas no Hugging Face" : " estrelas no GitHub") : "") + (v.decolando ? " · decolando" : "");
     return h("span", { class: "estrela" + (grande ? " g" : ""), "data-s": v.s, title: dica, "aria-label": dica },
       h("span", { class: "est-i", "aria-hidden": "true", text: "★" }),
       h("span", { text: v.existe === false ? "fora do ar" : v.estrelas != null ? fmtEstrelas(v.estrelas) : ({ boa: "ok", atencao: "atenção", ruim: "ruim", sem: "–" })[v.s] }),
