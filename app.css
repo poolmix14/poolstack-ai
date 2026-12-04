@@ -370,7 +370,6 @@ button.rcard:active { transform: scale(.98); }
 .det-fig { margin: -26px -24px 22px; background: #050505; border-bottom: 1px solid var(--line); }
 .det-capa { display: flex; justify-content: center; max-height: 320px; overflow: hidden; }
 .det-capa img { display: block; max-width: 100%; max-height: 320px; object-fit: contain; }
-.det-fig figcaption { font-family: var(--mono); font-size: 11px; color: var(--faint); padding: 8px 24px; border-top: 1px solid var(--line); }
 
 /* avaliação: estrela colorida pela saúde do projeto */
 .estrela { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 999px; font: 600 11px/1 var(--mono); white-space: nowrap;

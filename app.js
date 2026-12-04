@@ -1331,7 +1331,7 @@
     if (!fontes.length) return null;
     const palco = h("div", { class: "det-capa rot" });
     const pontos = h("div", { class: "rot-pontos", role: "group", "aria-label": "Imagens do projeto" });
-    const fig = h("figure", { class: "det-fig" }, palco, pontos, h("figcaption", { text: "Imagem do próprio projeto" + (hostDe(x.url || "") ? " · " + hostDe(x.url) : "") }));
+    const fig = h("figure", { class: "det-fig" }, palco, pontos);
     const slides = []; let atual = 0, timer = null;
     const mostra = (i) => { if (!slides.length) return; atual = (i + slides.length) % slides.length;
       slides.forEach((s, k) => s.classList.toggle("on", k === atual));
