@@ -1,4 +1,4 @@
-/* Kit Pool — mesma direção do catálogo: chão preto, tinta branca, acento ciano, Geist. */
+/* POOLSTACK Viral — mesma direção do catálogo: chão preto, tinta branca, acento ciano, Geist. */
 :root{--bg:#000;--surface:#0d0d0d;--surface-2:#141414;--line:#1f1f1f;--line-2:#2c2c2c;--ink:#fff;--ink-2:#d6d6d6;--muted:#999;--faint:#6b6b6b;--accent:#93f1f7;--accent-ink:#000;--new:#9ae187;--r:3px;
 --font:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;--wrap:1120px;--pad:clamp(18px,5vw,40px);color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
