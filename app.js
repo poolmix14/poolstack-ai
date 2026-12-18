@@ -1393,6 +1393,7 @@
       h("div", { class: "det-actions" },
         url ? h("a", { class: "btn btn-primary", href: url, target: "_blank", rel: "noopener noreferrer", text: "Abrir projeto ↗" }) : null,
         url ? h("button", { class: "btn btn-ghost", type: "button", text: "Copiar link", onclick: () => copiar(url) }) : null,
+        h("button", { class: "btn btn-ghost", type: "button", text: "Copiar link do POOLSTACK", onclick: () => copiar(SITE.replace(/\/$/, "") + "/item/" + x.id) }),
         ehAdmin() ? h("button", { class: "btn btn-ghost", type: "button", text: "Editar", onclick: () => editorItem(x.id) }) : null,
         rep.abrir),
       rep.caixa,
