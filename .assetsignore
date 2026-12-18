@@ -1,6 +1,4 @@
+worker.js
+wrangler.jsonc
 .git
 .github
-wrangler.jsonc
-.assetsignore
-node_modules
-*.md
