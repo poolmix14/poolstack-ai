@@ -293,6 +293,8 @@
           <span class="cover-chip">👑 Tempo Parado</span>
           <span class="cover-chip">👁️ Visão Tron</span>
           <span class="cover-chip">💣 Mina explosiva</span>
+          <span class="cover-chip">🟠 Giga Ball</span>
+          <span class="cover-chip">👥 Clone Ball</span>
           <span class="cover-chip">📱 Tela cheia</span>
         </div>
       </div>
@@ -329,7 +331,7 @@
 
     <div class="itens-legenda" aria-label="Itens que surgem na arena">
       <span>⚡ Super velocidade</span><span>🐢 Lentidão</span><span>👑 Tempo Parado</span>
-      <span>👁️ Visão Tron</span><span>🔋 Imune por 10s</span><span>💣 Mina explosiva</span>
+      <span>👁️ Visão Tron</span><span>🔋 Imune por 10s</span><span>💣 Mina explosiva</span><span>🟠 Giga Ball gigante</span><span>👥 Clone Ball +2</span>
     </div>
     <p class="como">A arena é <b>retangular e ocupa a tela inteira do celular</b>, se adaptando a qualquer aparelho — o tema do piso é sorteado a cada partida (campo, Maracanã, hexagonal…). Os itens surgem em lugares aleatórios e cada efeito dura <b>10 segundos</b>. No fim, a <b>morte súbita</b> encolhe a arena: ninguém escapa.</p>
   </main>
@@ -391,7 +393,7 @@
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     if(!coverBalls.length){
       var faces = ['FLA','FLU','BRA','ARG','RMA','BAR','BOC','COR'];
-      var cols = ['#ff2e4d','#e0527a','#2ee66b','#2ea8ff','#ffd60a','#ff5f8f','#2e6bff','#f2f2f2'];
+      var cols = ['#ff2e4d','#12d95e','#2ee66b','#2ea8ff','#ffd60a','#ff5f8f','#2e6bff','#f2f2f2'];
       for(var i = 0; i < 8; i++){
         var a = (i / 8) * Math.PI * 2 + 0.4, sp = 55 + Math.random() * 65;
         var dir = Math.random() * Math.PI * 2;
@@ -555,6 +557,37 @@
   <audio preload="none" data-audio-file="t20-c"></audio>
   <audio preload="none" data-audio-file="theme-victory"></audio>
   <audio preload="none" data-audio-file="theme-draw"></audio>
+  <audio preload="none" data-audio-file="vocal-super-speed"></audio>
+  <audio preload="none" data-audio-file="vocal-time-stop"></audio>
+  <audio preload="none" data-audio-file="vocal-tron-vision"></audio>
+  <audio preload="none" data-audio-file="vocal-battery-shield"></audio>
+  <audio preload="none" data-audio-file="vocal-cursed"></audio>
+  <audio preload="none" data-audio-file="vocal-slow-down"></audio>
+  <audio preload="none" data-audio-file="vocal-mine-boom"></audio>
+  <audio preload="none" data-audio-file="vocal-no-mercy"></audio>
+  <audio preload="none" data-audio-file="vocal-danger"></audio>
+  <audio preload="none" data-audio-file="vocal-break-them-all"></audio>
+  <audio preload="none" data-audio-file="vocal-no-escape"></audio>
+  <audio preload="none" data-audio-file="vocal-ball-destroyed"></audio>
+  <audio preload="none" data-audio-file="vocal-obliterated"></audio>
+  <audio preload="none" data-audio-file="vocal-super-ball-explosion"></audio>
+  <audio preload="none" data-audio-file="vocal-crushed"></audio>
+  <audio preload="none" data-audio-file="vocal-last-line-gone"></audio>
+  <audio preload="none" data-audio-file="vocal-line-breaker"></audio>
+  <audio preload="none" data-audio-file="vocal-mega-combo"></audio>
+  <audio preload="none" data-audio-file="vocal-string-storm"></audio>
+  <audio preload="none" data-audio-file="vocal-unstoppable"></audio>
+  <audio preload="none" data-audio-file="vocal-finality"></audio>
+  <audio preload="none" data-audio-file="vocal-champion"></audio>
+  <audio preload="none" data-audio-file="vocal-king-of-the-arena"></audio>
+  <audio preload="none" data-audio-file="vocal-survivor"></audio>
+  <audio preload="none" data-audio-file="vocal-eliminated"></audio>
+  <audio preload="none" data-audio-file="vocal-dark-power"></audio>
+  <audio preload="none" data-audio-file="vocal-you-win"></audio>
+  <audio preload="none" data-audio-file="vocal-perfect-victory"></audio>
+  <audio preload="none" data-audio-file="vocal-the-only-survivor"></audio>
+  <audio preload="none" data-audio-file="vocal-giga-ball"></audio>
+  <audio preload="none" data-audio-file="vocal-clone-ball"></audio>
 <script src="audio/t01-a.js"></script>
 <script src="audio/t01-b.js"></script>
 <script src="audio/t01-c.js"></script>
@@ -617,6 +650,37 @@
 <script src="audio/t20-c.js"></script>
 <script src="audio/theme-victory.js"></script>
 <script src="audio/theme-draw.js"></script>
+<script src="audio/vocal-super-speed.js"></script>
+<script src="audio/vocal-time-stop.js"></script>
+<script src="audio/vocal-tron-vision.js"></script>
+<script src="audio/vocal-battery-shield.js"></script>
+<script src="audio/vocal-cursed.js"></script>
+<script src="audio/vocal-slow-down.js"></script>
+<script src="audio/vocal-mine-boom.js"></script>
+<script src="audio/vocal-no-mercy.js"></script>
+<script src="audio/vocal-danger.js"></script>
+<script src="audio/vocal-break-them-all.js"></script>
+<script src="audio/vocal-no-escape.js"></script>
+<script src="audio/vocal-ball-destroyed.js"></script>
+<script src="audio/vocal-obliterated.js"></script>
+<script src="audio/vocal-super-ball-explosion.js"></script>
+<script src="audio/vocal-crushed.js"></script>
+<script src="audio/vocal-last-line-gone.js"></script>
+<script src="audio/vocal-line-breaker.js"></script>
+<script src="audio/vocal-mega-combo.js"></script>
+<script src="audio/vocal-string-storm.js"></script>
+<script src="audio/vocal-unstoppable.js"></script>
+<script src="audio/vocal-finality.js"></script>
+<script src="audio/vocal-champion.js"></script>
+<script src="audio/vocal-king-of-the-arena.js"></script>
+<script src="audio/vocal-survivor.js"></script>
+<script src="audio/vocal-eliminated.js"></script>
+<script src="audio/vocal-dark-power.js"></script>
+<script src="audio/vocal-you-win.js"></script>
+<script src="audio/vocal-perfect-victory.js"></script>
+<script src="audio/vocal-the-only-survivor.js"></script>
+<script src="audio/vocal-giga-ball.js"></script>
+<script src="audio/vocal-clone-ball.js"></script>
 </div>
 
 <script>
@@ -641,7 +705,7 @@ var PALETTE = ["#2ee66b","#2ea8ff","#ff2e4d","#ffd60a","#b26bff","#ff8a1e","#19e
 var cfg = {
   fios:18, teto:26, tamanho:1, velocidade:0.9, aceleracao:0.012, rastro:1,
   ganhaFio:true, morteSubita:true, morteTempo:40, efeitos:true, som:true, volume:0.8,
-  itens:true, itemFreq:6, itemDur:10, fxNivel:2, vozes:true, vozesVol:0.8, cenaItem:true, supremo:"raro", tron:"raro", mina:"raro", bateria:"raro", arena:"aleatoria",
+  itens:true, itemFreq:6, itemDur:10, fxNivel:2, vozes:true, vozesVol:0.8, cenaItem:true, supremo:"raro", tron:"raro", mina:"raro", bateria:"raro", giga:"raro", clone:"raro", arena:"aleatoria",
   musica:true, musicaVol:0.7, trilha:"aleatoria", trilhaIdx:0, musicaFonte:"catalogo",
   titulo:"Balls Combate", subtitulo:"Quem sobrevive?", assinatura:"⚔️ BALLS COMBATE",
   formato:"vertical", bitrate:16000000, plataforma:true
@@ -659,6 +723,8 @@ var tronFx = null, tronCount = 0, tronHumAt = 0;
 var pendingRare = null, lastSpecialEndAt = -99;
 var mines = [], mineBeepAt = 0;
 var batteryFx = null, regenFx = [], lastShieldBannerAt = -9;
+var gigaFx = null, gigaCount = 0;   /* 🟠 GIGA BALL: bolinha gigante por 10s */
+var cloneCount = 0;                 /* 👥 CLONE BALL: +2 bolinhas do time */
 /* sorteio de itens: anti-repetição, teto da 🐢 e garantia suave (pity).
    tronDry/batteryDry são segundos de jogo sem o item surgir e NÃO zeram
    entre partidas — é o que garante que a Visão Tron não suma por azar. */
@@ -744,6 +810,7 @@ function ensureAudio(){
   musicGain = AC.createGain();
   musicGain.gain.value = (cfg.som && cfg.musica) ? cfg.musicaVol * 0.85 : 0;
   musicGain.connect(duckGain);   /* reverb de sala já vem gravado nos stems */
+  preloadVocals();   /* vocais gravados prontos antes da 1ª chamada */
   noiseBuf = AC.createBuffer(1, AC.sampleRate*1, AC.sampleRate);
   var d = noiseBuf.getChannelData(0);
   for (var i=0;i<d.length;i++) d[i] = Math.random()*2-1;
@@ -936,224 +1003,70 @@ var SFX = {
   }
 };
 /* ================================================================
-   VOZES MÁGICAS — vogais cantadas por formantes, coro e reverb,
-   tudo sintetizado e em estéreo com o resto do som do jogo.
+   VOCAIS GRAVADOS — as três vozes aprovadas (anunciador grave,
+   sombrio e agressivo rouco, oscilando entre as frases), em
+   arquivos MP3 reais embutidos no jogo (assets/vocal-*.mp3,
+   declarados no manifesto de áudio). Nada de voz sintetizada
+   pelo aparelho: toca o arquivo, com impacto estéreo por baixo
+   e a trilha abaixando para a fala aparecer.
    ================================================================ */
-var VOWELS = {
-  a:[730,1090,2440], e:[530,1840,2480], i:[270,2290,3010],
-  o:[570,840,2410],  u:[300,870,2240]
+var VOCAL_FILES = {
+  "SUPER SPEED!":"vocal-super-speed", "TIME STOP!":"vocal-time-stop",
+  "TRON VISION!":"vocal-tron-vision", "BATTERY SHIELD!":"vocal-battery-shield",
+  "CURSED!":"vocal-cursed", "SLOW DOWN!":"vocal-slow-down",
+  "MINE BOOM!":"vocal-mine-boom", "MINE! BOOM!":"vocal-mine-boom",
+  "NO MERCY!":"vocal-no-mercy", "DANGER!":"vocal-danger",
+  "BREAK THEM ALL!":"vocal-break-them-all", "NO ESCAPE!":"vocal-no-escape",
+  "BALL DESTROYED!":"vocal-ball-destroyed", "OBLITERATED!":"vocal-obliterated",
+  "SUPER BALL EXPLOSION!":"vocal-super-ball-explosion", "CRUSHED!":"vocal-crushed",
+  "LAST LINE GONE!":"vocal-last-line-gone", "LINE BREAKER!":"vocal-line-breaker",
+  "MEGA COMBO!":"vocal-mega-combo", "STRING STORM!":"vocal-string-storm",
+  "UNSTOPPABLE!":"vocal-unstoppable", "FINALITY!":"vocal-finality",
+  "CHAMPION!":"vocal-champion", "KING OF THE ARENA!":"vocal-king-of-the-arena",
+  "SURVIVOR!":"vocal-survivor", "ELIMINATED!":"vocal-eliminated",
+  "DARK POWER!":"vocal-dark-power", "YOU WIN!":"vocal-you-win",
+  "PERFECT VICTORY!":"vocal-perfect-victory",
+  "THE ONLY SURVIVOR!":"vocal-the-only-survivor", "GIGA BALL!":"vocal-giga-ball",
+  "CLONE BALL!":"vocal-clone-ball"
 };
-var lastVoiceAt = {};
-function voiceGate(kind, minGap){
-  if (!AC || !cfg.som || !cfg.vozes || !voiceBus) return false;
-  var now = performance.now();
-  if (lastVoiceAt[kind] && now - lastVoiceAt[kind] < minGap) return false;
-  lastVoiceAt[kind] = now;
-  return true;
+var vocalBuffers = {}, vocalLoading = {}, annLastAt = 0, nextHypeAt = 16;
+var annCurrent = null, annSeq = 0, finalCall = "FINALITY!";
+function loadVocal(key){
+  if (!AC || vocalBuffers[key]) return Promise.resolve(vocalBuffers[key] || null);
+  if (vocalLoading[key]) return vocalLoading[key];
+  var url = (typeof AUDIO_FILES !== "undefined") ? AUDIO_FILES[key] : null;
+  if (!url) return Promise.resolve(null);
+  vocalLoading[key] = decodeUrl(url).then(function(buf){
+    vocalBuffers[key] = buf;
+    return buf;
+  }).catch(function(){ delete vocalLoading[key]; return null; });
+  return vocalLoading[key];
 }
-function formantVoice(freq, dur, vFrom, vTo, vol, delay, verbAmt){
-  if (!AC || !voiceBus) return;
-  var t = AC.currentTime + (delay||0);
-  var osc = AC.createOscillator();
-  osc.type = "sawtooth";
-  osc.frequency.setValueAtTime(freq, t);
-  /* vibrato de cantor */
-  var lfo = AC.createOscillator(); lfo.frequency.value = rand(4.6, 5.8);
-  var lfoG = AC.createGain();
-  lfoG.gain.setValueAtTime(0, t);
-  lfoG.gain.linearRampToValueAtTime(freq*0.012, t + Math.min(0.25, dur*0.5));
-  lfo.connect(lfoG); lfoG.connect(osc.frequency);
-  var env = AC.createGain();
-  env.gain.setValueAtTime(0.0001, t);
-  env.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.09, dur*0.3));
-  env.gain.setValueAtTime(vol, t + Math.max(0.1, dur - 0.12));
-  env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  var src = AC.createGain(); src.gain.value = 1;
-  osc.connect(src);
-  var fA = VOWELS[vFrom] || VOWELS.a, fB = VOWELS[vTo] || fA;
-  var gains = [1, 0.55, 0.22];
-  for (var i=0;i<3;i++){
-    var bp = AC.createBiquadFilter();
-    bp.type = "bandpass"; bp.Q.value = 7 - i*1.6;
-    bp.frequency.setValueAtTime(fA[i], t);
-    bp.frequency.exponentialRampToValueAtTime(fB[i], t + dur);
-    var fg = AC.createGain(); fg.gain.value = gains[i];
-    src.connect(bp); bp.connect(fg); fg.connect(env);
+function preloadVocals(){
+  if (!AC) return;
+  Object.keys(VOCAL_FILES).forEach(function(t){ loadVocal(VOCAL_FILES[t]); });
+}
+function playVocalBuffer(buf, seq){
+  if (!AC || !voiceBus || seq !== annSeq) return;
+  if (annCurrent){ try { annCurrent.stop(); } catch(e){} annCurrent = null; }
+  var src = AC.createBufferSource();
+  src.buffer = buf;
+  var g = AC.createGain(); g.gain.value = 1.15;
+  src.connect(g);
+  if (AC.createStereoPanner){
+    var pan = AC.createStereoPanner();
+    pan.pan.value = clamp(SFX_PAN * 0.55, -0.6, 0.6);
+    g.connect(pan); pan.connect(voiceBus);
+  } else {
+    g.connect(voiceBus);
   }
-  /* corpo grave da voz */
-  var lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 900;
-  var lg = AC.createGain(); lg.gain.value = 0.35;
-  src.connect(lp); lp.connect(lg); lg.connect(env);
-  env.connect(voiceBus);
-  if (voiceVerb && verbAmt > 0){
-    var send = AC.createGain(); send.gain.value = verbAmt;
-    env.connect(send); send.connect(voiceVerb);
+  if (voiceVerb){
+    var send = AC.createGain(); send.gain.value = 0.16;
+    g.connect(send); send.connect(voiceVerb);
   }
-  voices++;
-  osc.onended = function(){ voices--; };
-  osc.start(t); osc.stop(t + dur + 0.05);
-  lfo.start(t); lfo.stop(t + dur + 0.05);
-}
-function choirNote(freq, dur, vFrom, vTo, vol, delay, verbAmt){
-  /* coro: vozes levemente desafinadas + oitava suave */
-  formantVoice(freq, dur, vFrom, vTo, vol, delay, verbAmt);
-  formantVoice(freq*1.004, dur, vFrom, vTo, vol*0.7, delay+0.02, verbAmt);
-  formantVoice(freq*0.996, dur, vFrom, vTo, vol*0.7, delay+0.04, verbAmt);
-  formantVoice(freq*2, dur, vFrom, vTo, vol*0.28, delay+0.01, verbAmt);
-}
-function chant(syllables, base, vol, verbAmt){
-  /* syllables: [semitons, duração, vogalDe, vogalPara] */
-  if (vol >= 0.14) musicDuckEvent(0.55, 1.15);   /* trilha abaixa pra vozinha aparecer */
-  var t = 0;
-  syllables.forEach(function(sy){
-    var f = base * Math.pow(2, sy[0]/12);
-    choirNote(f, sy[1], sy[2], sy[3] || sy[2], vol, t, verbAmt);
-    t += sy[1]*0.82;
-  });
-  return t;
-}
-var VOICE = {
-  start: function(){   /* invocação subindo na contagem */
-    if (!voiceGate("start", 800)) return;
-    var base = [196, 220, 174.6][(Math.random()*3)|0];
-    chant([[0,0.85,"o","a"],[3,0.85,"a","o"],[7,0.95,"o","a"],[12,1.25,"a","o"]], base, 0.16, 0.8);
-  },
-  go: function(){      /* grito mágico no VALENDO */
-    if (!voiceGate("go", 800)) return;
-    chant([[12,0.34,"a","e"],[19,0.5,"e","a"]], 220, 0.20, 0.7);
-  },
-  fast: function(){    /* feitiço de pressa: agudo e rápido */
-    if (!voiceGate("fast", 500)) return;
-    var base = rand(520, 640);
-    chant([[0,0.13,"i","e"],[4,0.13,"e","i"],[7,0.13,"i","e"],[12,0.3,"e","a"]], base, 0.17, 0.65);
-  },
-  slow: function(){    /* maldição de lentidão: grave e arrastada */
-    if (!voiceGate("slow", 500)) return;
-    var base = rand(130, 160);
-    chant([[7,0.42,"o","u"],[3,0.5,"u","o"],[0,0.85,"o","u"]], base, 0.20, 0.9);
-  },
-  combo: function(n){  /* sussurro arcano + coro tenso */
-    if (!voiceGate("combo", 900)) return;
-    chant([[0,0.4,"u","o"],[1,0.55,"o","u"]], 174.6, 0.11 + Math.min(0.07, n*0.01), 0.9);
-    if (AC && noiseBuf){
-      var t = AC.currentTime;
-      var src = AC.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-      var bp = AC.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 4;
-      bp.frequency.setValueAtTime(1400, t);
-      bp.frequency.exponentialRampToValueAtTime(700, t+0.5);
-      var g = AC.createGain();
-      g.gain.setValueAtTime(0.05, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t+0.55);
-      src.connect(bp); bp.connect(g); g.connect(voiceBus);
-      src.start(t, rand(0,0.4)); src.stop(t+0.6);
-    }
-  },
-  warning: function(){ /* canto grave: só resta uma linha */
-    if (!voiceGate("warning", 2600)) return;
-    chant([[0,0.55,"o","u"],[-2,0.8,"u","o"]], 146.8, 0.17, 1);
-  },
-  fall: function(){    /* mago anunciando a queda, com o bass drop */
-    if (!voiceGate("fall", 700)) return;
-    var base = [98, 110, 87.3][(Math.random()*3)|0];
-    var t = 0.18;
-    [[7,0.5,"a","o"],[3,0.55,"o","u"],[0,1.05,"u","o"]].forEach(function(sy){
-      choirNote(base*Math.pow(2, sy[0]/12), sy[1], sy[2], sy[3], 0.24, t, 1.1);
-      t += sy[1]*0.8;
-    });
-  },
-  victory: function(){ /* coro triunfal de fantasia */
-    if (!voiceGate("victory", 1000)) return;
-    var base = 261.6;
-    chant([[0,0.6,"a","o"],[4,0.6,"o","a"],[7,0.7,"a","e"],[12,1.5,"e","a"]], base, 0.18, 0.9);
-    choirNote(base*1.5, 1.6, "o", "a", 0.10, 1.35, 0.9);
-    choirNote(base*2, 1.6, "a", "o", 0.10, 1.35, 0.9);
-  },
-  supreme: function(){ /* feitiço supremo: coro grave + agudo juntos */
-    if (!voiceGate("supreme", 800)) return;
-    chant([[0,0.7,"o","a"],[7,0.7,"a","o"],[12,1.1,"a","e"]], 110, 0.22, 1.1);
-    chant([[12,0.7,"e","a"],[19,0.7,"a","e"],[24,1.1,"e","a"]], 220, 0.13, 1);
-  },
-  tron: function(){   /* voz digital/robótica com glitch */
-    if (!voiceGate("tron", 800)) return;
-    chant([[0,0.32,"i","e"],[7,0.32,"e","i"],[12,0.55,"i","a"]], 330, 0.15, 0.5);
-    if (AC){
-      [1244, 932, 1568, 1174].forEach(function(f,i){
-        tone("triangle", f, f*0.82, 0.07, 0.05, i*0.09);
-      });
-    }
-  },
-  mine: function(){   /* espanto/alarme */
-    if (!voiceGate("mine", 700)) return;
-    chant([[12,0.22,"a","e"],[19,0.4,"e","a"]], 440, 0.20, 0.7);
-  },
-  draw: function(){
-    if (!voiceGate("draw", 900)) return;
-    chant([[0,0.55,"o","a"],[0,0.8,"a","o"]], 196, 0.16, 0.9);
-  },
-  tronExit: function(){
-    if (!voiceGate("tronExit", 800)) return;
-    chant([[12,0.3,"a","i"],[0,0.5,"i","o"]], 330, 0.12, 0.5);
-  },
-  supremeSpawn: function(){
-    if (!voiceGate("supremeSpawn", 1500)) return;
-    chant([[0,0.8,"o","a"],[12,1.0,"a","o"]], 164.8, 0.14, 1.1);
-  },
-  battery: function(){  /* encantamento carregando energia, sílabas subindo */
-    if (!voiceGate("battery", 600)) return;
-    chant([[0,0.16,"i","e"],[4,0.16,"e","i"],[7,0.18,"i","e"],[12,0.42,"e","a"]], 392, 0.17, 0.7);
-  },
-  batterySave: function(){ /* espanto aliviado: o escudo segurou */
-    if (!voiceGate("batterySave", 1400)) return;
-    chant([[12,0.2,"a","e"],[7,0.38,"e","a"]], 440, 0.16, 0.8);
-  },
-  batteryBreak: function(){ /* escudo estilhaçou na mina */
-    if (!voiceGate("batteryBreak", 800)) return;
-    chant([[12,0.24,"a","o"],[3,0.55,"o","u"]], 330, 0.18, 0.9);
-  },
-  ambient: function(){ /* coro distante, bem baixinho */
-    if (!voiceGate("ambient", 6000)) return;
-    var base = [164.8, 196, 146.8][(Math.random()*3)|0];
-    choirNote(base, 2.6, "o", "u", 0.045, 0, 1.1);
-    choirNote(base*1.5, 2.6, "u", "o", 0.035, 0.3, 1.1);
-  }
-};
-
-
-/* ================================================================
-   VOZ ANUNCIADORA — magia sombria em inglês, voz grave de arena
-   (frases próprias, sintetizadas no aparelho; coro grave + impacto
-   por baixo). Fala eliminação, item bom, item ruim (com o nome do
-   item), morte súbita e campeão/derrota.
-   ================================================================ */
-var annLastAt = 0, annVoice = null;
-function annPickVoice(){
-  try {
-    var vs = window.speechSynthesis.getVoices() || [];
-    var en = vs.filter(function(v){ return /^en([-_]|$)/i.test(v.lang || ""); });
-    annVoice = en.filter(function(v){ return /male|david|daniel|alex|fred|george|arthur|brian/i.test(v.name); })[0]
-            || en.filter(function(v){ return /en[-_]US/i.test(v.lang); })[0]
-            || en[0] || null;
-  } catch(e){ annVoice = null; }
-}
-if (window.speechSynthesis){
-  annPickVoice();
-  try { window.speechSynthesis.onvoiceschanged = annPickVoice; } catch(e){}
-}
-/* As três bases vocais aprovadas, variando entre os eventos:
-   0 = anunciador grave de arena · 1 = sombrio e arrastado ·
-   2 = agressivo e rouco. Nunca repete a mesma base duas vezes
-   seguidas, e toda fala vem com som de impacto por baixo. */
-var ANN_BASES = [
-  { pitch:0.28, rate:0.80, chantBase:73.4,  verb:1.15, impact:0.34 },
-  { pitch:0.10, rate:0.66, chantBase:55.0,  verb:1.45, impact:0.42 },
-  { pitch:0.48, rate:0.96, chantBase:98.0,  verb:0.80, impact:0.30 }
-];
-var annLastBase = -1, nextHypeAt = 16;
-function annPickBase(forced){
-  if (forced !== undefined && forced !== null) return forced;
-  var b;
-  do { b = (Math.random()*3)|0; } while (b === annLastBase);
-  return b;
+  annCurrent = src;
+  src.onended = function(){ if (annCurrent === src) annCurrent = null; };
+  src.start();
 }
 /* frases de impacto variando, sem repetir a última da categoria */
 var annPhraseIdx = {};
@@ -1162,44 +1075,28 @@ function annPhrase(cat, list){
   annPhraseIdx[cat] = i + 1;
   return list[i % list.length];
 }
-function ANNOUNCE(text, prio, forcedBase){
-  if (!cfg.som || !cfg.vozes) return;
+function ANNOUNCE(text, prio){
+  if (!cfg.som || !cfg.vozes || !AC) return;
+  var key = VOCAL_FILES[text];
+  if (!key) return;
   var now = performance.now();
-  if (!prio && now - annLastAt < 1400) return;   /* não atropela a ação */
+  if (!prio && now - annLastAt < 1500) return;   /* não atropela a ação */
   annLastAt = now;
-  var baseIdx = annPickBase(forcedBase);
-  annLastBase = baseIdx;
-  var base = ANN_BASES[baseIdx];
-  musicDuckEvent(0.42, 1.25);
-  /* coro grave + SOM DE IMPACTO junto da fala, no caráter da base */
-  if (AC && voiceBus){
-    var words = text.replace(/[^A-Za-z ]/g, "").split(/\s+/).filter(Boolean).length || 1;
-    var syl = [];
-    for (var i=0;i<Math.min(6, words+1);i++)
-      syl.push([i % 2 ? -2 : 0, baseIdx === 1 ? 0.46 : 0.34,
-                i % 2 ? "o" : "a", "u"]);
-    chant(syl, base.chantBase, 0.13, base.verb);
-    /* impacto: sub grave caindo + baque + estilhaço */
-    tone("sine", baseIdx === 1 ? 92 : 128, 30, 0.75, base.impact);
-    noise(0.45, 0.16, "lowpass", 2200, 120);
-    noise(0.18, baseIdx === 2 ? 0.16 : 0.08, "highpass", 3200, 7500, 0.02);
-    if (baseIdx === 2) tone("sawtooth", 320, 60, 0.35, 0.10, 0.01);   /* rouquidão */
-    if (baseIdx === 1) tone("sine", 55, 27.5, 1.1, 0.30, 0.05);       /* peso sombrio */
-  }
-  try {
-    if (!window.speechSynthesis) return;
-    if (prio) window.speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(text);
-    u.lang = "en-US";
-    if (annVoice) u.voice = annVoice;
-    u.pitch = base.pitch;
-    u.rate = base.rate;
-    u.volume = 1;
-    window.speechSynthesis.speak(u);
-  } catch(e){}
+  var seq = ++annSeq;
+  musicDuckEvent(0.38, 1.6);                     /* trilha abaixa pra voz */
+  /* SOM DE IMPACTO junto da fala: sub grave + baque + estilhaço */
+  tone("sine", 128, 30, 0.75, 0.34);
+  noise(0.45, 0.15, "lowpass", 2200, 120);
+  noise(0.18, 0.10, "highpass", 3200, 7500, 0.02);
+  if (vocalBuffers[key]) playVocalBuffer(vocalBuffers[key], seq);
+  else loadVocal(key).then(function(buf){
+    /* só toca se ainda for a chamada mais recente e não tiver passado */
+    if (buf && seq === annSeq && performance.now() - now < 2600)
+      playVocalBuffer(buf, seq);
+  });
 }
 function announceItem(type){
-  /* chamadas aprovadas, oscilando entre as três vozes */
+  /* nome do item pego, bom ou ruim, na voz gravada */
   if (type === "slow")
     ANNOUNCE(annPhrase("slow", ["CURSED!", "SLOW DOWN!"]), true);
   else {
@@ -1207,9 +1104,11 @@ function announceItem(type){
       fast: "SUPER SPEED!",
       supreme: "TIME STOP!",
       tron: "TRON VISION!",
-      battery: "BATTERY SHIELD!"
+      battery: "BATTERY SHIELD!",
+      giga: "GIGA BALL!",
+      clone: "CLONE BALL!"
     };
-    if (names[type]) ANNOUNCE(names[type], true);   /* prioridade: nome do item sempre falado */
+    if (names[type]) ANNOUNCE(names[type], true);
   }
 }
 
@@ -1488,15 +1387,15 @@ function musicTick(){
    central • half metade/metade • s liso. Sem escudo oficial: só cores, listras e sigla. */
 var CLUBS = {
   /* ---- Brasileirão Série A ---- */
-  cap:["Athletico-PR","CAP","#ff4757","ds",["#d90429","#141414"],"#ffffff",6],
+  cap:["Athletico-PR","CAP","#ff2e4d","ds",["#d90429","#141414"],"#ffffff",6],
   cam:["Atlético-MG","CAM","#e8e8e8","v",["#141414","#ffffff"],"#ffffff",6],
   bah:["Bahia","BAH","#2ea8ff","v",["#2456c8","#ffffff","#e01e2b"],"#14306e",3],
-  rbb:["Red Bull Bragantino","RBB","#ff5c74","band",["#ffffff","#e01e2b"],"#ffffff"],
+  rbb:["Red Bull Bragantino","RBB","#ff2e4d","band",["#ffffff","#e01e2b"],"#ffffff"],
   cor:["Corinthians","COR","#f2f2f2","top",["#ffffff","#141414"],"#141414"],
   cfc:["Coritiba","CFC","#2ee66b","h",["#0a7a3d","#ffffff"],"#ffffff",6],
   cru:["Cruzeiro","CRU","#2ea8ff","s",["#1450c8"],"#ffffff"],
   fla:["Flamengo","FLA","#ff2e4d","h",["#e01e2b","#141414"],"#ffffff",6],
-  flu:["Fluminense","FLU","#e0527a","v",["#7a1226","#ffffff","#0a7a3d"],"#7a1226",3],
+  flu:["Fluminense","FLU","#00c853","v",["#7a1226","#ffffff","#0a7a3d"],"#7a1226",3],
   for:["Fortaleza","FOR","#4da3ff","h",["#2456c8","#ffffff","#e01e2b"],"#14306e",3],
   gre:["Grêmio","GRE","#5cc8ff","v",["#2e9be6","#141414","#ffffff"],"#ffffff",6],
   juv:["Juventude","JUV","#3ddc84","v",["#0a8a4a","#ffffff"],"#ffffff",6],
@@ -1504,9 +1403,9 @@ var CLUBS = {
   nov:["Novorizontino","NOV","#ffb800","h",["#ffd60a","#141414"],"#141414",6],
   pal:["Palmeiras","PAL","#2ee66b","s",["#0a7a3d"],"#ffffff"],
   san:["Santos","SAN","#ffffff","s",["#ffffff"],"#141414"],
-  spo:["São Paulo","SPO","#ff4757","band2",["#ffffff","#e01e2b","#141414"],"#ffffff"],
+  spo:["São Paulo","SPO","#ff2e4d","band2",["#ffffff","#e01e2b","#141414"],"#ffffff"],
   vas:["Vasco","VAS","#f2f2f2","d",["#141414","#ffffff"],"#141414"],
-  vil:["Vila Nova","VIL","#ff6b6b","band",["#c8102e","#ffffff"],"#c8102e"],
+  vil:["Vila Nova","VIL","#ff2e4d","band",["#c8102e","#ffffff"],"#c8102e"],
   vit:["Vitória","VIT","#ff8a5c","v",["#e01e2b","#141414"],"#ffffff",6],
   /* ---- Brasileirão Série B ---- */
   ath:["Athletic","ATH","#d9d9d9","h",["#141414","#ffffff"],"#ffffff",6],
@@ -1515,7 +1414,7 @@ var CLUBS = {
   bsp:["Botafogo-SP","BSP","#ff7a59","v",["#e01e2b","#ffffff","#2456c8"],"#14306e",3],
   cea:["Ceará","CEA","#b8c0d8","ds",["#ffffff","#141414"],"#141414",6],
   cha:["Chapecoense","CHA","#19c37d","d",["#0a8a4a","#ffffff"],"#065c33"],
-  crb:["CRB","CRB","#ff5c74","v",["#e01e2b","#ffffff"],"#ffffff",6],
+  crb:["CRB","CRB","#ff2e4d","v",["#e01e2b","#ffffff"],"#ffffff",6],
   cri:["Criciúma","CRI","#ffd60a","v",["#ffd60a","#141414","#ffffff"],"#141414",6],
   cui:["Cuiabá","CUI","#b6e61e","v",["#ffd60a","#0a7a3d"],"#0a4a2a",6],
   fer:["Ferroviária","FER","#c94f7c","s",["#7a1226"],"#ffffff"],
@@ -1523,23 +1422,23 @@ var CLUBS = {
   int:["Internacional","INT","#ff2e4d","s",["#d90429"],"#ffffff"],
   inl:["Inter de Limeira","INL","#cfd6e4","d",["#ffffff","#141414"],"#ffffff"],
   mar:["Maringá","MAR","#2ee66b","band",["#141414","#0a8a4a"],"#ffffff"],
-  nau:["Náutico","NAU","#ff8fab","h",["#e01e2b","#ffffff"],"#ffffff",6],
+  nau:["Náutico","NAU","#ff2e4d","h",["#e01e2b","#ffffff"],"#ffffff",6],
   ope:["Operário-PR","OPE","#9aa3c0","ds",["#ffffff","#141414"],"#141414",8],
   rem:["Remo","REM","#2e6bff","s",["#0a2a7a"],"#ffffff"],
-  sta:["Santa Cruz","STA","#ff4757","h",["#e01e2b","#ffffff","#141414"],"#c8102e",3],
+  sta:["Santa Cruz","STA","#ff2e4d","h",["#e01e2b","#ffffff","#141414"],"#c8102e",3],
   sbe:["São Bernardo","SBE","#ffd60a","v",["#ffd60a","#141414"],"#141414",6],
   spt:["Sport","SPT","#ff2e4d","h",["#e01e2b","#141414"],"#ffffff",4],
   /* ---- Europa ---- */
   rma:["Real Madrid","RMA","#ffd60a","band",["#ffffff","#d4a017"],"#3a2c00"],
-  bar:["Barcelona","BAR","#ff5f8f","v",["#14306e","#a50044"],"#ffffff",6],
-  atm:["Atlético de Madrid","ATM","#ff4757","v",["#e01e2b","#ffffff"],"#ffffff",6],
+  bar:["Barcelona","BAR","#2e7bff","v",["#14306e","#a50044"],"#ffffff",6],
+  atm:["Atlético de Madrid","ATM","#ff2e4d","v",["#e01e2b","#ffffff"],"#ffffff",6],
   mci:["Manchester City","MCI","#7fd4ff","s",["#6cabdd"],"#0a2a4a"],
   liv:["Liverpool","LIV","#ff2e4d","s",["#c8102e"],"#ffffff"],
-  ars:["Arsenal","ARS","#ff6b6b","top",["#d90429","#ffffff"],"#ffffff"],
+  ars:["Arsenal","ARS","#ff2e4d","top",["#d90429","#ffffff"],"#ffffff"],
   che:["Chelsea","CHE","#2e6bff","s",["#034694"],"#ffffff"],
   mun:["Manchester United","MUN","#ff8a1e","top",["#a50021","#141414"],"#ffffff"],
   tot:["Tottenham","TOT","#dbe4ff","band",["#ffffff","#132257"],"#ffffff"],
-  bay:["Bayern de Munique","BAY","#ff5c74","h",["#e01e2b","#ffffff"],"#ffffff",4],
+  bay:["Bayern de Munique","BAY","#ff2e4d","h",["#e01e2b","#ffffff"],"#ffffff",4],
   bvb:["Borussia Dortmund","BVB","#ffd60a","band",["#ffd60a","#141414"],"#ffd60a"],
   psg:["PSG","PSG","#4da3ff","center",["#0a1e4a","#ffffff","#e01e2b"],"#0a1e4a"],
   inter:["Inter de Milão","IMI","#2ea8ff","v",["#1450c8","#141414"],"#ffffff",6],
@@ -1547,23 +1446,23 @@ var CLUBS = {
   jve:["Juventus","JVE","#e8e8e8","v",["#ffffff","#141414"],"#141414",8],
   nap:["Napoli","NAP","#19b5e6","s",["#12a0d8"],"#062a3a"],
   por:["Porto","POR","#4da3ff","v",["#2456c8","#ffffff"],"#ffffff",6],
-  ben:["Benfica","BEN","#ff4757","band",["#e01e2b","#ffffff"],"#c8102e"],
+  ben:["Benfica","BEN","#ff2e4d","band",["#e01e2b","#ffffff"],"#c8102e"],
   scp:["Sporting","SCP","#2ee66b","h",["#0a8a4a","#ffffff"],"#ffffff",6],
-  aja:["Ajax","AJA","#ff6b6b","center",["#ffffff","#e01e2b"],"#ffffff"],
+  aja:["Ajax","AJA","#ff2e4d","center",["#ffffff","#e01e2b"],"#ffffff"],
   /* ---- América do Sul ---- */
   boc:["Boca Juniors","BOC","#ffd60a","band",["#14306e","#ffd60a"],"#14306e"],
-  riv:["River Plate","RIV","#ff4757","d",["#ffffff","#e01e2b"],"#ffffff"],
+  riv:["River Plate","RIV","#ff2e4d","d",["#ffffff","#e01e2b"],"#ffffff"],
   rac:["Racing","RAC","#7fd4ff","v",["#6cabdd","#ffffff"],"#0a2a4a",6],
   ind:["Independiente","IND","#ff2e4d","s",["#d90429"],"#ffffff"],
   slo:["San Lorenzo","SLO","#4da3ff","v",["#2456c8","#e01e2b"],"#ffffff",6],
-  est:["Estudiantes","EST","#ff5c74","v",["#e01e2b","#ffffff"],"#ffffff",6],
+  est:["Estudiantes","EST","#ff2e4d","v",["#e01e2b","#ffffff"],"#ffffff",6],
   pen:["Peñarol","PEN","#ffd60a","v",["#ffd60a","#141414"],"#141414",6],
   nac:["Nacional-URU","NAC","#dbe4ff","s",["#ffffff"],"#14306e"],
   col:["Colo-Colo","COL","#f2f2f2","top",["#ffffff","#141414"],"#141414"],
   uch:["Universidad de Chile","UCH","#2e6bff","s",["#14306e"],"#ffffff"],
   oli:["Olimpia","OLI","#e8e8e8","band",["#ffffff","#141414"],"#ffffff"],
-  cer:["Cerro Porteño","CER","#ff5f8f","half",["#2456c8","#e01e2b"],"#ffffff"],
-  ldu:["LDU","LDU","#ff8fab","band",["#ffffff","#e01e2b"],"#ffffff"],
+  cer:["Cerro Porteño","CER","#2e7bff","half",["#2456c8","#e01e2b"],"#ffffff"],
+  ldu:["LDU","LDU","#ff2e4d","band",["#ffffff","#e01e2b"],"#ffffff"],
   atn:["Atlético Nacional","ATN","#2ee66b","v",["#0a8a4a","#ffffff"],"#ffffff",6],
   ali:["Alianza Lima","ALI","#5c8aff","v",["#0a2a7a","#ffffff"],"#ffffff",6],
   bol:["Bolívar","BOL","#19c8e6","s",["#12a0d8"],"#062a3a"]
@@ -1618,7 +1517,7 @@ function vividLine(hex){
   var c = hexRgb(hex), hsl = rgbToHsl(c[0], c[1], c[2]);
   if (hsl[1] < 0.12)  /* branco/cinza/preto: mantém neutro, só ajusta o brilho */
     return hslToHex(0, 0, clamp(hsl[2], 0.58, 0.94));
-  return hslToHex(hsl[0], clamp(hsl[1]*1.25, 0.82, 1), clamp(hsl[2], 0.50, 0.64));
+  return hslToHex(hsl[0], clamp(hsl[1]*1.35, 0.92, 1), clamp(hsl[2], 0.52, 0.62));
 }
 function colorDist(a, b){
   var ca = hexRgb(a), cb = hexRgb(b);
@@ -1626,62 +1525,131 @@ function colorDist(a, b){
   return Math.sqrt((2+rm/256)*dr*dr + 4*dg*dg + (2+(255-rm)/256)*db*db);
 }
 function assignLineColors(list){
-  var chosen = [];
-  list.forEach(function(team){
-    /* cores de identidade do time: principal + cores da bolinha */
+  /* Candidatas por time: cor principal vibrante + outras cores do
+     clube (ex.: o verde do Fluminense), tons neutros para times
+     preto/branco, giros de matiz e paleta neon de reserva. */
+  var candLists = list.map(function(team){
     var identity = [team.color];
     if (team.skin && team.skin.c) identity = identity.concat(team.skin.c);
     var cands = [], seen = {};
-    function add(hex, affinity){
+    function add(hex, affinity, penalty){
       if (!hex || seen[hex]) return;
       seen[hex] = true;
-      cands.push({ hex:hex, affinity:affinity });
+      cands.push({ hex:hex, rgb:hexRgb(hex), affinity:affinity,
+                   penalty:penalty || 0 });
     }
     identity.forEach(function(hex, i){
-      var aff = i === 0 ? 1 : 0.88 - i*0.07;
-      /* branco/preto da bolinha é cor comum a todo mundo: vale menos
-         que uma cor de verdade do time (o verde do Flu, por exemplo) */
-      var cc = hexRgb(hex);
-      if (i > 0 && rgbToHsl(cc[0], cc[1], cc[2])[1] < 0.12) aff *= 0.5;
-      add(vividLine(hex), aff);
+      var cc = hexRgb(hex), hsl = rgbToHsl(cc[0], cc[1], cc[2]);
+      var aff = i === 0 ? 1 : 0.92 - i*0.05;
+      if (hsl[1] < 0.12){
+        /* preto/branco: vale menos que cor de verdade, mas os tons
+           neutros bem separados (branco x cinza-escuro) contam */
+        if (i > 0) aff *= 0.55;
+        add(vividLine(hex), aff);
+        [0.94, 0.78, 0.62, 0.46, 0.34].forEach(function(l){
+          add(hslToHex(0, 0, l), Math.max(0.05, aff - Math.abs(l - hsl[2])*0.95),
+              Math.abs(l - hsl[2])*46);
+        });
+      } else {
+        add(vividLine(hex), aff);
+      }
     });
-    /* giros de matiz a partir das cores do time (tom vizinho, depois longe) */
     identity.forEach(function(hex){
       var c = hexRgb(hex), hsl = rgbToHsl(c[0], c[1], c[2]);
       if (hsl[1] < 0.12) return;
-      [28,-28,55,-55,90,-90,130,-130,180].forEach(function(rot){
-        add(hslToHex(hsl[0]+rot, 0.95, 0.58),
-            Math.max(0.05, 0.72 - Math.abs(rot)/180*0.62));
+      [30,-30,60,-60,95,-95,135,-135,180].forEach(function(rot){
+        /* giro de matiz é último recurso: nunca troca a identidade
+           do clube (nada de Flamengo amarelo) se houver cor dele */
+        add(hslToHex(hsl[0]+rot, 0.97, 0.57),
+            Math.max(0.03, 0.34 - Math.abs(rot)/180*0.28), 26);
       });
     });
-    /* paleta neon de reserva, matizes bem espaçados */
-    for (var h = 0; h < 360; h += 22.5){
-      var hex = hslToHex(h, 0.95, 0.58), aff = 0.04;
+    for (var h = 0; h < 360; h += 15){
+      var hex = hslToHex(h, 0.97, 0.57), aff = 0.03;
       identity.forEach(function(idHex){
         var c = hexRgb(idHex), hsl = rgbToHsl(c[0], c[1], c[2]);
         if (hsl[1] < 0.12) return;
         var dh = Math.abs(((h - hsl[0]) % 360 + 540) % 360 - 180);
-        aff = Math.max(aff, 0.55 - dh/180*0.5);
+        aff = Math.max(aff, 0.50 - dh/180*0.46);
       });
-      add(hex, aff);
+      add(hex, aff, 48);   /* neon de reserva: só se nada do clube separar */
     }
-    /* escolhe a candidata que mais se afasta das já escolhidas,
-       com bônus para ficar perto das cores do time */
-    var best = null, bestScore = -1e9;
-    cands.forEach(function(cand){
-      var minD = 1e9;
-      chosen.forEach(function(other){
-        minD = Math.min(minD, colorDist(cand.hex, other));
+    return cands;
+  });
+  function distRgb(a, b){
+    var dr = a[0]-b[0], dg = a[1]-b[1], db = a[2]-b[2];
+    return Math.sqrt(dr*dr + dg*dg + db*db);
+  }
+  /* Objetivo global (não depende da ordem de escolha dos times):
+     distância mínima grande entre TODOS os adversários primeiro,
+     distância média depois, e afinidade com as cores do clube.
+     Fla (vermelho) x Flu (verde) fica vermelho x verde; dois
+     vermelhos se separam pela outra cor do clube ou pelo matiz. */
+  function objective(pick){
+    var aff = 0, i, j;
+    for (i=0;i<pick.length;i++)
+      aff += candLists[i][pick[i]].affinity - candLists[i][pick[i]].penalty/58;
+    if (pick.length < 2) return aff*100;
+    var minD = 1e9, sum = 0, pairs = 0;
+    for (i=0;i<pick.length;i++) for (j=i+1;j<pick.length;j++){
+      var d = distRgb(candLists[i][pick[i]].rgb, candLists[j][pick[j]].rgb);
+      if (d < minD) minD = d;
+      sum += Math.min(d, 175); pairs++;
+    }
+    return Math.min(minD, 175)*5.4 + (sum/pairs)*1.15 + aff*72;
+  }
+  function improve(pick){
+    var best = objective(pick), changed = true, rounds = 0;
+    while (changed && rounds++ < 8){
+      changed = false;
+      for (var i=0;i<pick.length;i++){
+        var cur = pick[i];
+        for (var c=0;c<candLists[i].length;c++){
+          if (c === cur) continue;
+          pick[i] = c;
+          var sc = objective(pick);
+          if (sc > best + 0.01){ best = sc; cur = c; changed = true; }
+        }
+        pick[i] = cur;
+      }
+    }
+    return { pick:pick, score:best };
+  }
+  function greedy(order){
+    var pick = list.map(function(){ return 0; }), done = [];
+    order.forEach(function(i){
+      var bestC = 0, bestSc = -1e9;
+      candLists[i].forEach(function(cand, c){
+        var minD = 1e9;
+        done.forEach(function(j){
+          minD = Math.min(minD, distRgb(cand.rgb, candLists[j][pick[j]].rgb));
+        });
+        var sc = (done.length ? Math.min(minD, 175) : 175) + cand.affinity*72 - cand.penalty;
+        if (sc > bestSc){ bestSc = sc; bestC = c; }
       });
-      var score = (chosen.length ? Math.min(minD, 185) : 185) + cand.affinity*58;
-      if (score > bestScore){ bestScore = score; best = cand.hex; }
+      pick[i] = bestC; done.push(i);
     });
+    return pick;
+  }
+  var idx = list.map(function(_, i){ return i; });
+  var starts = [
+    list.map(function(){ return 0; }),          /* cor principal de cada um */
+    greedy(idx),
+    greedy(idx.slice().reverse())
+  ];
+  var winner = null;
+  starts.forEach(function(st){
+    var r = improve(st.slice());
+    if (!winner || r.score > winner.score) winner = r;
+  });
+  list.forEach(function(team, i){
+    var best = candLists[i][winner.pick[i]].hex;
     team.lineColor = best;
-    /* núcleo claro do fio: mesma cor, bem mais clara (efeito LED) */
+    /* núcleo do fio: mesma cor, só um pouco mais clara — a cor do
+       time manda, nada de núcleo branco lavando o contraste */
     var bc = hexRgb(best), bh = rgbToHsl(bc[0], bc[1], bc[2]);
-    team.lineCore = bh[1] < 0.12 ? "#ffffff"
-      : hslToHex(bh[0], clamp(bh[1]*0.55, 0.3, 0.6), 0.84);
-    chosen.push(best);
+    team.lineCore = bh[1] < 0.12 ? hslToHex(0, 0, clamp(bh[2]+0.14, 0.5, 1))
+      : hslToHex(bh[0], clamp(bh[1]*0.85, 0.55, 0.9), 0.74);
   });
 }
 function lineCol(team){ return (team && team.lineColor) || (team && team.color) || "#ffffff"; }
@@ -1857,6 +1825,10 @@ function resetMatch(idle){
   dangerVignette = 0; lastLineFx = 0; comboFx = null; recentBreaks = [];
   lastComboFxAt = -9; lastImportantFxAt = -9; nextAmbientVoiceAt = 12; nextHypeAt = 16;
   batteryFx = null; regenFx = []; lastShieldBannerAt = -9;
+  gigaFx = null; gigaCount = 0; cloneCount = 0;
+  /* desfaz o +2 do Clone Ball da partida anterior */
+  teams.forEach(function(t){ if (t.baseCount) t.count = t.baseCount; });
+  if (activeTeams) activeTeams.forEach(function(t){ if (t.baseCount) t.count = t.baseCount; });
   var r = ballRadius();
   var baseSpeed = 0.88 * cfg.velocidade;
   if (!champMatch) activeTeams = teams;
@@ -1881,7 +1853,7 @@ function resetMatch(idle){
       balls.push({
         id: idx++, team: ti, x:x, y:y, px:x, py:y,
         vx: Math.cos(dir)*baseSpeed, vy: Math.sin(dir)*baseSpeed,
-        r: r, alive:true, threads:threads,
+        r: r, baseR: r, alive:true, threads:threads,
         cutCd:0, loseCd:0, squash:0, squashAng:0, bornAt:0,
         boostType:null, boostLeft:0, boostTotal:0, speedFactor:1,
         pushX:0, pushY:0, dangerPulse:0
@@ -2111,7 +2083,7 @@ function eliminate(ball, cause){
     if (state !== "playing") return;
     if (eraUltimo)
       ANNOUNCE(annPhrase("elim", ["BALL DESTROYED!", "OBLITERATED!",
-        "SUPER BALL EXPLOSION!", "CRUSHED!", "LAST LINE GONE!", "NO MERCY!"]));
+        "SUPER BALL EXPLOSION!", "CRUSHED!", "LAST LINE GONE!", "ELIMINATED!", "NO MERCY!"]));
     else
       ANNOUNCE(annPhrase("down", ["BALL DESTROYED!", "CRUSHED!", "LINE BREAKER!"]));
   }, 380);
@@ -2123,7 +2095,6 @@ function finishDraw(){
   if (matchDraw.length === 1 && elimOrder.length)
     matchDraw.push(elimOrder[elimOrder.length-1]);
   winner = null;
-  VOICE.draw();
   finishMatch();
 }
 function checkEnd(){
@@ -2140,22 +2111,29 @@ function checkEnd(){
 function finishMatch(){
   state = "finished";
   items = []; mines = []; cutscene = null; supremeFx = null; tronFx = null; pendingRare = null; comboFx = null; banners = [];
+  if (gigaFx && balls[gigaFx.ballId]) balls[gigaFx.ballId].r = gigaFx.baseR;
+  gigaFx = null;
   batteryFx = null;
   finishedAt = performance.now();
   confettiUntil = performance.now() + 2600;
   if (cfg.efeitos){ zoomPunch = 1; flashA = Math.max(flashA, 0.4); flashColor = "#ffffff"; }
   musicFinish(matchDraw || !winner ? "draw" : "victory");
   if (matchDraw){ SFX.fanfare(); }
-  else { sfxPan(0); SFX.fanfare(); if (winner) VOICE.victory(); }
+  else { sfxPan(0); SFX.fanfare(); }
   updatePlayBtn();
-  /* FINALITY: a voz sombria fecha a partida antes do campeão */
-  ANNOUNCE("FINALITY!", true, 1);
+  /* final variando a cada partida — FINALITY, YOU WIN, PERFECT
+     VICTORY ou THE ONLY SURVIVOR — e depois o campeão */
+  finalCall = winner
+    ? annPhrase("final", ["FINALITY!", "YOU WIN!", "PERFECT VICTORY!",
+                          "THE ONLY SURVIVOR!"])
+    : "FINALITY!";
+  ANNOUNCE(finalCall, true);
   setTimeout(function(){
     if (state !== "finished") return;
     if (winner) ANNOUNCE(annPhrase("champ",
       ["CHAMPION!", "KING OF THE ARENA!", "SURVIVOR!"]), true);
-    else ANNOUNCE("DRAW!", true, 0);
-  }, 1500);
+    /* empate: sem vocal de campeão */
+  }, 1950);
   setTimeout(function(){
     if (state === "finished"){
       var eo = $("endOverlay");
@@ -2237,7 +2215,6 @@ function breakThread(victim, threadIdx, hitX, hitY, attacker){
       shake = Math.min(1.1, shake + Math.min(0.55, 0.16 + n*0.05)*fx);
     }
     sfxPan(hitX); SFX.combo(n);
-    VOICE.combo(n);
     if (n >= 3) ANNOUNCE(annPhrase("combo",
       ["LINE BREAKER!", "MEGA COMBO!", "STRING STORM!", "BREAK THEM ALL!",
        "SUPER BALL EXPLOSION!", "UNSTOPPABLE!"]));
@@ -2279,15 +2256,15 @@ function breakThread(victim, threadIdx, hitX, hitY, attacker){
   }
   if (immune){
     if (remaining === 0){
-      SFX.shieldSave(); VOICE.batterySave();
+      SFX.shieldSave(); ANNOUNCE("BATTERY SHIELD!");
       if (matchTime - lastShieldBannerAt > 2.2){
         lastShieldBannerAt = matchTime;
         banner("🔋 " + (activeTeams[victim.team].name||"Time").toUpperCase() + ": ESCUDO SEGUROU!", "#8aff2e");
       }
     } else { SFX.snap(remaining, cfg.teto); SFX.zap(); }
   }
-  else if (remaining === 0){ SFX.lastLine(); VOICE.fall(); }
-  else { SFX.snap(remaining, cfg.teto); if (remaining === 1) VOICE.warning(); }
+  else if (remaining === 0){ SFX.lastLine(); }
+  else { SFX.snap(remaining, cfg.teto); }
   if (remaining === 1 && !immune){
     banner("⚠️ " + (activeTeams[victim.team].name||"Time") + " por um fio!", "#ff2e4d");
     sfxPan(victim.x); ANNOUNCE(annPhrase("last", ["DANGER!", "NO ESCAPE!", "LAST LINE GONE!"]));
@@ -2341,7 +2318,9 @@ var ITEM_STYLE = {
   slow: { emoji:"🐢", color:"#2ea8ff", factor:0.45 },
   supreme: { emoji:"👑", color:"#b26bff", factor:2.2 },
   tron: { emoji:"👁️", color:"#19e3d2", factor:1 },
-  battery: { emoji:"🔋", color:"#8aff2e", factor:1 }
+  battery: { emoji:"🔋", color:"#8aff2e", factor:1 },
+  giga: { emoji:"🟠", color:"#ff5a1e", factor:0.55 },
+  clone: { emoji:"👥", color:"#ff5fd2", factor:1 }
 };
 var itemDeck = [];   /* cartas restantes; sobrevive entre partidas */
 function deckCopies(){
@@ -2352,6 +2331,8 @@ function deckCopies(){
   if (cfg.tron !== "desligado") c.tron = cfg.tron === "normal" ? 3 : 2;
   if (cfg.mina !== "desligado") c.mine = cfg.mina === "normal" ? 3 : 2;
   if (cfg.supremo !== "desligado") c.supreme = cfg.supremo === "normal" ? 2 : 1;
+  if (cfg.giga !== "desligado") c.giga = cfg.giga === "normal" ? 3 : 2;
+  if (cfg.clone !== "desligado") c.clone = cfg.clone === "normal" ? 3 : 2;
   return c;
 }
 function buildDeck(){
@@ -2367,6 +2348,23 @@ function buildDeck(){
     }
   }
   itemDeck = deck;
+}
+function losingTeamInfo(){
+  /* time vivo mais fraco: bolinhas vivas primeiro, fios depois */
+  var stats = activeTeams.map(function(team, ti){
+    var alive = 0, threads = 0;
+    balls.forEach(function(b){
+      if (b.team === ti && b.alive){ alive++; threads += b.threads.length; }
+    });
+    return { ti:ti, alive:alive, threads:threads,
+             score: alive*100 + threads };
+  }).filter(function(x){ return x.alive > 0; });
+  if (stats.length < 2) return null;
+  stats.sort(function(a,b){ return a.score - b.score; });
+  var loser = stats[0], leader = stats[stats.length-1];
+  var behind = loser.alive <= 2 &&
+    (loser.alive < leader.alive || loser.score < leader.score*0.62);
+  return { loser:loser, leader:leader, behind:behind };
 }
 function itemEligible(type){
   /* o item pode surgir AGORA? (painel, tetos da partida, efeito ativo) */
@@ -2388,13 +2386,25 @@ function itemEligible(type){
            supremeCount < (cfg.supremo === "normal" ? 2 : 1);
   if (type === "mine")
     return cfg.mina !== "desligado" && !mines.length && aliveBalls() >= 3;
+  if (type === "giga")
+    return cfg.giga !== "desligado" && !gigaFx && gigaCount < 2;
+  if (type === "clone"){
+    /* reforço de quem está perdendo: só com time de 1-2 bolinhas atrás */
+    if (cfg.clone === "desligado" || cloneCount >= 2 || matchTime < 10)
+      return false;
+    var info = losingTeamInfo();
+    return !!(info && info.behind);
+  }
   return false;
 }
 function pickItemType(){
-  var types = ["fast","slow","battery","tron","mine","supreme"], i, t;
+  var types = ["fast","slow","battery","tron","mine","supreme","giga","clone"], i, t;
   /* garantia suave: Tron (e, mais leve, bateria) não some por azar —
      ~90s de jogo com ela ligada sem surgir e a próxima carta é ela */
-  if (tronDry >= 90 && itemEligible("tron")) t = "tron";
+  /* CLONE BALL tem chance bem maior quando um time está perdendo
+     com 1 ou 2 bolinhas: quase metade dos surgimentos vira clone */
+  if (itemEligible("clone") && Math.random() < 0.45) t = "clone";
+  else if (tronDry >= 90 && itemEligible("tron")) t = "tron";
   else if (batteryDry >= 150 && itemEligible("battery")) t = "battery";
   if (t){
     i = itemDeck.indexOf(t);
@@ -2432,6 +2442,8 @@ function registerItemSpawn(type){
   else if (type === "tron"){ tronCount++; tronDry = 0; }
   else if (type === "supreme"){ supremeCount++; }
   else if (type === "battery"){ batteryDry = 0; }
+  else if (type === "giga"){ gigaCount++; }
+  else if (type === "clone"){ cloneCount++; }
 }
 function findSpawnPos(){
   var maxR = Math.max(0.25, arenaScale - 0.20);
@@ -2454,6 +2466,27 @@ function findSpawnPos(){
   }
   return null;
 }
+function findClonePos(){
+  var info = losingTeamInfo();
+  if (!info) return null;
+  var mine = balls.filter(function(b){
+    return b.alive && b.team === info.loser.ti;
+  });
+  for (var tries=0; tries<60 && mine.length; tries++){
+    var anchor = mine[(Math.random()*mine.length)|0];
+    var a = rand(0, Math.PI*2), d = rand(0.30, 0.55);
+    var x = anchor.x + Math.cos(a)*d, y = anchor.y + Math.sin(a)*d;
+    if (arenaPoly()){ if (!insideArena(x,y,0.18)) continue; }
+    else if (Math.hypot(x, y/ARENA_Y) > arenaScale - 0.18) continue;
+    var ok = true;
+    for (var i=0;i<balls.length;i++){
+      var b = balls[i];
+      if (b.alive && Math.hypot(b.x-x, b.y-y) < b.r + 0.16){ ok = false; break; }
+    }
+    if (ok) return { x:x, y:y };
+  }
+  return null;
+}
 function spawnItem(forceType, pos){
   var type = forceType || pickItemType();
   if (!type) return false;
@@ -2461,20 +2494,26 @@ function spawnItem(forceType, pos){
   if (!pos) return false;
   registerItemSpawn(type);
   items.push({ type:type, x:pos.x, y:pos.y,
-               r:type==="supreme"?0.105:(type==="tron"?0.09:0.085),
-               born:matchTime, ttl:(type==="supreme"||type==="tron"||type==="battery")?9:7 });
+               r:(type==="supreme"||type==="giga"||type==="clone")?0.105:(type==="tron"?0.09:0.085),
+               born:matchTime, ttl:(type==="supreme"||type==="tron"||type==="battery"||type==="giga"||type==="clone")?9:7 });
   rings.push({ x:pos.x, y:pos.y, r:0.03, vr:0.85, life:0.45, maxLife:0.45, color:ITEM_STYLE[type].color, width:0.009 });
   burst(pos.x, pos.y, ITEM_STYLE[type].color, 10, 0.45, 0.45, 0.009);
   if (type === "supreme"){
     banner("👑 ITEM SUPREMO!", "#ffd60a");
     SFX.sceneStart(true);
-    VOICE.supremeSpawn();
-    sfxPan(pos.x); ANNOUNCE(annPhrase("supremeSpawn", ["TIME STOP!", "UNSTOPPABLE!"]));
+    sfxPan(pos.x); ANNOUNCE(annPhrase("supremeSpawn", ["DARK POWER!", "TIME STOP!", "UNSTOPPABLE!"]));
     rings.push({ x:pos.x, y:pos.y, r:0.05, vr:2.6, life:0.8, maxLife:0.8, color:"#ffd60a", width:0.014 });
   } else if (type === "tron"){
     banner("👁️ VISÃO TRON!", "#19e3d2");
     SFX.sceneStart(false);
-    VOICE.tron();
+  } else if (type === "giga"){
+    banner("🟠 GIGA BALL NA ARENA!", "#ff5a1e");
+    SFX.sceneStart(true);
+    rings.push({ x:pos.x, y:pos.y, r:0.05, vr:2.8, life:0.9, maxLife:0.9, color:"#ff5a1e", width:0.015 });
+  } else if (type === "clone"){
+    banner("👥 CLONE BALL NA ARENA!", "#ff5fd2");
+    SFX.sceneStart(false);
+    rings.push({ x:pos.x, y:pos.y, r:0.05, vr:2.4, life:0.8, maxLife:0.8, color:"#ff5fd2", width:0.014 });
   } else if (type === "battery"){
     banner("🔋 BATERIA NA ARENA!", "#8aff2e");
     SFX.batterySpawn();
@@ -2496,6 +2535,57 @@ function applyItemEffect(ball, type){
                heading: Math.atan2(ball.vy, ball.vx), transIn: 0.55,
                focusId:-1, focusUntil:0, focalK:0.92, cutFlash:0 };
     banner("👁️ VISÃO TRON: " + nome + "!", "#19e3d2");
+  } else if (type === "giga"){
+    /* raio ~3,4x = área ~11x, com teto para não quebrar a arena */
+    gigaFx = { ballId: ball.id, left: cfg.itemDur, total: cfg.itemDur,
+               baseR: ball.baseR || ball.r,
+               targetR: Math.min((ball.baseR || ball.r) * 3.4, 0.30) };
+    banner("🟠 " + nome + " VIROU GIGA BALL!", "#ff5a1e");
+    rings.push({ x:ball.x, y:ball.y, r:ball.r*1.6, vr:3.2, life:0.9, maxLife:0.9, color:"#ff5a1e", width:0.018 });
+    rings.push({ x:ball.x, y:ball.y, r:ball.r, vr:2.0, life:1.1, maxLife:1.1, color:"#ffd60a", width:0.012 });
+    if (cfg.efeitos){ shake = Math.min(1.1, shake + 0.55); zoomPunch = Math.min(1, zoomPunch + 0.5);
+                      flashA = Math.max(flashA, 0.32); flashColor = "#ff5a1e"; }
+    SFX.sceneStart(true);
+  } else if (type === "clone"){
+    var teamC = activeTeams[ball.team];
+    if (!teamC.baseCount) teamC.baseCount = teamC.count;
+    teamC.count += 2;
+    var baseSpeedC = 0.88 * cfg.velocidade;
+    for (var ci2=0; ci2<2; ci2++){
+      var angC = rand(0, Math.PI*2), placed = null;
+      for (var tr=0; tr<40 && !placed; tr++){
+        var aa = angC + tr*0.7, dd = 0.24 + (tr%3)*0.07;
+        var nx2 = ball.x + Math.cos(aa)*dd, ny2 = ball.y + Math.sin(aa)*dd;
+        if (!arenaPoly() && Math.hypot(nx2, ny2/ARENA_Y) > arenaScale - 0.12) continue;
+        if (arenaPoly() && !insideArena(nx2, ny2, 0.10)) continue;
+        var clash = balls.some(function(o){
+          return o.alive && Math.hypot(o.x-nx2, o.y-ny2) < o.r + (ball.baseR||ball.r) + 0.03;
+        });
+        if (!clash) placed = { x:nx2, y:ny2 };
+      }
+      if (!placed) placed = { x:ball.x + (ci2?0.2:-0.2), y:ball.y };
+      var threadsC = [];
+      var nThreads = Math.min(cfg.fios, capEffective());
+      for (var f2=0; f2<nThreads; f2++)
+        threadsC.push({ angle:(f2/Math.max(1,nThreads))*Math.PI*2 + rand(-0.08,0.08),
+                        born:matchTime });
+      var dirC = rand(0, Math.PI*2);
+      balls.push({
+        id: balls.length, team: ball.team, x:placed.x, y:placed.y,
+        px:placed.x, py:placed.y,
+        vx:Math.cos(dirC)*baseSpeedC, vy:Math.sin(dirC)*baseSpeedC,
+        r: ball.baseR || ball.r, baseR: ball.baseR || ball.r,
+        alive:true, threads:threadsC,
+        cutCd:0, loseCd:0, squash:0, squashAng:0, bornAt:matchTime,
+        boostType:null, boostLeft:0, boostTotal:0, speedFactor:1,
+        pushX:0, pushY:0, dangerPulse:0.6
+      });
+      burst(placed.x, placed.y, "#ff5fd2", 26, 0.9, 0.65, 0.012);
+      rings.push({ x:placed.x, y:placed.y, r:0.04, vr:1.9, life:0.65, maxLife:0.65, color:"#ff5fd2", width:0.012 });
+    }
+    banner("👥 " + nome + " GANHOU +2 CLONES!", "#ff5fd2");
+    if (cfg.efeitos){ shake = Math.min(1, shake + 0.35); flashA = Math.max(flashA, 0.26); flashColor = "#ff5fd2"; }
+    SFX.sceneStart(false);
   } else if (type === "battery"){
     batteryFx = { ballId: ball.id, left: cfg.itemDur, total: cfg.itemDur };
     banner("🔋 " + nome + " IMUNE POR " + cfg.itemDur + "s!", "#8aff2e");
@@ -2516,18 +2606,20 @@ function collectItem(ball, item){
   var st = ITEM_STYLE[item.type];
   if (cfg.cenaItem && state === "playing" && !cutscene){
     /* MINI-CENA: congela tudo, zoom na bolinha, magia, volta com efeito */
-    cutscene = { ball: ball, type: item.type, t: 0, dur: item.type==="supreme" ? 1.85 : (item.type==="tron" ? 1.7 : (item.type==="battery" ? 1.65 : 1.55)), voiced:false };
+    cutscene = { ball: ball, type: item.type, t: 0, dur: (item.type==="supreme"||item.type==="giga") ? 1.85 : ((item.type==="tron"||item.type==="clone") ? 1.7 : (item.type==="battery" ? 1.65 : 1.55)), voiced:false };
     if (cfg.efeitos){ flashA = Math.max(flashA, 0.30); flashColor = st.color; shake = Math.min(1, shake+0.25); }
-    SFX.sceneStart(item.type === "supreme");
+    SFX.sceneStart(item.type === "supreme" || item.type === "giga");
     return;
   }
   applyItemEffect(ball, item.type);
   if (cfg.efeitos) shake = Math.min(1, shake + 0.16);
-  if (item.type === "fast"){ SFX.boost(); VOICE.fast(); }
-  else if (item.type === "slow"){ SFX.slow(); VOICE.slow(); }
-  else if (item.type === "tron"){ SFX.boost(); VOICE.tron(); }
-  else if (item.type === "battery"){ SFX.batteryCharge(); VOICE.battery(); }
-  else { SFX.boost(); VOICE.supreme(); }
+  if (item.type === "fast"){ SFX.boost(); }
+  else if (item.type === "slow"){ SFX.slow(); }
+  else if (item.type === "tron"){ SFX.boost(); }
+  else if (item.type === "battery"){ SFX.batteryCharge(); }
+  else if (item.type === "giga"){ SFX.sceneStart(true); }
+  else if (item.type === "clone"){ SFX.boost(); }
+  else { SFX.boost(); }
 }
 function cutsceneZoom(){
   if (!cutscene) return 0;
@@ -2544,15 +2636,17 @@ function updateCutscene(dt){
   /* vozinha do encantamento no meio da cena */
   if (!cutscene.voiced && cutscene.t > 0.22){
     cutscene.voiced = true;
-    if (cutscene.type === "fast"){ SFX.boost(); VOICE.fast(); }
-    else if (cutscene.type === "slow"){ SFX.slow(); VOICE.slow(); }
-    else if (cutscene.type === "tron"){ SFX.boost(); VOICE.tron(); }
-    else if (cutscene.type === "battery"){ SFX.batteryCharge(); VOICE.battery(); }
-    else { SFX.boost(); VOICE.supreme(); }
+    if (cutscene.type === "fast"){ SFX.boost(); }
+    else if (cutscene.type === "slow"){ SFX.slow(); }
+    else if (cutscene.type === "tron"){ SFX.boost(); }
+    else if (cutscene.type === "battery"){ SFX.batteryCharge(); }
+    else if (cutscene.type === "giga"){ SFX.combo(6); }
+    else if (cutscene.type === "clone"){ SFX.boost(); }
+    else { SFX.boost(); }
   }
   /* partículas de magia convergindo para a bolinha */
   if (zoom > 0.4 && cutscene.t < cutscene.dur - 0.38){
-    var n = cutscene.type === "supreme" ? 7 : 5;
+    var n = (cutscene.type === "supreme" || cutscene.type === "giga") ? 9 : 5;
     for (var i=0;i<n;i++){
       var a = rand(0, Math.PI*2), d = rand(0.22, 0.42);
       var px = ball.x + Math.cos(a)*d, py = ball.y + Math.sin(a)*d;
@@ -2609,13 +2703,11 @@ function explodeMine(ball, mine){
     /* 🔋 o escudo segura a explosão, mas a bateria descarrega na hora */
     batteryFx = null;
     banner("🔋 ESCUDO QUEBROU! " + nome + " SOBREVIVEU!", "#8aff2e");
-    VOICE.batteryBreak();
     sfxPan(mine.x); ANNOUNCE(annPhrase("shield", ["CRUSHED!", "BATTERY SHIELD!"]));
     SFX.shieldBreak();
     SFX.explode();
   } else {
     banner("💣 " + nome + " PISOU NA MINA!", "#ff2e4d");
-    VOICE.mine();
     sfxPan(mine.x); ANNOUNCE("MINE BOOM!", true);
   }
   if (cfg.efeitos){
@@ -2680,6 +2772,14 @@ function checkMines(){
   }
 }
 function desiredFactor(ball){
+  if (gigaFx && ball.id !== gigaFx.ballId){
+    var gb = balls[gigaFx.ballId];
+    if (gb && gb.alive &&
+        Math.hypot(ball.x-gb.x, ball.y-gb.y) < gb.r + ball.r + 0.035)
+      return 0.20;   /* imprensada na GIGA BALL: mal consegue se mexer */
+  }
+  if (gigaFx && ball.id === gigaFx.ballId && !supremeFx)
+    return ITEM_STYLE.giga.factor;   /* gigante pesada, trator da arena */
   if (supremeFx){
     if (ball.id === supremeFx.ownerId)
       return Math.min(ITEM_STYLE.supreme.factor, 4.4 / Math.max(1, speedMult));
@@ -2779,14 +2879,18 @@ function stepPhysics(dt, competitive){
         if (d2 > 0 && d2 < minD*minD){
           var dist = Math.sqrt(d2);
           var ux = dx/dist, uy = dy/dist;
-          var overlap = (minD - dist)/2 + 0.0005;
-          a.x -= ux*overlap; a.y -= uy*overlap;
-          c.x += ux*overlap; c.y += uy*overlap;
+          /* massa proporcional à área: a GIGA BALL (área ~11x) quase
+             não recua e imprensa a outra contra a borda */
+          var ma = a.r*a.r, mc = c.r*c.r, mt = ma + mc;
+          var overlap = (minD - dist) + 0.001;
+          a.x -= ux*overlap*(mc/mt); a.y -= uy*overlap*(mc/mt);
+          c.x += ux*overlap*(ma/mt); c.y += uy*overlap*(ma/mt);
           var rvx = c.vx-a.vx, rvy = c.vy-a.vy;
           var rel = rvx*ux + rvy*uy;
           if (rel < 0){
-            a.vx += rel*ux; a.vy += rel*uy;
-            c.vx -= rel*ux; c.vy -= rel*uy;
+            var imp = -2*rel/mt;
+            a.vx -= imp*mc*ux; a.vy -= imp*mc*uy;
+            c.vx += imp*ma*ux; c.vy += imp*ma*uy;
             a.squash = c.squash = clamp(-rel/targetSpeed, 0.3, 1);
             a.squashAng = Math.atan2(uy,ux); c.squashAng = Math.atan2(-uy,-ux);
             if (competitive){
@@ -2863,14 +2967,12 @@ function update(dt){
     if (n !== countdownLast && n >= 1 && n <= 3){
       countdownLast = n;
       SFX.count(false);
-      if (n === 3) VOICE.start();
       if (cfg.efeitos) zoomPunch = Math.min(1, zoomPunch + 0.35);
     }
     if (countdownT <= 0.4){
       state = "playing";
       goFlash = 1;
       SFX.count(true);
-      VOICE.go();
       ANNOUNCE(annPhrase("go", ["BREAK THEM ALL!", "NO MERCY!", "NO ESCAPE!"]), true);
       if (cfg.efeitos){ shake = Math.min(1, shake+0.3); flashA = Math.max(flashA, 0.22); flashColor = "#ffffff"; }
       updatePlayBtn();
@@ -2893,7 +2995,6 @@ function update(dt){
   matchTime += gdt;
   if (matchTime >= nextAmbientVoiceAt){
     nextAmbientVoiceAt = matchTime + rand(10, 18);
-    VOICE.ambient();
   }
   /* vocais oscilando durante TODA a partida, não só início/fim:
      chamada de impacto a cada tanto, se nenhuma fala recente */
@@ -2901,7 +3002,7 @@ function update(dt){
     nextHypeAt = matchTime + rand(13, 20);
     if (performance.now() - annLastAt > 6000)
       ANNOUNCE(annPhrase("hype", ["NO MERCY!", "DANGER!", "UNSTOPPABLE!",
-        "NO ESCAPE!", "BREAK THEM ALL!", "LINE BREAKER!"]));
+        "NO ESCAPE!", "BREAK THEM ALL!", "LINE BREAKER!", "DARK POWER!"]));
   }
   speedMult = Math.min(2.6, 1 + cfg.aceleracao * matchTime);
 
@@ -2952,9 +3053,12 @@ function update(dt){
         } else {
           var drawn = pickItemType();
           var spawned = false;
-          if (drawn === "tron" || drawn === "supreme"){
+          if (drawn === "tron" || drawn === "supreme" || drawn === "giga"){
             pendingRare = { type:drawn, x:spawnPos.x, y:spawnPos.y, at:matchTime+1.0 };
             spawned = true;
+          } else if (drawn === "clone"){
+            /* nasce perto de quem está perdendo, para ele alcançar */
+            spawned = spawnItem(drawn, findClonePos() || spawnPos);
           } else if (drawn === "mine"){
             spawned = spawnMine(spawnPos);
           } else if (drawn){
@@ -3037,7 +3141,6 @@ function update(dt){
       if (tronFx.left <= 0){
         tronFx = null;
         lastSpecialEndAt = matchTime;
-        VOICE.tronExit();
         SFX.timeUnlock();
         banner("👁️ Visão normal de volta", "#19e3d2");
       }
@@ -3077,6 +3180,38 @@ function update(dt){
         banner("🔋 " + (activeTeams[bb.team].name||"Time") + ": bateria descarregou!", "#9aa3c0");
         rings.push({ x:bb.x, y:bb.y, r:bb.r*1.5, vr:1.1, life:0.55, maxLife:0.55, color:"#8aff2e", width:0.010 });
         burst(bb.x, bb.y, "#8aff2e", 18, 0.7, 0.55, 0.011);
+      }
+    }
+  }
+  /* 🟠 GIGA BALL: cresce em ~0,6s, imprensa por 10s, encolhe no fim */
+  if (gigaFx){
+    gigaFx.left -= gdt;
+    var gb2 = balls[gigaFx.ballId];
+    if (!gb2 || !gb2.alive){
+      if (gb2) gb2.r = gigaFx.baseR;
+      gigaFx = null;
+    } else {
+      var elapsedG = gigaFx.total - gigaFx.left;
+      var grow = clamp(Math.min(elapsedG/0.6, gigaFx.left/0.7), 0, 1);
+      grow = grow*grow*(3-2*grow);   /* suave nas duas pontas */
+      gb2.r = gigaFx.baseR + (gigaFx.targetR - gigaFx.baseR) * grow;
+      if (Math.random() < gdt*30){
+        var ga = rand(0, Math.PI*2);
+        particles.push({
+          x:gb2.x + Math.cos(ga)*gb2.r, y:gb2.y + Math.sin(ga)*gb2.r,
+          vx:Math.cos(ga)*rand(0.15,0.45), vy:Math.sin(ga)*rand(0.15,0.45),
+          life:rand(0.2,0.4), maxLife:0.4, size:rand(0.007,0.014),
+          color: Math.random()<0.4 ? "#ffd60a" : "#ff5a1e",
+          grav:0, rect:false, rot:0, vr:0
+        });
+      }
+      if (gigaFx.left <= 0){
+        gb2.r = gigaFx.baseR;
+        gigaFx = null;
+        banner("🟠 " + (activeTeams[gb2.team].name||"Time") + " voltou ao tamanho normal", "#9aa3c0");
+        rings.push({ x:gb2.x, y:gb2.y, r:gb2.r*2.2, vr:1.6, life:0.6, maxLife:0.6, color:"#ff5a1e", width:0.012 });
+        burst(gb2.x, gb2.y, "#ff5a1e", 22, 0.8, 0.6, 0.012);
+        SFX.batteryOff();
       }
     }
   }
@@ -3454,10 +3589,10 @@ function drawMiniScore(L){
 function drawFinalScore(L){
   var W = L.W, H = L.H;
   var elapsed = (performance.now() - finishedAt)/1000;
-  var aIn = clamp((elapsed - 1.05)/0.45, 0, 1);   /* placar entra depois do FINALITY */
+  var aIn = clamp((elapsed - 1.05)/0.45, 0, 1);   /* placar entra depois da chamada final */
   ctx.fillStyle = "rgba(0,0,0," + (0.46*Math.max(aIn, clamp(elapsed/0.3,0,1)*0.7)) + ")";
   ctx.fillRect(0, 0, W, H);
-  /* FINALITY gigante com impacto, antes de revelar o campeão */
+  /* chamada final gigante, na frase sorteada da partida */
   if (elapsed < 1.55){
     var ft = elapsed/1.55;
     var fScale = elapsed < 0.22 ? (2.1 - (elapsed/0.22)*1.1) : 1;
@@ -3466,13 +3601,13 @@ function drawFinalScore(L){
     ctx.globalAlpha = fAlpha;
     ctx.translate(W/2, H*0.42); ctx.scale(fScale, fScale);
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    var ffs = fitFont("FINALITY!", W*0.92, W*0.17, "900");
+    var ffs = fitFont(finalCall, W*0.92, W*0.17, "900");
     ctx.font = "900 " + ffs + "px system-ui, Arial, sans-serif";
     ctx.shadowColor = "rgba(255,46,77,0.95)"; ctx.shadowBlur = 46;
     ctx.lineWidth = ffs*0.14; ctx.strokeStyle = "rgba(0,0,0,0.95)";
-    ctx.strokeText("FINALITY!", 0, 0);
+    ctx.strokeText(finalCall, 0, 0);
     ctx.fillStyle = "#ff2e4d";
-    ctx.fillText("FINALITY!", 0, 0);
+    ctx.fillText(finalCall, 0, 0);
     ctx.shadowBlur = 0;
     ctx.font = "900 " + (ffs*0.34) + "px system-ui, Arial, sans-serif";
     ctx.fillStyle = "rgba(255,255,255,0.92)";
@@ -4303,10 +4438,10 @@ function draw(){
     var crowd = balls.filter(function(b){return b.alive;}).length;
     var crowdScale = crowd > 35 ? 0.42 : (crowd > 20 ? 0.58 : (crowd > 12 ? 0.8 : 1));
     var passes = [
-      { kind:"outline", w: 7.6*crowdScale, a: 0.52*crowdScale },
-      { kind:"glow",    w: 5.6*crowdScale, a: 0.26*crowdScale },
-      { kind:"main",    w: 3.1*Math.max(crowdScale,0.7), a: 0.96 },
-      { kind:"core",    w: 1.05*Math.max(crowdScale,0.7), a: 0.85 }
+      { kind:"outline", w: 8.4*crowdScale, a: 0.55*crowdScale },
+      { kind:"glow",    w: 6.4*crowdScale, a: 0.36*crowdScale },
+      { kind:"main",    w: 3.9*Math.max(crowdScale,0.72), a: 1 },
+      { kind:"core",    w: 1.15*Math.max(crowdScale,0.72), a: 0.55 }
     ];
     for (var p=0;p<passes.length;p++){
       ctx.lineCap = "round";
@@ -4471,7 +4606,7 @@ function draw(){
     var ix = X(item.x), iy = Y(item.y);
     ctx.save();
     ctx.globalAlpha = alpha;
-    if (item.type === "supreme" || item.type === "tron"){
+    if (item.type === "supreme" || item.type === "tron" || item.type === "giga" || item.type === "clone"){
       /* feixe de luz marcando o item especial */
       var beam = ctx.createLinearGradient(ix, iy-ir*4.6, ix, iy);
       beam.addColorStop(0, rgba(st.color, 0));
@@ -4615,7 +4750,7 @@ function draw(){
     br *= pulse;
     /* brilho colorido */
     var glow = ctx.createRadialGradient(bx, by, br*0.4, bx, by, br*2.15);
-    glow.addColorStop(0, rgba(danger ? "#ff2e4d" : (b.boostType === "fast" ? "#ffd60a" : (b.boostType === "slow" ? "#2ea8ff" : lineCol(team))), b.boostType ? 0.72 : 0.5));
+    glow.addColorStop(0, rgba(b.boostType === "fast" ? "#ffd60a" : (b.boostType === "slow" ? "#2ea8ff" : lineCol(team)), danger ? 0.85 : (b.boostType ? 0.72 : 0.5)));
     glow.addColorStop(1, rgba(lineCol(team), 0));
     ctx.fillStyle = glow;
     ctx.beginPath(); ctx.arc(bx, by, br*2.15, 0, 6.2832); ctx.fill();
@@ -4637,9 +4772,9 @@ function draw(){
     drawBallFace(team, 0, 0, br*0.94);
     /* anel na cor dos fios do time (liga a bolinha às linhas dela)
        com filete branco por dentro para destacar do fundo */
-    ctx.strokeStyle = danger ? "#ff2e4d" : lineCol(team);
-    ctx.lineWidth = Math.max(4, br*0.15);
-    ctx.shadowColor = danger ? "#ff2e4d" : lineCol(team);
+    ctx.strokeStyle = lineCol(team);
+    ctx.lineWidth = Math.max(4, br*(danger ? 0.22 : 0.15));
+    ctx.shadowColor = lineCol(team);
     ctx.shadowBlur = br*0.35;
     ctx.beginPath(); ctx.arc(0,0,br,0,6.2832); ctx.stroke();
     ctx.shadowBlur = 0;
@@ -4695,6 +4830,12 @@ function draw(){
         color: b.id === supremeFx.ownerId ? "#ffd60a" : "#2ea8ff",
         emoji: b.id === supremeFx.ownerId ? "👑" : "🐢",
         frac: clamp(supremeFx.left / Math.max(0.1, supremeFx.total), 0, 1)
+      };
+    } else if (state === "playing" && gigaFx && b.id === gigaFx.ballId){
+      ringInfo = {
+        color: ITEM_STYLE.giga.color,
+        emoji: ITEM_STYLE.giga.emoji,
+        frac: clamp(gigaFx.left / Math.max(0.1, gigaFx.total), 0, 1)
       };
     } else if (state === "playing" && b.boostType){
       ringInfo = {
@@ -4855,7 +4996,7 @@ function draw(){
   if (cutscene){
     var cz2 = cutsceneZoom();
     var cst = ITEM_STYLE[cutscene.type];
-    var epic = cutscene.type === "supreme";
+    var epic = cutscene.type === "supreme" || cutscene.type === "giga";
     /* fundo escurecido com holofote no centro (onde a bolinha está) */
     var spot = ctx.createRadialGradient(L.cx, L.cy, L.arenaR*0.18, L.cx, L.cy, Math.max(W,H)*0.72);
     spot.addColorStop(0, "rgba(0,0,0,0)");
@@ -4961,6 +5102,8 @@ function draw(){
         : cutscene.type === "slow" ? "🐢 " + cNome + " AMALDIÇOADO: LENTO! " + cfg.itemDur + "s"
         : cutscene.type === "tron" ? "👁️ " + cNome + ": VISÃO TRON! " + cfg.itemDur + "s"
         : cutscene.type === "battery" ? "🔋 " + cNome + " IMUNE POR " + cfg.itemDur + "s!"
+        : cutscene.type === "giga" ? "🟠 " + cNome + " VIROU GIGA BALL! " + cfg.itemDur + "s"
+        : cutscene.type === "clone" ? "👥 " + cNome + " CLONE BALL: +2 BOLINHAS!"
         : "👑 " + cNome + " PAROU O TEMPO!";
       var cfs3 = fitFont(cTxt, W*0.92, (L.vertical? W*0.066 : Math.min(W,H)*0.066), "900");
       ctx.save();
@@ -5039,9 +5182,9 @@ var SELECOES = {
   arg:["Argentina","ARG","#7fd4ff","v",["#6cabdd","#ffffff"],"#0a2a4a",6],
   uru:["Uruguai","URU","#5cc8ff","s",["#6cabdd"],"#0a2a4a"],
   col:["Colômbia","COL","#ffd60a","band",["#ffd60a","#2456c8"],"#ffffff"],
-  chi:["Chile","CHI","#ff4757","half",["#e01e2b","#2456c8"],"#ffffff"],
-  per:["Peru","PER","#ff4757","d",["#ffffff","#e01e2b"],"#c8102e"],
-  par:["Paraguai","PAR","#ff5c74","v",["#e01e2b","#ffffff","#2456c8"],"#14306e",3],
+  chi:["Chile","CHI","#ff2e4d","half",["#e01e2b","#2456c8"],"#ffffff"],
+  per:["Peru","PER","#ff2e4d","d",["#ffffff","#e01e2b"],"#c8102e"],
+  par:["Paraguai","PAR","#ff2e4d","v",["#e01e2b","#ffffff","#2456c8"],"#14306e",3],
   ecu:["Equador","ECU","#ffd60a","top",["#ffd60a","#e01e2b"],"#14306e"],
   mex:["México","MEX","#2ee66b","s",["#0a7a3d"],"#ffffff"],
   usa:["Estados Unidos","USA","#4da3ff","v",["#ffffff","#e01e2b"],"#14306e",6],
@@ -5054,9 +5197,9 @@ var SELECOES = {
   ita:["Itália","ITA","#2e6bff","s",["#2456c8"],"#ffffff"],
   ned:["Holanda","NED","#ff8a1e","s",["#ff7a00"],"#ffffff"],
   bel:["Bélgica","BEL","#ffd60a","center",["#141414","#ffd60a","#e01e2b"],"#141414"],
-  cro:["Croácia","CRO","#ff4757","ds",["#e01e2b","#ffffff"],"#14306e",6],
+  cro:["Croácia","CRO","#ff2e4d","ds",["#e01e2b","#ffffff"],"#14306e",6],
   jpn:["Japão","JPN","#4da3ff","band",["#2456c8","#ffffff"],"#14306e"],
-  kor:["Coreia do Sul","KOR","#ff5c74","center",["#ffffff","#e01e2b","#2456c8"],"#ffffff"],
+  kor:["Coreia do Sul","KOR","#2e7bff","center",["#ffffff","#e01e2b","#2456c8"],"#ffffff"],
   mar:["Marrocos","MAR","#2ee66b","band",["#c8102e","#0a7a3d"],"#ffffff"],
   sen:["Senegal","SEN","#2ee66b","v",["#0a8a4a","#ffd60a","#e01e2b"],"#0a4a2a",3],
   nga:["Nigéria","NGA","#3ddc84","center",["#ffffff","#0a8a4a"],"#ffffff"],
@@ -5216,7 +5359,7 @@ function backToMenu(){
     MUS.mode = "off"; MUS.wantIdx = -1; stopStems(0.3);
   }
   trackCredit = null;
-  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch(e){}
+  annSeq++; if (annCurrent){ try { annCurrent.stop(); } catch(e){} annCurrent = null; }
   exitFullscreen();
   $("gameScreen").classList.remove("on");
   $("menuScreen").classList.add("on");
@@ -5292,7 +5435,7 @@ $("btnSound").addEventListener("click", function(){
   ensureAudio(); applyVolume();
   $("btnSound").textContent = cfg.som ? "🔊 Som" : "🔇 Mudo";
   if (!cfg.som){
-    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch(e){}
+    annSeq++; if (annCurrent){ try { annCurrent.stop(); } catch(e){} annCurrent = null; }
   }
 });
 /* tela limpa: tocar na arena pausa; tocar de novo pelo botão continua */
