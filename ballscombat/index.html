@@ -445,6 +445,42 @@
   .login-chip{ border:1.5px solid var(--line); background:var(--panel2); color:var(--txt);
     border-radius:999px; padding:9px 16px; font-weight:900; font-size:14.5px; min-height:44px; }
   .login-chip:active{ border-color:var(--acc); color:var(--acc); }
+  /* recuperação de senha por e-mail */
+  .login-ok{ display:none; margin:0 0 14px; border:1.5px solid rgba(46,230,107,.6);
+    background:rgba(46,230,107,.12); color:#a9f5c4; border-radius:13px; padding:11px 14px;
+    font-weight:800; font-size:14.5px; line-height:1.45; }
+  .login-ok.on{ display:block; }
+  .login-links{ display:flex; flex-wrap:wrap; gap:6px 18px; justify-content:center; margin-top:13px; }
+  .btn-link{ border:none; background:none; color:#ffe98a; font-weight:900; font-size:15px;
+    padding:8px 4px; min-height:44px; text-decoration:underline; text-underline-offset:3px; }
+  .btn-link:active{ color:var(--acc); }
+  .btn-link:disabled{ opacity:.5; }
+  .recupera-titulo{ font-weight:900; font-size:18px; margin:0 0 6px; }
+  .recupera-sub{ color:var(--mut); font-size:14px; font-weight:700; line-height:1.5; margin:0 0 16px; }
+  .recupera-sub b{ color:var(--txt); }
+  #loginCodigo{ text-align:center; font-size:26px; letter-spacing:.42em; padding-left:.42em;
+    font-family:"Anton","Archivo",system-ui,sans-serif; font-weight:400; }
+  /* caixa do e-mail de recuperação no menu */
+  .email-rec{ margin-top:12px; border:1.5px solid rgba(255,214,10,.45);
+    background:rgba(255,214,10,.07); border-radius:18px; padding:15px 16px;
+    display:none; }
+  .email-rec.on{ display:block; }
+  .email-rec .t{ font-weight:900; font-size:16px; line-height:1.3; }
+  .email-rec .s{ color:var(--mut); font-size:13.5px; font-weight:700; line-height:1.5; margin-top:4px; }
+  .email-rec .s b{ color:var(--txt); }
+  .email-rec form{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .email-rec input{ flex:1 1 220px; min-width:0; min-height:50px; border:1.5px solid var(--line);
+    background:#0a0c16; color:var(--txt); border-radius:13px; padding:11px 14px;
+    font-size:16px; font-weight:800; outline:none; }
+  .email-rec input:focus{ border-color:var(--acc); box-shadow:0 0 0 1px var(--acc); }
+  .email-rec .btn-salvar{ flex:none; min-height:50px; border:1px solid #ffe98a; border-radius:13px;
+    padding:11px 20px; background:linear-gradient(180deg,#ffe14d,#ffb800); color:#221a00;
+    font-weight:900; font-size:15px; }
+  .email-rec .btn-salvar:disabled{ opacity:.6; }
+  .email-rec .msg{ display:none; margin-top:11px; font-weight:800; font-size:14px; line-height:1.45; }
+  .email-rec .msg.on{ display:block; }
+  .email-rec .msg.ok{ color:#8affc1; }
+  .email-rec .msg.erro{ color:#ffb3c0; }
   /* barra do jogador no menu */
   .perfil-bar{ margin-top:20px; border:1.5px solid var(--line); background:var(--panel);
     border-radius:18px; padding:14px 16px; display:flex; align-items:center; gap:13px; flex-wrap:wrap; }
@@ -701,20 +737,31 @@
   <div class="login-box">
     <span class="login-kicker">⚔️ Batalha de Bolinhas</span>
     <h1 class="login-title"><span class="metal">Balls</span><br><span class="hl">Combate</span></h1>
-    <p class="login-tag">Antes de entrar na arena, escolha seu <strong>apelido</strong> e uma <strong>senha básica</strong>. É nesse apelido que fica o seu save: partidas, vitórias, time favorito, a <strong>Temporada</strong> e a <strong>Copa do Mundo</strong>. ☁️ O save vive <strong>na nuvem</strong>: o mesmo apelido e senha abrem o mesmo progresso no <strong>celular e no desktop</strong>.</p>
+    <p class="login-tag">Antes de entrar na arena, escolha seu <strong>apelido</strong> e uma <strong>senha básica</strong>. É nesse apelido que fica o seu save: partidas, vitórias, time favorito, a <strong>Temporada</strong> e a <strong>Copa do Mundo</strong>. ☁️ O save vive <strong>na nuvem</strong>: o mesmo apelido e senha abrem o mesmo progresso no <strong>celular e no desktop</strong>. 📧 No cadastro, deixe um <strong>e-mail de recuperação</strong> — se esquecer a senha, o código para criar outra chega nele.</p>
     <form class="login-card" id="loginForm" novalidate>
       <div class="login-tabs" role="tablist" aria-label="Entrar ou criar conta">
         <button type="button" class="login-tab active" id="tabEntrar" aria-pressed="true">Entrar</button>
         <button type="button" class="login-tab" id="tabCriar" aria-pressed="false">Criar conta</button>
       </div>
       <div class="login-voltar" id="loginVoltar"></div>
+      <div id="recuperaCabeca" style="display:none">
+        <p class="recupera-titulo">🔑 Esqueci a senha</p>
+        <p class="recupera-sub" id="recuperaSub">Digite seu <b>apelido</b> que a gente manda um <b>código de 6 dígitos</b> para o e-mail de recuperação da conta. O código vale por <b>15 minutos</b>.</p>
+      </div>
       <div class="campo">
         <label for="loginApelido">Apelido</label>
         <input id="loginApelido" type="text" maxlength="16" autocomplete="username"
                autocapitalize="words" autocorrect="off" spellcheck="false"
                placeholder="Ex.: Pool" />
       </div>
-      <div class="campo">
+      <div class="campo" id="campoEmail" style="display:none">
+        <label for="loginEmail">E-mail de recuperação</label>
+        <input id="loginEmail" type="email" maxlength="254" autocomplete="email"
+               inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false"
+               placeholder="voce@email.com" />
+        <div class="dica-campo">📧 Se você esquecer a senha, o código para criar uma nova chega neste e-mail. Confira se digitou certinho.</div>
+      </div>
+      <div class="campo" id="campoSenha">
         <label for="loginSenha">Senha básica</label>
         <div class="linha">
           <input id="loginSenha" type="password" inputmode="numeric" pattern="[0-9]*"
@@ -728,9 +775,35 @@
         <input id="loginConfirma" type="password" inputmode="numeric" pattern="[0-9]*"
                maxlength="10" autocomplete="new-password" placeholder="Mesma senha de novo" />
       </div>
+      <div class="campo" id="campoCodigo" style="display:none">
+        <label for="loginCodigo">Código recebido por e-mail</label>
+        <input id="loginCodigo" type="text" inputmode="numeric" pattern="[0-9]*"
+               maxlength="6" autocomplete="one-time-code" placeholder="000000" />
+        <div class="dica-campo">São 6 dígitos. Confira a caixa de entrada e o spam — o código expira em 15 minutos.</div>
+      </div>
+      <div class="campo" id="campoNovaSenha" style="display:none">
+        <label for="loginNovaSenha">Nova senha básica</label>
+        <div class="linha">
+          <input id="loginNovaSenha" type="password" inputmode="numeric" pattern="[0-9]*"
+                 maxlength="10" autocomplete="new-password" placeholder="4 a 10 dígitos" />
+          <button type="button" class="btn-olho" id="btnOlhoNovaSenha" aria-label="Mostrar ou esconder a nova senha">👁️</button>
+        </div>
+        <div class="dica-campo">Só números, de 4 a 10 dígitos. Vale no celular e no desktop.</div>
+      </div>
+      <div class="campo" id="campoNovaConfirma" style="display:none">
+        <label for="loginNovaConfirma">Repita a nova senha</label>
+        <input id="loginNovaConfirma" type="password" inputmode="numeric" pattern="[0-9]*"
+               maxlength="10" autocomplete="new-password" placeholder="Mesma senha de novo" />
+      </div>
+      <div class="login-ok" id="loginOk" role="status" aria-live="polite"></div>
       <div class="login-erro" id="loginErro" role="alert" aria-live="polite"></div>
       <button type="submit" class="btn-login" id="btnLogin">⚔️ Entrar na arena</button>
-      <p class="login-aviso">☁️ <b>Save na nuvem:</b> o progresso fica ligado ao seu apelido. Entre com o <b>mesmo apelido e senha</b> no celular e no desktop para continuar de onde parou. Sem internet, você joga com a cópia deste aparelho e ela <b>sincroniza quando a conexão voltar</b>. A senha é básica de propósito — não use uma senha importante nela.</p>
+      <div class="login-links">
+        <button type="button" class="btn-link" id="btnEsqueciSenha">🔑 Esqueci a senha</button>
+        <button type="button" class="btn-link" id="btnReenviarCodigo" style="display:none">📧 Reenviar código</button>
+        <button type="button" class="btn-link" id="btnVoltarLogin" style="display:none">← Voltar para entrar</button>
+      </div>
+      <p class="login-aviso">☁️ <b>Save na nuvem:</b> o progresso fica ligado ao seu apelido. Entre com o <b>mesmo apelido e senha</b> no celular e no desktop para continuar de onde parou. Sem internet, você joga com a cópia deste aparelho e ela <b>sincroniza quando a conexão voltar</b>. 📧 Esqueceu a senha? Toque em <b>Esqueci a senha</b>: o código de recuperação vai para o e-mail cadastrado. A senha é básica de propósito — não use uma senha importante nela.</p>
       <div class="login-apelidos" id="loginApelidos">
         <div class="rotulo">Apelidos usados neste aparelho — toque para trocar</div>
         <div class="login-chips" id="loginChips"></div>
@@ -767,6 +840,17 @@
         <button type="button" class="btn" id="btnTrocarApelido">🔄 Trocar apelido</button>
         <button type="button" class="btn" id="btnSair">🚪 Sair</button>
       </div>
+    </div>
+    <div class="email-rec" id="emailRecBox">
+      <div class="t" id="emailRecTitulo">📧 Cadastre um e-mail para recuperar a senha</div>
+      <div class="s" id="emailRecSub">Deixe um e-mail aqui: se esquecer a senha, o <b>código de 6 dígitos</b> para criar outra chega nele (vale por <b>15 minutos</b>).</div>
+      <form id="emailRecForm" novalidate>
+        <input id="emailRecInput" type="email" maxlength="254" autocomplete="email"
+               inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false"
+               placeholder="voce@email.com" aria-label="E-mail de recuperação" />
+        <button type="submit" class="btn-salvar" id="btnSalvarEmail">Salvar e-mail</button>
+      </form>
+      <div class="msg" id="emailRecMsg" role="status" aria-live="polite"></div>
     </div>
     <div class="step"><span class="n">1</span><h2>Escolha o modo</h2></div>
     <div class="modes" id="modeRow">
@@ -939,6 +1023,8 @@
         <h3>💾 Apelido, senha e save</h3>
         <ul>
           <li>Antes de jogar, você entra com <b>apelido + senha básica de 4 a 10 dígitos</b> (só números). Não precisa ser senha difícil — e <b>não use uma senha importante</b> nela.</li>
+          <li>📧 Ao <b>criar a conta</b>, cadastre um <b>e-mail de recuperação</b>. Conta antiga sem e-mail? Dá para cadastrar no <b>menu</b>, logo abaixo do seu apelido.</li>
+          <li>🔑 <b>Esqueceu a senha?</b> Na tela de entrada, toque em <b>Esqueci a senha</b>, digite o apelido e receba um <b>código de 6 dígitos</b> no e-mail cadastrado. Com ele você cria uma senha nova — o código vale por <b>15 minutos</b> (confira também o spam).</li>
           <li>É <b>nesse apelido que fica o seu save</b>: partidas, vitórias, time favorito, a Temporada e a Copa do Mundo em andamento.</li>
           <li>☁️ O save mora <b>na nuvem</b>: entre com o <b>mesmo apelido e senha</b> no celular e no desktop e continue de onde parou, nos dois.</li>
           <li>Sem internet, você joga com a <b>cópia deste aparelho</b> e ela <b>sincroniza sozinha</b> quando a conexão voltar. Se outro aparelho salvou algo mais novo no meio do caminho, vale o <b>save mais novo da nuvem</b> — e a sua cópia daqui fica guardada no menu, sem apagar nada escondido.</li>
@@ -8974,10 +9060,16 @@ document.addEventListener("fullscreenchange", scheduleFit);
    quando a conexão voltar. Conflito entre aparelhos: vale a
    revisão mais nova do servidor e a cópia local fica guardada
    para restaurar — nada é apagado em silêncio.
+   Recuperação de senha: o cadastro pede um e-mail; "Esqueci a
+   senha" manda um código de 6 dígitos para ele (vale 15 minutos)
+   e com o código a pessoa cria uma senha nova. Conta antiga sem
+   e-mail cadastra o dela no menu.
    ================================================================ */
 var USUARIOS_KEY = "ballsCombatUsuariosV1";
 var usuarioAtual = null;   /* { chave, apelido, senha (só na memória), nuvemVerificada, nuvemBloqueada } */
-var modoLogin = "entrar";  /* entrar | criar */
+var modoLogin = "entrar";  /* entrar | criar | recuperar */
+var recuperaEtapa = 1;     /* 1 = pedir código | 2 = código + nova senha */
+var recuperaChave = null;  /* apelido (chave) do pedido de código */
 
 function lerUsuarios(){
   try {
@@ -9143,11 +9235,14 @@ function registrarPartidaNoSave(){
   atualizarBarraPerfil();
 }
 /* ---------- save na nuvem: mesmo apelido no celular e no desktop ----------
-   Serviço: POST /api/register {nickname,password,save}
+   Serviço: POST /api/register {nickname,password,email,save}
             POST /api/login    {nickname,password} -> {save,revision}
             POST /api/load     {nickname,password} -> {save,revision}
             POST /api/save     {nickname,password,save,baseRevision}
                                (409 = conflito, devolve o save atual)
+            POST /api/set-email {nickname,password,email}
+            POST /api/forgot   {nickname} (resposta sempre genérica)
+            POST /api/reset    {nickname,code,newPassword}
    O "save" enviado é um pacote único: perfil/estatísticas + Temporada
    + Copa do Mundo. O apelido vai na forma normalizada (chave), então
    "Pool", "pool" e "Pôol" caem na mesma conta em qualquer aparelho. */
@@ -9270,6 +9365,42 @@ function revisaoDe(dados){
   if (typeof dados.rev === "number") return dados.rev;
   return null;
 }
+/* ---------- e-mail de recuperação ---------- */
+function emailValido(email){
+  return typeof email === "string" && email.length <= 254 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+}
+function mascararEmail(email){
+  var partes = String(email || "").split("@");
+  if (partes.length !== 2) return email || "";
+  var nome = partes[0];
+  var visivel = nome.length <= 2 ? nome.charAt(0) : nome.slice(0, 2);
+  return visivel + "***@" + partes[1];
+}
+/* a nuvem pode avisar se a conta já tem e-mail (hasEmail/email):
+   guarda a informação aqui para o menu não ficar pedindo de novo */
+function registrarEmailDaNuvem(chave, dados){
+  if (!dados) return;
+  var tem = null, email = null;
+  if (typeof dados.hasEmail === "boolean") tem = dados.hasEmail;
+  if (typeof dados.email === "string" && emailValido(dados.email)){
+    email = dados.email; tem = true;
+  }
+  if (tem === null) return;
+  var r = usuarioLocal(chave);
+  if (!r.u) return;
+  r.u.temEmailRecuperacao = tem;
+  if (email) r.u.emailRecuperacao = email;
+  if (!tem) delete r.u.emailRecuperacao;
+  gravarUsuarios(r.db);
+}
+function guardarEmailLocal(chave, email){
+  var r = usuarioLocal(chave);
+  if (!r.u) return;
+  r.u.emailRecuperacao = email;
+  r.u.temEmailRecuperacao = true;
+  gravarUsuarios(r.db);
+}
 function atualizarStatusSync(){
   var el = $("perfilSync");
   if (el){
@@ -9391,6 +9522,9 @@ function sincronizarNuvem(keepalive){
   var corpo = registrar
     ? { nickname:chave, password:senha, save:bundle }
     : { nickname:chave, password:senha, save:bundle, baseRevision:meta.revision };
+  /* conta criada sem conexão: o e-mail de recuperação vai junto
+     quando o registro finalmente sobe para a nuvem */
+  if (registrar && r.u.emailRecuperacao) corpo.email = r.u.emailRecuperacao;
   return nuvemPost(registrar ? "/api/register" : "/api/save", corpo, 20000, keepalive)
     .then(function(resp){
       syncEmAndamento = false;
@@ -9460,6 +9594,8 @@ function reconciliarNuvem(forcar){
       if (resp.ok){
         usuarioAtual.nuvemVerificada = true;
         syncFalhas = 0;
+        registrarEmailDaNuvem(chave, resp.dados);
+        atualizarCaixaEmail();
         var bundle = bundleValido(resp.dados && resp.dados.save);
         var rev = revisaoDe(resp.dados);
         var r = usuarioLocal(chave);
@@ -9596,24 +9732,128 @@ function atualizarBarraPerfil(){
       " • <b>" + save.vitorias + "</b> " + (save.vitorias === 1 ? "vitória" : "vitórias") +
       (save.empates ? " • " + save.empates + (save.empates === 1 ? " empate" : " empates") : "") +
       fav + ligaTxt;
+  atualizarCaixaEmail();
   atualizarStatusSync();
 }
 function erroLogin(msg){
   var box = $("loginErro");
   box.textContent = msg || "";
   box.classList.toggle("on", !!msg);
+  if (msg) okLogin("");
+}
+function okLogin(msg){
+  var box = $("loginOk");
+  box.textContent = msg || "";
+  box.classList.toggle("on", !!msg);
+}
+function textoBotaoLogin(){
+  if (modoLogin === "criar") return "✨ Criar e entrar na arena";
+  if (modoLogin === "recuperar")
+    return recuperaEtapa === 2 ? "🔑 Criar nova senha" : "📧 Enviar código";
+  return "⚔️ Entrar na arena";
 }
 function alternarModoLogin(modo){
   modoLogin = modo;
   var criar = modo === "criar";
-  $("tabEntrar").classList.toggle("active", !criar);
-  $("tabEntrar").setAttribute("aria-pressed", !criar ? "true" : "false");
+  var recuperar = modo === "recuperar";
+  if (!recuperar){ recuperaEtapa = 1; recuperaChave = null; }
+  $("tabEntrar").classList.toggle("active", modo === "entrar");
+  $("tabEntrar").setAttribute("aria-pressed", modo === "entrar" ? "true" : "false");
   $("tabCriar").classList.toggle("active", criar);
   $("tabCriar").setAttribute("aria-pressed", criar ? "true" : "false");
+  $("recuperaCabeca").style.display = recuperar ? "" : "none";
+  $("loginVoltar").style.display = recuperar ? "none" : "";
+  $("campoEmail").style.display = criar ? "" : "none";
+  $("campoSenha").style.display = recuperar ? "none" : "";
   $("campoConfirma").style.display = criar ? "" : "none";
+  var etapa2 = recuperar && recuperaEtapa === 2;
+  $("campoCodigo").style.display = etapa2 ? "" : "none";
+  $("campoNovaSenha").style.display = etapa2 ? "" : "none";
+  $("campoNovaConfirma").style.display = etapa2 ? "" : "none";
+  $("btnEsqueciSenha").style.display = recuperar ? "none" : "";
+  $("btnReenviarCodigo").style.display = etapa2 ? "" : "none";
+  $("btnVoltarLogin").style.display = recuperar ? "" : "none";
+  $("loginApelidos").style.display = recuperar ? "none" : "";
   $("loginSenha").setAttribute("autocomplete", criar ? "new-password" : "current-password");
-  $("btnLogin").textContent = criar ? "✨ Criar e entrar na arena" : "⚔️ Entrar na arena";
+  $("btnLogin").textContent = textoBotaoLogin();
+  if (recuperar){
+    $("recuperaSub").innerHTML = etapa2
+      ? "Se o apelido <b>" + escHtml($("loginApelido").value.trim()) + "</b> tiver e-mail de recuperação cadastrado, o <b>código de 6 dígitos</b> já está a caminho dele. Confira a caixa de entrada e o spam, digite o código e crie a nova senha. O código vale por <b>15 minutos</b>."
+      : "Digite seu <b>apelido</b> que a gente manda um <b>código de 6 dígitos</b> para o e-mail de recuperação da conta. O código vale por <b>15 minutos</b>.";
+  }
   erroLogin("");
+}
+/* caixa do menu: conta antiga sem e-mail cadastra aqui;
+   quem já tem vê o e-mail (mascarado) e pode trocar */
+function msgCaixaEmail(texto, tipo){
+  var msg = $("emailRecMsg");
+  msg.textContent = texto || "";
+  msg.className = "msg" + (texto ? " on " + (tipo || "") : "");
+}
+function atualizarCaixaEmail(){
+  var box = $("emailRecBox");
+  if (!box) return;
+  if (!usuarioAtual){ box.classList.remove("on"); return; }
+  var r = usuarioLocal(usuarioAtual.chave);
+  var u = r.u || {};
+  var tem = u.temEmailRecuperacao === true || !!u.emailRecuperacao;
+  box.classList.add("on");
+  if (tem){
+    $("emailRecTitulo").textContent = "📧 E-mail de recuperação cadastrado";
+    $("emailRecSub").innerHTML = (u.emailRecuperacao
+      ? "Se esquecer a senha, o código chega em <b>" + escHtml(mascararEmail(u.emailRecuperacao)) + "</b>. "
+      : "Se esquecer a senha, o código chega no e-mail cadastrado. ") +
+      "Quer usar outro e-mail? Digite aqui embaixo e salve.";
+    $("btnSalvarEmail").textContent = "Trocar e-mail";
+  } else {
+    $("emailRecTitulo").textContent = "📧 Cadastre um e-mail para recuperar a senha";
+    $("emailRecSub").innerHTML = "Deixe um e-mail aqui: se esquecer a senha, o <b>código de 6 dígitos</b> para criar outra chega nele (vale por <b>15 minutos</b>). Já cadastrou em outro aparelho? Pode deixar o mesmo e-mail ou trocar por outro.";
+    $("btnSalvarEmail").textContent = "Salvar e-mail";
+  }
+}
+function salvarEmailRecuperacao(e){
+  e.preventDefault();
+  if (!usuarioAtual || !usuarioAtual.senha) return;
+  var email = $("emailRecInput").value.trim().toLowerCase();
+  if (!emailValido(email)){
+    msgCaixaEmail("Confira o e-mail: precisa ser um endereço válido, ex.: voce@email.com.", "erro");
+    $("emailRecInput").focus();
+    return;
+  }
+  var btn = $("btnSalvarEmail");
+  var chave = usuarioAtual.chave, senha = usuarioAtual.senha;
+  btn.disabled = true;
+  btn.textContent = "⏳ Salvando…";
+  msgCaixaEmail("");
+  nuvemPost("/api/set-email", { nickname:chave, password:senha, email:email }, 12000)
+    .then(function(resp){
+      btn.disabled = false;
+      if (resp.ok){
+        guardarEmailLocal(chave, email);
+        $("emailRecInput").value = "";
+        atualizarCaixaEmail();
+        msgCaixaEmail("✅ Pronto! E-mail de recuperação salvo: " + mascararEmail(email) +
+          ". Se esquecer a senha, o código chega nele.", "ok");
+        toast("📧 E-mail de recuperação salvo!");
+        return;
+      }
+      atualizarCaixaEmail();
+      if (resp.status === 401 || resp.status === 403)
+        msgCaixaEmail("A nuvem não aceitou: esse apelido está na nuvem com outra senha. Entre com a senha da nuvem para cadastrar o e-mail.", "erro");
+      else if (resp.status === 404)
+        msgCaixaEmail("Sua conta ainda não subiu para a nuvem. Jogue um pouco com internet para sincronizar e tente de novo.", "erro");
+      else if (resp.status === 400)
+        msgCaixaEmail("A nuvem recusou esse e-mail. Confira se digitou certinho e tente de novo.", "erro");
+      else if (resp.status === 429)
+        msgCaixaEmail("Muitas tentativas seguidas. Aguarde um pouquinho e tente de novo.", "erro");
+      else
+        msgCaixaEmail("A nuvem não respondeu agora. Verifique a internet e tente de novo.", "erro");
+    })
+    .catch(function(){
+      btn.disabled = false;
+      atualizarCaixaEmail();
+      msgCaixaEmail("Sem conexão com a nuvem agora. Verifique a internet e tente de novo — o e-mail só vale depois de salvar.", "erro");
+    });
 }
 function montarLogin(limparApelido){
   var db = lerUsuarios();
@@ -9631,7 +9871,12 @@ function montarLogin(limparApelido){
   }
   $("loginSenha").value = "";
   $("loginConfirma").value = "";
+  $("loginEmail").value = "";
+  $("loginCodigo").value = "";
+  $("loginNovaSenha").value = "";
+  $("loginNovaConfirma").value = "";
   erroLogin("");
+  okLogin("");
   var box = $("loginApelidos"), chips = $("loginChips");
   chips.innerHTML = "";
   chaves.forEach(function(chave){
@@ -9706,8 +9951,7 @@ var loginEmAndamento = false;
 function travarBotaoLogin(travado, texto){
   var btn = $("btnLogin");
   btn.disabled = travado;
-  btn.textContent = texto ||
-    (modoLogin === "criar" ? "✨ Criar e entrar na arena" : "⚔️ Entrar na arena");
+  btn.textContent = texto || textoBotaoLogin();
 }
 function entrarLocalOffline(chave, existente, senha){
   entrarComo(chave, existente.apelido, false, { senha:senha, estadoSync:"offline",
@@ -9716,7 +9960,7 @@ function entrarLocalOffline(chave, existente, senha){
   agendarSync(4000);
 }
 /* criar conta: registra na nuvem; sem conexão, cria aqui e sincroniza depois */
-function criarContaNuvem(chave, apelido, senha, confirma){
+function criarContaNuvem(chave, apelido, senha, confirma, email){
   var db = lerUsuarios();
   if (db.usuarios[chave]){
     erroLogin("Esse apelido já está neste aparelho. Toque em Entrar e use a senha dele — ou escolha outro apelido.");
@@ -9733,6 +9977,7 @@ function criarContaNuvem(chave, apelido, senha, confirma){
     var db2 = lerUsuarios();
     db2.usuarios[chave] = {
       apelido:apelido, senhaHash:hashSenha(chave, senha),
+      emailRecuperacao:email, temEmailRecuperacao:true,
       criadoEm:Date.now(), ultimoAcesso:Date.now(), save:bundle.perfil,
       nuvem:{ revision:revision, pendente:pendente, bloqueada:false,
               ultimoSync:pendente ? null : Date.now() }
@@ -9746,7 +9991,8 @@ function criarContaNuvem(chave, apelido, senha, confirma){
       mensagem:"✨ Conta criada neste aparelho, " + apelido +
         "! A nuvem não respondeu agora — o save sincroniza quando a conexão voltar." });
   }
-  return nuvemPost("/api/register", { nickname:chave, password:senha, save:bundle }, 12000)
+  return nuvemPost("/api/register",
+      { nickname:chave, password:senha, email:email, save:bundle }, 12000)
     .then(function(resp){
       if (resp.ok){
         var rev = revisaoDe(resp.dados);
@@ -9754,7 +10000,7 @@ function criarContaNuvem(chave, apelido, senha, confirma){
         entrarComo(chave, apelido, true, { senha:senha, nuvemVerificada:true,
           estadoSync:"sincronizado",
           mensagem:"✨ Conta criada, " + apelido +
-            "! Save na nuvem: entre com o mesmo apelido e senha no celular e no desktop." });
+            "! Save na nuvem e e-mail de recuperação cadastrado 📧" });
         return;
       }
       if (resp.status === 409){
@@ -9762,7 +10008,7 @@ function criarContaNuvem(chave, apelido, senha, confirma){
         return;
       }
       if (resp.status === 400){
-        erroLogin("A nuvem recusou esse apelido ou senha. Confira: apelido de 2 a 16 caracteres e senha de 4 a 10 dígitos.");
+        erroLogin("A nuvem recusou o cadastro. Confira: apelido de 2 a 16 caracteres, senha de 4 a 10 dígitos e um e-mail de recuperação válido.");
         return;
       }
       criarOffline();
@@ -9777,7 +10023,7 @@ function entrarContaNuvem(chave, apelido, senha){
   var senhaLocalOk = !!(existente && existente.senhaHash === hashSenha(chave, senha));
   function senhaErrada(){
     erroLogin("Senha incorreta para o apelido " + (existente ? existente.apelido : apelido) +
-      ". Confira os dígitos e tente de novo.");
+      ". Confira os dígitos e tente de novo — ou toque em Esqueci a senha para receber o código no e-mail.");
     $("loginSenha").select();
   }
   return nuvemPost("/api/login", { nickname:chave, password:senha }, 12000)
@@ -9799,6 +10045,7 @@ function entrarContaNuvem(chave, apelido, senha){
         meta.bloqueada = false;
         db2.ultimo = chave;
         gravarUsuarios(db2);
+        registrarEmailDaNuvem(chave, resp.dados);
         var apelidoFinal = u.apelido || apelido;
         if (rev !== null && meta.revision !== null && rev < meta.revision){
           /* servidor atrás do que este aparelho já tinha: reenvia o daqui */
@@ -9858,10 +10105,13 @@ function entrarContaNuvem(chave, apelido, senha){
       }
       if (resp.status === 404){
         if (existente && senhaLocalOk){
-          /* save antigo só neste aparelho: sobe pra nuvem agora */
+          /* save antigo só neste aparelho: sobe pra nuvem agora
+             (o e-mail de recuperação, se já tiver um guardado aqui,
+             vai junto; se não tiver, o menu oferece cadastrar) */
           var bundleLocal = montarBundle(chave);
-          return nuvemPost("/api/register",
-              { nickname:chave, password:senha, save:bundleLocal }, 15000)
+          var corpoRegistro = { nickname:chave, password:senha, save:bundleLocal };
+          if (existente.emailRecuperacao) corpoRegistro.email = existente.emailRecuperacao;
+          return nuvemPost("/api/register", corpoRegistro, 15000)
             .then(function(resp2){
               if (resp2.ok){
                 var rev2 = revisaoDe(resp2.dados);
@@ -9906,12 +10156,82 @@ function entrarContaNuvem(chave, apelido, senha){
       erroLogin("Sem conexão e esse apelido não está neste aparelho. Verifique a internet — ou crie uma conta, que ela sincroniza depois.");
     });
 }
+/* Esqueci a senha, etapa 1: pede o código. A resposta do servidor
+   é genérica de propósito (não revela se o apelido/e-mail existe),
+   então a mensagem aqui também é genérica. */
+function pedirCodigoRecuperacao(chave, apelido, reenvio){
+  return nuvemPost("/api/forgot", { nickname:chave }, 12000)
+    .then(function(resp){
+      if (resp.ok || resp.status === 404){
+        recuperaChave = chave;
+        recuperaEtapa = 2;
+        alternarModoLogin("recuperar");
+        okLogin(reenvio
+          ? "📧 Novo código pedido! Se o apelido " + apelido +
+            " tiver e-mail de recuperação, ele chega lá em instantes e vale por 15 minutos. Confira a caixa de entrada e o spam."
+          : "📧 Código pedido! Se o apelido " + apelido +
+            " tiver e-mail de recuperação cadastrado, o código de 6 dígitos chega lá em instantes e vale por 15 minutos. Confira a caixa de entrada e o spam.");
+        $("loginCodigo").focus();
+        return;
+      }
+      if (resp.status === 429){
+        erroLogin("Muitos pedidos de código seguidos. Aguarde alguns minutos e tente de novo — o último código enviado continua valendo por 15 minutos.");
+        return;
+      }
+      erroLogin("A nuvem não respondeu agora. Verifique a internet e tente pedir o código de novo.");
+    })
+    .catch(function(){
+      erroLogin("Sem conexão com a nuvem agora. Verifique a internet e tente pedir o código de novo.");
+    });
+}
+/* Esqueci a senha, etapa 2: código do e-mail + nova senha */
+function redefinirSenha(chave, apelido, codigo, novaSenha){
+  return nuvemPost("/api/reset",
+      { nickname:chave, code:codigo, newPassword:novaSenha }, 12000)
+    .then(function(resp){
+      if (resp.ok){
+        /* a cópia deste aparelho acompanha a senha nova */
+        var r = usuarioLocal(chave);
+        if (r.u){
+          r.u.senhaHash = hashSenha(chave, novaSenha);
+          r.u.temEmailRecuperacao = true;
+          metaNuvem(r.u).bloqueada = false;
+          gravarUsuarios(r.db);
+        }
+        $("loginCodigo").value = "";
+        $("loginNovaSenha").value = "";
+        $("loginNovaConfirma").value = "";
+        $("loginSenha").value = "";
+        alternarModoLogin("entrar");
+        $("loginApelido").value = apelido;
+        okLogin("✅ Senha nova criada, " + apelido +
+          "! Agora entre com ela aqui embaixo — vale no celular e no desktop.");
+        $("loginSenha").focus();
+        return;
+      }
+      if (resp.status === 429){
+        erroLogin("Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.");
+        return;
+      }
+      if (resp.status === 400 || resp.status === 401 || resp.status === 403 ||
+          resp.status === 404 || resp.status === 410){
+        erroLogin("Código inválido ou expirado. Confira os 6 dígitos do e-mail mais recente — ele vale por 15 minutos. Se já passou, toque em Reenviar código.");
+        $("loginCodigo").select();
+        return;
+      }
+      erroLogin("A nuvem não respondeu agora. Verifique a internet e tente de novo — o código continua valendo por 15 minutos.");
+    })
+    .catch(function(){
+      erroLogin("Sem conexão com a nuvem agora. Verifique a internet e tente de novo — o código continua valendo por 15 minutos.");
+    });
+}
 function enviarLogin(e){
   e.preventDefault();
   if (loginEmAndamento) return;
   var apelido = $("loginApelido").value.trim().replace(/\s+/g, " ");
   var senha = $("loginSenha").value;
   var confirma = $("loginConfirma").value;
+  var email = $("loginEmail").value.trim().toLowerCase();
   if (apelido.length < 2 || apelido.length > 16){
     erroLogin("O apelido precisa ter de 2 a 16 caracteres.");
     $("loginApelido").focus();
@@ -9922,20 +10242,58 @@ function enviarLogin(e){
     $("loginApelido").focus();
     return;
   }
-  if (!/^\d{4,10}$/.test(senha)){
-    erroLogin("A senha básica precisa ter de 4 a 10 dígitos, só números. Ex.: 1234.");
-    $("loginSenha").focus();
-    return;
-  }
   var chave = chaveApelido(apelido);
+  var promessa, textoEspera;
+  if (modoLogin === "recuperar" && recuperaEtapa === 1){
+    textoEspera = "⏳ Enviando código…";
+    promessa = function(){ return pedirCodigoRecuperacao(chave, apelido, false); };
+  } else if (modoLogin === "recuperar"){
+    var codigo = $("loginCodigo").value.replace(/\D/g, "");
+    var novaSenha = $("loginNovaSenha").value;
+    var novaConfirma = $("loginNovaConfirma").value;
+    if (!/^\d{6}$/.test(codigo)){
+      erroLogin("Digite o código de 6 dígitos que chegou no seu e-mail.");
+      $("loginCodigo").focus();
+      return;
+    }
+    if (!/^\d{4,10}$/.test(novaSenha)){
+      erroLogin("A nova senha básica precisa ter de 4 a 10 dígitos, só números. Ex.: 1234.");
+      $("loginNovaSenha").focus();
+      return;
+    }
+    if (novaConfirma !== novaSenha){
+      erroLogin("A confirmação não bate com a nova senha. Digite a mesma senha nos dois campos.");
+      $("loginNovaConfirma").focus();
+      return;
+    }
+    textoEspera = "⏳ Criando nova senha…";
+    promessa = function(){
+      return redefinirSenha(recuperaChave || chave, apelido, codigo, novaSenha);
+    };
+  } else {
+    if (modoLogin === "criar" && !emailValido(email)){
+      erroLogin("Digite um e-mail de recuperação válido, ex.: voce@email.com. É para ele que vai o código se você esquecer a senha.");
+      $("loginEmail").focus();
+      return;
+    }
+    if (!/^\d{4,10}$/.test(senha)){
+      erroLogin("A senha básica precisa ter de 4 a 10 dígitos, só números. Ex.: 1234.");
+      $("loginSenha").focus();
+      return;
+    }
+    textoEspera = modoLogin === "criar" ? "⏳ Criando conta…" : "⏳ Entrando…";
+    promessa = function(){
+      return modoLogin === "criar"
+        ? criarContaNuvem(chave, apelido, senha, confirma, email)
+        : entrarContaNuvem(chave, apelido, senha);
+    };
+  }
   loginEmAndamento = true;
   erroLogin("");
-  travarBotaoLogin(true, modoLogin === "criar" ? "⏳ Criando conta…" : "⏳ Entrando…");
-  var promessa = modoLogin === "criar"
-    ? criarContaNuvem(chave, apelido, senha, confirma)
-    : entrarContaNuvem(chave, apelido, senha);
-  promessa
-    .catch(function(){ erroLogin("Algo deu errado ao entrar. Tente de novo."); })
+  okLogin("");
+  travarBotaoLogin(true, textoEspera);
+  promessa()
+    .catch(function(){ erroLogin("Algo deu errado. Tente de novo."); })
     .then(function(){
       loginEmAndamento = false;
       travarBotaoLogin(false);
@@ -9944,16 +10302,62 @@ function enviarLogin(e){
 $("tabEntrar").addEventListener("click", function(){ alternarModoLogin("entrar"); });
 $("tabCriar").addEventListener("click", function(){ alternarModoLogin("criar"); });
 $("loginForm").addEventListener("submit", enviarLogin);
-["loginSenha","loginConfirma"].forEach(function(id){
+$("btnEsqueciSenha").addEventListener("click", function(){
+  alternarModoLogin("recuperar");
+  okLogin("");
+  var apelido = $("loginApelido").value.trim();
+  if (apelido.length >= 2) $("btnLogin").focus();
+  else $("loginApelido").focus();
+});
+$("btnVoltarLogin").addEventListener("click", function(){
+  alternarModoLogin("entrar");
+  okLogin("");
+  $("loginSenha").focus();
+});
+$("btnReenviarCodigo").addEventListener("click", function(){
+  if (loginEmAndamento) return;
+  var apelido = $("loginApelido").value.trim().replace(/\s+/g, " ");
+  if (apelido.length < 2 || apelido.length > 16){
+    erroLogin("Confira o apelido antes de pedir um novo código.");
+    $("loginApelido").focus();
+    return;
+  }
+  loginEmAndamento = true;
+  erroLogin("");
+  okLogin("");
+  this.disabled = true;
+  travarBotaoLogin(true, "⏳ Reenviando código…");
+  var btn = this;
+  pedirCodigoRecuperacao(chaveApelido(apelido), apelido, true)
+    .catch(function(){ erroLogin("Algo deu errado ao reenviar. Tente de novo."); })
+    .then(function(){
+      loginEmAndamento = false;
+      btn.disabled = false;
+      travarBotaoLogin(false);
+    });
+});
+$("emailRecForm").addEventListener("submit", salvarEmailRecuperacao);
+["loginSenha","loginConfirma","loginNovaSenha","loginNovaConfirma"].forEach(function(id){
   $(id).addEventListener("input", function(){
     this.value = this.value.replace(/\D/g, "").slice(0, 10);
   });
+});
+$("loginCodigo").addEventListener("input", function(){
+  this.value = this.value.replace(/\D/g, "").slice(0, 6);
 });
 $("btnOlhoSenha").addEventListener("click", function(){
   var campo = $("loginSenha");
   var mostrar = campo.type === "password";
   campo.type = mostrar ? "text" : "password";
   $("loginConfirma").type = campo.type;
+  this.textContent = mostrar ? "🙈" : "👁️";
+  campo.focus();
+});
+$("btnOlhoNovaSenha").addEventListener("click", function(){
+  var campo = $("loginNovaSenha");
+  var mostrar = campo.type === "password";
+  campo.type = mostrar ? "text" : "password";
+  $("loginNovaConfirma").type = campo.type;
   this.textContent = mostrar ? "🙈" : "👁️";
   campo.focus();
 });
