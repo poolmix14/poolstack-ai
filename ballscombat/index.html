@@ -109,12 +109,17 @@
     text-shadow:0 2px 14px rgba(0,0,0,.9);
   }
   .cover-tag strong{ color:var(--acc); }
-  .cover-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:24px; max-width:560px; }
-  .cover-chip{
-    border:1px solid rgba(255,255,255,.22); background:rgba(10,12,22,.66);
-    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
-    border-radius:999px; padding:8px 14px; font-size:13.5px; font-weight:800; color:#eef1ff;
+  .btn-regras{
+    margin-top:26px; display:inline-flex; align-items:center; gap:11px;
+    border:1.5px solid #ffe98a; border-radius:16px; padding:15px 26px; min-height:58px;
+    background:linear-gradient(180deg,#ffe14d,#ffb800); color:#221a00;
+    font-family:"Anton","Archivo",system-ui,sans-serif; font-size:21px;
+    letter-spacing:.05em; text-transform:uppercase;
+    box-shadow:0 12px 34px rgba(255,184,0,.38), 0 4px 0 rgba(0,0,0,.45);
   }
+  .btn-regras:active{ transform:scale(.98); }
+  .btn-regras .sub{ font-family:"Archivo",system-ui,sans-serif; font-size:12.5px;
+    font-weight:900; letter-spacing:.02em; text-transform:none; opacity:.75; }
   @media (max-width:920px){
     .cover-shade{
       background:
@@ -127,8 +132,8 @@
     .cover-kicker{ font-size:10.5px; letter-spacing:.11em; padding:6px 12px; margin-bottom:14px; }
     .cover-title{ font-size:clamp(46px,13.2vw,72px); }
     .cover-tag{ margin-top:13px; font-size:15px; line-height:1.42; }
-    .cover-chips{ margin-top:14px; gap:6px; }
-    .cover-chip{ font-size:11.5px; padding:6px 10px; }
+    .btn-regras{ margin-top:18px; padding:13px 20px; font-size:18px; min-height:54px; }
+    .btn-regras .sub{ display:none; }
   }
   @media (prefers-reduced-motion: reduce){
     .cover-copy{ animation:none; }
@@ -214,13 +219,6 @@
     box-shadow:0 4px 12px rgba(0,0,0,.5);
   }
   .team-pick.sel .ordem{ display:inline-flex; }
-  .itens-legenda{ display:flex; flex-wrap:wrap; gap:7px; margin:24px 0 6px; }
-  .itens-legenda span{
-    border:1px solid var(--line); background:var(--panel); border-radius:999px;
-    padding:7px 13px; font-size:13px; font-weight:800; color:#dfe5ff;
-  }
-  .como{ color:var(--mut); font-size:14px; line-height:1.55; margin:14px 2px 0; max-width:72ch; }
-  .como b{ color:var(--txt); }
   .menu{ padding-bottom:120px; }
   .pick-bar{
     position:fixed; left:0; right:0; bottom:0; z-index:20;
@@ -588,6 +586,78 @@
     .mgr-barra{ padding:10px; }
     .mgr-tab{ padding:8px 11px; font-size:13.5px; }
   }
+
+  /* ---------- painel Regras do jogo ---------- */
+  .regras-overlay{
+    position:fixed; inset:0; z-index:90; display:none;
+    background:rgba(2,3,10,.78); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    padding:18px 14px calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .regras-overlay.on{ display:flex; align-items:center; justify-content:center; }
+  .regras-painel{
+    width:min(760px,100%); max-height:100%; overflow-y:auto; overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    background:linear-gradient(180deg,#171b2c,#0d0f1a 140px);
+    border:1.5px solid #39415f; border-radius:24px;
+    box-shadow:0 30px 80px rgba(0,0,0,.75), 0 0 0 1px rgba(255,214,10,.25);
+    animation:regrasIn .28s cubic-bezier(.16,1,.3,1) both;
+  }
+  @keyframes regrasIn{ from{ opacity:0; transform:translateY(22px) scale(.985); } to{ opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce){ .regras-painel{ animation:none; } }
+  .regras-topo{
+    position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:12px;
+    padding:18px 20px 14px; background:rgba(19,22,38,.96);
+    border-bottom:1.5px solid var(--line); border-radius:24px 24px 0 0;
+  }
+  .regras-topo .tit{ flex:1; min-width:0; }
+  .regras-topo h2{ margin:0; font-family:"Anton","Archivo",system-ui,sans-serif; font-weight:400;
+    font-size:clamp(26px,5.4vw,36px); letter-spacing:.04em; text-transform:uppercase; line-height:1.02; }
+  .regras-topo h2 .hl{ color:var(--acc); }
+  .regras-topo .sub{ color:var(--mut); font-size:13.5px; font-weight:800; margin-top:4px; line-height:1.4; }
+  .regras-fechar{
+    flex:none; width:50px; height:50px; border-radius:50%;
+    border:1.5px solid var(--line); background:var(--panel2); color:var(--txt);
+    font-size:22px; font-weight:900; line-height:1;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .regras-fechar:active{ transform:scale(.94); border-color:var(--acc); color:var(--acc); }
+  .regras-corpo{ padding:6px 20px 20px; }
+  .regras-sec{ padding:18px 0 4px; border-bottom:1px solid rgba(38,43,64,.7); }
+  .regras-sec:last-of-type{ border-bottom:none; }
+  .regras-sec h3{ margin:0 0 9px; font-size:18.5px; font-weight:900; line-height:1.25; }
+  .regras-sec p, .regras-sec li{ color:#c6cde6; font-size:15px; line-height:1.58; font-weight:600; }
+  .regras-sec p{ margin:0 0 9px; }
+  .regras-sec ul{ margin:0 0 10px; padding-left:20px; }
+  .regras-sec li{ margin:4px 0; }
+  .regras-sec b{ color:var(--txt); }
+  .regras-sec .amarelo{ color:var(--acc); }
+  .regras-itens{ display:grid; grid-template-columns:1fr 1fr; gap:4px 22px; margin:2px 0 12px; }
+  .regras-item{ display:flex; gap:11px; align-items:flex-start; padding:8px 0;
+    border-bottom:1px dashed rgba(38,43,64,.8); }
+  .regras-item .ico{ flex:none; width:38px; height:38px; border-radius:12px;
+    background:var(--panel2); border:1px solid var(--line);
+    display:inline-flex; align-items:center; justify-content:center; font-size:19px; }
+  .regras-item .nome{ font-weight:900; font-size:14.5px; color:var(--txt); line-height:1.3; }
+  .regras-item .desc{ color:var(--mut); font-size:13px; font-weight:700; line-height:1.45; margin-top:2px; }
+  .regras-item .desc b{ color:var(--acc); }
+  .regras-modos{ display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:2px 0 12px; }
+  .regras-modo{ border:1.5px solid var(--line); background:var(--panel); border-radius:15px; padding:13px 14px; }
+  .regras-modo .big{ font-family:"Anton","Archivo",system-ui,sans-serif; font-size:23px;
+    letter-spacing:.03em; color:var(--acc); line-height:1.05; }
+  .regras-modo .desc{ color:var(--mut); font-size:13px; font-weight:700; line-height:1.45; margin-top:5px; }
+  .regras-fim{ padding:18px 0 2px; }
+  .regras-fim .btn-start{ width:100%; min-height:56px; }
+  @media (max-width:620px){
+    .regras-overlay{ padding:10px 8px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+    .regras-painel{ border-radius:20px; }
+    .regras-topo{ padding:15px 15px 12px; border-radius:20px 20px 0 0; }
+    .regras-corpo{ padding:2px 15px 16px; }
+    .regras-itens{ grid-template-columns:1fr; }
+    .regras-modos{ grid-template-columns:1fr; }
+    .regras-modo{ display:flex; align-items:center; gap:14px; }
+    .regras-modo .big{ flex:none; min-width:104px; }
+    .regras-modo .desc{ margin-top:0; }
+  }
 </style>
 </head>
 <body class="in-menu">
@@ -647,19 +717,7 @@
         <span class="cover-kicker">⚔️ Batalha de Bolinhas</span>
         <h1 class="cover-title">Balls<br><span class="hl">Combate</span></h1>
         <p class="cover-tag">Cada bolinha vive pendurada nos <strong>fios luminosos</strong>. Encostou no fio do adversário, ele arrebenta. Sem fio, cai fora. <strong>Quem sobrevive?</strong></p>
-        <div class="cover-chips" aria-hidden="true">
-          <span class="cover-chip">⚡ Super velocidade</span>
-          <span class="cover-chip">👑 Tempo Parado</span>
-          <span class="cover-chip">👁️ Visão Tron</span>
-          <span class="cover-chip">💣 Mina explosiva</span>
-          <span class="cover-chip">🟠 Giga Ball</span>
-          <span class="cover-chip">👥 Clone Ball</span>
-          <span class="cover-chip">⚽ Mega Shoot Ball</span>
-          <span class="cover-chip">🏆 Temporada estilo Elifoot</span>
-          <span class="cover-chip">🌍 Copa do Mundo</span>
-          <span class="cover-chip">👥 Até 6 jogadores</span>
-          <span class="cover-chip">📱 Tela cheia</span>
-        </div>
+        <button type="button" class="btn-regras" id="btnRegras" aria-haspopup="dialog" aria-controls="regrasOverlay">📖 Regras do jogo<span class="sub">como funciona tudo</span></button>
       </div>
     </div>
   </header>
@@ -728,11 +786,6 @@
     <div id="teamGroups"></div>
     </div>
 
-    <div class="itens-legenda" aria-label="Itens que surgem na arena">
-      <span>⚡ Super velocidade</span><span>🐢 Lentidão</span><span>👑 Tempo Parado</span>
-      <span>👁️ Visão Tron</span><span>🔋 Imune por 10s</span><span>💣 Mina explosiva</span><span>🟠 Giga Ball gigante</span><span>👥 Clone Ball +2</span><span>⚽ Mega Shoot Ball: 3 bolas chutadas por 5s cortando fios</span>
-    </div>
-    <p class="como">A arena <b>ocupa a tela inteira do celular</b> e, no <b>desktop ou tablet deitado, cabe inteira na tela, com margem</b>, sem cortar nada — o tema do piso é sorteado a cada partida (campo, Maracanã, hexagonal…). Os itens surgem em lugares aleatórios e cada efeito dura <b>10 segundos</b>. No fim, a <b>morte súbita</b> encolhe a arena: ninguém escapa. No modo <b>Temporada</b>, no estilo do velho <b>Elifoot</b>, até <b>6 jogadores</b> (cada um com seu apelido e seu time) disputam o ano inteiro: <b>Brasileirão Série A e B</b> (38 rodadas, acesso e rebaixamento), <b>Copa do Brasil</b>, <b>Libertadores</b>, <b>Sul-Americana</b> e <b>Mundial</b> — você escolhe de quais campeonatos participar, e a cada <b>4 temporadas</b> rola o <b>Super Mundial</b>, que só entra quem <b>ganhou uma Libertadores</b>. Caiu num torneio? <b>Continua nos outros.</b> Os jogos dos jogadores são <b>assistidos de verdade na arena</b> (1x1 ou 5x5), sem emulação; o resto da rodada é simulado ao avançar. Na <b>Copa do Mundo</b>, 32 seleções em grupos e mata-mata até a final. Tudo fica salvo no seu apelido, neste aparelho.</p>
   </main>
 
   <div class="pick-bar">
@@ -742,6 +795,124 @@
         <div class="quem" id="pickWho">Nenhum time escolhido ainda</div>
       </div>
       <button type="button" class="btn-start" id="btnStart" disabled>⚔️ Iniciar batalha</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============ REGRAS DO JOGO ============ -->
+<div class="regras-overlay" id="regrasOverlay" role="dialog" aria-modal="true"
+     aria-labelledby="regrasTitulo" aria-hidden="true">
+  <div class="regras-painel" id="regrasPainel">
+    <div class="regras-topo">
+      <div class="tit">
+        <h2 id="regrasTitulo">📖 Regras <span class="hl">do jogo</span></h2>
+        <div class="sub">Tudo resumido: fios, itens, modos, campeonatos, jogadores e save.</div>
+      </div>
+      <button type="button" class="regras-fechar" id="btnRegrasFechar" aria-label="Fechar as regras">✕</button>
+    </div>
+    <div class="regras-corpo">
+
+      <section class="regras-sec">
+        <h3>⚔️ Como vence</h3>
+        <p>Cada bolinha vive <b>pendurada nos fios luminosos</b> presos na borda da arena. Quando uma bolinha adversária <b>atravessa um fio, o fio arrebenta</b>.</p>
+        <ul>
+          <li><b>Sem nenhum fio, a bolinha cai fora</b> e está eliminada.</li>
+          <li>Batendo na parede da arena, a bolinha <b>ganha fios novos</b> (até um limite) — é assim que ela se recupera.</li>
+          <li>Vence o <b>último time com bolinha viva</b> na arena.</li>
+        </ul>
+      </section>
+
+      <section class="regras-sec">
+        <h3>⏸️ Pause e tela</h3>
+        <ul>
+          <li><b>Um toque na tela pausa</b> a partida. <b>Outro toque</b> em qualquer lugar <b>volta o jogo</b>.</li>
+          <li>No celular a arena <b>ocupa a tela inteira</b>. No desktop ou tablet deitado, ela <b>cabe inteira na tela, com margem</b>, sem cortar nada.</li>
+          <li>O tema do piso (campo, Maracanã, hexagonal…) é <b>sorteado a cada partida</b>.</li>
+        </ul>
+      </section>
+
+      <section class="regras-sec">
+        <h3>☠️ Morte súbita</h3>
+        <p>Se a partida demorar, entra a <b>morte súbita</b>: a arena <b>começa a encolher</b>, o limite de fios cai e os fios excedentes arrebentam sozinhos. Ninguém escapa — alguém vai cair.</p>
+      </section>
+
+      <section class="regras-sec">
+        <h3>🎁 Itens da arena</h3>
+        <p>Os itens <b>surgem em lugares aleatórios</b> durante a partida. Quem encostar, pega. <b>Cada efeito dura 10 segundos</b>, salvo aviso no item:</p>
+        <div class="regras-itens">
+          <div class="regras-item"><span class="ico">⚡</span><div><div class="nome">Super velocidade</div><div class="desc">A bolinha fica <b>muito rápida</b> e corta fios sem parar.</div></div></div>
+          <div class="regras-item"><span class="ico">🐢</span><div><div class="nome">Lentidão</div><div class="desc">Armadilha: quem pega fica <b>lenta</b> e vira alvo fácil.</div></div></div>
+          <div class="regras-item"><span class="ico">👑</span><div><div class="nome">Tempo Parado</div><div class="desc">Quem pega <b>acelera</b> e <b>todas as outras ficam lentas</b>, como se o tempo parasse.</div></div></div>
+          <div class="regras-item"><span class="ico">👁️</span><div><div class="nome">Visão Tron</div><div class="desc">A câmera entra <b>atrás da bolinha</b>, em primeira pessoa, caçando o adversário.</div></div></div>
+          <div class="regras-item"><span class="ico">🔋</span><div><div class="nome">Bateria — imune</div><div class="desc">Escudo por <b>10s</b>: os fios arrebentam e <b>renascem</b>; nem o último fio derruba. Só a mina quebra o escudo.</div></div></div>
+          <div class="regras-item"><span class="ico">💣</span><div><div class="nome">Mina explosiva</div><div class="desc">Quem <b>pisar, explode e cai fora</b> — e a explosão ainda arrebenta fios de adversários por perto. Com escudo 🔋, sobrevive.</div></div></div>
+          <div class="regras-item"><span class="ico">🟠</span><div><div class="nome">Giga Ball</div><div class="desc">A bolinha vira <b>gigante</b>: um trator que atravessa e arrebenta tudo no caminho.</div></div></div>
+          <div class="regras-item"><span class="ico">🧬</span><div><div class="nome">Clone Ball</div><div class="desc">Reforço pra quem está perdendo: nascem <b>+2 bolinhas</b> do mesmo time, com fios novos.</div></div></div>
+          <div class="regras-item"><span class="ico">⚽</span><div><div class="nome">Mega Shoot Ball</div><div class="desc"><b>3 bolas chutadas</b> voando e quicando por <b>5 segundos</b>, cortando os fios dos adversários que tocarem.</div></div></div>
+        </div>
+      </section>
+
+      <section class="regras-sec">
+        <h3>🎮 Modos rápidos</h3>
+        <div class="regras-modos">
+          <div class="regras-modo"><div class="big">1 × 1</div><div class="desc">Uma bolinha de cada lado. Duelo direto, sem piedade.</div></div>
+          <div class="regras-modo"><div class="big">5 × 5</div><div class="desc">Cinco bolinhas de cada time na mesma arena. Caiu uma, o time continua com as outras.</div></div>
+          <div class="regras-modo"><div class="big">8 BOLINHAS</div><div class="desc">Oito times, todos contra todos. Quem sobrar por último ganha.</div></div>
+        </div>
+        <p>Nos modos rápidos você escolhe a <b>categoria</b> (Nacional, Sul-americano, Internacional ou Seleções) e os <b>times</b> — ou toca em <b>🎲 Sortear</b>.</p>
+      </section>
+
+      <section class="regras-sec">
+        <h3>👥 Jogadores (players)</h3>
+        <ul>
+          <li>Na <b>Temporada</b> e na <b>Copa do Mundo</b> jogam <b>até 6 jogadores</b> no mesmo aparelho, cada um com seu <b>apelido</b> e seu <b>time/seleção</b>. O resto é CPU.</li>
+          <li>Ninguém controla a bolinha na mão: você <b>monta a disputa e assiste</b> seu time lutar na arena.</li>
+          <li>Dois jogadores <b>não podem ter o mesmo time</b> nem o mesmo apelido.</li>
+        </ul>
+      </section>
+
+      <section class="regras-sec">
+        <h3>🏆 Temporada — estilo Elifoot</h3>
+        <p>O ano inteiro de futebol, no estilo do velho <b>Elifoot</b>: calendário, rodadas e tabelas. Você <b>escolhe de quais campeonatos participar</b> ao montar a temporada:</p>
+        <ul>
+          <li><b>🇧🇷 Brasileirão Série A e B</b> — 38 rodadas, pontos corridos (vitória 3 pts, empate 1), com <b>acesso e rebaixamento</b>. Desmarcado, seu time joga no automático e você não assiste.</li>
+          <li><b>🏆 Copa do Brasil</b> — 32 times, mata-mata com ida e volta das oitavas em diante.</li>
+          <li><b>🌎 Libertadores</b> — grupos ida e volta + mata-mata. Time da Série B não entra: joga a Sul-Americana.</li>
+          <li><b>🥈 Sul-Americana</b> — grupos ida e volta + mata-mata. Quem está na Libertadores não joga a Sula.</li>
+          <li><b>🌐 Mundial de Clubes</b> — todo ano, no fim da temporada, com os campeões do ano.</li>
+          <li><b>👑 Super Mundial</b> — só a cada <b>4 temporadas</b>, e <b>só entra quem ganhou 1 Libertadores</b> nesse ciclo.</li>
+        </ul>
+        <p><b>Caiu num torneio? Continua nos outros.</b> Ser eliminado da Copa do Brasil, por exemplo, não tira você do Brasileirão nem da Libertadores. No mata-mata de ida e volta, avança quem somar <b>mais fios economizados</b> nos dois jogos; empate nos fios decide nos <b>itens pegos</b> e, se persistir, nos <b>pênaltis</b>. Na tabela, o desempate é <b>fios economizados</b>, depois <b>itens pegos</b>.</p>
+      </section>
+
+      <section class="regras-sec">
+        <h3>🌍 Copa do Mundo</h3>
+        <p><b>32 seleções</b>, até <b>6 jogadores</b> cada um com a sua. <b>Fase de grupos</b> (os 2 primeiros de cada grupo classificam) e depois <b>mata-mata</b> até a final, com disputa de 3º lugar. Caiu? Continua acompanhando os outros jogadores até sair o campeão.</p>
+      </section>
+
+      <section class="regras-sec">
+        <h3>👀 Jogos assistidos × simulados</h3>
+        <ul>
+          <li><b>Jogos dos jogadores</b> (qualquer partida com time de player) são <b>assistidos de verdade na arena</b>, no estilo escolhido ao montar: <b>1x1 ou 5x5</b>. Nada de emulação escondida.</li>
+          <li><b>Jogos só de CPU</b> são <b>simulados</b> quando você avança a rodada — o resultado entra direto na tabela.</li>
+          <li>Assim a rodada anda rápido, mas <b>todo jogo de player acontece na sua frente</b>, conforme a tabela e os campeonatos.</li>
+        </ul>
+      </section>
+
+      <section class="regras-sec">
+        <h3>💾 Apelido, senha e save</h3>
+        <ul>
+          <li>Antes de jogar, você entra com <b>apelido + senha básica de 4 a 10 dígitos</b> (só números). Não precisa ser senha difícil — e <b>não use uma senha importante</b> nela.</li>
+          <li>É <b>nesse apelido que fica o seu save</b>: partidas, vitórias, time favorito, a Temporada e a Copa do Mundo em andamento.</li>
+          <li>Por enquanto o save mora <b>neste aparelho</b> (neste celular/navegador). Se trocar de aparelho ou limpar o navegador, o save não vai junto — e a senha não recupera save perdido.</li>
+          <li>Dá pra ter <b>vários apelidos</b> no mesmo aparelho, cada um com seu save. Use <b>Trocar apelido</b> ou <b>Sair</b> no menu.</li>
+        </ul>
+      </section>
+
+      <div class="regras-fim">
+        <button type="button" class="btn-start" id="btnRegrasEntendi">⚔️ Entendi, bora jogar</button>
+      </div>
     </div>
   </div>
 </div>
@@ -8575,6 +8746,34 @@ $("btnOlhoSenha").addEventListener("click", function(){
   $("loginConfirma").type = campo.type;
   this.textContent = mostrar ? "🙈" : "👁️";
   campo.focus();
+});
+/* ---------- Regras do jogo: abrir/fechar o painel ---------- */
+var regrasUltimoFoco = null;
+function abrirRegras(){
+  regrasUltimoFoco = document.activeElement;
+  var ov = $("regrasOverlay");
+  ov.classList.add("on");
+  ov.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  $("regrasPainel").scrollTop = 0;
+  $("btnRegrasFechar").focus();
+}
+function fecharRegras(){
+  var ov = $("regrasOverlay");
+  if (!ov.classList.contains("on")) return;
+  ov.classList.remove("on");
+  ov.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+  if (regrasUltimoFoco && regrasUltimoFoco.focus) regrasUltimoFoco.focus();
+}
+$("btnRegras").addEventListener("click", abrirRegras);
+$("btnRegrasFechar").addEventListener("click", fecharRegras);
+$("btnRegrasEntendi").addEventListener("click", fecharRegras);
+$("regrasOverlay").addEventListener("click", function(e){
+  if (e.target === this) fecharRegras();
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape") fecharRegras();
 });
 $("btnTrocarApelido").addEventListener("click", function(){ mostrarLogin(true); });
 $("btnSair").addEventListener("click", function(){
