@@ -4508,7 +4508,7 @@ function spawnItem(forceType, pos){
 /* 🧬 clone: nova bolinha do mesmo time, com fios e respiro de entrada */
 function spawnClone(origem, k){
   var baseR = origem.baseR || ballRadius();
-  var ang = rand(0, Math.PI*2);
+  var ang = rand(0, Math.PI*2) + (k || 0)*Math.PI;
   var dist = baseR*2.6 + 0.05;
   var x = clamp(origem.x + Math.cos(ang)*dist, -ARENA_X+0.15, ARENA_X-0.15);
   var y = clamp(origem.y + Math.sin(ang)*dist, -ARENA_Y+0.15, ARENA_Y-0.15);
@@ -4521,7 +4521,7 @@ function spawnClone(origem, k){
   var clone = {
     id: balls.length, team: origem.team, x:x, y:y, px:x, py:y,
     vx: Math.cos(dir)*sp, vy: Math.sin(dir)*sp,
-    r: baseR*0.2, baseR: baseR, alive:true, threads:threads,
+    r: baseR, baseR: baseR, alive:true, threads:threads,
     cutCd:0, loseCd:0, squash:0, squashAng:0, bornAt:matchTime,
     boostType:null, boostLeft:0, boostTotal:0, speedFactor:1,
     gigaLeft:0, gigaTotal:0, graceUntil: matchTime + 1.4,
