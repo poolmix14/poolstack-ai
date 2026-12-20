@@ -2036,81 +2036,98 @@ function launchMegaShoot(ball){
       x:ball.x, y:ball.y,
       vx:Math.cos(ang)*sp, vy:Math.sin(ang)*sp,
       r:0.046, team:ball.team, owner:ball,
-      delay:i*0.14, life:5, spin:rand(0,6.28), cutCd:0
+      delay:i*0.14, life:5, spin:rand(0,6.28), hitCd:0
     });
   }
+  sfxPan(ball.x); SFX.megaShoot();   /* baque do chute + assobio das 3 bolas */
   /* recuo do chute na bolinha */
   ball.squash = 1; ball.squashAng = Math.atan2(ball.vy, ball.vx);
   rings.push({ x:ball.x, y:ball.y, r:ball.r*1.5, vr:2.8, life:0.7, maxLife:0.7, color:"#ff2e4d", width:0.016 });
 }
 function updateProjectiles(dt){
-  for (var pi=projectiles.length-1; pi>=0; pi--){
-    var pr = projectiles[pi];
-    if (pr.delay > 0){
-      pr.delay -= dt;
-      if (pr.delay <= 0){ sfxPan(pr.x); SFX.kick(); }
-      continue;
-    }
-    pr.life -= dt;
-    if (pr.cutCd > 0) pr.cutCd -= dt;
-    pr.x += pr.vx*dt; pr.y += pr.vy*dt;
-    pr.spin += dt*14;
-    /* quica nas paredes da arena, sem perder força */
-    var limX = ARENA_X*arenaScale - pr.r, limY = ARENA_Y*arenaScale - pr.r;
-    if (pr.x < -limX){ pr.x = -limX; pr.vx = Math.abs(pr.vx); sfxPan(pr.x); SFX.wall(0.7); }
-    if (pr.x >  limX){ pr.x =  limX; pr.vx = -Math.abs(pr.vx); sfxPan(pr.x); SFX.wall(0.7); }
-    if (pr.y < -limY){ pr.y = -limY; pr.vy = Math.abs(pr.vy); SFX.wall(0.7); }
-    if (pr.y >  limY){ pr.y =  limY; pr.vy = -Math.abs(pr.vy); SFX.wall(0.7); }
-    /* rastro de fogo */
-    particles.push({
-      x:pr.x + rand(-0.015,0.015), y:pr.y + rand(-0.015,0.015),
-      vx:-pr.vx*0.16 + rand(-0.08,0.08), vy:-pr.vy*0.16 + rand(-0.08,0.08),
-      life:rand(0.22,0.42), maxLife:0.42, size:rand(0.010,0.02),
-      color: Math.random()<0.35 ? "#ffffff" : (Math.random()<0.5 ? "#ff2e4d" : "#ffb800"),
-      grav:0, rect:false, rot:0, vr:0
-    });
-    /* cortou linha de oponente que encostou — e segue voando */
-    if (pr.cutCd <= 0){
+  /* substeps como a física das bolinhas (1/240): a bola chutada é
+     rápida e, conferindo o toque só 1x por frame, em fps baixo ela
+     pulava por cima do fio sem registrar contato nenhum */
+  var steps = Math.max(1, Math.ceil(dt / (1/240)));
+  var sdt = dt / steps;
+  for (var s=0; s<steps; s++){
+    for (var pi=projectiles.length-1; pi>=0; pi--){
+      var pr = projectiles[pi];
+      if (pr.delay > 0){
+        pr.delay -= sdt;
+        if (pr.delay <= 0){ sfxPan(pr.x); SFX.kick(); }
+        continue;
+      }
+      pr.life -= sdt;
+      if (pr.hitCd > 0) pr.hitCd -= sdt;
+      pr.x += pr.vx*sdt; pr.y += pr.vy*sdt;
+      pr.spin += sdt*14;
+      /* quica nas paredes da arena, sem perder força */
+      var limX = ARENA_X*arenaScale - pr.r, limY = ARENA_Y*arenaScale - pr.r;
+      if (pr.x < -limX){ pr.x = -limX; pr.vx = Math.abs(pr.vx); sfxPan(pr.x); SFX.wall(0.7); }
+      if (pr.x >  limX){ pr.x =  limX; pr.vx = -Math.abs(pr.vx); sfxPan(pr.x); SFX.wall(0.7); }
+      if (pr.y < -limY){ pr.y = -limY; pr.vy = Math.abs(pr.vy); SFX.wall(0.7); }
+      if (pr.y >  limY){ pr.y =  limY; pr.vy = -Math.abs(pr.vy); SFX.wall(0.7); }
+      /* rastro de fogo (1x por frame, não por substep) */
+      if (s === steps-1) particles.push({
+        x:pr.x + rand(-0.015,0.015), y:pr.y + rand(-0.015,0.015),
+        vx:-pr.vx*0.16 + rand(-0.08,0.08), vy:-pr.vy*0.16 + rand(-0.08,0.08),
+        life:rand(0.22,0.42), maxLife:0.42, size:rand(0.010,0.02),
+        color: Math.random()<0.35 ? "#ffffff" : (Math.random()<0.5 ? "#ff2e4d" : "#ffb800"),
+        grav:0, rect:false, rot:0, vr:0
+      });
+      /* arrebenta TODA linha de oponente que a bola tocar, e segue
+         voando — sem cooldown pulando linha tocada */
       var cortou = false;
-      for (var vi=0; vi<balls.length && !cortou; vi++){
+      for (var vi=0; vi<balls.length; vi++){
         var v = balls[vi];
         if (!v.alive || v.team === pr.team) continue;
         for (var ti=v.threads.length-1; ti>=0; ti--){
           var ap = anchorPoint(v.threads[ti].angle);
           var hit = pointSegClosest(pr.x, pr.y, v.x, v.y, ap[0], ap[1]);
-          if (hit.d <= pr.r + 0.012){
+          /* o trecho do fio dentro do corpo da bolinha não conta:
+             ali quem resolve é o impacto no corpo (arranca 1 fio e
+             quica) — senão passar pelo centro cortaria o leque todo */
+          if (hit.d <= pr.r + 0.012 &&
+              Math.hypot(hit.x-v.x, hit.y-v.y) > v.r*0.85){
             burst(pr.x, pr.y, "#ff2e4d", 26, 1.2, 0.6, 0.013);
             burst(pr.x, pr.y, "#ffffff", 12, 1.5, 0.4, 0.010);
             rings.push({ x:pr.x, y:pr.y, r:0.04, vr:2.6, life:0.55, maxLife:0.55, color:"#ff2e4d", width:0.013 });
-            sfxPan(pr.x); SFX.kick();
+            sfxPan(pr.x); SFX.shootHit();
             breakThread(v, ti, hit.x, hit.y, pr.owner);
-            pr.cutCd = 0.14;
             cortou = true;
+            if (state !== "playing"){ projectiles = []; return; }
+            if (!v.alive) break;
+          }
+        }
+      }
+      /* bateu numa bolinha oponente: arranca um fio e quica nela */
+      if (!cortou && !(pr.hitCd > 0)){
+        for (var bi=0; bi<balls.length; bi++){
+          var bv = balls[bi];
+          if (!bv.alive || bv.team === pr.team || !bv.threads.length) continue;
+          if (Math.hypot(bv.x-pr.x, bv.y-pr.y) < bv.r + pr.r*0.7){
+            burst(pr.x, pr.y, "#ff2e4d", 30, 1.35, 0.65, 0.014);
+            rings.push({ x:pr.x, y:pr.y, r:0.05, vr:3.0, life:0.6, maxLife:0.6, color:"#ffffff", width:0.014 });
+            if (cfg.efeitos) shake = Math.min(1.1, shake + 0.3);
+            sfxPan(pr.x); SFX.shootHit();
+            breakThread(bv, (Math.random()*bv.threads.length)|0, pr.x, pr.y, pr.owner);
+            if (state !== "playing"){ projectiles = []; return; }
+            var nx = pr.x - bv.x, ny = pr.y - bv.y, nd = Math.hypot(nx, ny) || 0.001;
+            var spd = Math.hypot(pr.vx, pr.vy) || 2.3;
+            pr.vx = nx/nd*spd; pr.vy = ny/nd*spd;
+            pr.hitCd = 0.25;
             break;
           }
         }
-        if (!cortou && v.alive && v.threads.length &&
-            Math.hypot(v.x-pr.x, v.y-pr.y) < v.r + pr.r*0.7){
-          /* bateu numa bolinha oponente: arranca um fio e quica nela */
-          burst(pr.x, pr.y, "#ff2e4d", 30, 1.35, 0.65, 0.014);
-          rings.push({ x:pr.x, y:pr.y, r:0.05, vr:3.0, life:0.6, maxLife:0.6, color:"#ffffff", width:0.014 });
-          if (cfg.efeitos) shake = Math.min(1.1, shake + 0.3);
-          sfxPan(pr.x); SFX.kick();
-          breakThread(v, (Math.random()*v.threads.length)|0, pr.x, pr.y, pr.owner);
-          var nx = pr.x - v.x, ny = pr.y - v.y, nd = Math.hypot(nx, ny) || 0.001;
-          var spd = Math.hypot(pr.vx, pr.vy) || 2.3;
-          pr.vx = nx/nd*spd; pr.vy = ny/nd*spd;
-          pr.cutCd = 0.25;
-          cortou = true;
-        }
       }
-      if (state !== "playing"){ projectiles = []; return; }
+      if (pr.life <= 0){
+        burst(pr.x, pr.y, "#ff2e4d", 18, 0.9, 0.55, 0.012);
+        rings.push({ x:pr.x, y:pr.y, r:0.03, vr:1.8, life:0.5, maxLife:0.5, color:"#ff2e4d", width:0.011 });
+        projectiles.splice(pi, 1);
+      }
     }
-    if (pr.life <= 0){
-      burst(pr.x, pr.y, "#ff2e4d", 18, 0.9, 0.55, 0.012);
-      rings.push({ x:pr.x, y:pr.y, r:0.03, vr:1.8, life:0.5, maxLife:0.5, color:"#ff2e4d", width:0.011 });
-      projectiles.splice(pi, 1);
-    }
+    if (state !== "playing") return;
   }
 }
 function collectItem(ball, item){
@@ -2132,7 +2149,7 @@ function collectItem(ball, item){
   else if (item.type === "battery"){ SFX.batteryCharge(); }
   else if (item.type === "giga"){ SFX.sceneStart(true); }
   else if (item.type === "clone"){ SFX.boost(); }
-  else if (item.type === "shoot"){ SFX.kick(); }
+  else if (item.type === "shoot"){ /* som do chute sai no launchMegaShoot */ }
   else { SFX.boost(); }
 }
 function cutsceneZoom(){
@@ -2626,6 +2643,12 @@ var SFX = {
     if (!voiceOk("batOff", 300)) return;
     tone("sawtooth", 880, 110, 0.55, 0.09);
     noise(0.4, 0.06, "bandpass", 3600, 600);
+  },
+  kick: function(){        /* chute de cada bola do Mega Shoot ao sair */
+    if (!voiceOk("kick", 60)) return;
+    tone("sine", 190, 42, 0.28, 0.50);
+    noise(0.16, 0.26, "lowpass", 2200, 220);
+    noise(0.30, 0.13, "bandpass", 800, 3200, 0.02);
   },
   megaShoot: function(){   /* mega chute: baque grave + 3 assobios de projétil */
     if (!voiceOk("megaShoot", 300)) return;
