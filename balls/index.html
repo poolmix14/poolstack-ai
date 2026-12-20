@@ -39,7 +39,22 @@
   canvas#game{
     display:block; width:100%; height:auto; background:#000; border-radius:18px;
     border:1px solid #2c3350; box-shadow:0 18px 50px rgba(0,0,0,.65), 0 0 0 4px rgba(255,255,255,.03), 0 0 42px rgba(46,168,255,.18);
+    cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none;
   }
+  /* aviso de pause por cima do palco (DOM: não entra no vídeo gravado) */
+  .pause-overlay{
+    position:absolute; inset:0; z-index:3; display:none;
+    flex-direction:column; align-items:center; justify-content:center; gap:6px;
+    background:rgba(3,4,10,.55); border-radius:18px; pointer-events:none;
+    text-align:center; padding:20px;
+  }
+  .pause-overlay.on{ display:flex; }
+  .pause-overlay .pause-ico{ font-size:64px; line-height:1; filter:drop-shadow(0 6px 18px rgba(0,0,0,.8)); }
+  .pause-overlay .pause-txt{
+    font-family:"Anton","Archivo",system-ui,sans-serif; font-size:clamp(34px,9vw,52px);
+    letter-spacing:.04em; color:#fff; text-shadow:0 3px 0 rgba(0,0,0,.6), 0 12px 30px rgba(0,0,0,.8);
+  }
+  .pause-overlay .pause-sub{ color:var(--acc); font-weight:900; font-size:clamp(15px,4vw,19px); text-shadow:0 2px 10px rgba(0,0,0,.9); }
   .rec{
     position:absolute; top:10px; right:10px; display:none; align-items:center; gap:7px;
     background:rgba(0,0,0,.65); border:1px solid rgba(255,255,255,.25); color:#fff;
@@ -160,6 +175,13 @@
   .champ-table td.nome{ text-align:left; font-weight:800; }
   .champ-table tr.lider td{ background:rgba(255,214,10,.10); }
   .champ-table tr.lider td.nome{ color:var(--acc); }
+  .champ-table td.fios{ color:#8aff2e; }
+  .champ-table td.itens{ color:#19e3d2; }
+  @media (max-width:560px){
+    .champ-table{ font-size:13px; }
+    .champ-table th{ padding:6px 2px; letter-spacing:0; }
+    .champ-table td{ padding:8px 2px; }
+  }
   .champ-hist{ color:var(--mut); font-size:13px; line-height:1.55; margin-top:10px; }
   .champ-hist b{ color:var(--txt); }
   .champ-btns{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
@@ -347,6 +369,7 @@
         <span class="cover-chip">💣 Mina explosiva</span>
         <span class="cover-chip">🟠 Giga Ball</span>
         <span class="cover-chip">🧬 Clone Ball</span>
+        <span class="cover-chip">⚽ Mega Shoot Ball</span>
         <span class="cover-chip">🏆 Ligas e clássicos</span>
         <span class="cover-chip">🎬 Grava em Full HD</span>
       </div>
@@ -598,6 +621,11 @@
   <section class="stage-col">
     <div class="stage-box" id="stageBox">
       <canvas id="game" width="1080" height="1920" aria-label="Arena da batalha de bolinhas"></canvas>
+      <div class="pause-overlay" id="pauseOverlay" aria-hidden="true">
+        <div class="pause-ico">⏸️</div>
+        <div class="pause-txt">PAUSADO</div>
+        <div class="pause-sub">Toque na tela para voltar ao jogo</div>
+      </div>
       <div class="rec" id="recBadge"><span class="dot"></span> REC <span id="recTime">0:00</span></div>
     </div>
 
@@ -607,7 +635,8 @@
       <button class="btn btn-ghost" id="btnReset">↻ Reiniciar</button>
       <button class="btn btn-ghost" id="btnCover" style="flex-basis:100%">🖼️ Salvar capa PNG (frame do próprio jogo)</button>
     </div>
-    <p class="hint" id="stageHint">Cada bolinha é sustentada pelos <b>fios luminosos</b>. Se uma bolinha <b>encostar</b> no fio de um adversário, ele <b>arrebenta na hora</b> — o mínimo toque já rompe — quem ficar sem nenhum fio, <b>cai fora</b>. Último time vivo vence! Fique de olho nos itens que surgem em lugares aleatórios: <b>⚡ super velocidade</b>, <b>🐢 lentidão</b> (rara), <b>🔋 bateria</b> (10s imune), <b>👁️ Visão Tron</b>, <b>👑 Tempo Parado</b>, a <b>💣 mina</b> explosiva, a <b>🟠 Giga Ball</b> (cresce 10x e imprensa todo mundo por 10s) e a <b>🧬 Clone Ball</b> (+2 bolinhas para o time que está perdendo).</p>
+    <p class="hint"><b>⏸ Pause:</b> toque na tela do jogo para pausar; toque de novo para voltar.</p>
+    <p class="hint" id="stageHint">Cada bolinha é sustentada pelos <b>fios luminosos</b>. Se uma bolinha <b>encostar</b> no fio de um adversário, ele <b>arrebenta na hora</b> — o mínimo toque já rompe — quem ficar sem nenhum fio, <b>cai fora</b>. Último time vivo vence! Fique de olho nos itens que surgem em lugares aleatórios: <b>⚡ super velocidade</b>, <b>🐢 lentidão</b> (rara), <b>🔋 bateria</b> (10s imune), <b>👁️ Visão Tron</b>, <b>👑 Tempo Parado</b>, a <b>💣 mina</b> explosiva, a <b>🟠 Giga Ball</b> (cresce 10x e imprensa todo mundo por 10s), a <b>🧬 Clone Ball</b> (+2 bolinhas para o time que está perdendo) e a <b>⚽ Mega Shoot Ball</b> (mega chute: 3 bolas quicando por 5s e cortando linhas dos oponentes que tocarem).</p>
 
     <div class="preview" id="previewBox">
       <h3>🎬 Vídeo pronto!</h3>
@@ -708,7 +737,7 @@
           <input type="range" id="cfgMorteTempo" min="15" max="90" step="5" value="40">
         </div>
         <div class="switch-row">
-          <div><div class="t">⚡🐢 Itens de velocidade</div><div class="d">⚡ deixa a bolinha super veloz e 🐢 deixa ela lenta — a tartaruga é rara, no máximo 1 vez por partida. Todos os itens entram num baralho embaralhado (⚡🐢🔋👁️👑💣🟠🧬): ordem bem aleatória, sem repetir o mesmo item em seguida e sem nenhum sumir por azar.</div></div>
+          <div><div class="t">⚡🐢 Itens de velocidade</div><div class="d">⚡ deixa a bolinha super veloz e 🐢 deixa ela lenta — a tartaruga é rara, no máximo 1 vez por partida. Todos os itens entram num baralho embaralhado (⚡🐢🔋👁️👑💣🟠🧬⚽): ordem bem aleatória, sem repetir o mesmo item em seguida e sem nenhum sumir por azar.</div></div>
           <label class="switch"><input type="checkbox" id="cfgItens" checked><span class="track"></span></label>
         </div>
         <div class="grid2" id="itensFields" style="padding:4px 0 8px">
@@ -781,6 +810,15 @@
           </select>
           <div class="desc">Surge com <b>mais chance quando um time está perdendo</b> (só 1 ou 2 bolinhas restantes). Quem pegar ganha <b>+2 bolinhas do mesmo time</b> na arena, já com fios. O anunciador grita <b>CLONE BALL!</b></div>
         </div>
+        <div class="field" style="padding:4px 0 8px">
+          <label>⚽ Mega Shoot Ball (mega chute)</label>
+          <select class="text-in" id="cfgShoot">
+            <option value="raro" selected>Raro — no máximo 1 por partida</option>
+            <option value="normal">Normal — aparece mais, até 2 por partida</option>
+            <option value="desligado">Desligado</option>
+          </select>
+          <div class="desc">Quem pegar dá um <b>mega chute</b> e dispara <b>3 bolas</b> para o espaço da arena: elas voam e <b>quicam por 5 segundos</b> (paredes e bolinhas), cortando as linhas dos oponentes que tocarem, com rastro de fogo e impacto. O anunciador grita <b>MEGA SHOOT BALL!</b> Vale também no Modo Plataforma.</div>
+        </div>
         <div class="switch-row">
           <div><div class="t">🎬 Efeitos cinematográficos</div><div class="d">Tremida de tela, flash, câmera lenta nas eliminações e zoom de impacto.</div></div>
           <label class="switch"><input type="checkbox" id="cfgEfeitos" checked><span class="track"></span></label>
@@ -803,7 +841,7 @@
           <input type="range" id="cfgVol" min="0" max="100" step="5" value="80">
         </div>
         <div class="switch-row">
-          <div><div class="t">🎙️ Vozes do anunciador</div><div class="d">Três vozes reais de jogo de luta oscilando a partida inteira, com som de impacto junto: nome de cada item pego (⚡ SUPER SPEED, 🐢 SLOW DOWN, 🔋 BATTERY SHIELD, 👁️ TRON VISION, 👑 TIME STOP, 💣 MINE BOOM, 🟠 GIGA BALL, 🧬 CLONE BALL), combos, eliminações e final variado — FINALITY, YOU WIN, PERFECT VICTORY, THE ONLY SURVIVOR, CHAMPION. Sai junto no vídeo.</div></div>
+          <div><div class="t">🎙️ Vozes do anunciador</div><div class="d">Três vozes reais de jogo de luta oscilando a partida inteira, com som de impacto junto: nome de cada item pego (⚡ SUPER SPEED, 🐢 SLOW DOWN, 🔋 BATTERY SHIELD, 👁️ TRON VISION, 👑 TIME STOP, 💣 MINE BOOM, 🟠 GIGA BALL, 🧬 CLONE BALL, ⚽ MEGA SHOOT BALL), combos, eliminações e final variado — FINALITY, YOU WIN, PERFECT VICTORY, THE ONLY SURVIVOR, CHAMPION. Sai junto no vídeo.</div></div>
           <label class="switch"><input type="checkbox" id="cfgVozes" checked><span class="track"></span></label>
         </div>
         <div class="field" id="vozesField" style="padding:4px 0 8px">
@@ -838,7 +876,7 @@
 
     <div class="card">
       <h2>🏆 Campeonato</h2>
-      <p class="sub">Liga de pontos corridos ou mata-mata com os times acima. Pontuação estilo futebol: <b>vencedor 3 pts, empate 1 pt para cada, derrota 0</b>. Partida com limite de tempo: passou do limite com dois na arena, é empate (no mata-mata, repete como desempate). Gravando, o vídeo já sai com a tabela na abertura e no fechamento.</p>
+      <p class="sub">Liga de pontos corridos ou mata-mata com os times acima. Pontuação estilo futebol: <b>vencedor 3 pts, empate 1 pt para cada, derrota 0</b>. <b>Desempate da liga:</b> primeiro os <b>🧵 fios economizados</b> (os que sobram sem arrebentar no fim de cada partida, acumulados tipo gols pró); persistindo o empate, quem pegou <b>🎁 mais itens</b> na liga inteira fica na frente. Partida com limite de tempo: passou do limite com dois na arena, é empate (no mata-mata, repete como desempate). Gravando, o vídeo já sai com a tabela na abertura e no fechamento.</p>
       <div class="grid2">
         <div class="field">
           <label>Nome do campeonato</label>
@@ -1025,6 +1063,7 @@
   <audio preload="none" data-audio-file="voz-the-only-survivor"></audio>
   <audio preload="none" data-audio-file="voz-giga-ball"></audio>
   <audio preload="none" data-audio-file="voz-clone-ball"></audio>
+  <audio preload="none" data-audio-file="voz-mega-shoot-ball"></audio>
 <script src="audio/t01-a.js"></script>
 <script src="audio/t01-b.js"></script>
 <script src="audio/t01-c.js"></script>
@@ -1118,6 +1157,7 @@
 <script src="audio/voz-the-only-survivor.js"></script>
 <script src="audio/voz-giga-ball.js"></script>
 <script src="audio/voz-clone-ball.js"></script>
+<script src="audio/voz-mega-shoot-ball.js"></script>
 </div>
 
 <script>
@@ -1142,7 +1182,7 @@ var PALETTE = ["#2ee66b","#2ea8ff","#ff2e4d","#ffd60a","#b26bff","#ff8a1e","#19e
 var cfg = {
   fios:18, teto:26, tamanho:1, velocidade:0.9, aceleracao:0.012, rastro:1,
   ganhaFio:true, morteSubita:true, morteTempo:40, efeitos:true, som:true, volume:0.8,
-  itens:true, itemFreq:6, itemDur:10, fxNivel:2, vozes:true, vozesVol:0.8, cenaItem:true, supremo:"raro", tron:"raro", mina:"raro", bateria:"raro", giga:"raro", clone:"raro", arena:"circular",
+  itens:true, itemFreq:6, itemDur:10, fxNivel:2, vozes:true, vozesVol:0.8, cenaItem:true, supremo:"raro", tron:"raro", mina:"raro", bateria:"raro", giga:"raro", clone:"raro", shoot:"raro", arena:"circular",
   musica:true, musicaVol:0.7, trilha:"aleatoria", trilhaIdx:0, musicaFonte:"catalogo",
   titulo:"6 times, 1 sobrevivente", subtitulo:"Quem sobrevive?", assinatura:"@batalha.de.bolinhas",
   formato:"vertical", bitrate:16000000, plataforma:true
@@ -1150,7 +1190,7 @@ var cfg = {
 var teams = [];            // {name, emoji, color, count}
 var activeTeams = [];      // times da partida atual (campeonato pode filtrar)
 var champ = null, champMatch = false, tableScreen = null;
-var elimOrder = [], killCredits = {}, lastBreaker = {}, matchDraw = null, overtime = false;
+var elimOrder = [], killCredits = {}, itemCredits = {}, lastBreaker = {}, matchDraw = null, overtime = false;
 var balls = [];            // competidores
 var particles = [], rings = [], snaps = [], banners = [];
 var items = [], nextItemAt = 3.5;   // itens sorteados na arena (sorteio único, ver pickItemType)
@@ -1160,7 +1200,8 @@ var tronFx = null, tronCount = 0, tronHumAt = 0;
 var pendingRare = null, lastSpecialEndAt = -99;
 var mines = [], mineBeepAt = 0;
 var batteryFx = null, regenFx = [], lastShieldBannerAt = -9;
-var gigaCount = 0, cloneCount = 0;   /* tetos por partida: 🟠 Giga e 🧬 Clone */
+var gigaCount = 0, cloneCount = 0, shootCount = 0;   /* tetos por partida: 🟠 Giga, 🧬 Clone e ⚽ Mega Shoot */
+var projectiles = [];   /* ⚽ bolas projéteis do Mega Shoot em voo */
 /* sorteio de itens: anti-repetição, teto da 🐢 e garantia suave (pity).
    tronDry/batteryDry são segundos de jogo sem o item surgir e NÃO zeram
    entre partidas — é o que garante que a Visão Tron não suma por azar. */
@@ -1414,6 +1455,22 @@ var SFX = {
     tone("sawtooth", 880, 110, 0.55, 0.09);
     noise(0.4, 0.06, "bandpass", 3600, 600);
   },
+  megaShoot: function(){   /* mega chute: baque grave + 3 assobios de projétil */
+    if (!voiceOk("megaShoot", 300)) return;
+    musicDuckEvent(0.32, 0.7);
+    tone("sine", 170, 36, 0.55, 0.65);
+    noise(0.30, 0.34, "lowpass", 2600, 180);
+    for (var i=0;i<3;i++){
+      noise(0.42, 0.16, "bandpass", 700, 3400, i*0.09);
+      tone("sawtooth", 320 + i*90, 980 + i*160, 0.34, 0.045, i*0.09);
+    }
+  },
+  shootHit: function(){    /* projétil cortou a linha */
+    if (!voiceOk("shootHit", 90)) return;
+    noise(0.20, 0.30, "bandpass", 2400, 500);
+    tone("sine", 210, 48, 0.30, 0.42);
+    noise(0.10, 0.16, "highpass", 4200, 8000, 0.02);
+  },
   fanfare: function(){
     if (!AC || !cfg.som) return;
     var notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
@@ -1444,7 +1501,7 @@ var VOZ_FRASES = ["ball-destroyed","battery-shield","break-them-all","champion",
   "cursed","danger","dark-power","eliminated","finality","king-of-the-arena","last-line-gone",
   "line-breaker","mega-combo","mine-boom","no-escape","no-mercy","obliterated","slow-down",
   "string-storm","super-ball-explosion","super-speed","survivor","time-stop","tron-vision",
-  "unstoppable","you-win","perfect-victory","the-only-survivor","giga-ball","clone-ball"];
+  "unstoppable","you-win","perfect-victory","the-only-survivor","giga-ball","clone-ball","mega-shoot-ball"];
 var vozCache = {}, vozAtual = null, vozOcupadaAte = 0, vozPanLado = 1;
 var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida */
 function loadVoz(nome){
@@ -1562,6 +1619,10 @@ var VOICE = {
   clone: function(){
     if (!voiceGate("item", 400)) return;
     playVoz("clone-ball", { prioridade:2, impacto:0.8, pan:0, vol:1.65 });
+  },
+  shoot: function(){
+    if (!voiceGate("item", 400)) return;
+    playVoz("mega-shoot-ball", { prioridade:2, impacto:1, pan:0, vol:1.65 });
   },
   mine: function(){    /* pisou na mina */
     if (!voiceGate("mine", 600)) return;
@@ -2584,12 +2645,12 @@ function resetMatch(idle){
   dangerVignette = 0; lastLineFx = 0; comboFx = null; recentBreaks = [];
   lastComboFxAt = -9; lastImportantFxAt = -9; nextAmbientVoiceAt = 12;
   batteryFx = null; regenFx = []; lastShieldBannerAt = -9;
-  gigaCount = 0; cloneCount = 0;
+  gigaCount = 0; cloneCount = 0; shootCount = 0; projectiles = [];
   var r = ballRadius();
   var baseSpeed = 0.88 * cfg.velocidade;
   if (!champMatch) activeTeams = teams;
   aplicarContrasteFios(activeTeams);
-  elimOrder = []; killCredits = {}; lastBreaker = {}; matchDraw = null; overtime = false;
+  elimOrder = []; killCredits = {}; itemCredits = {}; lastBreaker = {}; matchDraw = null; overtime = false;
   var idx = 0;
   var totalCfg = Math.max(2, totalBallsCfg());
   activeTeams.forEach(function(team, ti){
@@ -2649,6 +2710,8 @@ function resetMatch(idle){
       items.push({ type:"giga", x:-0.62, y:-0.38, r:0.105, born:-1, ttl:9999, demo:true });
     if (cfg.clone !== "desligado")
       items.push({ type:"clone", x:0.62, y:0.42, r:0.105, born:-1, ttl:9999, demo:true });
+    if (cfg.shoot !== "desligado")
+      items.push({ type:"shoot", x:0.02, y:-0.60, r:0.105, born:-1, ttl:9999, demo:true });
   }
   state = idle ? "idle" : state;
   updatePlayBtn();
@@ -2675,8 +2738,18 @@ function startCountdown(){
   countdownT = 3.4; countdownLast = 4;
   updatePlayBtn();
 }
+/* pause: um toque na tela pausa, outro toque volta ao jogo */
+function togglePause(){
+  if (state === "playing"){ state = "paused"; updatePlayBtn(); }
+  else if (state === "paused"){ state = "playing"; updatePlayBtn(); }
+}
 function updatePlayBtn(){
   var b = $("btnPlay");
+  $("pauseOverlay").classList.toggle("on", state === "paused");
+  canvas.setAttribute("aria-label",
+    state === "paused" ? "Arena da batalha de bolinhas, pausada. Toque na tela para voltar ao jogo"
+    : state === "playing" ? "Arena da batalha de bolinhas. Toque na tela para pausar"
+    : "Arena da batalha de bolinhas");
   if (state === "playing") b.textContent = "⏸ Pausar";
   else if (state === "paused") b.textContent = "▶ Continuar";
   else if (state === "countdown") b.textContent = "⏳ Preparar…";
@@ -2885,7 +2958,7 @@ function checkEnd(){
 }
 function finishMatch(){
   state = "finished";
-  items = []; mines = []; cutscene = null; supremeFx = null; tronFx = null; pendingRare = null; comboFx = null; banners = [];
+  items = []; mines = []; projectiles = []; cutscene = null; supremeFx = null; tronFx = null; pendingRare = null; comboFx = null; banners = [];
   batteryFx = null;
   finishedAt = performance.now();
   confettiUntil = performance.now() + 2600;
@@ -3085,7 +3158,8 @@ var ITEM_STYLE = {
   tron: { emoji:"👁️", color:"#19e3d2", factor:1 },
   battery: { emoji:"🔋", color:"#8aff2e", factor:1 },
   giga: { emoji:"🟠", color:"#ff8a1e", factor:0.62 },
-  clone: { emoji:"🧬", color:"#ff5fd2", factor:1 }
+  clone: { emoji:"🧬", color:"#ff5fd2", factor:1 },
+  shoot: { emoji:"⚽", color:"#ff3860", factor:1 }
 };
 var itemDeck = [];   /* cartas restantes; sobrevive entre partidas */
 function deckCopies(){
@@ -3098,6 +3172,7 @@ function deckCopies(){
   if (cfg.supremo !== "desligado") c.supreme = cfg.supremo === "normal" ? 2 : 1;
   if (cfg.giga !== "desligado") c.giga = cfg.giga === "normal" ? 2 : 1;
   if (cfg.clone !== "desligado") c.clone = cfg.clone === "normal" ? 3 : 2;
+  if (cfg.shoot !== "desligado") c.shoot = cfg.shoot === "normal" ? 2 : 1;
   return c;
 }
 function buildDeck(){
@@ -3150,10 +3225,14 @@ function itemEligible(type){
   if (type === "clone")
     return cfg.clone !== "desligado" && timePerdendo() && aliveBalls() < 40 &&
            cloneCount < (cfg.clone === "normal" ? 3 : 2);
+  if (type === "shoot")
+    return cfg.shoot !== "desligado" && aliveTeamIdx().length >= 2 &&
+           !projectiles.length &&
+           shootCount < (cfg.shoot === "normal" ? 2 : 1);
   return false;
 }
 function pickItemType(){
-  var types = ["fast","slow","battery","tron","mine","supreme","giga","clone"], i, t;
+  var types = ["fast","slow","battery","tron","mine","supreme","giga","clone","shoot"], i, t;
   /* garantia suave: Tron (e, mais leve, bateria) não some por azar —
      ~90s de jogo com ela ligada sem surgir e a próxima carta é ela */
   if (itemEligible("clone") && lastItemType !== "clone" && Math.random() < 0.45) t = "clone";
@@ -3197,6 +3276,7 @@ function registerItemSpawn(type){
   else if (type === "battery"){ batteryDry = 0; }
   else if (type === "giga"){ gigaCount++; }
   else if (type === "clone"){ cloneCount++; }
+  else if (type === "shoot"){ shootCount++; }
 }
 function findSpawnPos(){
   var maxR = Math.max(0.25, arenaScale - 0.20);
@@ -3226,8 +3306,8 @@ function spawnItem(forceType, pos){
   if (!pos) return false;
   registerItemSpawn(type);
   items.push({ type:type, x:pos.x, y:pos.y,
-               r:(type==="supreme"||type==="giga"||type==="clone")?0.105:(type==="tron"?0.09:0.085),
-               born:matchTime, ttl:(type==="supreme"||type==="tron"||type==="battery"||type==="giga"||type==="clone")?9:7 });
+               r:(type==="supreme"||type==="giga"||type==="clone"||type==="shoot")?0.105:(type==="tron"?0.09:0.085),
+               born:matchTime, ttl:(type==="supreme"||type==="tron"||type==="battery"||type==="giga"||type==="clone"||type==="shoot")?9:7 });
   rings.push({ x:pos.x, y:pos.y, r:0.03, vr:0.85, life:0.45, maxLife:0.45, color:ITEM_STYLE[type].color, width:0.009 });
   burst(pos.x, pos.y, ITEM_STYLE[type].color, 10, 0.45, 0.45, 0.009);
   if (type === "supreme"){
@@ -3247,6 +3327,10 @@ function spawnItem(forceType, pos){
     banner("🧬 CLONE BALL — REFORÇO!", "#ff5fd2");
     SFX.batterySpawn();
     rings.push({ x:pos.x, y:pos.y, r:0.04, vr:1.9, life:0.6, maxLife:0.6, color:"#ff5fd2", width:0.011 });
+  } else if (type === "shoot"){
+    banner("⚽ MEGA SHOOT BALL NA ARENA!", "#ff3860");
+    SFX.sceneStart(true);
+    rings.push({ x:pos.x, y:pos.y, r:0.05, vr:2.6, life:0.8, maxLife:0.8, color:"#ff3860", width:0.014 });
   } else if (type === "battery"){
     banner("🔋 BATERIA NA ARENA!", "#8aff2e");
     SFX.batterySpawn();
@@ -3281,6 +3365,167 @@ function spawnClone(origem, k){
   rings.push({ x:x, y:y, r:0.03, vr:1.8, life:0.55, maxLife:0.55, color:"#ff5fd2", width:0.012 });
   return clone;
 }
+/* ⚽ Mega Shoot: 3 bolas chutadas para o espaço da arena, voando e
+   quicando por 5 segundos e cortando as linhas dos oponentes que
+   tocarem (sem mira: é chute pra dentro da arena e ricochete) */
+function fireMegaShoot(ball){
+  var nome = (activeTeams[ball.team].name || "Time").toUpperCase();
+  banner("⚽ MEGA SHOOT BALL: " + nome + "!", "#ff3860");
+  /* direção do chute: para o centro da arena (ou a do movimento,
+     se a bolinha já estiver no meio), em leque de 3 */
+  var baseAng;
+  if (Math.hypot(ball.x, ball.y) > 0.18) baseAng = Math.atan2(-ball.y, -ball.x);
+  else if (Math.hypot(ball.vx, ball.vy) > 0.05) baseAng = Math.atan2(ball.vy, ball.vx);
+  else baseAng = rand(0, Math.PI*2);
+  var avgX = 0, avgY = 0;
+  [-0.55, 0, 0.55].forEach(function(off, i){
+    var ang = baseAng + off + rand(-0.08, 0.08);
+    var speed = rand(1.75, 2.05);
+    avgX += Math.cos(ang); avgY += Math.sin(ang);
+    projectiles.push({
+      x:ball.x + Math.cos(ang)*(ball.r+0.04), y:ball.y + Math.sin(ang)*(ball.r+0.04),
+      vx:Math.cos(ang)*speed, vy:Math.sin(ang)*speed, r:0.052,
+      team:ball.team, shooter:ball,
+      delay:i*0.09, life:5, age:0, cutCd:0, spin:rand(0,6.28), trailAt:0
+    });
+  });
+  /* mega chute: coice, squash e impacto na bolinha que chutou */
+  var ad = Math.hypot(avgX, avgY) || 1;
+  ball.pushX -= avgX/ad*0.055; ball.pushY -= avgY/ad*0.055;
+  ball.vx -= avgX/ad*0.16; ball.vy -= avgY/ad*0.16;
+  ball.squash = 1; ball.squashAng = Math.atan2(avgY, avgX);
+  rings.push({ x:ball.x, y:ball.y, r:ball.r*1.6, vr:3.4, life:0.65, maxLife:0.65, color:"#ff3860", width:0.016 });
+  burst(ball.x, ball.y, "#ff3860", 30, 1.0, 0.6, 0.012);
+  if (cfg.efeitos){ shake = Math.min(1.15, shake + 0.5); zoomPunch = Math.min(1, zoomPunch + 0.55);
+                    flashA = Math.max(flashA, 0.28); flashColor = "#ff3860"; }
+  SFX.megaShoot();
+}
+function updateProjectiles(dt){
+  for (var pi=projectiles.length-1; pi>=0; pi--){
+    var p = projectiles[pi];
+    if (p.delay > 0){
+      p.delay -= dt;
+      if (p.shooter.alive){   /* carregando o chute junto da bolinha */
+        var sd = Math.hypot(p.vx, p.vy) || 1;
+        p.x = p.shooter.x + p.vx/sd*(p.shooter.r+0.04);
+        p.y = p.shooter.y + p.vy/sd*(p.shooter.r+0.04);
+      }
+      continue;
+    }
+    p.life -= dt; p.age += dt;
+    p.cutCd = Math.max(0, p.cutCd - dt);
+    if (p.life <= 0){
+      burst(p.x, p.y, "#ff3860", 18, 0.7, 0.5, 0.011);
+      rings.push({ x:p.x, y:p.y, r:0.03, vr:1.6, life:0.4, maxLife:0.4, color:"#ff3860", width:0.010 });
+      projectiles.splice(pi,1);
+      continue;
+    }
+    var px = p.x, py = p.y;
+    p.x += p.vx*dt; p.y += p.vy*dt;
+    p.spin += dt*14;
+    /* quique nas paredes da arena (polígono ou círculo) */
+    var edges = polyEdges();
+    if (edges){
+      var hitWall = false;
+      for (var pass=0; pass<2; pass++){
+        for (var ei=0; ei<edges.length; ei++){
+          var e = edges[ei];
+          var dIn = (p.x - e.ax*arenaScale)*e.nx + (p.y - e.ay*arenaScale)*e.ny;
+          if (dIn < p.r){
+            p.x += e.nx*(p.r-dIn); p.y += e.ny*(p.r-dIn);
+            var vn2 = p.vx*e.nx + p.vy*e.ny;
+            if (vn2 < 0){ p.vx -= 2*vn2*e.nx; p.vy -= 2*vn2*e.ny; }
+            hitWall = true;
+          }
+        }
+      }
+      if (hitWall){
+        SFX.wall(0.8);
+        burst(p.x, p.y, "#ff3860", 6, 0.45, 0.35, 0.009);
+      }
+    } else {
+      var d = Math.hypot(p.x, p.y), maxD = arenaScale - p.r;
+      if (d > maxD && d > 0){
+        var nx = p.x/d, ny = p.y/d;
+        p.x = nx*maxD; p.y = ny*maxD;
+        var vn = p.vx*nx + p.vy*ny;
+        if (vn > 0){
+          p.vx -= 2*vn*nx; p.vy -= 2*vn*ny;
+          var dev = rand(-0.05, 0.05);
+          var cos = Math.cos(dev), sin = Math.sin(dev);
+          var nvx = p.vx*cos - p.vy*sin, nvy = p.vx*sin + p.vy*cos;
+          p.vx = nvx; p.vy = nvy;
+          SFX.wall(0.8);
+          burst(nx*arenaScale, ny*arenaScale, "#ff3860", 6, 0.45, 0.35, 0.009);
+        }
+      }
+    }
+    /* quique nas bolinhas (sem empurrar: a projétil é leve) */
+    for (var bi=0; bi<balls.length; bi++){
+      var b = balls[bi];
+      if (!b.alive) continue;
+      if (b === p.shooter && p.age < 0.3) continue;
+      var dxb = p.x-b.x, dyb = p.y-b.y;
+      var minD = p.r + b.r;
+      var d2 = dxb*dxb + dyb*dyb;
+      if (d2 > 0 && d2 < minD*minD){
+        var dist = Math.sqrt(d2);
+        var ux = dxb/dist, uy = dyb/dist;
+        p.x = b.x + ux*minD; p.y = b.y + uy*minD;
+        var rel = p.vx*ux + p.vy*uy;
+        if (rel < 0){
+          p.vx -= 2*rel*ux; p.vy -= 2*rel*uy;
+          b.squash = Math.max(b.squash, 0.55);
+          b.squashAng = Math.atan2(-uy, -ux);
+          SFX.clash(0.55);
+          burst(p.x, p.y, "#ffffff", 7, 0.5, 0.35, 0.009);
+        }
+      }
+    }
+    /* rastro de fogo */
+    p.trailAt -= dt;
+    if (p.trailAt <= 0){
+      p.trailAt = 0.016;
+      particles.push({ x:p.x, y:p.y, vx:-p.vx*0.08, vy:-p.vy*0.08,
+        life:rand(0.16,0.3), maxLife:0.3, size:rand(0.008,0.015),
+        color: Math.random()<0.35 ? "#ffffff" : "#ff3860",
+        grav:0, rect:false, rot:0, vr:0 });
+    }
+    /* cortou linha de oponente que tocou (respiro curto entre cortes
+       para não triturar o leque inteiro de uma bolinha de uma vez) */
+    if (p.cutCd > 0) continue;
+    var touched = [];
+    for (var vi=0; vi<balls.length; vi++){
+      var victim = balls[vi];
+      if (!victim.alive || victim.team === p.team || !victim.threads.length) continue;
+      if (victim.graceUntil && matchTime < victim.graceUntil) continue;
+      for (var ti=0; ti<victim.threads.length; ti++){
+        var ap = anchorPoint(victim.threads[ti].angle);
+        var inter = segIntersect(px, py, p.x, p.y, victim.x, victim.y, ap[0], ap[1]);
+        if (inter){ touched.push({ victim:victim, ti:ti, hx:inter.x, hy:inter.y }); continue; }
+        var close = pointSegClosest(p.x, p.y, victim.x, victim.y, ap[0], ap[1]);
+        if (close.d <= p.r) touched.push({ victim:victim, ti:ti, hx:close.x, hy:close.y });
+      }
+    }
+    if (touched.length){
+      p.cutCd = 0.6;
+      /* um corte por toque: a primeira linha encostada arrebenta */
+      var h = touched[0];
+      var cortou = false;
+      if (h.victim.alive && h.victim.threads[h.ti]){
+        burst(h.hx, h.hy, "#ff3860", 16, 0.8, 0.5, 0.011);
+        breakThread(h.victim, h.ti, h.hx, h.hy, p.shooter);
+        cortou = true;
+      }
+      if (cortou){
+        rings.push({ x:p.x, y:p.y, r:0.035, vr:2.2, life:0.45, maxLife:0.45, color:"#ff3860", width:0.012 });
+        if (cfg.efeitos) shake = Math.min(1.1, shake + 0.22);
+        SFX.shootHit();
+      }
+      if (state !== "playing") return;
+    }
+  }
+}
 function applyItemEffect(ball, type){
   var st = ITEM_STYLE[type];
   var nome = (activeTeams[ball.team].name || "Time").toUpperCase();
@@ -3310,6 +3555,8 @@ function applyItemEffect(ball, type){
     banner("🧬 CLONE BALL: +2 " + nome + "!", "#ff5fd2");
     for (var ci2=0; ci2<2; ci2++) spawnClone(ball, ci2);
     rings.push({ x:ball.x, y:ball.y, r:0.06, vr:2.6, life:0.8, maxLife:0.8, color:"#ff5fd2", width:0.015 });
+  } else if (type === "shoot"){
+    fireMegaShoot(ball);
   } else {
     ball.boostType = type;               /* oposto troca; mesmo tipo renova */
     ball.boostLeft = cfg.itemDur;
@@ -3321,11 +3568,13 @@ function applyItemEffect(ball, type){
 }
 function collectItem(ball, item){
   var st = ITEM_STYLE[item.type];
+  /* itens pegos na partida: acumulam no campeonato (2º desempate da liga) */
+  itemCredits[ball.team] = (itemCredits[ball.team] || 0) + 1;
   if (cfg.cenaItem && state === "playing" && !cutscene){
     /* MINI-CENA: congela tudo, zoom na bolinha, magia, volta com efeito */
-    cutscene = { ball: ball, type: item.type, t: 0, dur: item.type==="supreme" ? 1.85 : (item.type==="giga" ? 1.8 : (item.type==="tron" || item.type==="clone" ? 1.7 : (item.type==="battery" ? 1.65 : 1.55))), voiced:false };
+    cutscene = { ball: ball, type: item.type, t: 0, dur: item.type==="supreme" ? 1.85 : (item.type==="giga" || item.type==="shoot" ? 1.8 : (item.type==="tron" || item.type==="clone" ? 1.7 : (item.type==="battery" ? 1.65 : 1.55))), voiced:false };
     if (cfg.efeitos){ flashA = Math.max(flashA, 0.30); flashColor = st.color; shake = Math.min(1, shake+0.25); }
-    SFX.sceneStart(item.type === "supreme" || item.type === "giga");
+    SFX.sceneStart(item.type === "supreme" || item.type === "giga" || item.type === "shoot");
     return;
   }
   applyItemEffect(ball, item.type);
@@ -3336,6 +3585,7 @@ function collectItem(ball, item){
   else if (item.type === "battery"){ SFX.batteryCharge(); VOICE.battery(); }
   else if (item.type === "giga"){ SFX.sceneStart(true); VOICE.giga(); }
   else if (item.type === "clone"){ SFX.batteryCharge(); VOICE.clone(); }
+  else if (item.type === "shoot"){ SFX.sceneStart(true); VOICE.shoot(); }
   else { SFX.boost(); VOICE.supreme(); }
 }
 function cutsceneZoom(){
@@ -3359,6 +3609,7 @@ function updateCutscene(dt){
     else if (cutscene.type === "battery"){ SFX.batteryCharge(); VOICE.battery(); }
     else if (cutscene.type === "giga"){ SFX.sceneStart(true); VOICE.giga(); }
     else if (cutscene.type === "clone"){ SFX.batteryCharge(); VOICE.clone(); }
+    else if (cutscene.type === "shoot"){ SFX.sceneStart(true); VOICE.shoot(); }
     else { SFX.boost(); VOICE.supreme(); }
   }
   /* partículas de magia convergindo para a bolinha */
@@ -3963,6 +4214,9 @@ function update(dt){
     if (!cutscene) checkMines();
     if (state !== "playing") return;
   }
+  /* ⚽ projéteis do Mega Shoot voam e cortam linhas (vale no
+     Modo Plataforma: é o mesmo desenho e a mesma física) */
+  if (projectiles.length && !cutscene) updateProjectiles(gdt);
 }
 
 /* ================================================================
@@ -3982,9 +4236,17 @@ function platformScoreLayout(W, H){
   else if (n <= 12){ cols = vertical ? 4 : 6; chipH = vertical ? H*0.05 : H*0.075; }
   else { cols = vertical ? 5 : (square ? 5 : 10); chipH = vertical ? H*0.042 : (square ? H*0.05 : H*0.065); }
   var rows = Math.ceil(n/cols);
-  var gap = Math.max(8, W*0.013);
-  var top = vertical ? H*0.155 : (square ? H*0.15 : H*0.185);
+  /* duelo: o selo VS ganha um vão próprio entre os dois cartões,
+     centrado na tela e sem desenhar por cima de sigla, nome, fios,
+     número ou da palavra "bolinhas". Margem lateral generosa: no
+     TikTok em tela cheia (celular mais alto que 9:16) as laterais
+     do vídeo são cortadas, então o placar fica na área segura. */
+  var vsR = n === 2 ? chipH*0.25 : 0;
+  var gap = n === 2 ? vsR*2 + Math.max(20, W*0.02) : Math.max(8, W*0.013);
+  var margin = vertical ? (n === 2 ? W*0.095 : W*0.075) : (square ? W*0.06 : W*0.04);
+  var top = vertical ? H*0.158 : (square ? H*0.15 : H*0.185);
   return { n:n, cols:cols, rows:rows, chipH:chipH, gap:gap, top:top,
+           margin:margin, vsR:vsR,
            height: rows*chipH + (rows-1)*gap, vertical:vertical, square:square };
 }
 function layout(){
@@ -3993,14 +4255,17 @@ function layout(){
   var arenaR, cx, cy, titleY, subY, counterY, signY;
   if (cfg.plataforma){
     var S = platformScoreLayout(W, H);
-    if (vertical){ titleY = H*0.052; subY = H*0.104; counterY = H*0.862; signY = H*0.905; }
+    /* área segura do TikTok (1080x1920): título abaixo do topo do
+       app, cronômetro e assinatura acima da legenda da base, arena
+       com respiro lateral para nada ser cortado em tela cheia */
+    if (vertical){ titleY = H*0.082; subY = H*0.124; counterY = H*0.80; signY = H*0.838; }
     else if (square){ titleY = H*0.055; subY = H*0.112; counterY = H*0.925; signY = H*0.965; }
     else { titleY = H*0.07; subY = H*0.14; counterY = H*0.925; signY = H*0.968; }
-    var arenaTop = S.top + S.height + H*0.026;
-    var arenaBottom = counterY - H*0.038;
-    var capR = vertical ? W*0.445 : (square ? W*0.40 : H*0.37);
-    if (effectiveArena() === "maracana") capR = Math.min(capR, W*0.42);
-    else if (effectiveArena() !== "circular") capR *= 1.04;
+    var arenaTop = S.top + S.height + H*(vertical ? 0.035 : 0.026);
+    var arenaBottom = counterY - H*(vertical ? 0.045 : 0.038);
+    var capR = vertical ? W*0.37 : (square ? W*0.40 : H*0.37);
+    if (effectiveArena() === "maracana") capR = Math.min(capR, vertical ? W*0.34 : W*0.42);
+    else if (effectiveArena() !== "circular" && !vertical) capR *= 1.04;
     arenaR = Math.min(capR, (arenaBottom - arenaTop)/2);
     cx = W/2; cy = (arenaTop + arenaBottom)/2;
     return { W:W, H:H, cx:cx, cy:cy, arenaR:arenaR, titleY:titleY, subY:subY,
@@ -4024,8 +4289,8 @@ function layout(){
 function fitFont(text, maxW, base, weight){
   var size = base;
   ctx.font = weight + " " + size + "px system-ui, Arial, sans-serif";
-  while (ctx.measureText(text).width > maxW && size > 18){
-    size -= 4;
+  while (ctx.measureText(text).width > maxW && size > 12){
+    size -= 2;
     ctx.font = weight + " " + size + "px system-ui, Arial, sans-serif";
   }
   return size;
@@ -4059,10 +4324,33 @@ function drawScoreTeamMark(team, cx, cy, r){
 function drawPlatformScoreboard(L){
   var S = L.score;
   if (!S || !activeTeams.length) return;
-  var W = L.W, margin = W*0.035;
+  var W = L.W, margin = S.margin || W*0.035;
   var chipW = (W - margin*2 - (S.cols-1)*S.gap) / S.cols;
   var chipH = S.chipH, duel = S.n === 2, compact = S.n > 12;
   var stats = teamScoreStats();
+  /* geometria interna do cartão de duelo em duas fileiras: marca +
+     nome em cima (nome com a largura livre do cartão, sem disputar
+     com o número) e fios + número/"bolinhas" embaixo — tudo dentro
+     do cartão. O nome dos dois times usa o mesmo tamanho, encolhendo
+     para caber inteiro (ex.: Internacional), nunca cortado. */
+  var duelGeo = null;
+  if (duel){
+    var markCx = chipH*0.30, markR = chipH*0.21, nameX = chipH*0.58;
+    var numCx = chipW - chipH*0.33, nameBase = chipH*0.215, nameFs = nameBase;
+    var nameMaxW = Math.max(60, chipW - nameX - chipH*0.08);
+    var subMaxW = nameMaxW;
+    stats.forEach(function(st){
+      ctx.font = "900 " + nameBase + "px system-ui, Arial, sans-serif";
+      var nameW = ctx.measureText(st.team.name || "").width;
+      if (nameW > nameMaxW) nameFs = Math.min(nameFs, nameBase * nameMaxW / nameW);
+      var numFs = chipH * (String(st.alive).length > 1 ? 0.38 : 0.42);
+      ctx.font = "900 " + numFs + "px system-ui, Arial, sans-serif";
+      var numHalf = ctx.measureText(String(st.alive)).width/2;
+      subMaxW = Math.min(subMaxW, Math.max(60, numCx - numHalf - chipH*0.05 - nameX));
+    });
+    duelGeo = { markCx:markCx, markR:markR, nameX:nameX, numCx:numCx, nameFs:nameFs,
+                subMaxW: subMaxW };
+  }
   ctx.save();
   ctx.textBaseline = "middle";
   stats.forEach(function(st, ti){
@@ -4107,30 +4395,35 @@ function drawPlatformScoreboard(L){
     }
     var emojiFont = "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
     if (duel){
+      var G = duelGeo;
       ctx.textAlign = "center";
-      if (!drawScoreTeamMark(team, x + chipH*0.36, y + chipH*0.40, chipH*0.27)){
-        ctx.font = (chipH*0.30) + emojiFont;
-        ctx.fillText(team.emoji || "⭐", x + chipH*0.36, y + chipH*0.40);
+      if (!drawScoreTeamMark(team, x + G.markCx, y + chipH*0.33, G.markR)){
+        ctx.font = (chipH*0.26) + emojiFont;
+        ctx.fillText(team.emoji || "⭐", x + G.markCx, y + chipH*0.33);
       }
       ctx.textAlign = "left";
-      var dnfs = fitFont(team.name || "", chipW*0.52, chipH*0.235, "900");
-      ctx.font = "900 " + dnfs + "px system-ui, Arial, sans-serif";
+      ctx.font = "900 " + G.nameFs + "px system-ui, Arial, sans-serif";
       ctx.fillStyle = "#ffffff";
-      ctx.fillText(team.name || "", x + chipH*0.64, y + chipH*0.36);
-      ctx.font = "800 " + (chipH*0.145) + "px system-ui, Arial, sans-serif";
-      ctx.fillStyle = "rgba(255,255,255,0.72)";
+      ctx.fillText(team.name || "", x + G.nameX, y + chipH*0.33);
       var dsub = out ? ("✖ eliminado" + (st.place ? " • #" + st.place : ""))
                : ((st.pts !== null ? st.pts + " pts • " : "") + "🧵 " + st.threads + " fios");
-      ctx.fillText(dsub, x + chipH*0.64, y + chipH*0.60);
+      var subFs = chipH*0.145;
+      ctx.font = "800 " + subFs + "px system-ui, Arial, sans-serif";
+      var subW = ctx.measureText(dsub).width;
+      if (subW > G.subMaxW) subFs *= G.subMaxW / subW;
+      ctx.font = "800 " + subFs + "px system-ui, Arial, sans-serif";
+      ctx.fillStyle = "rgba(255,255,255,0.72)";
+      ctx.fillText(dsub, x + G.nameX, y + chipH*0.56);
       ctx.textAlign = "center";
-      ctx.font = "900 " + (chipH*0.52) + "px system-ui, Arial, sans-serif";
+      var numFs = chipH * (String(st.alive).length > 1 ? 0.38 : 0.42);
+      ctx.font = "900 " + numFs + "px system-ui, Arial, sans-serif";
       ctx.lineWidth = chipH*0.035; ctx.strokeStyle = "rgba(0,0,0,0.85)";
-      ctx.strokeText(String(st.alive), x + chipW - chipH*0.44, y + chipH*0.42);
+      ctx.strokeText(String(st.alive), x + G.numCx, y + chipH*0.56);
       ctx.fillStyle = team.color;
-      ctx.fillText(String(st.alive), x + chipW - chipH*0.44, y + chipH*0.42);
-      ctx.font = "800 " + (chipH*0.13) + "px system-ui, Arial, sans-serif";
+      ctx.fillText(String(st.alive), x + G.numCx, y + chipH*0.56);
+      ctx.font = "800 " + (chipH*0.115) + "px system-ui, Arial, sans-serif";
       ctx.fillStyle = "rgba(255,255,255,0.75)";
-      ctx.fillText(st.alive === 1 ? "bolinha" : "bolinhas", x + chipW - chipH*0.44, y + chipH*0.72);
+      ctx.fillText(st.alive === 1 ? "bolinha" : "bolinhas", x + G.numCx, y + chipH*0.79);
     } else if (compact){
       ctx.textAlign = "center";
       if (!drawScoreTeamMark(team, x + chipH*0.34, y + chipH*0.42, chipH*0.27)){
@@ -4180,7 +4473,8 @@ function drawPlatformScoreboard(L){
     ctx.restore();
   });
   if (duel){
-    var vr = chipH*0.30, vx = W/2, vy = S.top + chipH/2;
+    /* centrado no vão entre os cartões, sem tocar em nenhum deles */
+    var vr = S.vsR || chipH*0.25, vx = W/2, vy = S.top + chipH/2;
     ctx.beginPath(); ctx.arc(vx, vy, vr, 0, 6.2832);
     ctx.fillStyle = "#ffd60a"; ctx.fill();
     ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4; ctx.stroke();
@@ -4194,7 +4488,10 @@ function drawPlatformScoreboard(L){
 /* faixa inferior de transmissão: cronômetro, restantes, velocidade */
 function drawPlatformFooter(L, text){
   var W = L.W;
-  var fs = fitFont(text, W*0.86, (L.vertical ? W*0.046 : Math.min(W, L.H)*0.046), "900");
+  /* pílula inteira dentro da área segura, sem encostar nas bordas
+     nem na coluna de botões da direita */
+  var fs = fitFont(text, L.vertical ? W*0.68 : W*0.86,
+                   (L.vertical ? W*0.044 : Math.min(W, L.H)*0.046), "900");
   ctx.font = "900 " + fs + "px system-ui, Arial, sans-serif";
   var tw = ctx.measureText(text).width;
   var pw = tw + fs*1.7, ph = fs*1.72;
@@ -4217,17 +4514,20 @@ function drawSafeGuide(L){
   var W = L.W, H = L.H;
   ctx.save();
   ctx.fillStyle = "rgba(255,46,77,0.10)";
-  ctx.fillRect(W*0.855, H*0.40, W*0.145, H*0.46);   /* coluna de botões */
-  ctx.fillRect(0, H*0.865, W, H*0.135);              /* legenda da plataforma */
+  ctx.fillRect(0, 0, W*0.09, H);                     /* corte lateral em tela cheia */
+  ctx.fillRect(W*0.91, 0, W*0.09, H);                /* corte lateral em tela cheia */
+  ctx.fillRect(0, 0, W, H*0.065);                    /* topo do app */
+  ctx.fillRect(W*0.83, H*0.42, W*0.17, H*0.40);      /* coluna de botões */
+  ctx.fillRect(0, H*0.855, W, H*0.145);              /* legenda da plataforma */
   ctx.strokeStyle = "rgba(255,255,255,0.4)";
   ctx.lineWidth = 2.5;
   ctx.setLineDash([14, 10]);
-  ctx.strokeRect(W*0.03, H*0.025, W*0.81, H*0.825);
+  ctx.strokeRect(W*0.095, H*0.07, W*0.81, H*0.775);
   ctx.setLineDash([]);
   ctx.font = "800 " + (W*0.026) + "px system-ui, Arial, sans-serif";
   ctx.textAlign = "left"; ctx.textBaseline = "middle";
   ctx.fillStyle = "rgba(255,255,255,0.75)";
-  ctx.fillText("área segura da plataforma (guia — não sai no vídeo)", W*0.045, H*0.962);
+  ctx.fillText("área segura da plataforma (guia — não sai no vídeo)", W*0.09, H*0.885);
   ctx.restore();
 }
 /* ================================================================
@@ -4651,20 +4951,23 @@ function drawTron(L){
   ctx.fillRect(0,0,W,H*0.032);
   ctx.fillRect(0,H*0.968,W,H*0.032);
   /* ----- HUD discreto ----- */
-  var hudY = H*0.79;   /* acima do contador do palco */
+  var platV = cfg.plataforma && L.vertical;
+  var hudY = platV ? H*0.745 : H*0.79;   /* acima do contador do palco */
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  var hudTxt = "👁️ " + (team.emoji||"") + " " + (team.name||"") + "  •  🧵" + me.threads.length;
   var hfs = clamp(W*0.045, 24, 54);
+  if (cfg.plataforma) hfs = fitFont(hudTxt, W*0.78, hfs, "900");
   ctx.font = "900 "+hfs+"px system-ui, Arial, sans-serif";
   ctx.lineWidth = hfs*0.16; ctx.strokeStyle = "rgba(0,0,0,0.9)";
-  var hudTxt = "👁️ " + (team.emoji||"") + " " + (team.name||"") + "  •  🧵" + me.threads.length;
   ctx.strokeText(hudTxt, W/2, hudY);
   ctx.fillStyle = "#19e3d2"; ctx.fillText(hudTxt, W/2, hudY);
   var focusBall = tronFx.focusId >= 0 ? balls[tronFx.focusId] : null;
   if (focusBall && focusBall.alive){
-    var ffs = clamp(W*0.034, 19, 40);
-    ctx.font = "800 "+ffs+"px system-ui, Arial, sans-serif";
     var fTxt = "🎯 olhando: " + (activeTeams[focusBall.team].emoji||"") + " " +
                (activeTeams[focusBall.team].name||"");
+    var ffs = clamp(W*0.034, 19, 40);
+    if (cfg.plataforma) ffs = fitFont(fTxt, W*0.78, ffs, "800");
+    ctx.font = "800 "+ffs+"px system-ui, Arial, sans-serif";
     ctx.lineWidth = ffs*0.16;
     ctx.strokeText(fTxt, W/2, hudY - hfs*1.05);
     ctx.fillStyle = "rgba(190,255,250,0.95)";
@@ -4675,8 +4978,10 @@ function drawTron(L){
   roundRect(barX, barY, barW, barH, barH/2); ctx.fill();
   ctx.fillStyle = "#19e3d2";
   roundRect(barX, barY, barW*clamp(tronFx.left/Math.max(0.1,tronFx.total),0,1), barH, barH/2); ctx.fill();
-  /* mini-mapa circular com cone de visão */
-  var mmR = W*0.115, mmX = W-mmR-W*0.045, mmY = H*0.215;
+  /* mini-mapa circular com cone de visão (na área segura, abaixo do placar) */
+  var mmR = platV ? W*0.10 : W*0.115;
+  var mmX = platV ? W-mmR-W*0.10 : W-mmR-W*0.045;
+  var mmY = platV ? H*0.335 : H*0.215;
   ctx.save();
   ctx.fillStyle = "rgba(2,10,18,0.78)";
   ctx.beginPath(); ctx.arc(mmX,mmY,mmR,0,6.2832); ctx.fill();
@@ -4834,7 +5139,9 @@ function draw(){
       ctx.beginPath(); ctx.arc(lx,ly,Math.max(5,R*0.018),0,6.2832); ctx.fill();
     });
     /* nome do estádio */
-    ctx.font = "900 " + clamp(R*0.075,20,52) + "px system-ui, Arial, sans-serif";
+    var stadiumFs = clamp(R*0.075,20,52);
+    if (cfg.plataforma) stadiumFs = fitFont("🏟️ ARENA MARACANÃ", W*0.76, stadiumFs, "900");
+    ctx.font = "900 " + stadiumFs + "px system-ui, Arial, sans-serif";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillStyle = "#ffd60a";
     ctx.fillText("🏟️ ARENA MARACANÃ", L.cx, L.cy - R - stand*0.52);
@@ -4859,7 +5166,9 @@ function draw(){
   }
   if (_poly && !isSquare()){
     /* nome da arena acima dela */
-    ctx.font = "900 " + clamp(R*0.07,20,50) + "px system-ui, Arial, sans-serif";
+    var arenaNameFs = clamp(R*0.07,20,50);
+    if (cfg.plataforma) arenaNameFs = fitFont(_arenaMeta.name, W*0.76, arenaNameFs, "900");
+    ctx.font = "900 " + arenaNameFs + "px system-ui, Arial, sans-serif";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillStyle = _arenaMeta.color;
     ctx.fillText(_arenaMeta.name, L.cx, L.cy - R - clamp(R*0.07,20,50)*0.85);
@@ -5112,7 +5421,7 @@ function draw(){
     var ix = X(item.x), iy = Y(item.y);
     ctx.save();
     ctx.globalAlpha = alpha;
-    if (item.type === "supreme" || item.type === "tron" || item.type === "giga" || item.type === "clone"){
+    if (item.type === "supreme" || item.type === "tron" || item.type === "giga" || item.type === "clone" || item.type === "shoot"){
       /* feixe de luz marcando o item especial */
       var beam = ctx.createLinearGradient(ix, iy-ir*4.6, ix, iy);
       beam.addColorStop(0, rgba(st.color, 0));
@@ -5195,6 +5504,54 @@ function draw(){
       ctx.restore();
       ctx.font = (ir*0.62) + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
       ctx.fillText("⏳", ix + ir*0.85, iy + ir*0.9);
+    }
+    ctx.restore();
+  });
+
+  /* ⚽ bolas do Mega Shoot quicando pela arena (5s) */
+  projectiles.forEach(function(p){
+    var pr2 = p.r * L.arenaR * (p.delay > 0 ? clamp(1 - p.delay/0.18, 0.45, 1) : 1);
+    var pxp = X(p.x), pyp = Y(p.y);
+    ctx.save();
+    if (p.life < 0.7) ctx.globalAlpha = 0.35 + 0.65*Math.abs(Math.sin(idleTime*16));
+    if (p.delay <= 0){
+      /* rastro de fogo atrás do projétil */
+      var sp = Math.hypot(p.vx, p.vy) || 1;
+      var tx = pxp - p.vx/sp*pr2*3.4, ty = pyp - p.vy/sp*pr2*3.4;
+      var tg = ctx.createLinearGradient(tx, ty, pxp, pyp);
+      tg.addColorStop(0, "rgba(255,56,96,0)");
+      tg.addColorStop(1, "rgba(255,56,96,0.75)");
+      ctx.strokeStyle = tg;
+      ctx.lineWidth = pr2*1.15; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(pxp, pyp); ctx.stroke();
+    }
+    var pg2 = ctx.createRadialGradient(pxp, pyp, pr2*0.3, pxp, pyp, pr2*2.2);
+    pg2.addColorStop(0, "rgba(255,56,96,0.55)");
+    pg2.addColorStop(1, "rgba(255,56,96,0)");
+    ctx.fillStyle = pg2;
+    ctx.beginPath(); ctx.arc(pxp, pyp, pr2*2.2, 0, 6.2832); ctx.fill();
+    /* bolinha de futebol girando */
+    ctx.translate(pxp, pyp); ctx.rotate(p.spin);
+    ctx.fillStyle = "#ffffff";
+    ctx.shadowColor = "#ff3860"; ctx.shadowBlur = pr2*0.7;
+    ctx.beginPath(); ctx.arc(0, 0, pr2, 0, 6.2832); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(10,10,20,0.85)";
+    ctx.lineWidth = Math.max(1.5, pr2*0.09);
+    ctx.beginPath(); ctx.arc(0, 0, pr2, 0, 6.2832); ctx.stroke();
+    ctx.fillStyle = "#14141f";
+    ctx.beginPath();
+    for (var pk=0; pk<5; pk++){
+      var pa = pk/5*6.2832 - Math.PI/2;
+      var pvx = Math.cos(pa)*pr2*0.42, pvy = Math.sin(pa)*pr2*0.42;
+      if (pk === 0) ctx.moveTo(pvx, pvy); else ctx.lineTo(pvx, pvy);
+    }
+    ctx.closePath(); ctx.fill();
+    for (var pk2=0; pk2<5; pk2++){
+      var pa2 = pk2/5*6.2832 - Math.PI/2 + 0.63;
+      ctx.beginPath();
+      ctx.arc(Math.cos(pa2)*pr2*0.88, Math.sin(pa2)*pr2*0.88, pr2*0.20, 0, 6.2832);
+      ctx.fill();
     }
     ctx.restore();
   });
@@ -5376,16 +5733,23 @@ function draw(){
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(label, px2, py2 + fs*0.04);
     }
-    /* nome embaixo */
+    /* nome embaixo: inteiro e dentro da área segura — perto da
+       borda ele desliza para dentro em vez de ser cortado */
     if (showNames && team.name){
       var nfs = clamp(br*0.44, 17, 34);
+      if (cfg.plataforma) nfs = fitFont(team.name, W*0.80, nfs, "800");
       ctx.font = "800 " + nfs + "px system-ui, Arial, sans-serif";
       ctx.textAlign = "center"; ctx.textBaseline = "top";
       ctx.lineWidth = 5; ctx.strokeStyle = "rgba(0,0,0,0.85)";
-      var ny = by + br + 5;
-      ctx.strokeText(team.name, bx, ny);
+      var ny = by + br + 5, nx = bx;
+      if (cfg.plataforma){
+        var nameHalf = ctx.measureText(team.name).width/2 + 4;
+        var safeL = W*(L.vertical ? 0.095 : 0.04), safeR = W - safeL;
+        nx = clamp(bx, safeL + nameHalf, safeR - nameHalf);
+      }
+      ctx.strokeText(team.name, nx, ny);
       ctx.fillStyle = "#ffffff";
-      ctx.fillText(team.name, bx, ny);
+      ctx.fillText(team.name, nx, ny);
     }
   });
 
@@ -5416,12 +5780,13 @@ function draw(){
   /* ---- textos do vídeo ---- */
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   var titleBase = cfg.plataforma
-    ? (L.vertical ? W*0.068 : Math.min(W,H)*0.068)
+    ? (L.vertical ? W*0.058 : Math.min(W,H)*0.068)
     : (L.vertical ? W*0.082 : Math.min(W,H)*0.082);
   var stageTitle = champ && state !== "idle" ? champ.name : cfg.titulo;
   var stageSub = champ && state !== "idle" ? champMatchLabel() + " • Quem sobrevive?" : cfg.subtitulo;
   if (stageTitle){
-    var ts = fitFont(stageTitle, W*0.92, titleBase, "900");
+    /* título inteiro dentro da área segura, sem letra cortada */
+    var ts = fitFont(stageTitle, cfg.plataforma ? W*0.80 : W*0.92, titleBase, "900");
     ctx.font = "900 " + ts + "px system-ui, Arial, sans-serif";
     ctx.save();
     ctx.shadowColor = "rgba(0,0,0,0.9)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 4;
@@ -5430,7 +5795,7 @@ function draw(){
     ctx.restore();
   }
   if (stageSub){
-    var ss2 = fitFont(stageSub, W*0.9, titleBase*0.78, "900");
+    var ss2 = fitFont(stageSub, cfg.plataforma ? W*0.78 : W*0.9, titleBase*0.78, "900");
     ctx.font = "900 " + ss2 + "px system-ui, Arial, sans-serif";
     ctx.save();
     ctx.shadowColor = "rgba(0,0,0,0.9)"; ctx.shadowBlur = 16; ctx.shadowOffsetY = 4;
@@ -5491,7 +5856,8 @@ function draw(){
 
   /* assinatura */
   if (cfg.assinatura){
-    var afs = clamp(W*(cfg.plataforma ? 0.040 : 0.036), 22, 48);
+    var afs = clamp(W*(cfg.plataforma ? 0.038 : 0.036), 22, 48);
+    if (cfg.plataforma) afs = fitFont(cfg.assinatura, W*0.76, afs, "900");
     ctx.font = (cfg.plataforma ? "900 " : "700 ") + afs + "px system-ui, Arial, sans-serif";
     ctx.save();
     ctx.shadowColor = "rgba(0,0,0,0.9)"; ctx.shadowBlur = 12;
@@ -5506,13 +5872,13 @@ function draw(){
     var creditLeft = trackCredit.until - performance.now();
     if (creditLeft > 0){
       var creditA = clamp(Math.min(creditLeft/700, 1), 0, 1);
-      var creditFs = fitFont(trackCredit.text, W*0.9, clamp(W*0.036, 20, 42), "700");
+      var creditFs = fitFont(trackCredit.text, cfg.plataforma ? W*0.76 : W*0.9, clamp(W*0.036, 20, 42), "700");
       ctx.save();
       ctx.globalAlpha = creditA * 0.92;
       ctx.font = "700 " + creditFs + "px system-ui, Arial, sans-serif";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.lineWidth = creditFs*0.18; ctx.strokeStyle = "rgba(0,0,0,0.85)";
-      var creditY = cfg.plataforma ? H*0.945 : L.signY - H*0.042;
+      var creditY = cfg.plataforma ? (L.vertical ? L.signY + H*0.03 : H*0.945) : L.signY - H*0.042;
       ctx.strokeText(trackCredit.text, W/2, creditY);
       ctx.fillStyle = "#ffe98a";
       ctx.fillText(trackCredit.text, W/2, creditY);
@@ -5525,10 +5891,15 @@ function draw(){
     var t = bn.t/bn.dur;
     var scale = t < 0.14 ? (0.6 + (t/0.14)*0.5) : (t < 0.22 ? 1.1 - (t-0.14)/0.08*0.1 : 1);
     var alpha = t > 0.78 ? 1-(t-0.78)/0.22 : 1;
-    var bfs = fitFont(bn.text, W*0.9, (L.vertical? W*0.058 : Math.min(W,H)*0.058), "900");
+    /* aviso inteiro na área segura, mesmo no zoom de entrada */
+    var bfs = fitFont(bn.text, cfg.plataforma ? W*0.74 : W*0.9,
+                      (L.vertical? W*(cfg.plataforma ? 0.052 : 0.058) : Math.min(W,H)*0.058), "900");
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.translate(W/2, L.cy - L.arenaR*0.98 - i*bfs*1.25);
+    var bannerY = (cfg.plataforma && L.score)
+      ? L.score.top + L.score.height + bfs*0.85 + (banners.length-1)*bfs*1.25 - i*bfs*1.25
+      : L.cy - L.arenaR*0.98 - i*bfs*1.25;
+    ctx.translate(W/2, bannerY);
     ctx.scale(scale, scale);
     ctx.font = "900 " + bfs + "px system-ui, Arial, sans-serif";
     ctx.lineWidth = bfs*0.16; ctx.strokeStyle = "rgba(0,0,0,0.9)";
@@ -5560,7 +5931,7 @@ function draw(){
     ctx.globalAlpha = clamp(goFlash,0,1);
     var gs = 1 + (1-goFlash)*0.5;
     ctx.translate(L.cx, L.cy); ctx.scale(gs,gs);
-    ctx.font = "900 " + (L.arenaR*0.4) + "px system-ui, Arial, sans-serif";
+    ctx.font = "900 " + (L.arenaR*(cfg.plataforma ? 0.34 : 0.4)) + "px system-ui, Arial, sans-serif";
     ctx.lineWidth = L.arenaR*0.035; ctx.strokeStyle = "rgba(0,0,0,0.85)";
     ctx.strokeText("VALENDO!", 0, 0);
     ctx.fillStyle = "#2ee66b";
@@ -5724,6 +6095,19 @@ function draw(){
         ctx.strokeStyle = "rgba(138,255,46,0.85)";
         ctx.lineWidth = Math.max(3, L.arenaR*0.011);
         ctx.beginPath(); ctx.arc(0, 0, mr*0.72*(1+Math.sin(idleTime*9)*0.03), 0, 6.2832); ctx.stroke();
+      } else if (cutscene.type === "shoot"){
+        /* 3 bolinhas de futebol orbitando, prontas pro mega chute */
+        ctx.font = (mr*0.34) + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        for (var sk=0; sk<3; sk++){
+          var sa = idleTime*3.4 + sk/3*6.2832;
+          ctx.fillText("⚽", Math.cos(sa)*mr*1.02, Math.sin(sa)*mr*1.02);
+        }
+        ctx.strokeStyle = "rgba(255,56,96,0.85)";
+        ctx.lineWidth = Math.max(3, L.arenaR*0.011);
+        ctx.setLineDash([mr*0.16, mr*0.10]);
+        ctx.beginPath(); ctx.arc(0, 0, mr*1.02, 0, 6.2832); ctx.stroke();
+        ctx.setLineDash([]);
       } else {
         /* onda de tempo épica */
         ctx.strokeStyle = "rgba(178,107,255,0.85)";
@@ -5740,8 +6124,12 @@ function draw(){
         : cutscene.type === "slow" ? "🐢 " + cNome + " AMALDIÇOADO: LENTO! " + cfg.itemDur + "s"
         : cutscene.type === "tron" ? "👁️ " + cNome + ": VISÃO TRON! " + cfg.itemDur + "s"
         : cutscene.type === "battery" ? "🔋 " + cNome + " IMUNE POR " + cfg.itemDur + "s!"
+        : cutscene.type === "giga" ? "🟠 " + cNome + " VIROU GIGA BALL!"
+        : cutscene.type === "clone" ? "🧬 CLONE BALL: +2 " + cNome + "!"
+        : cutscene.type === "shoot" ? "⚽ MEGA SHOOT BALL: " + cNome + "!"
         : "👑 " + cNome + " PAROU O TEMPO!";
-      var cfs3 = fitFont(cTxt, W*0.92, (L.vertical? W*0.066 : Math.min(W,H)*0.066), "900");
+      var cfs3 = fitFont(cTxt, cfg.plataforma ? W*0.76 : W*0.92,
+                         (L.vertical? W*(cfg.plataforma ? 0.058 : 0.066) : Math.min(W,H)*0.066), "900");
       ctx.save();
       ctx.globalAlpha = ma;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -5797,24 +6185,33 @@ function draw(){
     ctx.fillRect(0,0,W,H);
     var rows = sortedTable();
     var cxT = W/2;
+    var platV2 = cfg.plataforma && L.vertical;
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    var tfs = fitFont(champ.name, W*0.92, (L.vertical? W*0.075 : Math.min(W,H)*0.075), "900");
+    var tfs = fitFont("🏆 " + champ.name, platV2 ? W*0.80 : W*0.92,
+                      (L.vertical? W*(platV2 ? 0.064 : 0.075) : Math.min(W,H)*0.075), "900");
     ctx.font = "900 " + tfs + "px system-ui, Arial, sans-serif";
     ctx.fillStyle = "#ffd60a";
-    ctx.fillText("🏆 " + champ.name, cxT, H*0.085);
-    var sfs = fitFont(tableScreen.subtitle, W*0.92, tfs*0.62, "800");
+    var tableTitleY = platV2 ? H*0.095 : H*0.085;
+    ctx.fillText("🏆 " + champ.name, cxT, tableTitleY);
+    var sfs = fitFont(tableScreen.subtitle, platV2 ? W*0.80 : W*0.92, tfs*0.62, "800");
     ctx.font = "800 " + sfs + "px system-ui, Arial, sans-serif";
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(tableScreen.subtitle, cxT, H*0.085 + tfs*0.95);
-    var top = H*0.20, rowH = Math.min(H*0.085, (H*0.62)/Math.max(1,rows.length));
+    ctx.fillText(tableScreen.subtitle, cxT, tableTitleY + tfs*0.95);
+    var top = platV2 ? H*0.205 : H*0.20;
+    var rowH = platV2 ? Math.min(H*0.075, (H*0.56)/Math.max(1,rows.length))
+                      : Math.min(H*0.085, (H*0.62)/Math.max(1,rows.length));
     var rfs = clamp(rowH*0.52, 20, 52);
-    var colX = { pos:W*0.10, nome:W*0.20, pts:W*0.66, ved:W*0.80, elim:W*0.92 };
+    var colX = platV2
+      ? { pos:W*0.115, nome:W*0.205, pts:W*0.53, fios:W*0.625, itens:W*0.72, ved:W*0.815, elim:W*0.885 }
+      : { pos:W*0.08, nome:W*0.17, pts:W*0.52, fios:W*0.62, itens:W*0.72, ved:W*0.84, elim:W*0.94 };
     ctx.font = "800 " + (rfs*0.62) + "px system-ui, Arial, sans-serif";
     ctx.fillStyle = "#9aa3c0";
     ctx.fillText("#", colX.pos, top);
     ctx.textAlign = "left"; ctx.fillText("TIME", colX.nome, top);
     ctx.textAlign = "center";
     ctx.fillText("PTS", colX.pts, top);
+    ctx.fillText("🧵 FIOS", colX.fios, top);
+    ctx.fillText("🎁 ITENS", colX.itens, top);
     ctx.fillText("V-E-D", colX.ved, top);
     ctx.fillText("ELIM", colX.elim, top);
     rows.forEach(function(r, i){
@@ -5823,11 +6220,11 @@ function draw(){
       var zn2 = zoneOf(i, rows.length);
       if (zn2){
         ctx.fillStyle = zn2 === "g4" ? "rgba(46,230,107,0.16)" : "rgba(255,46,77,0.18)";
-        roundRect(W*0.05, y-rowH*0.46, W*0.90, rowH*0.92, rowH*0.3); ctx.fill();
+        roundRect(platV2 ? W*0.095 : W*0.05, y-rowH*0.46, platV2 ? W*0.80 : W*0.90, rowH*0.92, rowH*0.3); ctx.fill();
       }
       if (i === 0){
         ctx.fillStyle = "rgba(255,214,10,0.14)";
-        roundRect(W*0.05, y-rowH*0.46, W*0.90, rowH*0.92, rowH*0.3); ctx.fill();
+        roundRect(platV2 ? W*0.095 : W*0.05, y-rowH*0.46, platV2 ? W*0.80 : W*0.90, rowH*0.92, rowH*0.3); ctx.fill();
       }
       ctx.font = "900 " + rfs + "px system-ui, Arial, sans-serif";
       ctx.fillStyle = i===0 ? "#ffd60a" : "#ffffff";
@@ -5836,25 +6233,31 @@ function draw(){
       ctx.textAlign = "left";
       var tableFace = platformRender() ? resolveClubFace(t) : null;
       var nomeT = tableFace ? (t.name||"") : ((t.emoji||"") + " " + (t.name||""));
-      var nfs3 = fitFont(nomeT, W*0.42, rfs, "900");
+      var nfs3 = fitFont(nomeT, platV2 ? W*0.27 : W*0.30, rfs, "900");
       ctx.font = "900 " + nfs3 + "px system-ui, Arial, sans-serif";
       ctx.fillText(nomeT, colX.nome, y);
       ctx.textAlign = "center";
       ctx.font = "900 " + rfs + "px system-ui, Arial, sans-serif";
       if (tableFace){
-        drawScoreTeamMark(t, W*0.158, y, clamp(rowH*0.34, 14, 30));
+        drawScoreTeamMark(t, platV2 ? W*0.17 : W*0.135, y, clamp(rowH*0.34, 14, 30));
       } else {
         ctx.fillStyle = t.color;
         ctx.beginPath(); ctx.arc(colX.nome-rfs*0.55, y, rfs*0.22, 0, 6.2832); ctx.fill();
       }
       ctx.fillStyle = i===0 ? "#ffd60a" : "#ffffff";
       ctx.fillText(String(r.pts), colX.pts, y);
+      ctx.fillStyle = "#8aff2e";
+      ctx.fillText(String(r.fios||0), colX.fios, y);
+      ctx.fillStyle = "#19e3d2";
+      ctx.fillText(String(r.itens||0), colX.itens, y);
+      ctx.fillStyle = i===0 ? "#ffd60a" : "#ffffff";
       ctx.font = "800 " + (rfs*0.82) + "px system-ui, Arial, sans-serif";
       ctx.fillText(r.v + "-" + r.e + "-" + r.d, colX.ved, y);
       ctx.fillText(String(r.kills), colX.elim, y);
     });
     if (champ.done){
-      var cfs4 = fitFont("🏆 CAMPEÃO: " + champ.teams[champ.champion].name, W*0.92, tfs*0.8, "900");
+      var cfs4 = fitFont("🏆 CAMPEÃO: " + (champ.teams[champ.champion].name||"").toUpperCase(),
+                         platV2 ? W*0.80 : W*0.92, tfs*0.8, "900");
       ctx.font = "900 " + cfs4 + "px system-ui, Arial, sans-serif";
       ctx.fillStyle = "#ffd60a";
       ctx.fillText("🏆 CAMPEÃO: " + (champ.teams[champ.champion].name||"").toUpperCase(), cxT, top + rowH*(rows.length+1.1));
@@ -5862,7 +6265,7 @@ function draw(){
       ctx.font = "700 " + clamp(rfs*0.62,18,34) + "px system-ui, Arial, sans-serif";
       ctx.fillStyle = "#9aa3c0";
       var histTxt = champ.history[0];
-      fitFont(histTxt, W*0.92, clamp(rfs*0.62,18,34), "700");
+      fitFont(histTxt, platV2 ? W*0.80 : W*0.92, clamp(rfs*0.62,18,34), "700");
       ctx.fillText(histTxt, cxT, top + rowH*(rows.length+1.1));
     }
   }
@@ -5870,11 +6273,12 @@ function draw(){
     var legTxt = champ.zone === "A"
       ? "🟢 G4 — Libertadores      🔴 Z4 — rebaixamento"
       : "🟢 G4 — acesso à Série A";
-    var legFs = fitFont(legTxt, W*0.92, clamp(W*0.038, 20, 40), "800");
+    var legPlatV = cfg.plataforma && L.vertical;
+    var legFs = fitFont(legTxt, legPlatV ? W*0.80 : W*0.92, clamp(W*0.038, 20, 40), "800");
     ctx.font = "800 " + legFs + "px system-ui, Arial, sans-serif";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillStyle = "rgba(255,255,255,0.85)";
-    ctx.fillText(legTxt, W/2, H*0.962);
+    ctx.fillText(legTxt, W/2, legPlatV ? H*0.845 : H*0.962);
   }
   drawSafeGuide(L);
   /* vinheta cinematográfica */
@@ -5917,7 +6321,7 @@ function createChamp(){
     trackBase: cfg.trilha === "fixa" ? cfg.trilhaIdx : (Math.random()*TRACKS.length)|0,
     teams: snap,
     table: snap.map(function(t){
-      return { origIdx:t.origIdx, pts:0, v:0, e:0, d:0, kills:0, played:0, phase:0 };
+      return { origIdx:t.origIdx, pts:0, fios:0, itens:0, v:0, e:0, d:0, kills:0, played:0, phase:0 };
     }),
     history: [], bracket: null, currentDuel: null, tieReplay: false
   };
@@ -6000,7 +6404,13 @@ function champMatchLabel(){
 }
 function sortedTable(){
   return champ.table.slice().sort(function(a,b){
-    return b.pts-a.pts || b.v-a.v || b.kills-a.kills || b.phase-a.phase || a.origIdx-b.origIdx;
+    if (champ.format === "liga")
+      /* desempate da liga: pontos → fios economizados acumulados
+         (tipo gols pró) → itens pegos acumulados na liga inteira */
+      return b.pts-a.pts || (b.fios||0)-(a.fios||0) || (b.itens||0)-(a.itens||0) ||
+             b.v-a.v || b.kills-a.kills || a.origIdx-b.origIdx;
+    return b.phase-a.phase || b.v-a.v || (b.fios||0)-(a.fios||0) || (b.itens||0)-(a.itens||0) ||
+           b.kills-a.kills || a.origIdx-b.origIdx;
   });
 }
 function setupChampMatch(){
@@ -6051,18 +6461,37 @@ function onChampMatchEnd(){
   var label = champMatchLabel();
   var drawOrig = matchDraw ? matchDraw.map(function(ti){ return activeTeams[ti].origIdx; }) : null;
   var winnerOrig = (!matchDraw && winner) ? winner.origIdx : null;
+  /* fios economizados: os que sobraram sem arrebentar nas bolinhas
+     vivas ao fim da partida acumulam no campeonato (desempate da liga) */
+  var fiosPartida = activeTeams.map(function(t, ti){
+    var n = 0;
+    balls.forEach(function(b){ if (b.team === ti && b.alive) n += b.threads.length; });
+    return n;
+  });
   activeTeams.forEach(function(t, ti){
     var row = champ.table[t.origIdx];
     row.played++;
     row.kills += killCredits[ti] || 0;
+    row.fios = (row.fios || 0) + fiosPartida[ti];
+    row.itens = (row.itens || 0) + (itemCredits[ti] || 0);
     if (drawOrig && drawOrig.indexOf(t.origIdx) >= 0){ row.e++; if (champ.format==="liga") row.pts += 1; }
     else if (winnerOrig === t.origIdx){ row.v++; if (champ.format==="liga") row.pts += 3; }
     else row.d++;
   });
   if (champ.format === "liga"){
+    var somaTxt = function(emoji, valores){
+      return drawOrig
+        ? emoji + drawOrig.map(function(o){
+            var ti2 = activeTeams.findIndex(function(t){ return t.origIdx === o; });
+            return "+" + (ti2 >= 0 ? valores[ti2] || 0 : 0);
+          }).join(" x ")
+        : emoji + "+" + (winner ? valores[activeTeams.indexOf(winner)] || 0 : 0);
+    };
+    var fiosTxt = somaTxt("🧵", fiosPartida) + ", " +
+      somaTxt("🎁", activeTeams.map(function(t, ti){ return itemCredits[ti] || 0; }));
     var txt = drawOrig
-      ? "Rodada " + champ.round + ": 🤝 empate " + drawOrig.map(function(o){return champ.teams[o].name;}).join(" x ") + " (1 pt cada)"
-      : "Rodada " + champ.round + ": 🏆 " + (winner?winner.name:"—") + " venceu (+3 pts)";
+      ? "Rodada " + champ.round + ": 🤝 empate " + drawOrig.map(function(o){return champ.teams[o].name;}).join(" x ") + " (1 pt cada, " + fiosTxt + ")"
+      : "Rodada " + champ.round + ": 🏆 " + (winner?winner.name:"—") + " venceu (+3 pts, " + fiosTxt + ")";
     champ.history.unshift(txt);
     champ.round++;
     if (champ.round > champ.roundsTotal){
@@ -6078,7 +6507,9 @@ function onChampMatchEnd(){
     } else if (winnerOrig !== null && d){
       champ.tieReplay = false;
       champ.history.unshift(phaseName(d.round) + ": 🏆 " + champ.teams[winnerOrig].name +
-        " eliminou " + champ.teams[winnerOrig===d.a?d.b:d.a].name);
+        " eliminou " + champ.teams[winnerOrig===d.a?d.b:d.a].name +
+        " (🧵+" + (winner ? fiosPartida[activeTeams.indexOf(winner)] || 0 : 0) +
+        ", 🎁+" + (winner ? itemCredits[activeTeams.indexOf(winner)] || 0 : 0) + ")");
       advanceWinner(d.round, d.idx, winnerOrig);
     }
   }
@@ -6103,15 +6534,17 @@ function renderChampPanel(){
   if (!champ){ panel.innerHTML = ""; return; }
   var rows = sortedTable();
   var html = '<p class="sub" style="margin:12px 0 0"><b>' + champ.name + '</b> — ' + champSubtitle() + '</p>';
-  html += '<div class="champ-scroll"><table class="champ-table"><tr><th>#</th><th style="text-align:left">Time</th><th>Pts</th><th>V</th><th>E</th><th>D</th><th>Elim.</th></tr>';
+  html += '<div class="champ-scroll"><table class="champ-table"><tr><th>#</th><th style="text-align:left">Time</th><th>Pts</th><th title="Fios economizados: sobras sem arrebentar, acumuladas partida a partida — 1º desempate da liga">🧵 Fios</th><th title="Itens pegos acumulados na liga inteira — 2º desempate da liga">🎁 Itens</th><th>V</th><th>E</th><th>D</th><th>Elim.</th></tr>';
   rows.forEach(function(r, i){
     var t = champ.teams[r.origIdx];
     var zn = zoneOf(i, rows.length);
     html += '<tr class="' + (i===0?"lider ":"") + (zn?"zona-"+zn:"") + '"><td>' + (i+1) + (i===0?" 👑":"") +
       '</td><td class="nome">' + (t.emoji||"") + ' ' + (t.name||"") + '</td><td><b>' + r.pts +
-      '</b></td><td>' + r.v + '</td><td>' + r.e + '</td><td>' + r.d + '</td><td>' + r.kills + '</td></tr>';
+      '</b></td><td class="fios"><b>' + (r.fios||0) + '</b></td><td class="itens"><b>' + (r.itens||0) + '</b></td><td>' + r.v + '</td><td>' + r.e + '</td><td>' + r.d + '</td><td>' + r.kills + '</td></tr>';
   });
   html += '</table></div>';
+  if (champ.format === "liga")
+    html += '<div class="champ-hist">Desempate: <b>Pts → 🧵 Fios</b> (sobras sem arrebentar, somadas partida a partida, tipo gols pró) <b>→ 🎁 Itens</b> pegos na liga inteira.</div>';
   if (champ.zone && champ.format === "liga"){
     html += '<div class="champ-hist">🟢 <b>G4</b> — ' +
       (champ.zone === "A" ? "vaga na Libertadores &nbsp; 🔴 <b>Z4</b> — rebaixamento" : "acesso à Série A") + '</div>';
@@ -6302,11 +6735,32 @@ $("btnPlay").addEventListener("click", function(){
     if (champ.done){ toast("Campeonato encerrado! Crie outro para revanche 🏆"); return; }
     playNextChamp(); return;
   }
-  if (state === "playing"){ state = "paused"; updatePlayBtn(); }
-  else if (state === "paused"){ state = "playing"; updatePlayBtn(); }
+  if (state === "playing" || state === "paused") togglePause();
   else if (state === "countdown"){ /* espera */ }
   else startCountdown();
 });
+/* toque na tela do jogo: pausa / volta (arrastar p/ rolar a página não conta) */
+(function(){
+  var tap = null, lastToggle = -1000;
+  canvas.addEventListener("pointerdown", function(ev){
+    if (tap) return;   /* ignora o segundo dedo */
+    tap = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: performance.now() };
+  });
+  canvas.addEventListener("pointerup", function(ev){
+    if (!tap || ev.pointerId !== tap.id) return;
+    var moved = Math.hypot(ev.clientX - tap.x, ev.clientY - tap.y);
+    var held = performance.now() - tap.t;
+    tap = null;
+    if (moved > 14 || held > 600) return;                 /* foi arrasto ou toque longo */
+    if (state !== "playing" && state !== "paused") return;
+    var now = performance.now();
+    if (now - lastToggle < 250) return;                   /* sem pausa-e-volta no mesmo toque */
+    lastToggle = now;
+    ensureAudio(); applyVolume();
+    togglePause();
+  });
+  canvas.addEventListener("pointercancel", function(){ tap = null; });
+})();
 $("btnReset").addEventListener("click", function(){
   if (recording){ toast("Pare a gravação antes de reiniciar ⏹"); return; }
   ensureAudio();
@@ -6469,6 +6923,7 @@ $("cfgBateria").addEventListener("change", function(e){
 });
 $("cfgGiga").addEventListener("change", function(e){ cfg.giga = e.target.value; itemDeck = []; });
 $("cfgClone").addEventListener("change", function(e){ cfg.clone = e.target.value; itemDeck = []; });
+$("cfgShoot").addEventListener("change", function(e){ cfg.shoot = e.target.value; itemDeck = []; if (state === "idle") resetMatch(true); });
 $("cfgArena").addEventListener("change", function(e){
   cfg.arena = e.target.value;
   if (cfg.arena !== "aleatoria") arenaAtual = cfg.arena;
