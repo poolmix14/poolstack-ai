@@ -10,13 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@500;700;800;900&display=swap" rel="stylesheet" />
 <!-- banner cinematográfico da abertura: cenas embaralhadas a cada abertura,
      sem preload fixo (a primeira cena é sorteada no script) -->
-<title>Balls Combat</title>
-<meta property="og:title" content="Balls Combat">
-<meta property="og:description" content="Escolha o modo e os times. Quem sobrevive?">
-<meta property="og:image" content="https://poolstackai.com.br/ballscombat/logo.jpg">
-<meta property="og:url" content="https://poolstackai.com.br/ballscombat/">
-<meta property="og:type" content="website">
-<meta name="twitter:card" content="summary_large_image">
+<title>Balls Combate — Batalha de Bolinhas</title>
 <meta name="description" content="Balls Combate: batalha de bolinhas nos fios luminosos. 1 contra 1, 5 contra 5, 8 bolinhas, modo Temporada estilo Elifoot com até 6 jogadores e Copa do Mundo de seleções." />
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -726,6 +720,91 @@
     .regras-modo .big{ flex:none; min-width:104px; }
     .regras-modo .desc{ margin-top:0; }
   }
+
+  /* ---------- Administrador Master (só isAdmin) ---------- */
+  .btn-admin-master{ border-color:#ffe98a !important; color:#221a00 !important;
+    background:linear-gradient(180deg,#ffe14d,#ffb800) !important; font-weight:900; }
+  .admin-panel{ display:none; margin-top:14px; border:1.5px solid rgba(255,214,10,.65);
+    background:radial-gradient(700px 260px at 50% -20%, rgba(255,214,10,.16), transparent 65%), var(--panel);
+    border-radius:20px; padding:18px 16px 14px;
+    box-shadow:0 0 0 1px rgba(255,214,10,.35), 0 20px 48px rgba(0,0,0,.5); }
+  .admin-panel.on{ display:block; }
+  .admin-topo{ display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+  .admin-topo .tit{ flex:1; min-width:200px; }
+  .admin-topo h2{ margin:0; font-family:"Anton","Archivo",system-ui,sans-serif; font-weight:400;
+    font-size:clamp(24px,5vw,32px); letter-spacing:.04em; text-transform:uppercase; line-height:1.05; }
+  .admin-topo h2 .hl{ color:var(--acc); }
+  .admin-topo .sub{ color:var(--mut); font-weight:800; font-size:13.5px; line-height:1.5; margin-top:5px; }
+  .admin-topo .sub b{ color:var(--txt); }
+  .admin-stats{ display:flex; gap:8px; flex-wrap:wrap; margin-top:13px; }
+  .admin-stat{ border:1.5px solid var(--line); background:var(--panel2); border-radius:13px;
+    padding:8px 14px; font-weight:900; font-size:14px; }
+  .admin-stat b{ color:var(--acc); font-size:17px; }
+  .admin-stat .dot{ display:inline-block; width:10px; height:10px; border-radius:50%;
+    background:var(--grn); margin-right:6px; box-shadow:0 0 9px var(--grn); vertical-align:1px; }
+  .admin-ferramentas{ display:flex; gap:8px; flex-wrap:wrap; margin-top:13px; }
+  .admin-ferramentas input[type="search"], .admin-ferramentas select{
+    min-height:50px; border:1.5px solid var(--line); background:#0a0c16; color:var(--txt);
+    border-radius:13px; padding:11px 14px; font-size:15.5px; font-weight:800; outline:none; }
+  .admin-ferramentas input[type="search"]{ flex:1 1 200px; min-width:0; }
+  .admin-ferramentas select{ flex:0 1 180px; }
+  .admin-ferramentas input:focus, .admin-ferramentas select:focus{
+    border-color:var(--acc); box-shadow:0 0 0 1px var(--acc); }
+  .admin-ferramentas .btn{ min-height:50px; border-radius:13px; }
+  .admin-msg{ display:none; margin-top:12px; border-radius:13px; padding:11px 14px;
+    font-weight:800; font-size:14.5px; line-height:1.5; }
+  .admin-msg.on{ display:block; }
+  .admin-msg.erro{ border:1.5px solid rgba(255,46,77,.6); background:rgba(255,46,77,.12); color:#ffb3c0; }
+  .admin-msg.info{ border:1.5px solid rgba(46,168,255,.55); background:rgba(46,168,255,.10); color:#b9e2ff; }
+  .admin-resultado{ display:none; margin-top:12px; border:1.5px solid rgba(46,230,107,.6);
+    background:rgba(46,230,107,.09); border-radius:16px; padding:15px 16px;
+    font-weight:800; font-size:14.5px; line-height:1.55; }
+  .admin-resultado.on{ display:block; }
+  .admin-resultado b{ color:#fff; }
+  .admin-codigo{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:11px 0 4px; }
+  .admin-codigo .codigo{ font-family:"Anton","Archivo",system-ui,sans-serif; font-size:38px;
+    letter-spacing:.28em; padding:6px 8px 6px 18px; color:var(--acc);
+    background:#0a0c16; border:1.5px dashed rgba(255,214,10,.65); border-radius:14px; line-height:1.15; }
+  .admin-lista{ display:grid; gap:8px; margin-top:13px; }
+  .admin-user{ display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    border:1.5px solid var(--line); background:rgba(10,12,22,.65);
+    border-radius:16px; padding:12px 14px; }
+  .admin-user.online{ border-color:rgba(46,230,107,.5); }
+  .admin-presenca{ flex:none; width:14px; height:14px; border-radius:50%;
+    background:#4a5170; border:2px solid rgba(255,255,255,.35); }
+  .admin-user.online .admin-presenca{ background:var(--grn); border-color:#b9ffd2;
+    box-shadow:0 0 12px var(--grn); }
+  .admin-user-info{ flex:1; min-width:190px; }
+  .admin-user-nome{ font-weight:900; font-size:16.5px; line-height:1.25; word-break:break-word; }
+  .admin-user-nome .tag-master{ display:inline-block; vertical-align:2px; margin-left:7px;
+    background:var(--acc); color:#221a00; font-size:10.5px; font-weight:900;
+    letter-spacing:.07em; text-transform:uppercase; border-radius:999px; padding:3px 9px; }
+  .admin-user-meta{ color:var(--mut); font-size:13px; font-weight:700; line-height:1.5; margin-top:2px; word-break:break-word; }
+  .admin-user-meta b{ color:var(--txt); }
+  .admin-user-meta .on-txt{ color:#8affc1; font-weight:900; }
+  .admin-user-acoes{ display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+  .admin-user-acoes .btn{ min-height:46px; padding:9px 15px; font-size:14px; border-radius:12px; }
+  .admin-confirm{ flex-basis:100%; display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+    border-top:1px dashed rgba(255,214,10,.45); padding-top:11px; margin-top:2px;
+    font-weight:800; font-size:14px; line-height:1.45; color:#ffe98a; }
+  .admin-confirm .btn{ min-height:46px; padding:9px 15px; font-size:14px; border-radius:12px; }
+  .admin-vazio{ border:1.5px dashed var(--line); border-radius:16px; padding:20px 16px;
+    text-align:center; color:var(--mut); font-weight:800; font-size:14.5px; line-height:1.55; }
+  @media (max-width:560px){
+    .admin-panel{ padding:15px 12px 12px; }
+    .admin-user{ padding:11px 12px; gap:10px; }
+    .admin-user-acoes{ flex-basis:100%; }
+    .admin-user-acoes .btn{ flex:1; }
+    .admin-codigo .codigo{ font-size:31px; }
+    .admin-ferramentas select{ flex:1 1 140px; }
+  }
+  /* ---------- ativação do acesso master ---------- */
+  .master-painel{ width:min(480px,100%); }
+  .master-corpo{ padding:18px 20px 20px; }
+  .master-corpo .intro{ color:#c6cde6; font-size:15px; line-height:1.58; font-weight:600; margin:0 0 16px; }
+  .master-corpo .intro b{ color:var(--txt); }
+  .master-corpo .intro .amarelo{ color:var(--acc); font-weight:900; }
+  @media (max-width:620px){ .master-corpo{ padding:15px 15px 16px; } }
 </style>
 </head>
 <body class="in-menu">
@@ -751,8 +830,9 @@
       <div class="campo">
         <label for="loginApelido">Apelido</label>
         <input id="loginApelido" type="text" maxlength="16" autocomplete="username"
-               autocapitalize="words" autocorrect="off" spellcheck="false"
-               placeholder="Ex.: Pool" />
+               autocapitalize="none" autocorrect="off" spellcheck="false"
+               placeholder="Ex.: pool" />
+        <div class="dica-campo">Login sempre em <b>minúsculo</b> — para todo mundo, no celular e no desktop.</div>
       </div>
       <div class="campo" id="campoEmail" style="display:none">
         <label for="loginEmail">E-mail de recuperação</label>
@@ -836,6 +916,7 @@
         <div class="perfil-sync" id="perfilSync"></div>
       </div>
       <div class="perfil-acoes">
+        <button type="button" class="btn btn-admin-master" id="btnAdminMaster" style="display:none" aria-expanded="false" aria-controls="adminPanel">👑 Administrador Master</button>
         <button type="button" class="btn" id="btnRestaurarCopia" style="display:none">↩️ Restaurar cópia local</button>
         <button type="button" class="btn" id="btnTrocarApelido">🔄 Trocar apelido</button>
         <button type="button" class="btn" id="btnSair">🚪 Sair</button>
@@ -852,6 +933,31 @@
       </form>
       <div class="msg" id="emailRecMsg" role="status" aria-live="polite"></div>
     </div>
+
+    <!-- ============ ADMINISTRADOR MASTER (só aparece para isAdmin) ============ -->
+    <section class="admin-panel" id="adminPanel" aria-label="Administrador Master">
+      <div class="admin-topo">
+        <div class="tit">
+          <h2>👑 Administrador <span class="hl">Master</span></h2>
+          <div class="sub">Só você vê esta aba, <b>pool</b>. Aqui estão todos os apelidos, os e-mails de recuperação e quem está online agora. Para ajudar alguém que perdeu a senha, use <b>Resetar senha</b>: o código vai para o e-mail da pessoa — se o envio ainda não estiver ligado, o código aparece aqui para você passar para ela.</div>
+        </div>
+        <button type="button" class="btn" id="btnAdminFechar">✕ Fechar</button>
+      </div>
+      <div class="admin-stats" id="adminStats"></div>
+      <div class="admin-ferramentas">
+        <input type="search" id="adminBusca" placeholder="🔎 Buscar apelido ou e-mail…" aria-label="Buscar apelido ou e-mail" autocapitalize="none" autocorrect="off" spellcheck="false" />
+        <select id="adminFiltro" aria-label="Filtrar jogadores">
+          <option value="todos">Todos</option>
+          <option value="online">🟢 Online agora</option>
+          <option value="offline">⚪ Offline</option>
+          <option value="sem-email">📧 Sem e-mail</option>
+        </select>
+        <button type="button" class="btn" id="btnAdminAtualizar">🔄 Atualizar</button>
+      </div>
+      <div class="admin-msg" id="adminMsg" role="status" aria-live="polite"></div>
+      <div class="admin-resultado" id="adminResultado" role="status" aria-live="polite"></div>
+      <div class="admin-lista" id="adminLista"></div>
+    </section>
     <div class="step"><span class="n">1</span><h2>Escolha o modo</h2></div>
     <div class="modes" id="modeRow">
       <button type="button" class="mode active" data-mode="1x1" aria-pressed="true">
@@ -917,6 +1023,40 @@
   </div>
 </div>
 
+
+
+<!-- ============ ACESSO MASTER: PRIMEIRO LOGIN DO pool ============ -->
+<div class="regras-overlay" id="masterOverlay" role="dialog" aria-modal="true"
+     aria-labelledby="masterTitulo" aria-hidden="true">
+  <form class="regras-painel master-painel" id="masterForm" novalidate>
+    <div class="regras-topo">
+      <div class="tit">
+        <h2 id="masterTitulo">👑 Acesso <span class="hl">master</span></h2>
+        <div class="sub">Primeiro login do administrador do jogo.</div>
+      </div>
+      <button type="button" class="regras-fechar" id="btnMasterFechar" aria-label="Cancelar e voltar">✕</button>
+    </div>
+    <div class="master-corpo">
+      <p class="intro">Fala, <span class="amarelo">pool</span>! Este é o seu <b>primeiro login como administrador master</b>. Crie agora a sua <b>senha nova</b> — daqui em diante você entra normal com ela, joga igual a todo mundo e ganha a aba <b>Administrador Master</b> no menu.</p>
+      <div class="campo">
+        <label for="masterNovaSenha">Nova senha básica</label>
+        <div class="linha">
+          <input id="masterNovaSenha" type="password" inputmode="numeric" pattern="[0-9]*"
+                 maxlength="10" autocomplete="new-password" placeholder="4 a 10 dígitos" />
+          <button type="button" class="btn-olho" id="btnOlhoMaster" aria-label="Mostrar ou esconder a nova senha">👁️</button>
+        </div>
+        <div class="dica-campo">Só números, de 4 a 10 dígitos. É a senha do seu login <b>pool</b> no celular e no desktop.</div>
+      </div>
+      <div class="campo">
+        <label for="masterConfirma">Repita a nova senha</label>
+        <input id="masterConfirma" type="password" inputmode="numeric" pattern="[0-9]*"
+               maxlength="10" autocomplete="new-password" placeholder="Mesma senha de novo" />
+      </div>
+      <div class="login-erro" id="masterErro" role="alert" aria-live="polite"></div>
+      <button type="submit" class="btn-login" id="btnMasterAtivar">👑 Criar senha e entrar</button>
+    </div>
+  </form>
+</div>
 
 <!-- ============ REGRAS DO JOGO ============ -->
 <div class="regras-overlay" id="regrasOverlay" role="dialog" aria-modal="true"
@@ -1022,7 +1162,7 @@
       <section class="regras-sec">
         <h3>💾 Apelido, senha e save</h3>
         <ul>
-          <li>Antes de jogar, você entra com <b>apelido + senha básica de 4 a 10 dígitos</b> (só números). Não precisa ser senha difícil — e <b>não use uma senha importante</b> nela.</li>
+          <li>Antes de jogar, você entra com <b>apelido + senha básica de 4 a 10 dígitos</b> (só números). O <b>login é sempre em minúsculo</b>, para todo mundo. Não precisa ser senha difícil — e <b>não use uma senha importante</b> nela.</li>
           <li>📧 Ao <b>criar a conta</b>, cadastre um <b>e-mail de recuperação</b>. Conta antiga sem e-mail? Dá para cadastrar no <b>menu</b>, logo abaixo do seu apelido.</li>
           <li>🔑 <b>Esqueceu a senha?</b> Na tela de entrada, toque em <b>Esqueci a senha</b>, digite o apelido e receba um <b>código de 6 dígitos</b> no e-mail cadastrado. Com ele você cria uma senha nova — o código vale por <b>15 minutos</b> (confira também o spam).</li>
           <li>É <b>nesse apelido que fica o seu save</b>: partidas, vitórias, time favorito, a Temporada e a Copa do Mundo em andamento.</li>
@@ -2053,6 +2193,7 @@
 <script src="audio/vocal-clone-ball.js"></script>
 <script src="audio/vocal-mega-shoot-ball.js"></script>
 <script src="audio/vocal-sudden-death.js"></script>
+
 </div>
 
 <script>
@@ -9070,6 +9211,15 @@ var usuarioAtual = null;   /* { chave, apelido, senha (só na memória), nuvemVe
 var modoLogin = "entrar";  /* entrar | criar | recuperar */
 var recuperaEtapa = 1;     /* 1 = pedir código | 2 = código + nova senha */
 var recuperaChave = null;  /* apelido (chave) do pedido de código */
+var masterPendente = null; /* { chave, apelido, senhaAtual, jaLogado } aguardando senha nova */
+var heartbeatTimer = null;
+var adminAberto = false, adminUsuarios = [], adminTotais = null;
+var adminCarregando = false, adminResetArmado = null, adminResetEmAndamento = null;
+var adminAutoTimer = null;
+/* login sempre em minúsculo, para todo mundo */
+function apelidoMinusculo(apelido){
+  return String(apelido || "").trim().replace(/\s+/g, " ").toLowerCase();
+}
 
 function lerUsuarios(){
   try {
@@ -9243,6 +9393,9 @@ function registrarPartidaNoSave(){
             POST /api/set-email {nickname,password,email}
             POST /api/forgot   {nickname} (resposta sempre genérica)
             POST /api/reset    {nickname,code,newPassword}
+            POST /api/heartbeat {nickname,password} (presença online)
+            POST /api/master/activate {nickname,password,newPassword}
+            POST /api/admin/users|reset (só isAdmin: o pool)
    O "save" enviado é um pacote único: perfil/estatísticas + Temporada
    + Copa do Mundo. O apelido vai na forma normalizada (chave), então
    "Pool", "pool" e "Pôol" caem na mesma conta em qualquer aparelho. */
@@ -9531,6 +9684,7 @@ function sincronizarNuvem(keepalive){
       if (!usuarioAtual || usuarioAtual.chave !== chave) return false;
       if (resp.ok){
         syncFalhas = 0;
+        registrarAdminDaNuvem(chave, resp.dados);
         var rev = revisaoDe(resp.dados);
         var mudouDurante = assinaturaBundle(montarBundle(chave)) !== assinaturaEnviada;
         var r2 = usuarioLocal(chave);
@@ -9594,6 +9748,12 @@ function reconciliarNuvem(forcar){
       if (resp.ok){
         usuarioAtual.nuvemVerificada = true;
         syncFalhas = 0;
+        registrarAdminDaNuvem(chave, resp.dados);
+        if (resp.dados && resp.dados.needsMasterPassword && !masterPendente &&
+            !$("gameScreen").classList.contains("on")){
+          abrirAtivacaoMaster({ chave:chave, apelido:usuarioAtual.apelido,
+                                senhaAtual:senha, jaLogado:true });
+        }
         registrarEmailDaNuvem(chave, resp.dados);
         atualizarCaixaEmail();
         var bundle = bundleValido(resp.dados && resp.dados.save);
@@ -9662,12 +9822,18 @@ function flushSync(){
 }
 window.addEventListener("online", function(){
   if (!usuarioAtual || !usuarioAtual.senha || usuarioAtual.nuvemBloqueada) return;
+  enviarHeartbeat();
   syncFalhas = 0;
   if (!usuarioAtual.nuvemVerificada) reconciliarNuvem();
   else sincronizarNuvem();
 });
 document.addEventListener("visibilitychange", function(){
   if (document.hidden) flushSync();
+  else {
+    enviarHeartbeat();
+    if (adminAberto && $("menuScreen").classList.contains("on"))
+      carregarAdminUsuarios(false);
+  }
 });
 window.addEventListener("pagehide", flushSync);
 /* restaura a cópia local guardada num conflito, por cima da nuvem */
@@ -9701,6 +9867,424 @@ function restaurarCopiaLocal(){
   toast("↩️ Cópia local restaurada! Sincronizando com a nuvem…");
   agendarSync(300);
 }
+
+/* ================================================================
+   ADMINISTRADOR MASTER — só para quem o servidor marca isAdmin
+   (o apelido pool). Jogador comum nunca vê o botão nem a aba.
+   Primeiro login do pool: needsMasterPassword abre a tela de
+   criar a senha nova (POST /api/master/activate). Depois disso o
+   login é normal, joga igual, só ganha a aba no menu:
+     POST /api/admin/users {nickname,password}
+     POST /api/admin/reset {nickname,password,target}
+   Presença: POST /api/heartbeat a cada 45s enquanto logado.
+   ================================================================ */
+function registrarAdminDaNuvem(chave, dados){
+  if (!dados || typeof dados.isAdmin !== "boolean") return null;
+  var r = usuarioLocal(chave);
+  if (r.u){
+    r.u.isAdmin = dados.isAdmin;
+    r.u.apelido = apelidoMinusculo(r.u.apelido);
+    gravarUsuarios(r.db);
+  }
+  if (usuarioAtual && usuarioAtual.chave === chave){
+    usuarioAtual.isAdmin = dados.isAdmin;
+    atualizarBotaoAdmin();
+  }
+  return dados.isAdmin;
+}
+function atualizarBotaoAdmin(){
+  var btn = $("btnAdminMaster");
+  var ehAdmin = !!(usuarioAtual && usuarioAtual.isAdmin);
+  if (btn) btn.style.display = ehAdmin ? "" : "none";
+  if (!ehAdmin && adminAberto) fecharAdmin();
+}
+function dataAdmin(v){
+  if (v === null || v === undefined || v === "") return null;
+  var t = null;
+  if (typeof v === "number") t = v < 1e12 ? v * 1000 : v;
+  else {
+    var n = Number(v);
+    if (isFinite(n) && String(v).trim() !== "") t = n < 1e12 ? n * 1000 : n;
+    else { var d = Date.parse(v); if (isFinite(d)) t = d; }
+  }
+  return (t && isFinite(t)) ? new Date(t) : null;
+}
+function quandoAdmin(v){
+  var d = dataAdmin(v);
+  if (!d) return "—";
+  var dif = Date.now() - d.getTime();
+  var dataTxt = d.toLocaleDateString("pt-BR") + " às " +
+    d.toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" });
+  if (dif < 90000) return "agora mesmo (" + dataTxt + ")";
+  var min = Math.floor(dif / 60000);
+  if (min < 60) return "há " + min + (min === 1 ? " minuto" : " minutos") + " (" + dataTxt + ")";
+  var horas = Math.floor(min / 60);
+  if (horas < 24) return "há " + horas + (horas === 1 ? " hora" : " horas") + " (" + dataTxt + ")";
+  var dias = Math.floor(horas / 24);
+  if (dias < 30) return "há " + dias + (dias === 1 ? " dia" : " dias") + " (" + dataTxt + ")";
+  return dataTxt;
+}
+function msgAdmin(texto, tipo){
+  var box = $("adminMsg");
+  if (!box) return;
+  box.textContent = texto || "";
+  box.className = "admin-msg" + (texto ? " on " + (tipo || "info") : "");
+}
+function renderAdmin(){
+  var lista = $("adminLista"), stats = $("adminStats");
+  if (!lista || !stats) return;
+  var total = adminTotais && typeof adminTotais.total === "number"
+    ? adminTotais.total : adminUsuarios.length;
+  var online = adminTotais && typeof adminTotais.online === "number"
+    ? adminTotais.online
+    : adminUsuarios.filter(function(u){ return u.online; }).length;
+  var busca = apelidoMinusculo($("adminBusca").value);
+  var filtro = $("adminFiltro").value;
+  var visiveis = adminUsuarios.filter(function(u){
+    if (filtro === "online" && !u.online) return false;
+    if (filtro === "offline" && u.online) return false;
+    if (filtro === "sem-email" && u.email) return false;
+    if (busca){
+      var alvo = apelidoMinusculo(u.nickname) + " " + String(u.email || "").toLowerCase();
+      if (alvo.indexOf(busca) < 0) return false;
+    }
+    return true;
+  });
+  stats.innerHTML =
+    '<span class="admin-stat">👥 <b>' + total + '</b> ' + (total === 1 ? "apelido" : "apelidos") + '</span>' +
+    '<span class="admin-stat"><span class="dot"></span><b>' + online + '</b> online agora</span>' +
+    (visiveis.length !== adminUsuarios.length
+      ? '<span class="admin-stat">🔎 mostrando <b>' + visiveis.length + '</b> de ' + adminUsuarios.length + '</span>'
+      : '');
+  if (!adminUsuarios.length){
+    lista.innerHTML = '<div class="admin-vazio">' +
+      (adminCarregando ? "⏳ Carregando os jogadores…" : "Nenhum jogador na nuvem ainda.") + '</div>';
+    return;
+  }
+  if (!visiveis.length){
+    lista.innerHTML = '<div class="admin-vazio">Nenhum apelido bate com essa busca/filtro. Limpe a busca para ver todo mundo.</div>';
+    return;
+  }
+  lista.innerHTML = visiveis.map(function(u){
+    var apelido = apelidoMinusculo(u.nickname);
+    var ehMaster = !!u.isAdmin;
+    var souEu = !!(usuarioAtual && chaveApelido(apelido) === usuarioAtual.chave);
+    var acoes = "";
+    if (ehMaster || souEu){
+      acoes = '<span class="admin-user-meta"><b>👑 conta master</b></span>';
+    } else if (adminResetEmAndamento === apelido){
+      acoes = '<button type="button" class="btn" disabled>⏳ Gerando código…</button>';
+    } else {
+      acoes = '<button type="button" class="btn" data-admin-reset="' + escHtml(apelido) + '">🔑 Resetar senha</button>';
+    }
+    var confirma = "";
+    if (adminResetArmado === apelido && !ehMaster && !souEu){
+      confirma = '<div class="admin-confirm"><span>Resetar a senha de <b>' + escHtml(apelido) +
+        '</b>? Gera um código novo de 6 dígitos (vale 15 minutos) e dispara para o e-mail dela. ' +
+        'A senha atual dela só muda quando ela usar o código em <b>Esqueci a senha</b>.</span>' +
+        '<button type="button" class="btn btn-admin-master" data-admin-reset-confirma="' + escHtml(apelido) + '">✅ Confirmar reset</button>' +
+        '<button type="button" class="btn" data-admin-reset-cancela="1">Cancelar</button></div>';
+    }
+    return '<div class="admin-user' + (u.online ? " online" : "") + '">' +
+      '<span class="admin-presenca" aria-hidden="true"></span>' +
+      '<div class="admin-user-info">' +
+        '<div class="admin-user-nome">' + escHtml(apelido) +
+          (ehMaster ? '<span class="tag-master">👑 master</span>' : '') + '</div>' +
+        '<div class="admin-user-meta">' +
+          (u.online
+            ? '<span class="on-txt">🟢 online agora</span>'
+            : '⚪ offline • último acesso: <b>' + escHtml(quandoAdmin(u.lastSeenAt)) + '</b>') +
+          '<br>📧 ' + (u.email ? '<b>' + escHtml(u.email) + '</b>' : 'sem e-mail de recuperação') +
+          (u.createdAt ? ' • conta criada em ' + escHtml(quandoAdmin(u.createdAt)) : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="admin-user-acoes">' + acoes + '</div>' + confirma +
+    '</div>';
+  }).join("");
+}
+function carregarAdminUsuarios(manual){
+  if (!usuarioAtual || !usuarioAtual.isAdmin || !usuarioAtual.senha) return Promise.resolve(false);
+  if (adminCarregando) return Promise.resolve(false);
+  adminCarregando = true;
+  var btn = $("btnAdminAtualizar");
+  if (btn){ btn.disabled = true; btn.textContent = "⏳ Atualizando…"; }
+  if (!adminUsuarios.length) renderAdmin();
+  var chave = usuarioAtual.chave, senha = usuarioAtual.senha;
+  return nuvemPost("/api/admin/users", { nickname:chave, password:senha }, 15000)
+    .then(function(resp){
+      adminCarregando = false;
+      if (btn){ btn.disabled = false; btn.textContent = "🔄 Atualizar"; }
+      if (!usuarioAtual || usuarioAtual.chave !== chave) return false;
+      if (resp.ok && resp.dados && Array.isArray(resp.dados.users)){
+        adminUsuarios = resp.dados.users.slice().sort(function(a, b){
+          if (!!a.online !== !!b.online) return a.online ? -1 : 1;
+          return apelidoMinusculo(a.nickname).localeCompare(apelidoMinusculo(b.nickname));
+        });
+        adminTotais = { total:resp.dados.total, online:resp.dados.online };
+        msgAdmin("");
+        renderAdmin();
+        if (manual) toast("👑 Lista atualizada: " + adminUsuarios.length + " apelidos.");
+        return true;
+      }
+      if (resp.status === 401 || resp.status === 403){
+        msgAdmin("⚠️ A nuvem não reconheceu seu acesso master nesta sessão. Saia e entre de novo com o login pool e sua senha.", "erro");
+        if (resp.status === 403){
+          usuarioAtual.isAdmin = false;
+          var r = usuarioLocal(chave);
+          if (r.u){ r.u.isAdmin = false; gravarUsuarios(r.db); }
+          atualizarBotaoAdmin();
+        }
+        renderAdmin();
+        return false;
+      }
+      if (resp.status === 429){
+        msgAdmin("Muitas consultas seguidas. Aguarde um pouquinho e toque em Atualizar.", "erro");
+        renderAdmin();
+        return false;
+      }
+      msgAdmin("A nuvem não respondeu agora. Verifique a internet e toque em Atualizar.", "erro");
+      renderAdmin();
+      return false;
+    })
+    .catch(function(){
+      adminCarregando = false;
+      if (btn){ btn.disabled = false; btn.textContent = "🔄 Atualizar"; }
+      msgAdmin("Sem conexão com a nuvem agora. Verifique a internet e toque em Atualizar.", "erro");
+      renderAdmin();
+      return false;
+    });
+}
+function motivoEmailAdmin(dados){
+  var motivo = String((dados && dados.emailReason) || "").toLowerCase();
+  if (!dados.email) return "esse apelido não tem e-mail de recuperação cadastrado";
+  if (motivo.indexOf("brevo") >= 0 || motivo.indexOf("config") >= 0 ||
+      motivo.indexOf("disabled") >= 0 || motivo.indexOf("pendente") >= 0 ||
+      motivo.indexOf("not_") >= 0)
+    return "o envio de e-mail ainda não está ligado";
+  if (motivo) return "o e-mail não saiu (" + dados.emailReason + ")";
+  return "o e-mail não saiu agora";
+}
+function resetarSenhaAdmin(alvo){
+  if (!usuarioAtual || !usuarioAtual.isAdmin || !usuarioAtual.senha) return;
+  if (adminResetEmAndamento) return;
+  adminResetArmado = null;
+  adminResetEmAndamento = alvo;
+  renderAdmin();
+  var chave = usuarioAtual.chave, senha = usuarioAtual.senha;
+  nuvemPost("/api/admin/reset", { nickname:chave, password:senha, target:alvo }, 20000)
+    .then(function(resp){
+      adminResetEmAndamento = null;
+      var box = $("adminResultado");
+      if (resp.ok && resp.dados){
+        var d = resp.dados;
+        var apelido = apelidoMinusculo(d.nickname || alvo);
+        var expira = dataAdmin(d.expiresAt);
+        var validadeTxt = expira
+          ? " O código vale por <b>15 minutos</b> (até " +
+            escHtml(expira.toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" })) + ")."
+          : " O código vale por <b>15 minutos</b>.";
+        if (d.emailSent){
+          box.innerHTML = "📧 <b>Código disparado!</b> O código de reset de <b>" + escHtml(apelido) +
+            "</b> foi enviado para <b>" + escHtml(d.email || "o e-mail cadastrado") + "</b>." + validadeTxt +
+            " Avise a pessoa para abrir o jogo, tocar em <b>Esqueci a senha</b>, digitar o apelido " +
+            "<b>" + escHtml(apelido) + "</b> e o código do e-mail para criar a senha nova.";
+          toast("📧 Código de reset enviado para " + apelido + "!");
+        } else {
+          box.innerHTML = "🔑 <b>Código de reset de " + escHtml(apelido) + " gerado!</b> " +
+            "Ele não foi por e-mail porque " + escHtml(motivoEmailAdmin(d)) +
+            " — então passa o código para a pessoa:" +
+            '<div class="admin-codigo"><span class="codigo">' + escHtml(d.code || "------") + '</span>' +
+            '<button type="button" class="btn" data-admin-copiar="' + escHtml(d.code || "") + '">📋 Copiar código</button></div>' +
+            "A pessoa abre o jogo, toca em <b>Esqueci a senha</b>, digita o apelido <b>" + escHtml(apelido) +
+            "</b> e esse código para criar a senha nova." + validadeTxt;
+          toast("🔑 Código de " + apelido + " gerado — passa para a pessoa.");
+        }
+        box.classList.add("on");
+        box.scrollIntoView({ behavior:"smooth", block:"nearest" });
+        carregarAdminUsuarios(false);
+        return;
+      }
+      if (resp.status === 404)
+        msgAdmin("Apelido " + alvo + " não encontrado na nuvem. Atualize a lista e tente de novo.", "erro");
+      else if (resp.status === 401 || resp.status === 403)
+        msgAdmin("⚠️ A nuvem não reconheceu seu acesso master nesta sessão. Saia e entre de novo com o login pool.", "erro");
+      else if (resp.status === 429)
+        msgAdmin("Muitos resets seguidos. Aguarde um pouquinho e tente de novo.", "erro");
+      else
+        msgAdmin("Não deu para resetar agora. Verifique a internet e tente de novo.", "erro");
+      renderAdmin();
+    })
+    .catch(function(){
+      adminResetEmAndamento = null;
+      msgAdmin("Sem conexão com a nuvem agora. Verifique a internet e tente resetar de novo.", "erro");
+      renderAdmin();
+    });
+}
+function abrirAdmin(){
+  if (!usuarioAtual || !usuarioAtual.isAdmin) return;
+  adminAberto = true;
+  $("adminPanel").classList.add("on");
+  $("btnAdminMaster").setAttribute("aria-expanded", "true");
+  renderAdmin();
+  carregarAdminUsuarios(false);
+  clearInterval(adminAutoTimer);
+  adminAutoTimer = setInterval(function(){
+    if (adminAberto && !document.hidden &&
+        $("menuScreen").classList.contains("on")) carregarAdminUsuarios(false);
+  }, 30000);
+  $("adminPanel").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+function fecharAdmin(){
+  adminAberto = false;
+  adminResetArmado = null;
+  clearInterval(adminAutoTimer);
+  var painel = $("adminPanel");
+  if (painel) painel.classList.remove("on");
+  var btn = $("btnAdminMaster");
+  if (btn) btn.setAttribute("aria-expanded", "false");
+}
+/* presença: avisa a nuvem que este apelido está online */
+function enviarHeartbeat(){
+  if (!usuarioAtual || !usuarioAtual.senha || usuarioAtual.nuvemBloqueada) return;
+  var chave = usuarioAtual.chave, senha = usuarioAtual.senha;
+  nuvemPost("/api/heartbeat", { nickname:chave, password:senha }, 10000)
+    .then(function(resp){
+      if (!resp.ok || !usuarioAtual || usuarioAtual.chave !== chave) return;
+      registrarAdminDaNuvem(chave, resp.dados);
+      if (resp.dados && resp.dados.needsMasterPassword && !masterPendente &&
+          !$("gameScreen").classList.contains("on")){
+        abrirAtivacaoMaster({ chave:chave, apelido:usuarioAtual.apelido,
+                              senhaAtual:senha, jaLogado:true });
+      }
+    })
+    .catch(function(){});
+}
+function iniciarHeartbeat(){
+  pararHeartbeat();
+  if (!usuarioAtual || !usuarioAtual.senha) return;
+  setTimeout(enviarHeartbeat, 800);
+  heartbeatTimer = setInterval(enviarHeartbeat, 45000);
+}
+function pararHeartbeat(){
+  if (heartbeatTimer) clearInterval(heartbeatTimer);
+  heartbeatTimer = null;
+}
+/* primeiro login do pool: criar a senha nova do acesso master */
+function erroMaster(msg){
+  var box = $("masterErro");
+  box.textContent = msg || "";
+  box.classList.toggle("on", !!msg);
+}
+function abrirAtivacaoMaster(ctx){
+  masterPendente = ctx;
+  $("masterNovaSenha").value = "";
+  $("masterConfirma").value = "";
+  $("masterNovaSenha").type = "password";
+  $("masterConfirma").type = "password";
+  $("btnOlhoMaster").textContent = "👁️";
+  erroMaster("");
+  var ov = $("masterOverlay");
+  ov.classList.add("on");
+  ov.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  setTimeout(function(){ $("masterNovaSenha").focus(); }, 60);
+}
+function fecharAtivacaoMaster(){
+  masterPendente = null;
+  var ov = $("masterOverlay");
+  ov.classList.remove("on");
+  ov.setAttribute("aria-hidden", "true");
+  if (!$("regrasOverlay").classList.contains("on")) document.body.style.overflow = "";
+}
+function enviarAtivacaoMaster(e){
+  e.preventDefault();
+  var ctx = masterPendente;
+  if (!ctx) return;
+  var nova = $("masterNovaSenha").value;
+  var confirma = $("masterConfirma").value;
+  if (!/^\d{4,10}$/.test(nova)){
+    erroMaster("A nova senha básica precisa ter de 4 a 10 dígitos, só números. Ex.: 1234.");
+    $("masterNovaSenha").focus();
+    return;
+  }
+  if (confirma !== nova){
+    erroMaster("A confirmação não bate com a nova senha. Digite a mesma senha nos dois campos.");
+    $("masterConfirma").focus();
+    return;
+  }
+  var btn = $("btnMasterAtivar");
+  btn.disabled = true;
+  btn.textContent = "⏳ Criando sua senha…";
+  erroMaster("");
+  nuvemPost("/api/master/activate",
+      { nickname:ctx.chave, password:ctx.senhaAtual, newPassword:nova }, 15000)
+    .then(function(resp){
+      btn.disabled = false;
+      btn.textContent = "👑 Criar senha e entrar";
+      if (resp.ok){
+        /* a cópia deste aparelho acompanha a senha nova */
+        var r = usuarioLocal(ctx.chave);
+        if (r.u){
+          r.u.senhaHash = hashSenha(ctx.chave, nova);
+          r.u.apelido = apelidoMinusculo(r.u.apelido || ctx.apelido);
+          r.u.isAdmin = true;
+          metaNuvem(r.u).bloqueada = false;
+          gravarUsuarios(r.db);
+        }
+        var apelido = apelidoMinusculo(ctx.apelido);
+        var jaLogado = ctx.jaLogado;
+        fecharAtivacaoMaster();
+        if (jaLogado && usuarioAtual && usuarioAtual.chave === ctx.chave){
+          usuarioAtual.senha = nova;
+          usuarioAtual.isAdmin = true;
+          atualizarBotaoAdmin();
+          atualizarBarraPerfil();
+          iniciarHeartbeat();
+          agendarSync(400);
+          toast("👑 Acesso master ativado, pool! Sua senha nova já vale — a aba Administrador Master está no menu.");
+        } else {
+          entrarContaNuvem(ctx.chave, apelido, nova, { ignorarMaster:true })
+            .then(function(){
+              toast("👑 Acesso master ativado, pool! Você joga normal e a aba Administrador Master está no menu.");
+            });
+        }
+        return;
+      }
+      if (resp.status === 409){
+        /* já ativado antes: segue o login normal */
+        var apelido2 = apelidoMinusculo(ctx.apelido);
+        var senhaAtual = ctx.senhaAtual, jaLogado2 = ctx.jaLogado, chave2 = ctx.chave;
+        fecharAtivacaoMaster();
+        if (jaLogado2 && usuarioAtual){
+          enviarHeartbeat();
+          toast("👑 Seu acesso master já estava ativado, pool.");
+        } else {
+          entrarContaNuvem(chave2, apelido2, senhaAtual, { ignorarMaster:true });
+        }
+        return;
+      }
+      if (resp.status === 401 || resp.status === 403){
+        erroMaster("A senha atual do login pool não confere. Feche esta tela, entre de novo com a senha atual certa e aí crie a nova.");
+        return;
+      }
+      if (resp.status === 400){
+        erroMaster("A nuvem recusou essa senha nova. Use de 4 a 10 dígitos, só números, e tente de novo.");
+        $("masterNovaSenha").focus();
+        return;
+      }
+      if (resp.status === 429){
+        erroMaster("Muitas tentativas seguidas. Aguarde um pouquinho e tente de novo.");
+        return;
+      }
+      erroMaster("A nuvem não respondeu agora. Verifique a internet e tente de novo.");
+    })
+    .catch(function(){
+      btn.disabled = false;
+      btn.textContent = "👑 Criar senha e entrar";
+      erroMaster("Sem conexão com a nuvem agora. Verifique a internet e tente de novo.");
+    });
+}
+
 function iniciaisApelido(apelido){
   var partes = apelido.trim().split(/\s+/);
   var ini = partes[0].charAt(0) + (partes.length > 1 ? partes[1].charAt(0) : partes[0].charAt(1) || "");
@@ -9710,7 +10294,9 @@ function atualizarBarraPerfil(){
   var nome = $("perfilNome"), stats = $("perfilStats"), ball = $("perfilBall");
   if (!nome || !usuarioAtual) return;
   var save = saveAtual() || savePadrao();
-  nome.textContent = "👋 " + usuarioAtual.apelido;
+  nome.textContent = "👋 " + apelidoMinusculo(usuarioAtual.apelido) +
+    (usuarioAtual.isAdmin ? " 👑" : "");
+  atualizarBotaoAdmin();
   ball.textContent = iniciaisApelido(usuarioAtual.apelido);
   var fav = "";
   if (save.favorito && save.favorito.times && save.favorito.times.length)
@@ -9778,7 +10364,7 @@ function alternarModoLogin(modo){
   $("btnLogin").textContent = textoBotaoLogin();
   if (recuperar){
     $("recuperaSub").innerHTML = etapa2
-      ? "Se o apelido <b>" + escHtml($("loginApelido").value.trim()) + "</b> tiver e-mail de recuperação cadastrado, o <b>código de 6 dígitos</b> já está a caminho dele. Confira a caixa de entrada e o spam, digite o código e crie a nova senha. O código vale por <b>15 minutos</b>."
+      ? "Se o apelido <b>" + escHtml(apelidoMinusculo($("loginApelido").value)) + "</b> tiver e-mail de recuperação cadastrado, o <b>código de 6 dígitos</b> já está a caminho dele. Confira a caixa de entrada e o spam, digite o código e crie a nova senha. O código vale por <b>15 minutos</b>."
       : "Digite seu <b>apelido</b> que a gente manda um <b>código de 6 dígitos</b> para o e-mail de recuperação da conta. O código vale por <b>15 minutos</b>.";
   }
   erroLogin("");
@@ -9858,13 +10444,21 @@ function salvarEmailRecuperacao(e){
 function montarLogin(limparApelido){
   var db = lerUsuarios();
   var chaves = Object.keys(db.usuarios);
+  var migrou = false;
+  chaves.forEach(function(chave){
+    var minusculo = apelidoMinusculo(db.usuarios[chave].apelido);
+    if (db.usuarios[chave].apelido !== minusculo){
+      db.usuarios[chave].apelido = minusculo; migrou = true;
+    }
+  });
+  if (migrou) gravarUsuarios(db);
   var ultimo = db.ultimo && db.usuarios[db.ultimo] ? db.usuarios[db.ultimo] : null;
   var voltar = $("loginVoltar");
   if (ultimo && !limparApelido){
-    voltar.textContent = "👋 Bem-vindo de volta, " + ultimo.apelido +
+    voltar.textContent = "👋 Bem-vindo de volta, " + apelidoMinusculo(ultimo.apelido) +
       "! Digite sua senha básica para continuar de onde parou.";
     voltar.classList.add("on");
-    $("loginApelido").value = ultimo.apelido;
+    $("loginApelido").value = apelidoMinusculo(ultimo.apelido);
   } else {
     voltar.classList.remove("on");
     if (limparApelido) $("loginApelido").value = "";
@@ -9884,10 +10478,10 @@ function montarLogin(limparApelido){
     var b = document.createElement("button");
     b.type = "button";
     b.className = "login-chip";
-    b.textContent = "👤 " + u.apelido;
+    b.textContent = "👤 " + apelidoMinusculo(u.apelido);
     b.addEventListener("click", function(){
       alternarModoLogin("entrar");
-      $("loginApelido").value = u.apelido;
+      $("loginApelido").value = apelidoMinusculo(u.apelido);
       $("loginSenha").focus();
     });
     chips.appendChild(b);
@@ -9896,6 +10490,12 @@ function montarLogin(limparApelido){
   alternarModoLogin(chaves.length ? "entrar" : "criar");
 }
 function mostrarLogin(limparApelido){
+  pararHeartbeat();
+  fecharAdmin();
+  fecharAtivacaoMaster();
+  adminUsuarios = []; adminTotais = null;
+  var resultadoAdmin = $("adminResultado");
+  if (resultadoAdmin){ resultadoAdmin.classList.remove("on"); resultadoAdmin.innerHTML = ""; }
   clearTimeout(syncTimer);
   restaurarArmado = false;
   estadoSync = "local";
@@ -9916,7 +10516,16 @@ function mostrarLogin(limparApelido){
 }
 function entrarComo(chave, apelido, contaNova, opcoes){
   opcoes = opcoes || {};
+  apelido = apelidoMinusculo(apelido);
+  var registroLocal = usuarioLocal(chave);
+  if (registroLocal.u && registroLocal.u.apelido !== apelido){
+    registroLocal.u.apelido = apelido;
+    gravarUsuarios(registroLocal.db);
+  }
+  var ehAdmin = typeof opcoes.isAdmin === "boolean" ? opcoes.isAdmin
+    : !!(registroLocal.u && registroLocal.u.isAdmin);
   usuarioAtual = { chave:chave, apelido:apelido, senha:opcoes.senha || null,
+    isAdmin:ehAdmin,
     nuvemVerificada:!!opcoes.nuvemVerificada, nuvemBloqueada:!!opcoes.nuvemBloqueada };
   estadoSync = opcoes.estadoSync || (opcoes.nuvemBloqueada ? "bloqueado" : "local");
   persistirSave(null);
@@ -9935,6 +10544,9 @@ function entrarComo(chave, apelido, contaNova, opcoes){
   atualizaResume();
   atualizarBarraPerfil();
   atualizarStatusSync();
+  atualizarBotaoAdmin();
+  if (!ehAdmin) fecharAdmin();
+  iniciarHeartbeat();
   if (window.__coverStart) window.__coverStart();
   window.scrollTo(0, 0);
   toast(opcoes.mensagem || (contaNova
@@ -9997,7 +10609,13 @@ function criarContaNuvem(chave, apelido, senha, confirma, email){
       if (resp.ok){
         var rev = revisaoDe(resp.dados);
         criarLocal(rev, rev === null);
+        registrarAdminDaNuvem(chave, resp.dados);
+        if (resp.dados && resp.dados.needsMasterPassword){
+          abrirAtivacaoMaster({ chave:chave, apelido:apelido, senhaAtual:senha, jaLogado:false });
+          return;
+        }
         entrarComo(chave, apelido, true, { senha:senha, nuvemVerificada:true,
+          isAdmin:!!(resp.dados && resp.dados.isAdmin),
           estadoSync:"sincronizado",
           mensagem:"✨ Conta criada, " + apelido +
             "! Save na nuvem e e-mail de recuperação cadastrado 📧" });
@@ -10017,7 +10635,9 @@ function criarContaNuvem(chave, apelido, senha, confirma, email){
 }
 /* entrar: carrega o save da nuvem; save antigo só local sobe pra nuvem;
    sem conexão, entra com a cópia deste aparelho e sincroniza depois */
-function entrarContaNuvem(chave, apelido, senha){
+function entrarContaNuvem(chave, apelido, senha, opcoes){
+  opcoes = opcoes || {};
+  apelido = apelidoMinusculo(apelido);
   var db = lerUsuarios();
   var existente = db.usuarios[chave] || null;
   var senhaLocalOk = !!(existente && existente.senhaHash === hashSenha(chave, senha));
@@ -10041,12 +10661,20 @@ function entrarContaNuvem(chave, apelido, senha){
           db2.usuarios[chave] = u;
         }
         u.senhaHash = hashSenha(chave, senha);
+        u.apelido = apelidoMinusculo(u.apelido || apelido);
         var meta = metaNuvem(u);
         meta.bloqueada = false;
         db2.ultimo = chave;
         gravarUsuarios(db2);
+        registrarAdminDaNuvem(chave, resp.dados);
         registrarEmailDaNuvem(chave, resp.dados);
-        var apelidoFinal = u.apelido || apelido;
+        var apelidoFinal = apelidoMinusculo(u.apelido || apelido);
+        /* primeiro login do pool: antes de entrar, cria a senha nova */
+        if (resp.dados && resp.dados.needsMasterPassword && !opcoes.ignorarMaster){
+          abrirAtivacaoMaster({ chave:chave, apelido:apelidoFinal,
+                                senhaAtual:senha, jaLogado:false });
+          return;
+        }
         if (rev !== null && meta.revision !== null && rev < meta.revision){
           /* servidor atrás do que este aparelho já tinha: reenvia o daqui */
           var r0 = usuarioLocal(chave);
@@ -10114,6 +10742,13 @@ function entrarContaNuvem(chave, apelido, senha){
           return nuvemPost("/api/register", corpoRegistro, 15000)
             .then(function(resp2){
               if (resp2.ok){
+                registrarAdminDaNuvem(chave, resp2.dados);
+                if (resp2.dados && resp2.dados.needsMasterPassword && !opcoes.ignorarMaster){
+                  abrirAtivacaoMaster({ chave:chave,
+                    apelido:apelidoMinusculo(existente.apelido),
+                    senhaAtual:senha, jaLogado:false });
+                  return;
+                }
                 var rev2 = revisaoDe(resp2.dados);
                 var r4 = usuarioLocal(chave);
                 if (r4.u){
@@ -10203,7 +10838,7 @@ function redefinirSenha(chave, apelido, codigo, novaSenha){
         $("loginNovaConfirma").value = "";
         $("loginSenha").value = "";
         alternarModoLogin("entrar");
-        $("loginApelido").value = apelido;
+        $("loginApelido").value = apelidoMinusculo(apelido);
         okLogin("✅ Senha nova criada, " + apelido +
           "! Agora entre com ela aqui embaixo — vale no celular e no desktop.");
         $("loginSenha").focus();
@@ -10228,7 +10863,8 @@ function redefinirSenha(chave, apelido, codigo, novaSenha){
 function enviarLogin(e){
   e.preventDefault();
   if (loginEmAndamento) return;
-  var apelido = $("loginApelido").value.trim().replace(/\s+/g, " ");
+  var apelido = apelidoMinusculo($("loginApelido").value);
+  $("loginApelido").value = apelido;
   var senha = $("loginSenha").value;
   var confirma = $("loginConfirma").value;
   var email = $("loginEmail").value.trim().toLowerCase();
@@ -10305,7 +10941,8 @@ $("loginForm").addEventListener("submit", enviarLogin);
 $("btnEsqueciSenha").addEventListener("click", function(){
   alternarModoLogin("recuperar");
   okLogin("");
-  var apelido = $("loginApelido").value.trim();
+  var apelido = apelidoMinusculo($("loginApelido").value);
+  $("loginApelido").value = apelido;
   if (apelido.length >= 2) $("btnLogin").focus();
   else $("loginApelido").focus();
 });
@@ -10316,7 +10953,8 @@ $("btnVoltarLogin").addEventListener("click", function(){
 });
 $("btnReenviarCodigo").addEventListener("click", function(){
   if (loginEmAndamento) return;
-  var apelido = $("loginApelido").value.trim().replace(/\s+/g, " ");
+  var apelido = apelidoMinusculo($("loginApelido").value);
+  $("loginApelido").value = apelido;
   if (apelido.length < 2 || apelido.length > 16){
     erroLogin("Confira o apelido antes de pedir um novo código.");
     $("loginApelido").focus();
@@ -10341,6 +10979,80 @@ $("emailRecForm").addEventListener("submit", salvarEmailRecuperacao);
   $(id).addEventListener("input", function(){
     this.value = this.value.replace(/\D/g, "").slice(0, 10);
   });
+});
+$("loginApelido").addEventListener("input", function(){
+  var pos = this.selectionStart;
+  var minusculo = this.value.toLowerCase();
+  if (this.value !== minusculo){
+    this.value = minusculo;
+    try { this.setSelectionRange(pos, pos); } catch(e){}
+  }
+});
+$("adminBusca").addEventListener("input", function(){
+  var pos = this.selectionStart;
+  var minusculo = this.value.toLowerCase();
+  if (this.value !== minusculo){
+    this.value = minusculo;
+    try { this.setSelectionRange(pos, pos); } catch(e){}
+  }
+  renderAdmin();
+});
+$("adminFiltro").addEventListener("change", renderAdmin);
+$("btnAdminMaster").addEventListener("click", function(){
+  if (adminAberto) fecharAdmin(); else abrirAdmin();
+});
+$("btnAdminFechar").addEventListener("click", fecharAdmin);
+$("btnAdminAtualizar").addEventListener("click", function(){
+  carregarAdminUsuarios(true);
+});
+$("adminLista").addEventListener("click", function(e){
+  var alvo = e.target;
+  var confirma = alvo.closest ? alvo.closest("[data-admin-reset-confirma]") : null;
+  var cancela = alvo.closest ? alvo.closest("[data-admin-reset-cancela]") : null;
+  var reset = alvo.closest ? alvo.closest("[data-admin-reset]") : null;
+  if (confirma){ resetarSenhaAdmin(confirma.getAttribute("data-admin-reset-confirma")); return; }
+  if (cancela){ adminResetArmado = null; renderAdmin(); return; }
+  if (reset){
+    adminResetArmado = reset.getAttribute("data-admin-reset");
+    renderAdmin();
+  }
+});
+$("adminResultado").addEventListener("click", function(e){
+  var btn = e.target.closest ? e.target.closest("[data-admin-copiar]") : null;
+  if (!btn) return;
+  var codigo = btn.getAttribute("data-admin-copiar");
+  function copiado(){ toast("📋 Código " + codigo + " copiado!"); }
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(codigo).then(copiado).catch(function(){
+      toast("Código: " + codigo);
+    });
+  else toast("Código: " + codigo);
+});
+$("masterForm").addEventListener("submit", enviarAtivacaoMaster);
+$("btnMasterFechar").addEventListener("click", function(){
+  var jaLogado = masterPendente && masterPendente.jaLogado;
+  fecharAtivacaoMaster();
+  if (!jaLogado) $("loginSenha").focus();
+});
+$("masterOverlay").addEventListener("click", function(e){
+  if (e.target === this){
+    var jaLogado = masterPendente && masterPendente.jaLogado;
+    fecharAtivacaoMaster();
+    if (!jaLogado) $("loginSenha").focus();
+  }
+});
+["masterNovaSenha","masterConfirma"].forEach(function(id){
+  $(id).addEventListener("input", function(){
+    this.value = this.value.replace(/\D/g, "").slice(0, 10);
+  });
+});
+$("btnOlhoMaster").addEventListener("click", function(){
+  var campo = $("masterNovaSenha");
+  var mostrar = campo.type === "password";
+  campo.type = mostrar ? "text" : "password";
+  $("masterConfirma").type = campo.type;
+  this.textContent = mostrar ? "🙈" : "👁️";
+  campo.focus();
 });
 $("loginCodigo").addEventListener("input", function(){
   this.value = this.value.replace(/\D/g, "").slice(0, 6);
@@ -10387,7 +11099,7 @@ $("regrasOverlay").addEventListener("click", function(e){
   if (e.target === this) fecharRegras();
 });
 document.addEventListener("keydown", function(e){
-  if (e.key === "Escape") fecharRegras();
+  if (e.key === "Escape"){ fecharRegras(); fecharAtivacaoMaster(); }
 });
 $("btnRestaurarCopia").addEventListener("click", restaurarCopiaLocal);
 $("btnTrocarApelido").addEventListener("click", function(){
