@@ -458,6 +458,8 @@
   .perfil-info .nome{ font-weight:900; font-size:17px; line-height:1.2; }
   .perfil-info .stats{ color:var(--mut); font-size:13.5px; font-weight:800; margin-top:3px; line-height:1.45; }
   .perfil-info .stats b{ color:var(--acc); }
+  .perfil-sync{ color:#8fd0ff; font-size:12.5px; font-weight:800; margin-top:4px; line-height:1.4; }
+  .btn-login:disabled{ opacity:.65; }
   .perfil-acoes{ display:flex; gap:8px; flex-wrap:wrap; }
   .perfil-acoes .btn{ min-height:46px; padding:9px 15px; font-size:14px; border-radius:12px; }
 
@@ -699,7 +701,7 @@
   <div class="login-box">
     <span class="login-kicker">⚔️ Batalha de Bolinhas</span>
     <h1 class="login-title"><span class="metal">Balls</span><br><span class="hl">Combate</span></h1>
-    <p class="login-tag">Antes de entrar na arena, escolha seu <strong>apelido</strong> e uma <strong>senha básica</strong>. É nesse apelido que fica o seu save: partidas, vitórias, time favorito, a <strong>Temporada</strong> e a <strong>Copa do Mundo</strong>.</p>
+    <p class="login-tag">Antes de entrar na arena, escolha seu <strong>apelido</strong> e uma <strong>senha básica</strong>. É nesse apelido que fica o seu save: partidas, vitórias, time favorito, a <strong>Temporada</strong> e a <strong>Copa do Mundo</strong>. ☁️ O save vive <strong>na nuvem</strong>: o mesmo apelido e senha abrem o mesmo progresso no <strong>celular e no desktop</strong>.</p>
     <form class="login-card" id="loginForm" novalidate>
       <div class="login-tabs" role="tablist" aria-label="Entrar ou criar conta">
         <button type="button" class="login-tab active" id="tabEntrar" aria-pressed="true">Entrar</button>
@@ -719,7 +721,7 @@
                  maxlength="10" autocomplete="current-password" placeholder="4 a 10 dígitos" />
           <button type="button" class="btn-olho" id="btnOlhoSenha" aria-label="Mostrar ou esconder a senha">👁️</button>
         </div>
-        <div class="dica-campo">Só números, de 4 a 10 dígitos. É uma trava simples do seu save neste aparelho.</div>
+        <div class="dica-campo">Só números, de 4 a 10 dígitos. É a mesma senha no celular e no desktop — não use uma senha importante.</div>
       </div>
       <div class="campo" id="campoConfirma" style="display:none">
         <label for="loginConfirma">Repita a senha</label>
@@ -728,9 +730,9 @@
       </div>
       <div class="login-erro" id="loginErro" role="alert" aria-live="polite"></div>
       <button type="submit" class="btn-login" id="btnLogin">⚔️ Entrar na arena</button>
-      <p class="login-aviso">💾 <b>Save neste aparelho por enquanto:</b> o progresso fica ligado ao seu apelido aqui neste celular/navegador. Se trocar de aparelho ou limpar o navegador, o save não vai junto — e a senha básica não recupera save perdido, então não use uma senha importante nela.</p>
+      <p class="login-aviso">☁️ <b>Save na nuvem:</b> o progresso fica ligado ao seu apelido. Entre com o <b>mesmo apelido e senha</b> no celular e no desktop para continuar de onde parou. Sem internet, você joga com a cópia deste aparelho e ela <b>sincroniza quando a conexão voltar</b>. A senha é básica de propósito — não use uma senha importante nela.</p>
       <div class="login-apelidos" id="loginApelidos">
-        <div class="rotulo">Apelidos neste aparelho — toque para trocar</div>
+        <div class="rotulo">Apelidos usados neste aparelho — toque para trocar</div>
         <div class="login-chips" id="loginChips"></div>
       </div>
     </form>
@@ -758,8 +760,10 @@
       <div class="perfil-info">
         <div class="nome" id="perfilNome">Jogador</div>
         <div class="stats" id="perfilStats"></div>
+        <div class="perfil-sync" id="perfilSync"></div>
       </div>
       <div class="perfil-acoes">
+        <button type="button" class="btn" id="btnRestaurarCopia" style="display:none">↩️ Restaurar cópia local</button>
         <button type="button" class="btn" id="btnTrocarApelido">🔄 Trocar apelido</button>
         <button type="button" class="btn" id="btnSair">🚪 Sair</button>
       </div>
@@ -936,8 +940,9 @@
         <ul>
           <li>Antes de jogar, você entra com <b>apelido + senha básica de 4 a 10 dígitos</b> (só números). Não precisa ser senha difícil — e <b>não use uma senha importante</b> nela.</li>
           <li>É <b>nesse apelido que fica o seu save</b>: partidas, vitórias, time favorito, a Temporada e a Copa do Mundo em andamento.</li>
-          <li>Por enquanto o save mora <b>neste aparelho</b> (neste celular/navegador). Se trocar de aparelho ou limpar o navegador, o save não vai junto — e a senha não recupera save perdido.</li>
-          <li>Dá pra ter <b>vários apelidos</b> no mesmo aparelho, cada um com seu save. Use <b>Trocar apelido</b> ou <b>Sair</b> no menu.</li>
+          <li>☁️ O save mora <b>na nuvem</b>: entre com o <b>mesmo apelido e senha</b> no celular e no desktop e continue de onde parou, nos dois.</li>
+          <li>Sem internet, você joga com a <b>cópia deste aparelho</b> e ela <b>sincroniza sozinha</b> quando a conexão voltar. Se outro aparelho salvou algo mais novo no meio do caminho, vale o <b>save mais novo da nuvem</b> — e a sua cópia daqui fica guardada no menu, sem apagar nada escondido.</li>
+          <li>Dá pra ter <b>vários apelidos</b>, cada um com seu save. Use <b>Trocar apelido</b> ou <b>Sair</b> no menu.</li>
         </ul>
       </section>
 
@@ -7304,7 +7309,7 @@ function startFromMenu(){
    Rodada mostra só os jogos dos players; todo o andamento é
    visto pelo menu de cima (Rodada, Calendário, Tabelas e
    chaves, Histórico, Menu, Abandonar), sem tabela embaixo.
-   O save fica no apelido do anfitrião, neste aparelho.
+   O save fica no apelido do anfitrião, sincronizado na nuvem.
    ================================================================ */
 var TEMP = null;              /* temporada/copa em andamento */
 var hubTab = "rodada";        /* rodada | calendario | tabelas | historico */
@@ -7961,14 +7966,18 @@ function sairDaPartida(){
 }
 
 /* ---------- save da temporada/copa (no apelido do anfitrião) ---------- */
-function saveKeyComp(tipo){
+function saveKeyCompChave(tipo, chave){
   var base = tipo === "copa" ? "ballsCombatCopaV2" : "ballsCombatTemporadaV2";
-  return (typeof usuarioAtual !== "undefined" && usuarioAtual)
-    ? base + ":" + usuarioAtual.chave : base;
+  return chave ? base + ":" + chave : base;
+}
+function saveKeyComp(tipo){
+  return saveKeyCompChave(tipo,
+    (typeof usuarioAtual !== "undefined" && usuarioAtual) ? usuarioAtual.chave : null);
 }
 function salvaTemp(){
   if (!TEMP) return;
   try { localStorage.setItem(saveKeyComp(TEMP.tipo), JSON.stringify(TEMP)); } catch(e){}
+  if (typeof marcarSavePendente === "function") marcarSavePendente();
 }
 function carregaSaveComp(tipo){
   try {
@@ -7980,6 +7989,7 @@ function carregaSaveComp(tipo){
 }
 function apagaSaveComp(tipo){
   try { localStorage.removeItem(saveKeyComp(tipo)); } catch(e){}
+  if (typeof marcarSavePendente === "function") marcarSavePendente();
 }
 function rotuloSave(save){
   if (save.encerrada)
@@ -8004,7 +8014,7 @@ function atualizaResume(){
       ? "🌍 Copa do Mundo " + (2026 + (save.temporada-1)*4) + " em andamento"
       : "🏆 Temporada " + save.temporada + " em andamento";
     $(cfgR[3]).textContent = rotuloSave(save) + " • " + quem +
-      " • salva no seu apelido neste aparelho.";
+      " • salva no seu apelido, na nuvem ☁️.";
     box.classList.add("on");
   });
 }
@@ -8908,16 +8918,19 @@ window.addEventListener("orientationchange", scheduleFit);
 document.addEventListener("fullscreenchange", scheduleFit);
 
 /* ================================================================
-   APELIDO + SENHA BÁSICA — save do jogador neste aparelho
+   APELIDO + SENHA BÁSICA — save na nuvem (celular + desktop)
    Antes de começar, a pessoa cria um apelido com senha básica
-   (4 a 10 dígitos) ou entra no apelido que já tem. O save fica
-   ligado ao apelido no localStorage deste aparelho: partidas,
-   vitórias, modo/categoria/times favoritos, a Temporada e a
-   Copa do Mundo (chaves próprias por apelido). A senha é só uma trava
-   simples local — não é conta na nuvem e não viaja de aparelho.
+   (4 a 10 dígitos) ou entra no apelido que já tem. O save inteiro
+   (perfil/estatísticas, favorito, Temporada e Copa do Mundo) vive
+   na nuvem, ligado ao apelido: o mesmo apelido + senha abre o
+   mesmo progresso no celular e no desktop. O localStorage guarda
+   uma cópia de reserva: sem internet joga local e sincroniza
+   quando a conexão voltar. Conflito entre aparelhos: vale a
+   revisão mais nova do servidor e a cópia local fica guardada
+   para restaurar — nada é apagado em silêncio.
    ================================================================ */
 var USUARIOS_KEY = "ballsCombatUsuariosV1";
-var usuarioAtual = null;   /* { chave, apelido } */
+var usuarioAtual = null;   /* { chave, apelido, senha (só na memória), nuvemVerificada, nuvemBloqueada } */
 var modoLogin = "entrar";  /* entrar | criar */
 
 function lerUsuarios(){
@@ -8985,6 +8998,7 @@ function persistirSave(mutacao){
   u.ultimoAcesso = Date.now();
   db.ultimo = usuarioAtual.chave;
   gravarUsuarios(db);
+  if (mutacao) marcarSavePendente();
 }
 function salvarFavorito(){
   persistirSave(function(save){
@@ -9082,6 +9096,429 @@ function registrarPartidaNoSave(){
   });
   atualizarBarraPerfil();
 }
+/* ---------- save na nuvem: mesmo apelido no celular e no desktop ----------
+   Serviço: POST /api/register {nickname,password,save}
+            POST /api/login    {nickname,password} -> {save,revision}
+            POST /api/load     {nickname,password} -> {save,revision}
+            POST /api/save     {nickname,password,save,baseRevision}
+                               (409 = conflito, devolve o save atual)
+   O "save" enviado é um pacote único: perfil/estatísticas + Temporada
+   + Copa do Mundo. O apelido vai na forma normalizada (chave), então
+   "Pool", "pool" e "Pôol" caem na mesma conta em qualquer aparelho. */
+var NUVEM_URL = "https://balls-combat-save.batalhabolinhas.workers.dev";
+var estadoSync = "local"; /* local|sincronizado|sincronizando|pendente|offline|bloqueado|conflito */
+var syncTimer = null, syncEmAndamento = false, syncFalhas = 0;
+var aplicandoNuvem = false;
+var restaurarArmado = false, restaurarTimer = null;
+
+function metaNuvem(u){
+  if (!u.nuvem) u.nuvem = { revision:null, pendente:false, bloqueada:false, ultimoSync:null };
+  return u.nuvem;
+}
+function usuarioLocal(chave){
+  var db = lerUsuarios();
+  return { db:db, u:db.usuarios[chave] || null };
+}
+function compLocalValido(t){
+  return (t && t.versao === 2 && t.comps && t.calendario && t.players) ? t : null;
+}
+function montarBundle(chave){
+  var r = usuarioLocal(chave);
+  function comp(tipo){
+    try {
+      var raw = localStorage.getItem(saveKeyCompChave(tipo, chave));
+      return raw ? compLocalValido(JSON.parse(raw)) : null;
+    } catch(e){ return null; }
+  }
+  return {
+    versao:1,
+    perfil: r.u ? garantirSave(r.u) : savePadrao(),
+    temporada: comp("temporada"),
+    copa: comp("copa"),
+    atualizadoEm: Date.now()
+  };
+}
+function bundleValido(b){
+  if (typeof b === "string"){ try { b = JSON.parse(b); } catch(e){ return null; } }
+  if (!b || typeof b !== "object") return null;
+  return {
+    versao:1,
+    perfil: (b.perfil && typeof b.perfil === "object") ? b.perfil : savePadrao(),
+    temporada: compLocalValido(b.temporada),
+    copa: compLocalValido(b.copa),
+    atualizadoEm: b.atualizadoEm || null
+  };
+}
+function assinaturaBundle(b){
+  var txt = JSON.stringify([b.perfil, b.temporada, b.copa]);
+  var h = 5381;
+  for (var i = 0; i < txt.length; i++) h = ((h * 33) ^ txt.charCodeAt(i)) >>> 0;
+  return txt.length + ":" + h;
+}
+/* grava o pacote vindo da nuvem nas cópias locais deste aparelho */
+function aplicarBundle(chave, bundle, revision){
+  aplicandoNuvem = true;
+  try {
+    var r = usuarioLocal(chave);
+    if (!r.u) return false;
+    r.u.save = bundle.perfil;
+    garantirSave(r.u);
+    [["temporada", bundle.temporada], ["copa", bundle.copa]].forEach(function(par){
+      try {
+        if (par[1]) localStorage.setItem(saveKeyCompChave(par[0], chave), JSON.stringify(par[1]));
+        else localStorage.removeItem(saveKeyCompChave(par[0], chave));
+      } catch(e){}
+    });
+    var meta = metaNuvem(r.u);
+    if (revision !== null && revision !== undefined) meta.revision = revision;
+    meta.pendente = false;
+    meta.bloqueada = false;
+    meta.ultimoSync = Date.now();
+    r.u.ultimoAcesso = Date.now();
+    r.db.ultimo = chave;
+    gravarUsuarios(r.db);
+  } finally { aplicandoNuvem = false; }
+  return true;
+}
+/* depois de baixar um save da nuvem, as telas mostram o progresso novo */
+function refrescarTelasSave(){
+  atualizarBarraPerfil();
+  atualizaResume();
+  if ($("menuScreen").classList.contains("on")){
+    restaurarFavorito();
+    if (usuarioAtual) setup.jogadores[0].apelido = usuarioAtual.apelido;
+    renderTeams(); renderSetup(); renderPickBar();
+  } else if ($("ligaScreen").classList.contains("on") && TEMP && !compMatch){
+    var atual = carregaSaveComp(TEMP.tipo);
+    if (atual){ TEMP = atual; renderHub(); }
+    else backToMenu();
+  }
+}
+function nuvemPost(caminho, corpo, timeoutMs, keepalive){
+  return new Promise(function(resolve, reject){
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, timeoutMs || 12000) : null;
+    var corpoTxt = JSON.stringify(corpo);
+    fetch(NUVEM_URL + caminho, {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body: corpoTxt,
+      keepalive: !!keepalive && corpoTxt.length < 60000,
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(resp){
+      if (timer) clearTimeout(timer);
+      return resp.text().then(function(txt){
+        var dados = null;
+        try { dados = txt ? JSON.parse(txt) : null; } catch(e){}
+        resolve({ status:resp.status, ok:resp.ok, dados:dados });
+      });
+    }).catch(function(err){
+      if (timer) clearTimeout(timer);
+      reject(err);
+    });
+  });
+}
+function revisaoDe(dados){
+  if (!dados) return null;
+  if (typeof dados.revision === "number") return dados.revision;
+  if (typeof dados.rev === "number") return dados.rev;
+  return null;
+}
+function atualizarStatusSync(){
+  var el = $("perfilSync");
+  if (el){
+    var textos = {
+      sincronizado:"☁️ Save na nuvem sincronizado — mesmo apelido e senha no celular e no desktop.",
+      sincronizando:"⏳ Sincronizando o save com a nuvem…",
+      pendente:"☁️ Save guardado aqui — sincronizando com a nuvem…",
+      offline:"📴 Sem conexão com a nuvem — jogando com o save deste aparelho; sincroniza quando a internet voltar.",
+      bloqueado:"⚠️ Nuvem pausada: esse apelido já existe lá com outra senha. O save continua neste aparelho.",
+      conflito:"⚠️ Há um save mais novo de outro aparelho na nuvem. Ele carrega na próxima entrada; sua cópia daqui fica guardada no menu.",
+      local:"☁️ Save ligado ao seu apelido — celular e desktop compartilham o mesmo progresso."
+    };
+    el.textContent = textos[estadoSync] || textos.local;
+  }
+  var btn = $("btnRestaurarCopia");
+  if (btn){
+    var tem = false;
+    if (usuarioAtual){
+      var r = usuarioLocal(usuarioAtual.chave);
+      tem = !!(r.u && r.u.backupConflito);
+    }
+    btn.style.display = tem ? "" : "none";
+    if (!restaurarArmado) btn.textContent = "↩️ Restaurar cópia local";
+  }
+}
+function definirEstadoSync(estado){
+  estadoSync = estado;
+  atualizarStatusSync();
+}
+function agendarSync(ms){
+  if (!usuarioAtual || !usuarioAtual.senha || usuarioAtual.nuvemBloqueada) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(function(){
+    if (!usuarioAtual) return;
+    if (!usuarioAtual.nuvemVerificada) reconciliarNuvem();
+    else sincronizarNuvem();
+  }, ms == null ? 1400 : ms);
+}
+function agendarRetrySync(){
+  syncFalhas++;
+  agendarSync(Math.min(120000, 15000 * Math.pow(2, Math.min(syncFalhas, 3))));
+}
+/* toda mudança no save local marca pendente e agenda o envio */
+function marcarSavePendente(){
+  if (!usuarioAtual || aplicandoNuvem) return;
+  var r = usuarioLocal(usuarioAtual.chave);
+  if (!r.u) return;
+  var meta = metaNuvem(r.u);
+  if (!meta.pendente){ meta.pendente = true; gravarUsuarios(r.db); }
+  if (meta.bloqueada || usuarioAtual.nuvemBloqueada){ definirEstadoSync("bloqueado"); return; }
+  if (estadoSync !== "sincronizando" && estadoSync !== "conflito") definirEstadoSync("pendente");
+  agendarSync(1400);
+}
+function guardarBackupConflito(chave){
+  var bundle = montarBundle(chave);
+  var r = usuarioLocal(chave);
+  if (!r.u) return;
+  r.u.backupConflito = { quando:Date.now(), bundle:bundle };
+  try { localStorage.setItem(USUARIOS_KEY, JSON.stringify(r.db)); }
+  catch(e){
+    /* sem espaço no aparelho: guarda ao menos o perfil/estatísticas */
+    r.u.backupConflito = { quando:Date.now(),
+      bundle:{ versao:1, perfil:bundle.perfil, temporada:null, copa:null } };
+    gravarUsuarios(r.db);
+  }
+}
+function bloquearNuvem(){
+  if (!usuarioAtual) return;
+  usuarioAtual.nuvemBloqueada = true;
+  var r = usuarioLocal(usuarioAtual.chave);
+  if (r.u){ metaNuvem(r.u).bloqueada = true; gravarUsuarios(r.db); }
+  definirEstadoSync("bloqueado");
+  toast("⚠️ Esse apelido já existe na nuvem com outra senha — jogando com o save deste aparelho, sem sincronizar.");
+}
+/* conflito: vale a revisão mais nova do servidor; a cópia local fica
+   guardada para restaurar. No meio de uma partida de campeonato não
+   troca o save debaixo do jogador: bloqueia o envio e resolve na
+   próxima entrada. */
+function tratarConflito(dados){
+  if (!usuarioAtual) return;
+  var bundleServidor = dados ? bundleValido(dados.save) : null;
+  var rev = revisaoDe(dados);
+  guardarBackupConflito(usuarioAtual.chave);
+  if (bundleServidor && !(compMatch && TEMP)){
+    aplicarBundle(usuarioAtual.chave, bundleServidor, rev);
+    usuarioAtual.nuvemVerificada = true;
+    syncFalhas = 0;
+    definirEstadoSync("sincronizado");
+    refrescarTelasSave();
+    toast("☁️ Save mais novo de outro aparelho carregado. Sua cópia deste aparelho ficou guardada no menu (↩️ Restaurar cópia local).");
+  } else {
+    usuarioAtual.nuvemBloqueada = true;
+    var r = usuarioLocal(usuarioAtual.chave);
+    if (r.u){ metaNuvem(r.u).pendente = true; gravarUsuarios(r.db); }
+    definirEstadoSync("conflito");
+    toast("⚠️ Há um save mais novo de outro aparelho na nuvem. Termine a partida; ele carrega na próxima entrada e sua cópia daqui fica guardada.");
+  }
+  atualizarStatusSync();
+}
+/* envia o save local para a nuvem (registra na primeira vez) */
+function sincronizarNuvem(keepalive){
+  if (!usuarioAtual || !usuarioAtual.senha || usuarioAtual.nuvemBloqueada)
+    return Promise.resolve(false);
+  if (syncEmAndamento){ agendarSync(900); return Promise.resolve(false); }
+  var chave = usuarioAtual.chave, senha = usuarioAtual.senha;
+  var r = usuarioLocal(chave);
+  if (!r.u) return Promise.resolve(false);
+  var meta = metaNuvem(r.u);
+  if (meta.bloqueada){ definirEstadoSync("bloqueado"); return Promise.resolve(false); }
+  if (!meta.pendente && meta.revision !== null){
+    definirEstadoSync("sincronizado");
+    return Promise.resolve(true);
+  }
+  syncEmAndamento = true;
+  definirEstadoSync("sincronizando");
+  var bundle = montarBundle(chave);
+  var assinaturaEnviada = assinaturaBundle(bundle);
+  var registrar = meta.revision === null;
+  var corpo = registrar
+    ? { nickname:chave, password:senha, save:bundle }
+    : { nickname:chave, password:senha, save:bundle, baseRevision:meta.revision };
+  return nuvemPost(registrar ? "/api/register" : "/api/save", corpo, 20000, keepalive)
+    .then(function(resp){
+      syncEmAndamento = false;
+      if (!usuarioAtual || usuarioAtual.chave !== chave) return false;
+      if (resp.ok){
+        syncFalhas = 0;
+        var rev = revisaoDe(resp.dados);
+        var mudouDurante = assinaturaBundle(montarBundle(chave)) !== assinaturaEnviada;
+        var r2 = usuarioLocal(chave);
+        if (r2.u){
+          var m2 = metaNuvem(r2.u);
+          if (rev !== null) m2.revision = rev;
+          m2.pendente = mudouDurante || rev === null;
+          m2.ultimoSync = Date.now();
+          gravarUsuarios(r2.db);
+        }
+        usuarioAtual.nuvemVerificada = true;
+        definirEstadoSync(mudouDurante ? "pendente" : "sincronizado");
+        if (mudouDurante || rev === null) agendarSync(700);
+        return true;
+      }
+      if (resp.status === 409){
+        /* registrar e já existir = conta criada em outro aparelho:
+           confere com login e resolve pela revisão mais nova */
+        if (registrar) return reconciliarNuvem(true);
+        tratarConflito(resp.dados);
+        return false;
+      }
+      if (resp.status === 401 || resp.status === 403){ bloquearNuvem(); return false; }
+      if (resp.status === 404 && !registrar){
+        var r3 = usuarioLocal(chave);
+        if (r3.u){
+          var m3 = metaNuvem(r3.u);
+          m3.revision = null; m3.pendente = true;
+          gravarUsuarios(r3.db);
+        }
+        agendarSync(800);
+        return false;
+      }
+      definirEstadoSync("offline");
+      agendarRetrySync();
+      return false;
+    })
+    .catch(function(){
+      syncEmAndamento = false;
+      if (usuarioAtual && usuarioAtual.chave === chave){
+        definirEstadoSync("offline");
+        agendarRetrySync();
+      }
+      return false;
+    });
+}
+/* confere a nuvem ao entrar/reconectar: baixa se houver save mais
+   novo, envia se o daqui estiver pendente sobre a mesma revisão */
+function reconciliarNuvem(forcar){
+  if (!usuarioAtual || !usuarioAtual.senha || usuarioAtual.nuvemBloqueada)
+    return Promise.resolve(false);
+  if (usuarioAtual.nuvemVerificada && !forcar){
+    var r0 = usuarioLocal(usuarioAtual.chave);
+    if (r0.u && metaNuvem(r0.u).pendente) return sincronizarNuvem();
+    return Promise.resolve(true);
+  }
+  var chave = usuarioAtual.chave, senha = usuarioAtual.senha;
+  return nuvemPost("/api/login", { nickname:chave, password:senha }, 12000)
+    .then(function(resp){
+      if (!usuarioAtual || usuarioAtual.chave !== chave) return false;
+      if (resp.ok){
+        usuarioAtual.nuvemVerificada = true;
+        syncFalhas = 0;
+        var bundle = bundleValido(resp.dados && resp.dados.save);
+        var rev = revisaoDe(resp.dados);
+        var r = usuarioLocal(chave);
+        if (!r.u) return false;
+        var meta = metaNuvem(r.u);
+        if (rev !== null && meta.revision !== null && rev < meta.revision){
+          /* servidor atrás do que este aparelho já tinha: reenvia o daqui */
+          meta.revision = rev; meta.pendente = true;
+          gravarUsuarios(r.db);
+          return sincronizarNuvem();
+        }
+        if (meta.pendente && rev !== null && meta.revision === rev)
+          return sincronizarNuvem();
+        if (meta.pendente && (meta.revision === null || (rev !== null && rev > meta.revision))){
+          tratarConflito(resp.dados);
+          return true;
+        }
+        if (bundle && (meta.revision === null || rev === null || rev > meta.revision)){
+          aplicarBundle(chave, bundle, rev);
+          definirEstadoSync("sincronizado");
+          refrescarTelasSave();
+          toast("☁️ Save atualizado da nuvem — mesmo progresso no celular e no desktop.");
+          return true;
+        }
+        if (rev !== null && meta.revision !== null && rev > meta.revision && !bundle){
+          definirEstadoSync("offline");
+          agendarRetrySync();
+          return false;
+        }
+        definirEstadoSync(meta.pendente ? "pendente" : "sincronizado");
+        if (meta.pendente) return sincronizarNuvem();
+        return true;
+      }
+      if (resp.status === 404){
+        var r2 = usuarioLocal(chave);
+        if (r2.u){
+          var m2 = metaNuvem(r2.u);
+          m2.revision = null; m2.pendente = true;
+          gravarUsuarios(r2.db);
+        }
+        return sincronizarNuvem();
+      }
+      if (resp.status === 401 || resp.status === 403){ bloquearNuvem(); return false; }
+      definirEstadoSync("offline");
+      agendarRetrySync();
+      return false;
+    })
+    .catch(function(){
+      if (usuarioAtual && usuarioAtual.chave === chave){
+        definirEstadoSync("offline");
+        agendarRetrySync();
+      }
+      return false;
+    });
+}
+/* tenta enviar na hora ao sair/esconder a aba, sem travar a tela */
+function flushSync(){
+  if (!usuarioAtual || !usuarioAtual.senha || usuarioAtual.nuvemBloqueada) return;
+  var r = usuarioLocal(usuarioAtual.chave);
+  if (!r.u || !metaNuvem(r.u).pendente) return;
+  clearTimeout(syncTimer);
+  if (!usuarioAtual.nuvemVerificada) reconciliarNuvem();
+  else sincronizarNuvem(true);
+}
+window.addEventListener("online", function(){
+  if (!usuarioAtual || !usuarioAtual.senha || usuarioAtual.nuvemBloqueada) return;
+  syncFalhas = 0;
+  if (!usuarioAtual.nuvemVerificada) reconciliarNuvem();
+  else sincronizarNuvem();
+});
+document.addEventListener("visibilitychange", function(){
+  if (document.hidden) flushSync();
+});
+window.addEventListener("pagehide", flushSync);
+/* restaura a cópia local guardada num conflito, por cima da nuvem */
+function restaurarCopiaLocal(){
+  if (!usuarioAtual) return;
+  var r = usuarioLocal(usuarioAtual.chave);
+  if (!r.u || !r.u.backupConflito) return;
+  if (!restaurarArmado){
+    restaurarArmado = true;
+    $("btnRestaurarCopia").textContent = "⚠️ Toque de novo para restaurar";
+    toast("↩️ Restaurar a cópia deste aparelho por cima do save da nuvem? Toque no botão de novo para confirmar.");
+    clearTimeout(restaurarTimer);
+    restaurarTimer = setTimeout(function(){
+      restaurarArmado = false;
+      atualizarStatusSync();
+    }, 5000);
+    return;
+  }
+  restaurarArmado = false;
+  clearTimeout(restaurarTimer);
+  var bundle = bundleValido(r.u.backupConflito.bundle);
+  var revAtual = metaNuvem(r.u).revision;
+  r.u.backupConflito = null;
+  gravarUsuarios(r.db);
+  if (bundle) aplicarBundle(usuarioAtual.chave, bundle, revAtual);
+  var r2 = usuarioLocal(usuarioAtual.chave);
+  if (r2.u){ metaNuvem(r2.u).pendente = true; gravarUsuarios(r2.db); }
+  usuarioAtual.nuvemBloqueada = false;
+  definirEstadoSync("pendente");
+  refrescarTelasSave();
+  toast("↩️ Cópia local restaurada! Sincronizando com a nuvem…");
+  agendarSync(300);
+}
 function iniciaisApelido(apelido){
   var partes = apelido.trim().split(/\s+/);
   var ini = partes[0].charAt(0) + (partes.length > 1 ? partes[1].charAt(0) : partes[0].charAt(1) || "");
@@ -9108,11 +9545,12 @@ function atualizarBarraPerfil(){
     ? " • 👑 " + titulos + (titulos === 1 ? " título" : " títulos")
     : "";
   stats.innerHTML = save.partidas === 0
-    ? "Save novo neste aparelho — sua primeira batalha te espera! ⚔️"
+    ? "Save novo — sua primeira batalha te espera! ⚔️"
     : "<b>" + save.partidas + "</b> " + (save.partidas === 1 ? "partida" : "partidas") +
       " • <b>" + save.vitorias + "</b> " + (save.vitorias === 1 ? "vitória" : "vitórias") +
       (save.empates ? " • " + save.empates + (save.empates === 1 ? " empate" : " empates") : "") +
       fav + ligaTxt;
+  atualizarStatusSync();
 }
 function erroLogin(msg){
   var box = $("loginErro");
@@ -9167,6 +9605,9 @@ function montarLogin(limparApelido){
   alternarModoLogin(chaves.length ? "entrar" : "criar");
 }
 function mostrarLogin(limparApelido){
+  clearTimeout(syncTimer);
+  restaurarArmado = false;
+  estadoSync = "local";
   usuarioAtual = null;
   TEMP = null;
   state = "idle";
@@ -9182,8 +9623,11 @@ function mostrarLogin(limparApelido){
   if (window.__loginBgStart) window.__loginBgStart();
   window.scrollTo(0, 0);
 }
-function entrarComo(chave, apelido, contaNova){
-  usuarioAtual = { chave:chave, apelido:apelido };
+function entrarComo(chave, apelido, contaNova, opcoes){
+  opcoes = opcoes || {};
+  usuarioAtual = { chave:chave, apelido:apelido, senha:opcoes.senha || null,
+    nuvemVerificada:!!opcoes.nuvemVerificada, nuvemBloqueada:!!opcoes.nuvemBloqueada };
+  estadoSync = opcoes.estadoSync || (opcoes.nuvemBloqueada ? "bloqueado" : "local");
   persistirSave(null);
   $("loginScreen").classList.remove("on");
   $("ligaScreen").classList.remove("on");
@@ -9199,14 +9643,226 @@ function entrarComo(chave, apelido, contaNova){
   renderPickBar();
   atualizaResume();
   atualizarBarraPerfil();
+  atualizarStatusSync();
   if (window.__coverStart) window.__coverStart();
   window.scrollTo(0, 0);
-  toast(contaNova
-    ? "✨ Conta criada, " + apelido + "! Seu save fica neste apelido, neste aparelho."
-    : "👋 Bem-vindo de volta, " + apelido + "! Save carregado.");
+  toast(opcoes.mensagem || (contaNova
+    ? "✨ Conta criada, " + apelido + "! Seu save vive na nuvem, neste apelido."
+    : "👋 Bem-vindo de volta, " + apelido + "! Save carregado."));
+  if (usuarioAtual.senha && !usuarioAtual.nuvemBloqueada){
+    var r = usuarioLocal(chave);
+    var meta = r.u ? metaNuvem(r.u) : null;
+    if (!usuarioAtual.nuvemVerificada || (meta && (meta.pendente || meta.revision === null)))
+      agendarSync(600);
+  }
+}
+var loginEmAndamento = false;
+function travarBotaoLogin(travado, texto){
+  var btn = $("btnLogin");
+  btn.disabled = travado;
+  btn.textContent = texto ||
+    (modoLogin === "criar" ? "✨ Criar e entrar na arena" : "⚔️ Entrar na arena");
+}
+function entrarLocalOffline(chave, existente, senha){
+  entrarComo(chave, existente.apelido, false, { senha:senha, estadoSync:"offline",
+    mensagem:"📴 Sem conexão com a nuvem agora, " + existente.apelido +
+      " — jogando com o save deste aparelho. Sincroniza quando a internet voltar." });
+  agendarSync(4000);
+}
+/* criar conta: registra na nuvem; sem conexão, cria aqui e sincroniza depois */
+function criarContaNuvem(chave, apelido, senha, confirma){
+  var db = lerUsuarios();
+  if (db.usuarios[chave]){
+    erroLogin("Esse apelido já está neste aparelho. Toque em Entrar e use a senha dele — ou escolha outro apelido.");
+    return Promise.resolve();
+  }
+  if (confirma !== senha){
+    erroLogin("A confirmação não bate com a senha. Digite a mesma senha de 4 a 10 dígitos nos dois campos.");
+    $("loginConfirma").focus();
+    return Promise.resolve();
+  }
+  var bundle = { versao:1, perfil:savePadrao(), temporada:null, copa:null,
+                 atualizadoEm:Date.now() };
+  function criarLocal(revision, pendente){
+    var db2 = lerUsuarios();
+    db2.usuarios[chave] = {
+      apelido:apelido, senhaHash:hashSenha(chave, senha),
+      criadoEm:Date.now(), ultimoAcesso:Date.now(), save:bundle.perfil,
+      nuvem:{ revision:revision, pendente:pendente, bloqueada:false,
+              ultimoSync:pendente ? null : Date.now() }
+    };
+    db2.ultimo = chave;
+    gravarUsuarios(db2);
+  }
+  function criarOffline(){
+    criarLocal(null, true);
+    entrarComo(chave, apelido, true, { senha:senha, estadoSync:"offline",
+      mensagem:"✨ Conta criada neste aparelho, " + apelido +
+        "! A nuvem não respondeu agora — o save sincroniza quando a conexão voltar." });
+  }
+  return nuvemPost("/api/register", { nickname:chave, password:senha, save:bundle }, 12000)
+    .then(function(resp){
+      if (resp.ok){
+        var rev = revisaoDe(resp.dados);
+        criarLocal(rev, rev === null);
+        entrarComo(chave, apelido, true, { senha:senha, nuvemVerificada:true,
+          estadoSync:"sincronizado",
+          mensagem:"✨ Conta criada, " + apelido +
+            "! Save na nuvem: entre com o mesmo apelido e senha no celular e no desktop." });
+        return;
+      }
+      if (resp.status === 409){
+        erroLogin("Esse apelido já existe na nuvem. Toque em Entrar e use a senha dele — ou escolha outro apelido.");
+        return;
+      }
+      if (resp.status === 400){
+        erroLogin("A nuvem recusou esse apelido ou senha. Confira: apelido de 2 a 16 caracteres e senha de 4 a 10 dígitos.");
+        return;
+      }
+      criarOffline();
+    })
+    .catch(criarOffline);
+}
+/* entrar: carrega o save da nuvem; save antigo só local sobe pra nuvem;
+   sem conexão, entra com a cópia deste aparelho e sincroniza depois */
+function entrarContaNuvem(chave, apelido, senha){
+  var db = lerUsuarios();
+  var existente = db.usuarios[chave] || null;
+  var senhaLocalOk = !!(existente && existente.senhaHash === hashSenha(chave, senha));
+  function senhaErrada(){
+    erroLogin("Senha incorreta para o apelido " + (existente ? existente.apelido : apelido) +
+      ". Confira os dígitos e tente de novo.");
+    $("loginSenha").select();
+  }
+  return nuvemPost("/api/login", { nickname:chave, password:senha }, 12000)
+    .then(function(resp){
+      if (resp.ok){
+        var bundle = bundleValido(resp.dados && resp.dados.save);
+        var rev = revisaoDe(resp.dados);
+        /* aparelho novo: cria o registro local; a senha local acompanha a da nuvem */
+        var db2 = lerUsuarios();
+        var u = db2.usuarios[chave];
+        if (!u){
+          u = { apelido:apelido, senhaHash:hashSenha(chave, senha),
+                criadoEm:Date.now(), ultimoAcesso:Date.now(), save:savePadrao(),
+                nuvem:{ revision:null, pendente:false, bloqueada:false, ultimoSync:null } };
+          db2.usuarios[chave] = u;
+        }
+        u.senhaHash = hashSenha(chave, senha);
+        var meta = metaNuvem(u);
+        meta.bloqueada = false;
+        db2.ultimo = chave;
+        gravarUsuarios(db2);
+        var apelidoFinal = u.apelido || apelido;
+        if (rev !== null && meta.revision !== null && rev < meta.revision){
+          /* servidor atrás do que este aparelho já tinha: reenvia o daqui */
+          var r0 = usuarioLocal(chave);
+          if (r0.u){
+            var m0 = metaNuvem(r0.u);
+            m0.revision = rev; m0.pendente = true;
+            gravarUsuarios(r0.db);
+          }
+          entrarComo(chave, apelidoFinal, false, { senha:senha, nuvemVerificada:true,
+            estadoSync:"pendente",
+            mensagem:"👋 Bem-vindo de volta, " + apelidoFinal +
+              "! Sincronizando o save deste aparelho com a nuvem…" });
+          agendarSync(300);
+          return;
+        }
+        if (meta.pendente && rev !== null && meta.revision === rev){
+          entrarComo(chave, apelidoFinal, false, { senha:senha, nuvemVerificada:true,
+            estadoSync:"pendente",
+            mensagem:"👋 Bem-vindo de volta, " + apelidoFinal +
+              "! Sincronizando o save deste aparelho com a nuvem…" });
+          agendarSync(300);
+          return;
+        }
+        if (meta.pendente && (meta.revision === null || (rev !== null && rev > meta.revision))){
+          /* outro aparelho sincronizou depois: vale a nuvem, cópia local guardada */
+          guardarBackupConflito(chave);
+          if (bundle) aplicarBundle(chave, bundle, rev);
+          entrarComo(chave, apelidoFinal, false, { senha:senha, nuvemVerificada:true,
+            estadoSync:"sincronizado",
+            mensagem:"☁️ Save mais novo da nuvem carregado, " + apelidoFinal +
+              "! Sua cópia deste aparelho ficou guardada no menu (↩️ Restaurar cópia local)." });
+          return;
+        }
+        if (bundle) aplicarBundle(chave, bundle, rev);
+        else if (rev !== null){
+          var r3 = usuarioLocal(chave);
+          if (r3.u){ metaNuvem(r3.u).revision = rev; gravarUsuarios(r3.db); }
+        }
+        entrarComo(chave, apelidoFinal, false, { senha:senha, nuvemVerificada:true,
+          estadoSync:"sincronizado",
+          mensagem:"👋 Bem-vindo de volta, " + apelidoFinal + "! Save da nuvem carregado ☁️" });
+        return;
+      }
+      if (resp.status === 401 || resp.status === 403){
+        if (existente && senhaLocalOk){
+          var db3 = lerUsuarios();
+          var u3 = db3.usuarios[chave];
+          if (u3){ metaNuvem(u3).bloqueada = true; gravarUsuarios(db3); }
+          entrarComo(chave, existente.apelido, false, { senha:senha, nuvemBloqueada:true,
+            estadoSync:"bloqueado",
+            mensagem:"⚠️ Esse apelido já existe na nuvem com outra senha. Você entrou com o save deste aparelho, sem sincronizar." });
+          return;
+        }
+        senhaErrada();
+        return;
+      }
+      if (resp.status === 404){
+        if (existente && senhaLocalOk){
+          /* save antigo só neste aparelho: sobe pra nuvem agora */
+          var bundleLocal = montarBundle(chave);
+          return nuvemPost("/api/register",
+              { nickname:chave, password:senha, save:bundleLocal }, 15000)
+            .then(function(resp2){
+              if (resp2.ok){
+                var rev2 = revisaoDe(resp2.dados);
+                var r4 = usuarioLocal(chave);
+                if (r4.u){
+                  var m4 = metaNuvem(r4.u);
+                  m4.revision = rev2;
+                  m4.pendente = rev2 === null;
+                  m4.bloqueada = false;
+                  m4.ultimoSync = Date.now();
+                  gravarUsuarios(r4.db);
+                }
+                entrarComo(chave, existente.apelido, false, { senha:senha,
+                  nuvemVerificada:true, estadoSync:"sincronizado",
+                  mensagem:"☁️ Pronto, " + existente.apelido +
+                    "! Seu save agora vive na nuvem: mesmo apelido e senha no celular e no desktop." });
+                return;
+              }
+              if (resp2.status === 409){
+                entrarComo(chave, existente.apelido, false, { senha:senha,
+                  estadoSync:"pendente",
+                  mensagem:"👋 Bem-vindo de volta, " + existente.apelido +
+                    "! Conferindo seu save na nuvem…" });
+                agendarSync(300);
+                return;
+              }
+              entrarLocalOffline(chave, existente, senha);
+            })
+            .catch(function(){ entrarLocalOffline(chave, existente, senha); });
+        }
+        if (existente){ senhaErrada(); return; }
+        erroLogin("Apelido não encontrado. Confira a escrita ou toque em Criar conta para começar um save novo.");
+        return;
+      }
+      if (existente && senhaLocalOk){ entrarLocalOffline(chave, existente, senha); return; }
+      if (existente){ senhaErrada(); return; }
+      erroLogin("A nuvem não respondeu e esse apelido não está neste aparelho. Verifique a conexão e tente de novo.");
+    })
+    .catch(function(){
+      if (existente && senhaLocalOk){ entrarLocalOffline(chave, existente, senha); return; }
+      if (existente){ senhaErrada(); return; }
+      erroLogin("Sem conexão e esse apelido não está neste aparelho. Verifique a internet — ou crie uma conta, que ela sincroniza depois.");
+    });
 }
 function enviarLogin(e){
   e.preventDefault();
+  if (loginEmAndamento) return;
   var apelido = $("loginApelido").value.trim().replace(/\s+/g, " ");
   var senha = $("loginSenha").value;
   var confirma = $("loginConfirma").value;
@@ -9226,37 +9882,18 @@ function enviarLogin(e){
     return;
   }
   var chave = chaveApelido(apelido);
-  var db = lerUsuarios();
-  var existente = db.usuarios[chave];
-  if (modoLogin === "criar"){
-    if (existente){
-      erroLogin("Esse apelido já existe neste aparelho. Toque em Entrar e use a senha dele — ou escolha outro apelido.");
-      return;
-    }
-    if (confirma !== senha){
-      erroLogin("A confirmação não bate com a senha. Digite a mesma senha de 4 a 10 dígitos nos dois campos.");
-      $("loginConfirma").focus();
-      return;
-    }
-    db.usuarios[chave] = {
-      apelido:apelido, senhaHash:hashSenha(chave, senha),
-      criadoEm:Date.now(), ultimoAcesso:Date.now(), save:savePadrao()
-    };
-    db.ultimo = chave;
-    gravarUsuarios(db);
-    entrarComo(chave, apelido, true);
-  } else {
-    if (!existente){
-      erroLogin("Apelido não encontrado neste aparelho. Confira a escrita ou toque em Criar conta para começar um save novo.");
-      return;
-    }
-    if (existente.senhaHash !== hashSenha(chave, senha)){
-      erroLogin("Senha incorreta para o apelido " + existente.apelido + ". Confira os dígitos e tente de novo.");
-      $("loginSenha").select();
-      return;
-    }
-    entrarComo(chave, existente.apelido, false);
-  }
+  loginEmAndamento = true;
+  erroLogin("");
+  travarBotaoLogin(true, modoLogin === "criar" ? "⏳ Criando conta…" : "⏳ Entrando…");
+  var promessa = modoLogin === "criar"
+    ? criarContaNuvem(chave, apelido, senha, confirma)
+    : entrarContaNuvem(chave, apelido, senha);
+  promessa
+    .catch(function(){ erroLogin("Algo deu errado ao entrar. Tente de novo."); })
+    .then(function(){
+      loginEmAndamento = false;
+      travarBotaoLogin(false);
+    });
 }
 $("tabEntrar").addEventListener("click", function(){ alternarModoLogin("entrar"); });
 $("tabCriar").addEventListener("click", function(){ alternarModoLogin("criar"); });
@@ -9302,11 +9939,16 @@ $("regrasOverlay").addEventListener("click", function(e){
 document.addEventListener("keydown", function(e){
   if (e.key === "Escape") fecharRegras();
 });
-$("btnTrocarApelido").addEventListener("click", function(){ mostrarLogin(true); });
+$("btnRestaurarCopia").addEventListener("click", restaurarCopiaLocal);
+$("btnTrocarApelido").addEventListener("click", function(){
+  flushSync();
+  mostrarLogin(true);
+});
 $("btnSair").addEventListener("click", function(){
   var apelido = usuarioAtual ? usuarioAtual.apelido : "";
+  flushSync();
   mostrarLogin(false);
-  if (apelido) toast("🚪 Você saiu, " + apelido + ". Seu save continua guardado neste aparelho.");
+  if (apelido) toast("🚪 Você saiu, " + apelido + ". Seu save fica guardado no seu apelido, na nuvem e neste aparelho.");
 });
 
 function initUserGame(){
