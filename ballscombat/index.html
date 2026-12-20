@@ -15,8 +15,6 @@
 <meta property="og:url" content="https://poolstackai.com.br/ballscombat/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Escolha o modo e os times. Quem sobrevive?">
-
 <meta name="description" content="Balls Combate: escolha o modo e os times e veja quem sobrevive na arena de bolinhas. 1 contra 1, 5 contra 5 e 8 bolinhas todos contra todos." />
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -244,9 +242,10 @@
   }
   .btn-start:disabled{ opacity:.4; box-shadow:none; cursor:default; }
   .btn-start:not(:disabled):active{ transform:scale(.98); }
-  /* palco em tela cheia de verdade: a arena retangular ocupa 100% da
-     tela (largura e altura, sem margem nem faixa lateral), em qualquer
-     celular atual — o canvas se adapta à proporção exata do aparelho */
+  /* palco em tela cheia: o canvas cobre 100% da tela na proporção
+     exata do aparelho. No celular retrato a arena ocupa tudo; no
+     desktop/tablet paisagem ela é desenhada inteira, com margem,
+     escalada pelo menor lado (ver layout no script) */
   #gameScreen.on{ position:fixed; inset:0; z-index:40; background:#000;
     width:100dvw; height:100dvh; }
   .stage-box{ position:absolute; inset:0; width:100dvw; height:100dvh; margin:0; }
@@ -570,7 +569,7 @@
       <span>⚡ Super velocidade</span><span>🐢 Lentidão</span><span>👑 Tempo Parado</span>
       <span>👁️ Visão Tron</span><span>🔋 Imune por 10s</span><span>💣 Mina explosiva</span><span>🟠 Giga Ball gigante</span><span>👥 Clone Ball +2</span><span>⚽ Mega Shoot Ball: 3 bolas chutadas por 5s cortando fios</span>
     </div>
-    <p class="como">A arena é <b>retangular e ocupa a tela inteira do celular</b>, se adaptando a qualquer aparelho — o tema do piso é sorteado a cada partida (campo, Maracanã, hexagonal…). Os itens surgem em lugares aleatórios e cada efeito dura <b>10 segundos</b>. No fim, a <b>morte súbita</b> encolhe a arena: ninguém escapa. No <b>Modo Liga</b>, você escolhe um time e joga a temporada inteira: <b>Brasileirão de 20 times e 38 rodadas (turno e returno)</b> com tabela completa (fios economizados e itens pegos desempatam), <b>Copa do Brasil</b>, <b>Libertadores ou Sul-Americana</b> no meio do caminho e o <b>Super Mundial de Clubes</b> e o <b>Intercontinental</b> no final, com as zonas de classificação da regra atual (Libertadores, Sul-Americana, Copa do Brasil e Z4) — a temporada fica salva no seu apelido, neste aparelho.</p>
+    <p class="como">A arena <b>ocupa a tela inteira do celular</b> e, no <b>desktop ou tablet deitado, cabe inteira na tela, com margem</b>, sem cortar nada — o tema do piso é sorteado a cada partida (campo, Maracanã, hexagonal…). Os itens surgem em lugares aleatórios e cada efeito dura <b>10 segundos</b>. No fim, a <b>morte súbita</b> encolhe a arena: ninguém escapa. No <b>Modo Liga</b>, você escolhe um time e joga a temporada inteira: <b>Brasileirão de 20 times e 38 rodadas (turno e returno)</b> com tabela completa (fios economizados e itens pegos desempatam), <b>Copa do Brasil</b>, <b>Libertadores ou Sul-Americana</b> no meio do caminho e o <b>Super Mundial de Clubes</b> e o <b>Intercontinental</b> no final, com as zonas de classificação da regra atual (Libertadores, Sul-Americana, Copa do Brasil e Z4) — a temporada fica salva no seu apelido, neste aparelho.</p>
   </main>
 
   <div class="pick-bar">
@@ -4039,17 +4038,36 @@ function platformScoreLayout(W, H){
 function layout(){
   var W = canvas.width, H = canvas.height;
   var vertical = H > W;
-  /* TELA CHEIA DE VERDADE: a arena retangular é a tela inteira do
-     celular — largura e altura completas, sem margem, sem painel,
-     sem título. ARENA_Y segue a proporção exata do aparelho
-     (360x640 até 430x932 e além), então a arena sempre encosta nas
-     quatro bordas. Só o placarzinho flutua por cima, no topo. */
-  var arenaR = W/2;
-  ARENA_Y = H/W;
+  var landscape = W >= H;
+  var arenaR, cy = H/2, topReserve = 0, bottomReserve = 0;
+  if (landscape){
+    /* DESKTOP / TABLET PAISAGEM: a arena cabe INTEIRA na tela, com
+       margem — escala pelo MENOR lado (a altura), nunca pela largura
+       (era isso que cropava o hexágono e deixava as bolinhas enormes
+       no 1920x1080). Reserva faixa no topo para o placarzinho e faixa
+       embaixo para os botões/avisos, e centra a arena no espaço que
+       sobra. ARENA_Y = 1: circular vira círculo e os polígonos (que já
+       vivem no quadrado unitário) encostam nas mesmas bordas. */
+    topReserve = clamp(H*0.11, 84, 132);
+    bottomReserve = clamp(H*0.18, 132, 210);
+    var sideMargin = clamp(W*0.035, 36, 96);
+    var availW = Math.max(240, W - sideMargin*2);
+    var availH = Math.max(240, H - topReserve - bottomReserve);
+    arenaR = Math.min(availW, availH)/2;
+    cy = topReserve + availH/2;
+    ARENA_Y = 1;
+  } else {
+    /* CELULAR RETRATO (como sempre foi): tela cheia de verdade, arena
+       ocupando largura e altura completas, sem margem. ARENA_Y segue
+       a proporção exata do aparelho (360x640 até 430x932 e além). */
+    arenaR = W/2;
+    ARENA_Y = H/W;
+  }
   var S = platformScoreLayout(W, H);
-  return { W:W, H:H, cx:W/2, cy:H/2, arenaR:arenaR,
+  return { W:W, H:H, cx:W/2, cy:cy, arenaR:arenaR,
            titleY:H*0.034, subY:H*0.072, counterY:H*0.940, signY:H*0.982,
-           vertical:vertical, score:S };
+           vertical:vertical, landscape:landscape,
+           topReserve:topReserve, bottomReserve:bottomReserve, score:S };
 }
 function fitFont(text, maxW, base, weight){
   var size = base;
@@ -4252,8 +4270,15 @@ function drawPlatformFooter(L, text){
 function drawMiniScore(L){
   if (!activeTeams.length) return;
   var W = L.W, H = L.H, stats = teamScoreStats(), n = stats.length;
-  var margin = W*0.016, barY = Math.max(10, H*0.010);
-  var barH = clamp(H*0.033, 52, 86), barW = W - margin*2;
+  /* paisagem: placar com respiro do topo e largura centrada sobre a
+     arena (não esticado de ponta a ponta da tela larga) */
+  var margin = L.landscape ? clamp(W*0.02, 28, 48) : W*0.016;
+  var barY = L.landscape ? clamp(H*0.022, 18, 30) : Math.max(10, H*0.010);
+  var barH = L.landscape ? clamp(H*0.055, 56, 78) : clamp(H*0.033, 52, 86);
+  var barW = W - margin*2;
+  if (L.landscape)
+    barW = Math.min(barW, Math.max(L.arenaR*2, Math.min(n*170, barW)));
+  var barX = (W - barW)/2;
   var chipW = barW/n;
   var best = -1, bestScore = -1, leaders = 0;
   stats.forEach(function(st, ti){
@@ -4265,14 +4290,14 @@ function drawMiniScore(L){
   });
   ctx.save();
   ctx.fillStyle = "rgba(4,6,13,0.74)";
-  roundRect(margin, barY, barW, barH, barH/2); ctx.fill();
+  roundRect(barX, barY, barW, barH, barH/2); ctx.fill();
   ctx.strokeStyle = sudden && state === "playing"
     ? "rgba(255,46,77," + (0.65 + 0.35*Math.sin(idleTime*7)) + ")"
     : "rgba(255,255,255,0.16)";
   ctx.lineWidth = 2.5;
-  roundRect(margin, barY, barW, barH, barH/2); ctx.stroke();
+  roundRect(barX, barY, barW, barH, barH/2); ctx.stroke();
   stats.forEach(function(st, ti){
-    var team = st.team, x = margin + ti*chipW;
+    var team = st.team, x = barX + ti*chipW;
     var out = st.alive === 0 && state !== "idle";
     var isLeader = ti === best && leaders === 1 && state === "playing" && matchTime > 2;
     ctx.save();
@@ -5703,13 +5728,15 @@ function draw(){
     var creditLeft = trackCredit.until - performance.now();
     if (creditLeft > 0){
       var creditA = clamp(Math.min(creditLeft/700, 1), 0, 1);
-      var creditFs = fitFont(trackCredit.text, W*0.9, clamp(W*0.036, 20, 42), "700");
+      var creditFs = fitFont(trackCredit.text, W*0.9,
+        L.landscape ? clamp(Math.min(W,H)*0.03, 18, 34) : clamp(W*0.036, 20, 42), "700");
       ctx.save();
       ctx.globalAlpha = creditA * 0.92;
       ctx.font = "700 " + creditFs + "px system-ui, Arial, sans-serif";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.lineWidth = creditFs*0.18; ctx.strokeStyle = "rgba(0,0,0,0.85)";
-      var creditY = H*0.068;
+      /* paisagem: crédito abaixo da arena (no topo brigaria com o placar) */
+      var creditY = L.landscape ? L.cy + L.arenaR + 40 : H*0.068;
       ctx.strokeText(trackCredit.text, W/2, creditY);
       ctx.fillStyle = "#ffe98a";
       ctx.fillText(trackCredit.text, W/2, creditY);
@@ -5722,10 +5749,17 @@ function draw(){
     var t = bn.t/bn.dur;
     var scale = t < 0.14 ? (0.6 + (t/0.14)*0.5) : (t < 0.22 ? 1.1 - (t-0.14)/0.08*0.1 : 1);
     var alpha = t > 0.78 ? 1-(t-0.78)/0.22 : 1;
-    var bfs = fitFont(bn.text, W*0.9, (L.vertical? W*0.058 : Math.min(W,H)*0.058), "900");
+    /* largura com folga para o pop de escala (1.1x): banner nunca cropa */
+    var bfs = fitFont(bn.text, W*0.84, (L.vertical? W*0.058 : Math.min(W,H)*0.058), "900");
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.translate(W/2, L.cy - L.arenaR*0.98 - i*bfs*1.25);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    /* paisagem: banners descem a partir do topo da arena, sem invadir
+       a faixa do placarzinho nem sair da tela */
+    var bannerY = L.landscape
+      ? Math.max(L.topReserve + bfs*0.62, L.cy - L.arenaR*0.92) + i*bfs*1.25
+      : L.cy - L.arenaR*0.98 - i*bfs*1.25;
+    ctx.translate(W/2, bannerY);
     ctx.scale(scale, scale);
     ctx.font = "900 " + bfs + "px system-ui, Arial, sans-serif";
     ctx.lineWidth = bfs*0.16; ctx.strokeStyle = "rgba(0,0,0,0.9)";
@@ -5744,6 +5778,7 @@ function draw(){
       ctx.save();
       ctx.translate(L.cx, L.cy);
       ctx.scale(sc, sc);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.font = "900 " + (L.arenaR*0.62) + "px system-ui, Arial, sans-serif";
       ctx.lineWidth = L.arenaR*0.045; ctx.strokeStyle = "rgba(0,0,0,0.85)";
       ctx.strokeText(String(n), 0, 0);
@@ -5757,6 +5792,7 @@ function draw(){
     ctx.globalAlpha = clamp(goFlash,0,1);
     var gs = 1 + (1-goFlash)*0.5;
     ctx.translate(L.cx, L.cy); ctx.scale(gs,gs);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
     var goFs = fitFont("VALENDO!", W*0.62, L.arenaR*0.4, "900");
     ctx.font = "900 " + goFs + "px system-ui, Arial, sans-serif";
     ctx.lineWidth = goFs*0.09; ctx.strokeStyle = "rgba(0,0,0,0.85)";
@@ -6073,10 +6109,10 @@ function renderPickBar(){
   document.querySelector(".pick-bar").classList.toggle("on", n > 0);
 }
 function fitCanvas(){
-  /* adapta à maioria das telas atuais: base lógica de ~360x640 até
-     430x932 (e tablets/desktop), renderizando em Full HD conforme o
-     aparelho e SEM distorcer — o canvas tem a proporção exata da
-     tela, então a arena retangular cobre 100% dela, sem margem */
+  /* canvas na proporção exata da tela, sem distorcer: retrato ocupa a
+     tela inteira do celular; paisagem (desktop/tablet) mantém o fundo
+     em tela cheia, mas a arena é desenhada inteira, com margem,
+     escalada pelo menor lado (ver layout) */
   var vw = window.innerWidth || 390, vh = window.innerHeight || 780;
   var oldY = ARENA_Y;
   if (vh >= vw){
@@ -6088,8 +6124,10 @@ function fitCanvas(){
   }
   layout();   /* atualiza ARENA_Y para a nova proporção */
   /* se a tela mudou de proporção no meio da partida (tela cheia,
-     girar o aparelho), reescala as posições verticais junto */
-  if (oldY > 0 && Math.abs(ARENA_Y/oldY - 1) > 0.01 && balls.length){
+     girar o aparelho), reescala as posições verticais junto — só na
+     arena circular, cuja altura segue ARENA_Y; nos polígonos as
+     posições já vivem no quadrado unitário e não mudam com a tela */
+  if (oldY > 0 && Math.abs(ARENA_Y/oldY - 1) > 0.01 && balls.length && !arenaPoly()){
     var k = ARENA_Y/oldY;
     balls.forEach(function(b){ b.y *= k; b.py *= k; b.vy *= k; });
     items.forEach(function(it){ it.y *= k; });
@@ -6108,7 +6146,11 @@ function enterFullscreen(){
     }
   } catch(e){}
   try {
-    if (screen.orientation && screen.orientation.lock){
+    /* celular: trava no retrato (tela cheia). Tablet/desktop já em
+       paisagem: não trava — a arena se ajusta e cabe inteira assim */
+    var paisagemGrande = window.innerWidth >= window.innerHeight &&
+      Math.min(window.innerWidth, window.innerHeight) >= 600;
+    if (!paisagemGrande && screen.orientation && screen.orientation.lock){
       var q = screen.orientation.lock("portrait");
       if (q && q.catch) q.catch(function(){});
     }
