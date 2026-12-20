@@ -738,6 +738,17 @@
     border-radius:20px; padding:18px 16px 14px;
     box-shadow:0 0 0 1px rgba(255,214,10,.35), 0 20px 48px rgba(0,0,0,.5); }
   .admin-panel.on{ display:block; }
+  /* adm aberto = aba só de administrar usuários: some capa, e-mail de
+     recuperação, escolha de modo/categoria/times e a barra de iniciar */
+  #menuScreen.admin-aberto #hero,
+  #menuScreen.admin-aberto .email-rec,
+  #menuScreen.admin-aberto .step,
+  #menuScreen.admin-aberto .modes,
+  #menuScreen.admin-aberto .liga-resume,
+  #menuScreen.admin-aberto #setupPanel,
+  #menuScreen.admin-aberto #quickPick,
+  #menuScreen.admin-aberto .pick-bar{ display:none !important; }
+  #menuScreen.admin-aberto .menu{ padding-bottom:40px; }
   .admin-topo{ display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap; }
   .admin-topo .tit{ flex:1; min-width:200px; }
   .admin-topo h2{ margin:0; font-family:"Anton","Archivo",system-ui,sans-serif; font-weight:400;
@@ -10131,6 +10142,7 @@ function resetarSenhaAdmin(alvo){
 function abrirAdmin(){
   if (!usuarioAtual || !usuarioAtual.isAdmin) return;
   adminAberto = true;
+  $("menuScreen").classList.add("admin-aberto");
   $("adminPanel").classList.add("on");
   $("btnAdminMaster").setAttribute("aria-expanded", "true");
   renderAdmin();
@@ -10146,6 +10158,8 @@ function fecharAdmin(){
   adminAberto = false;
   adminResetArmado = null;
   clearInterval(adminAutoTimer);
+  var tela = $("menuScreen");
+  if (tela) tela.classList.remove("admin-aberto");
   var painel = $("adminPanel");
   if (painel) painel.classList.remove("on");
   var btn = $("btnAdminMaster");
