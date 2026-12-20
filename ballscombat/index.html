@@ -2202,7 +2202,6 @@
 <script src="audio/vocal-clone-ball.js"></script>
 <script src="audio/vocal-mega-shoot-ball.js"></script>
 <script src="audio/vocal-sudden-death.js"></script>
-
 </div>
 
 <script>
@@ -10273,7 +10272,7 @@ function enviarAtivacaoMaster(e){
         return;
       }
       if (resp.status === 401 || resp.status === 403){
-        erroMaster("A senha atual do login pool não confere. Feche esta tela, entre de novo com a senha atual certa e aí crie a nova.");
+        erroMaster("Não deu pra criar a senha nova agora. Tente de novo em instantes.");
         return;
       }
       if (resp.status === 400){
@@ -10657,6 +10656,16 @@ function entrarContaNuvem(chave, apelido, senha, opcoes){
   }
   return nuvemPost("/api/login", { nickname:chave, password:senha }, 12000)
     .then(function(resp){
+      /* 1º login do pool ainda não ativado: qualquer senha válida abre a
+         criação da senha nova — mesmo se o status vier não-ok (ex.: 401),
+         nunca cai em "senha incorreta" */
+      if (resp.dados && resp.dados.needsMasterPassword && !opcoes.ignorarMaster){
+        erroLogin("");
+        abrirAtivacaoMaster({ chave:chave,
+          apelido:apelidoMinusculo((existente && existente.apelido) || apelido),
+          senhaAtual:senha, jaLogado:false });
+        return;
+      }
       if (resp.ok){
         var bundle = bundleValido(resp.dados && resp.dados.save);
         var rev = revisaoDe(resp.dados);
