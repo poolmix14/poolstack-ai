@@ -257,10 +257,16 @@
      exata do aparelho. No celular retrato a arena ocupa tudo; no
      desktop/tablet paisagem ela é desenhada inteira, com margem,
      escalada pelo menor lado (ver layout no script) */
+  /* svh (não dvh): a barra do Safari/Chrome mostrar e esconder NÃO
+     redimensiona o palco — sem realocar canvas nem regenerar sprites
+     no meio da partida (era uma fonte das micro travadas no celular) */
   #gameScreen.on{ position:fixed; inset:0; z-index:40; background:#000;
-    width:100dvw; height:100dvh; }
-  .stage-box{ position:absolute; inset:0; width:100dvw; height:100dvh; margin:0; }
-  canvas#game{ width:100%; height:100%; border:none; border-radius:0; box-shadow:none; }
+    width:100dvw; height:100dvh; height:100svh;
+    -webkit-user-select:none; user-select:none;
+    touch-action:none; /* tela fixa no jogo: sem pinch-zoom nem arrastar a página */ }
+  .stage-box{ position:absolute; inset:0; width:100dvw; height:100dvh; height:100svh; margin:0; }
+  canvas#game{ width:100%; height:100%; border:none; border-radius:0; box-shadow:none;
+    touch-action:none; }
   .overlay{
     position:absolute; left:0; right:0; bottom:0; z-index:5;
     display:none; flex-direction:column; align-items:center; gap:12px;
@@ -1187,7 +1193,7 @@
   .overlay .titulo{ font-size:clamp(30px,7vw,42px); }
   .overlay .botoes{ width:min(500px,100%); gap:8px; padding:11px;
     border:1.5px solid rgba(255,255,255,.14); border-radius:24px;
-    background:rgba(13,16,28,.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    background:rgba(13,16,28,.94); /* sem backdrop-filter: blur sobre canvas animado trava o Safari */
     box-shadow:var(--shadow-pop); }
   .overlay .btn{ flex:1 1 40%; min-height:46px; border-radius:13px; font-size:14.5px; white-space:nowrap; padding:9px 10px;
     background:linear-gradient(180deg,var(--panel3),var(--panel2)); color:var(--txt); }
@@ -1195,8 +1201,7 @@
     font-family:"Anton","Archivo",system-ui,sans-serif; font-weight:400;
     letter-spacing:.06em; text-transform:uppercase; }
   #tapHint{ bottom:calc(84px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-    background:rgba(5,7,13,.72); border:1.5px solid rgba(255,255,255,.16);
-    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    background:rgba(5,7,13,.78); border:1.5px solid rgba(255,255,255,.16);
     padding:8px 16px; font-size:13px; }
   .toast{ border-radius:16px; background:linear-gradient(180deg,#fff,#e8ecff);
     box-shadow:0 20px 44px rgba(0,0,0,.6); padding:14px 20px; }
@@ -1578,7 +1583,7 @@
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
-      <button type="button" class="btn" id="btnMenu">← Trocar times</button>
+      <button type="button" class="btn" id="btnMenu">Abandonar</button>
     </div>
   </div>
   <div class="overlay" id="endOverlay">
@@ -2336,6 +2341,14 @@
      modo de eficiência do Edge e volta de aba oculta. */
   function vigiaBanner(){
     if (document.hidden) return;
+    /* partida rolando: banner parado e nada de ler layout (clientWidth)
+       a cada 200ms disputando com o frame do jogo no celular */
+    var gs = document.getElementById("gameScreen");
+    if (gs && gs.classList.contains("on")){
+      if (heroDemo.rodando) heroDemo.stop();
+      if (loginDemo.rodando) loginDemo.stop();
+      return;
+    }
     var pares = [
       [loginDemo, document.getElementById("loginScreen")],
       [heroDemo, document.getElementById("menuScreen")]
@@ -2591,7 +2604,16 @@
    Sem nenhum fio = eliminado. Último time vivo vence.
    ================================================================ */
 var $ = function(id){ return document.getElementById(id); };
-var canvas = $("game"), ctx = canvas.getContext("2d");
+/* alpha:false — o fundo cobre a tela inteira, então o compositor não
+   precisa misturar o canvas com a página; desynchronized reduz a
+   latência no Chrome Android (Safari ignora a opção, sem dano) */
+var canvas = $("game"),
+    ctx = canvas.getContext("2d", { alpha:false, desynchronized:true });
+var _isTouch = !!(window.matchMedia &&
+  window.matchMedia("(pointer:coarse)").matches);
+/* escala efetiva de renderização vs. base 1080 (fitCanvas atualiza):
+   guia os cortes de qualidade — passadas dos fios, partículas, brilhos */
+var _effScale = 1;
 
 /* ================================================================
    DESEMPENHO — sprites e cenários em cache.
@@ -2671,6 +2693,8 @@ try {
       [teams, activeTeams].forEach(function(list){
         (list || []).forEach(function(t){ t._sprite = null; t._spriteKey = ""; });
       });
+      if (typeof _hudCache !== "undefined" && _hudCache) _hudCache.key = "";
+      _fitFontCache = {}; _textWCache = {};
     });
 } catch(e){}
 
@@ -2705,6 +2729,7 @@ var tituloDecidido = null; /* placar final: {rotulo, team} quando esta partida
 var elimOrder = [], killCredits = {}, lastBreaker = {}, matchDraw = null, overtime = false;
 var balls = [];            // competidores
 var particles = [], rings = [], snaps = [], banners = [];
+var _particleGroups = {}, _particleUsed = [];   /* lote de desenho reutilizado */
 var items = [], nextItemAt = 3.5;   // itens sorteados na arena (sorteio único, ver pickItemType)
 var cutscene = null;                // mini-cena de coleta (pause + zoom)
 var supremeFx = null, supremeCount = 0;
@@ -3187,7 +3212,9 @@ function applyVolume(){
   if (musicGain) musicGain.gain.value = (cfg.som && cfg.musica) ? cfg.musicaVol * 0.85 : 0;
 }
 function sfxVerbSend(node, amt){
-  if (!voiceVerb) return;
+  /* celular: efeito seco, sem alimentar o convolver a cada quique/
+     corte — o reverb fica só para as vozes do anunciador */
+  if (!voiceVerb || _isTouch) return;
   try { var sg = AC.createGain(); sg.gain.value = amt;
         node.connect(sg); sg.connect(voiceVerb); } catch(e){}
 }
@@ -3195,7 +3222,7 @@ function voiceOk(kind, minGap){
   if (!AC || !cfg.som) return false;
   var now = performance.now();
   if (lastSnd[kind] && now - lastSnd[kind] < minGap) return false;
-  if (voices > 26) return false;
+  if (voices > (_isTouch ? 16 : 26)) return false;
   lastSnd[kind] = now;
   return true;
 }
@@ -3992,6 +4019,15 @@ function refreshTrackUI(force){
 function musicTick(){
   if (!AC) return;
   var nowMs = performance.now(), now = AC.currentTime;
+  /* lógica completa (intensidade, ganhos, UI) só a 10Hz: a cada frame
+     ela alocava arrays, varria as bolinhas, mexia no DOM e agendava
+     automação de áudio — custo puro disputando com o desenho no
+     celular. O duck (pausa/cena) continua respondendo na hora. */
+  if (MUS.lastFullTick && nowMs - MUS.lastFullTick < 100){
+    applyDuck(now);
+    return;
+  }
+  MUS.lastFullTick = nowMs;
   var dt = MUS.lastTick ? Math.min(0.1, (nowMs - MUS.lastTick)/1000) : 0.016;
   MUS.lastTick = nowMs;
   if (MUS.mode === "preview" && nowMs >= MUS.previewUntil){
@@ -4800,7 +4836,11 @@ function segIntersect(ax,ay,bx,by,cx,cy,dx,dy){
 /* ---------- efeitos ---------- */
 function burst(x, y, color, n, power, life, size){
   if (!cfg.efeitos && n > 10) n = 10;
-  if (particles.length > 650) n = Math.min(n, 8);
+  /* aparelho em escala reduzida: menos partículas por explosão e teto
+     menor — o efeito continua, o custo por frame cai junto */
+  if (_effScale < 0.95) n = Math.max(2, Math.round(n * (_effScale < 0.7 ? 0.55 : 0.75)));
+  var capP = _effScale < 0.95 ? 380 : 650;
+  if (particles.length > capP) n = Math.min(n, 6);
   else if (balls.length > 24) n = Math.ceil(n*0.55);
   for (var i=0;i<n;i++){
     var a = rand(0, Math.PI*2), sp = rand(0.15,1)*power;
@@ -6037,19 +6077,31 @@ function platformScoreLayout(W, H){
   return { n:n, cols:cols, rows:rows, chipH:chipH, gap:gap, top:top,
            height: rows*chipH + (rows-1)*gap, vertical:vertical, square:square };
 }
+var _layoutCache = null, _layoutKey = "";
 function layout(){
   var W = canvas.width, H = canvas.height;
+  /* mesmo tamanho de canvas = mesmo layout: nada de realocar objetos
+     (nem recalcular o placar) a cada frame */
+  var nTeams = (activeTeams && activeTeams.length) || (teams && teams.length) || 2;
+  var key = W + "x" + H + "|" + nTeams;
+  if (_layoutCache && _layoutKey === key){
+    ARENA_X = _layoutCache.arenaX; ARENA_Y = _layoutCache.arenaY;
+    return _layoutCache;
+  }
   var vertical = H > W;
   var landscape = W >= H;
   var arenaR, cy = H/2, topReserve = 0, bottomReserve = 0;
+  /* unidade de escala vs. base 1080: os limites em px abaixo foram
+     calibrados nessa base e acompanham a resolução real do canvas */
+  var u = Math.min(W, H) / 1080;
   if (landscape){
     /* PC / TABLET PAISAGEM: campo retangular tipo futebol ocupando
        a tela TODA do browser — só reserva a faixa do placarzinho
        no topo e uma margem embaixo, sem crop de nomes/placar.
        ARENA_Y = 1 e ARENA_X segue a largura disponível. */
-    topReserve = clamp(H*0.10, 72, 108);
-    bottomReserve = clamp(H*0.045, 34, 54);
-    var sideMargin = clamp(W*0.012, 16, 30);
+    topReserve = clamp(H*0.10, 72*u, 108*u);
+    bottomReserve = clamp(H*0.045, 34*u, 54*u);
+    var sideMargin = clamp(W*0.012, 16*u, 30*u);
     var availW = Math.max(320, W - sideMargin*2);
     var availH = Math.max(320, H - topReserve - bottomReserve);
     arenaR = availH/2;
@@ -6059,9 +6111,9 @@ function layout(){
   } else {
     /* CELULAR RETRATO: campo vertical em tela cheia, com faixa
        para o placar no topo e respiro embaixo para os nomes */
-    topReserve = clamp(H*0.075, 84, 124);
-    bottomReserve = clamp(H*0.032, 30, 50);
-    var sideM = clamp(W*0.014, 10, 18);
+    topReserve = clamp(H*0.075, 84*u, 124*u);
+    bottomReserve = clamp(H*0.032, 30*u, 50*u);
+    var sideM = clamp(W*0.014, 10*u, 18*u);
     var availW2 = Math.max(280, W - sideM*2);
     var availH2 = Math.max(420, H - topReserve - bottomReserve);
     arenaR = availW2/2;
@@ -6070,10 +6122,13 @@ function layout(){
     cy = topReserve + availH2/2;
   }
   var S = platformScoreLayout(W, H);
-  return { W:W, H:H, cx:W/2, cy:cy, arenaR:arenaR,
+  _layoutCache = { W:W, H:H, cx:W/2, cy:cy, arenaR:arenaR,
            titleY:H*0.034, subY:H*0.072, counterY:H*0.940, signY:H*0.982,
            vertical:vertical, landscape:landscape,
+           arenaX:ARENA_X, arenaY:ARENA_Y,
            topReserve:topReserve, bottomReserve:bottomReserve, score:S };
+  _layoutKey = key;
+  return _layoutCache;
 }
 var _fitFontCache = {};
 function fitFont(text, maxW, base, weight){
@@ -6082,7 +6137,7 @@ function fitFont(text, maxW, base, weight){
   if (hit) return hit;
   var size = base;
   ctx.font = weight + " " + size + "px Archivo, system-ui, Arial, sans-serif";
-  while (ctx.measureText(text).width > maxW && size > 18){
+  while (ctx.measureText(text).width > maxW && size > 18*_effScale){
     size -= 4;
     ctx.font = weight + " " + size + "px Archivo, system-ui, Arial, sans-serif";
   }
@@ -6292,14 +6347,14 @@ function drawPlatformFooter(L, text){
    bolinha na cor dos fios de cada time, sigla, fios restantes e
    uma barrinha mostrando quem está ganhando/perdendo. 👑 = líder.
    ================================================================ */
-function drawMiniScore(L){
+function drawMiniScoreDirect(L){
   if (!activeTeams.length) return;
   var W = L.W, H = L.H, stats = teamScoreStats(), n = stats.length;
   /* paisagem: placar com respiro do topo e largura centrada sobre a
      arena (não esticado de ponta a ponta da tela larga) */
-  var margin = L.landscape ? clamp(W*0.02, 28, 48) : W*0.016;
-  var barY = L.landscape ? clamp(H*0.022, 18, 30) : Math.max(10, H*0.010);
-  var barH = L.landscape ? clamp(H*0.055, 56, 78) : clamp(H*0.033, 52, 86);
+  var margin = L.landscape ? clamp(W*0.02, 28*_effScale, 48*_effScale) : W*0.016;
+  var barY = L.landscape ? clamp(H*0.022, 18*_effScale, 30*_effScale) : Math.max(10*_effScale, H*0.010);
+  var barH = L.landscape ? clamp(H*0.055, 56*_effScale, 78*_effScale) : clamp(H*0.033, 52*_effScale, 86*_effScale);
   var barW = W - margin*2;
   if (L.landscape)
     barW = Math.min(barW, Math.max(600, n*200));
@@ -6316,8 +6371,10 @@ function drawMiniScore(L){
   ctx.save();
   ctx.fillStyle = "rgba(4,6,13,0.74)";
   roundRect(barX, barY, barW, barH, barH/2); ctx.fill();
+  /* borda firme, sem pulsar: morte súbita é vermelho constante —
+     nada piscando no placar */
   ctx.strokeStyle = sudden && state === "playing"
-    ? "rgba(255,46,77," + (0.65 + 0.35*Math.sin(idleTime*7)) + ")"
+    ? "rgba(255,46,77,0.9)"
     : "rgba(255,255,255,0.16)";
   ctx.lineWidth = 2.5;
   roundRect(barX, barY, barW, barH, barH/2); ctx.stroke();
@@ -6366,18 +6423,63 @@ function drawMiniScore(L){
     }
     ctx.restore();
   });
-  /* cronômetro pequenininho pendurado no meio da legendazinha */
-  var tTxt = (sudden && state === "playing" ? "MORTE SÚBITA " : "") + fmtTime(matchTime);
-  var ttw = textWidth(tTxt, "900 " + (barH*0.34) + "px Archivo, system-ui, Arial, sans-serif"),
-      tpw = ttw + barH*0.55, tph = barH*0.52;
-  ctx.fillStyle = "rgba(4,6,13,0.82)";
-  roundRect(W/2 - tpw/2, barY + barH - tph*0.42, tpw, tph, tph/2); ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,0.16)"; ctx.lineWidth = 2;
-  roundRect(W/2 - tpw/2, barY + barH - tph*0.42, tpw, tph, tph/2); ctx.stroke();
+  /* cronômetro pendurado no meio da legendazinha: GRANDE e legível,
+     fonte definida aqui (antes herdava a fonte do último chip e
+     mudava de tamanho conforme os fios — parecia piscar), pílula de
+     largura fixa para o número não ficar dançando a cada segundo */
+  var morteSub = sudden && state === "playing";
+  var tTxt = (morteSub ? "MORTE SÚBITA " : "") + fmtTime(matchTime);
+  var tFs = barH*0.56;
+  var tFont = "900 " + tFs + "px Archivo, system-ui, Arial, sans-serif";
+  var tTemplate = morteSub ? "MORTE SÚBITA 00:00" : "00:00";
+  var tpw = textWidth(tTemplate, tFont) + barH*0.62, tph = barH*0.78;
+  var tTop = barY + barH - tph*0.34;
+  ctx.fillStyle = "rgba(4,6,13,0.88)";
+  roundRect(W/2 - tpw/2, tTop, tpw, tph, tph/2); ctx.fill();
+  ctx.strokeStyle = morteSub ? "rgba(255,46,77,0.9)" : "rgba(255,214,10,0.55)";
+  ctx.lineWidth = 2.5;
+  roundRect(W/2 - tpw/2, tTop, tpw, tph, tph/2); ctx.stroke();
+  ctx.font = tFont;
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillStyle = sudden && state === "playing" ? "#ff8296" : "rgba(255,255,255,0.88)";
-  ctx.fillText(tTxt, W/2, barY + barH + tph*0.09);
+  ctx.fillStyle = morteSub ? "#ff8296" : "#ffffff";
+  ctx.fillText(tTxt, W/2, tTop + tph/2 + 1);
   ctx.restore();
+}
+/* placarzinho em cache: só redesenha quando algo muda de verdade
+   (fios, vivas, líder, segundo do cronômetro) — nos outros frames é
+   um drawImage da faixa do topo, sem medir/desenhar texto nenhum.
+   De quebra o cronômetro troca 1x por segundo, firme, sem piscar. */
+var _hudCache = { key:"", cv:null, h:0 };
+function drawMiniScore(L){
+  if (!activeTeams.length) return;
+  var stats = teamScoreStats();
+  var sig = L.W + "x" + L.H + "|" + state + "|" +
+            (sudden && state === "playing" ? "MS" : "") + "|" +
+            Math.floor(matchTime) + "|" + (matchTime > 2 ? "L" : "") + "|" +
+            cfg.teto;
+  for (var i=0;i<stats.length;i++){
+    var st = stats[i];
+    sig += "|" + st.alive + "," + st.threads + "," + (st.team.emoji || "") +
+           "," + st.team.color + "," + (st.team.count || 1);
+  }
+  if (_hudCache.key !== sig || !_hudCache.cv){
+    var barH = L.landscape ? clamp(L.H*0.055, 56*_effScale, 78*_effScale) : clamp(L.H*0.033, 52*_effScale, 86*_effScale);
+    var barY = L.landscape ? clamp(L.H*0.022, 18*_effScale, 30*_effScale) : Math.max(10*_effScale, L.H*0.010);
+    var hudH = Math.ceil(barY + barH + barH*0.78*0.66 + 6);
+    if (!_hudCache.cv || _hudCache.cv.width !== L.W || _hudCache.h !== hudH){
+      _hudCache.cv = _mkCanvas(L.W, hudH);
+      _hudCache.h = hudH;
+    }
+    var mainCtx = ctx;
+    ctx = _hudCache.cv.getContext("2d");
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, L.W, hudH);
+    drawMiniScoreDirect(L);
+    ctx = mainCtx;
+    _hudCache.key = sig;
+  }
+  ctx.drawImage(_hudCache.cv, 0, 0);
 }
 /* troféu dourado desenhado (taça, alças, haste e base) */
 function drawTrophy(cx, cy, h){
@@ -6504,9 +6606,13 @@ function drawFinalScore(L){
     return (a.place || 99) - (b.place || 99);
   });
   var n = stats.length;
-  var pw = Math.min(W*0.92, 940), px = (W-pw)/2;
-  var headH = clamp(H*0.185, 300, 470);
-  var rowH = clamp((H*0.60 - headH)/Math.max(1, n), 58, 118);
+  /* limites calibrados na base 1080 acompanham a resolução real —
+     senão, no canvas reduzido do celular, as linhas do placar ficam
+     gigantes e o nome atropela o resultado */
+  var u = _effScale;
+  var pw = Math.min(W*0.92, 940*u), px = (W-pw)/2;
+  var headH = clamp(H*0.185, 300*u, 470*u);
+  var rowH = clamp((H*0.60 - headH)/Math.max(1, n), 58*u, 118*u);
   var ph = headH + rowH*n + H*0.028;
   var py = Math.max(H*0.045, (H*0.84 - ph)/2);
   var pop = elapsed < 0.5 ? (0.82 + (elapsed/0.5)*0.18) : 1;
@@ -6607,14 +6713,15 @@ function drawFinalScore(L){
     ctx.beginPath(); ctx.arc(mx, cy, mr, 0, 6.2832);
     ctx.strokeStyle = lineCol(team); ctx.lineWidth = Math.max(3, rowH*0.055); ctx.stroke();
     ctx.textAlign = "left";
-    var nameFs = fitFont(team.name || "", pw*0.44, rowH*0.42, "900");
+    var nameFs = fitFont(team.name || "", pw*0.40, rowH*0.42, "900");
     ctx.font = "900 " + nameFs + "px Archivo, system-ui, Arial, sans-serif";
     ctx.fillStyle = "#ffffff";
     ctx.fillText(team.name || "", px + pw*0.245, cy);
     ctx.textAlign = "right";
     var right = out ? "✖ eliminado"
       : ((team.count || 1) > 1 ? st.alive + "●  " : "") + st.threads + (st.threads === 1 ? " fio" : " fios");
-    ctx.font = "800 " + (rowH*0.36) + "px Archivo, system-ui, Arial, sans-serif";
+    ctx.font = "800 " + fitFont(right, pw*0.30, rowH*0.36, "800") +
+               "px Archivo, system-ui, Arial, sans-serif";
     ctx.fillStyle = out ? "#ff8296" : lineCoreCol(team);
     ctx.fillText(right, px + pw*0.945, cy);
     ctx.restore();
@@ -7171,6 +7278,11 @@ function fundoSprite(L, meta){
   /* faixas do piso no retângulo todo da tela */
   c.fillStyle = rgba(meta.color === "#ffffff" ? "#2ea8ff" : meta.color, 0.045);
   for (var fi=0; fi<8; fi+=2) c.fillRect(fi*(W/8), 0, W/8, H);
+  /* estrelinhas assadas no fundo (antes: 70 fillRect + troca de alfa
+     por estrela, todo frame) */
+  c.fillStyle = "rgba(255,255,255,0.28)";
+  for (var si=0; si<70; si++)
+    c.fillRect((si*197.3) % W, (si*311.7) % H, 2.4, 2.4);
   /* refletores do estádio nos cantos da tela */
   [[0,0],[1,0],[0,1],[1,1]].forEach(function(cn){
     var lx = cn[0]*W, ly = cn[1]*H;
@@ -7186,6 +7298,9 @@ function fundoSprite(L, meta){
 }
 var _campoCache = { key:"", cv:null };
 function campoSprite(L, meta){
+  /* tamanho CHEIO do campo (sem arenaScale): na morte súbita o sprite
+     é só escalado no drawImage — antes a chave mudava a cada frame do
+     encolhimento e o gramado inteiro era redesenhado frame a frame */
   var fw = ARENA_X*L.arenaR*2, fh = ARENA_Y*L.arenaR*2;
   var key = Math.round(fw) + "x" + Math.round(fh) + "|" + meta.color;
   if (_campoCache.key === key) return _campoCache.cv;
@@ -7259,15 +7374,6 @@ function draw(){
      gradientes e refletores assados, um drawImage por frame) */
   var _metaBg = ARENAS[effectiveArena()];
   ctx.drawImage(fundoSprite(L, _metaBg), 0, 0, W, H);
-  /* estrelinhas discretas */
-  ctx.fillStyle = "rgba(255,255,255,0.5)";
-  for (var i=0;i<70;i++){
-    var sx = ((i*197.3) % W), sy = ((i*311.7) % H);
-    var tw = 0.25 + 0.55*Math.abs(Math.sin(idleTime*0.7 + i*1.7));
-    ctx.globalAlpha = tw*0.5;
-    ctx.fillRect(sx, sy, 2.4, 2.4);
-  }
-  ctx.globalAlpha = 1;
 
   if (tronFx && state === "playing"){
     drawTron(L);
@@ -7295,9 +7401,11 @@ function draw(){
   function X(x){ return L.cx + x*L.arenaR; }
   function Y(y){ return L.cy + y*L.arenaR; }
 
-  /* halo ao redor do campo (sprite de brilho esticado) */
-  drawGlowEllipse(L.cx, L.cy, ARENA_X*R*1.14, ARENA_Y*R*1.14,
-                  sudden ? "#ff2e4d" : "#78aaff", sudden ? 0.30 : 0.24);
+  /* halo ao redor do campo (sprite de brilho esticado): área contida
+     — é uma mistura alfa do tamanho da arena, cara no celular */
+  drawGlowEllipse(L.cx, L.cy, ARENA_X*R*1.06, ARENA_Y*R*1.06,
+                  sudden ? "#ff2e4d" : "#78aaff",
+                  (sudden ? 0.26 : 0.20) * (_effScale < 0.7 ? 0.7 : 1));
 
   var _poly = arenaPoly();
   var _arenaMeta = ARENAS[effectiveArena()];
@@ -7360,8 +7468,16 @@ function draw(){
     var passW = [8.4*crowdScale, 6.4*crowdScale,
                  3.9*Math.max(crowdScale,0.72), 1.15*Math.max(crowdScale,0.72)];
     var passA = [0.55*crowdScale, 0.36*crowdScale, 1, 0.55];
-    ctx.lineCap = "round";
-    for (var p=0;p<4;p++){
+    /* passadas conforme o aparelho: desktop 4 camadas; celular 3
+       (sem o halo largo, o mais caro); aparelho fraco 2 (cor + núcleo).
+       O fio continua com contorno, cor do time e núcleo claro. */
+    var passes = _effScale >= 0.95 ? [0,1,2,3]
+               : _effScale >= 0.58 ? [0,2,3] : [2,3];
+    for (var pi6=0; pi6<passes.length; pi6++){
+      var p = passes[pi6];
+      /* ponta reta nas camadas largas (ficam sob bolinha e pontinho);
+         redonda só na cor viva e no núcleo */
+      ctx.lineCap = p >= 2 ? "round" : "butt";
       balls.forEach(function(b){
         if (!b.alive) return;
         var team = activeTeams[b.team];
@@ -7649,8 +7765,10 @@ function draw(){
   });
 
   /* partículas em lote por cor+alfa: um fill por grupo em vez de
-     save/translate/rotate/fill por partícula (centenas no pico) */
-  var _pgroups = {};
+     save/translate/rotate/fill por partícula (centenas no pico);
+     grupos reutilizados entre frames — zero alocação aqui */
+  var _pgroups = _particleGroups, _pused = _particleUsed;
+  _pused.length = 0;
   for (var _pi=0; _pi<particles.length; _pi++){
     var pt = particles[_pi];
     var a = clamp(pt.life/pt.maxLife, 0, 1);
@@ -7659,10 +7777,11 @@ function draw(){
     var gkey = pt.color + "|" + bucket;
     var grp = _pgroups[gkey];
     if (!grp) grp = _pgroups[gkey] = { color:pt.color, alpha:(bucket+0.5)/8, list:[] };
+    if (!grp.list.length) _pused.push(grp);
     grp.list.push(pt);
   }
-  for (var _gk in _pgroups){
-    var _grp = _pgroups[_gk];
+  for (var _gi=0; _gi<_pused.length; _gi++){
+    var _grp = _pused[_gi];
     ctx.globalAlpha = _grp.alpha;
     ctx.fillStyle = _grp.color;
     ctx.beginPath();
@@ -7689,6 +7808,7 @@ function draw(){
       }
     }
     ctx.fill();
+    _grp.list.length = 0;   /* grupo volta vazio para o próximo frame */
   }
   ctx.globalAlpha = 1;
   ctx.restore(); /* fim do clip da arena */
@@ -7737,9 +7857,11 @@ function draw(){
     /* anel na cor dos fios do time (liga a bolinha às linhas dela)
        com filete branco por dentro para destacar do fundo; brilho
        por traço largo translúcido, sem shadowBlur */
-    ctx.strokeStyle = rgba(lineCol(team), 0.35);
-    ctx.lineWidth = Math.max(7, br*(danger ? 0.38 : 0.27));
-    ctx.beginPath(); ctx.arc(0,0,br,0,6.2832); ctx.stroke();
+    if (_effScale >= 0.7){
+      ctx.strokeStyle = rgba(lineCol(team), 0.35);
+      ctx.lineWidth = Math.max(7, br*(danger ? 0.38 : 0.27));
+      ctx.beginPath(); ctx.arc(0,0,br,0,6.2832); ctx.stroke();
+    }
     ctx.strokeStyle = lineCol(team);
     ctx.lineWidth = Math.max(4, br*(danger ? 0.22 : 0.15));
     ctx.beginPath(); ctx.arc(0,0,br,0,6.2832); ctx.stroke();
@@ -7828,8 +7950,8 @@ function draw(){
     if (state !== "finished"){
       var label = String(b.threads.length);
       var fs = clamp(br*0.55, 12, 34);
+      var tw = textWidth(label, "900 " + fs + "px Archivo, system-ui, Arial, sans-serif");
       ctx.font = "900 " + fs + "px Archivo, system-ui, Arial, sans-serif";
-      var tw = ctx.measureText(label).width;
       var pw = tw + fs*0.72, ph = fs*1.32;
       var px2 = clamp(bx + br*0.80, pw/2 + 4, W - pw/2 - 4), py2 = clamp(by + br*0.74, ph/2 + 4, H - ph/2 - 4);
       ctx.fillStyle = (b.threads.length<=3 && state==="playing" && Math.sin(idleTime*12)>0) ? "#ff2e4d" : (danger ? "#ff2e4d" : "rgba(0,0,0,0.78)");
@@ -8105,13 +8227,20 @@ function draw(){
   }
   /* dessaturação momentânea da última linha / explosão */
   if (lastLineFx > 0.02){
-    ctx.save();
-    try {
-      ctx.globalCompositeOperation = "saturation";
-      ctx.fillStyle = "rgba(128,128,128," + clamp(lastLineFx*0.75,0,0.8) + ")";
+    if (_isTouch){
+      /* composite "saturation" de tela cheia é caríssimo no Safari:
+         no celular vira um véu escuro rápido, mesmo impacto */
+      ctx.fillStyle = "rgba(8,8,14," + clamp(lastLineFx*0.42,0,0.45) + ")";
       ctx.fillRect(0,0,W,H);
-    } catch(e){}
-    ctx.restore();
+    } else {
+      ctx.save();
+      try {
+        ctx.globalCompositeOperation = "saturation";
+        ctx.fillStyle = "rgba(128,128,128," + clamp(lastLineFx*0.75,0,0.8) + ")";
+        ctx.fillRect(0,0,W,H);
+      } catch(e){}
+      ctx.restore();
+    }
   }
   /* vinheta cinematográfica + reforço de perigo (sprite em cache;
      o perigo entra como segunda passada com alfa proporcional) */
@@ -8276,23 +8405,47 @@ function renderPickBar(){
   document.querySelector(".pick-bar").classList.toggle("on", n > 0);
   document.querySelector(".pick-bar").classList.toggle("setup", false);
 }
-/* resolução de renderização adaptativa: começa cheia (1080) e só
-   desce, em silêncio, se o aparelho não sustentar o ritmo da
-   partida — fluidez vale mais que pixel em aparelho fraco */
+/* resolução de renderização: no celular o canvas nasce com no máximo
+   2x o tamanho CSS da tela (antes eram 1080 de largura fixa num
+   aparelho de ~390 CSS = 2,8x, 2,5 milhões de pixels por frame no
+   Safari — o maior custo de todos). 2x continua nítido (retina) com
+   metade dos pixels. Se mesmo assim o aparelho não sustentar o
+   ritmo, renderScale desce em degraus durante a partida (frame()). */
 var renderScale = 1;
+var _pausedDrawn = false;
+var _perfWarmup = 0;
+var _abandonArm = 0;   /* 1º toque arma o W.O., 2º confirma */
 function fitCanvas(){
-  /* canvas na proporção exata da tela, sem distorcer: o campo
-     retangular ocupa a tela toda no celular e no PC (ver layout) */
-  var vw = window.innerWidth || 390, vh = window.innerHeight || 780;
+  /* canvas na proporção exata do palco, sem distorcer: o campo
+     retangular ocupa a tela toda no celular e no PC (ver layout).
+     Mede o palco (100svh, estável) e não innerHeight, que muda com
+     a barra do navegador e realocava tudo no meio da partida. */
+  var box = $("stageBox");
+  var vw = (box && box.clientWidth) || window.innerWidth || 390;
+  var vh = (box && box.clientHeight) || window.innerHeight || 780;
   var oldX = ARENA_X, oldY = ARENA_Y;
-  var base = Math.round(1080 * renderScale);
+  var teto = _isTouch ? 900 : 1080;
+  var base = Math.round(Math.min(teto, Math.min(vw, vh) * 2) * renderScale);
+  var novoW, novoH;
   if (vh >= vw){
-    canvas.width = base;
-    canvas.height = Math.round(base * vh / vw);
+    novoW = base;
+    novoH = Math.round(base * vh / vw);
   } else {
-    canvas.height = base;
-    canvas.width = Math.round(base * vw / vh);
+    novoH = base;
+    novoW = Math.round(base * vw / vh);
   }
+  /* mesmo tamanho: não toca no canvas (atribuir width/height, mesmo
+     igual, limpa e realoca o buffer e invalida os sprites) */
+  if (canvas.width === novoW && canvas.height === novoH){
+    _effScale = Math.min(novoW, novoH) / 1080;
+    layout();
+    return;
+  }
+  canvas.width = novoW;
+  canvas.height = novoH;
+  _effScale = Math.min(novoW, novoH) / 1080;
+  _pausedDrawn = false;
+  try { ctx.imageSmoothingEnabled = true; } catch(e){}
   layout();   /* atualiza ARENA_X/ARENA_Y para a nova proporção */
   /* se a tela mudou de proporção no meio da partida (tela cheia,
      girar o aparelho), reescala as posições junto com o campo */
@@ -8338,11 +8491,15 @@ function exitFullscreen(){
 var tapHintTimer = null;
 function launchMatch(){
   ensureAudio(); applyVolume();
-  fitCanvas();
   document.body.classList.remove("in-menu");
   $("menuScreen").classList.remove("on");
   $("ligaScreen").classList.remove("on");
   $("gameScreen").classList.add("on");
+  fitCanvas();   /* depois de abrir o palco: mede o tamanho real dele */
+  _perfWarmup = 14;   /* primeiros frames (sprites, áudio) fora da média */
+  _abandonArm = 0;
+  /* pausa: abandonar — em competição é W.O. (derrota automática) */
+  $("btnMenu").textContent = compMatch ? "Abandonar (W.O.)" : "Abandonar";
   /* partida de campeonato: no fim, o botão volta para o hub */
   $("btnCompNext").style.display = compMatch ? "" : "none";
   $("btnCompNext").textContent = TEMP && TEMP.tipo === "copa"
@@ -9194,6 +9351,60 @@ function assistirJogo(etapaIdx, jogoIdx){
   cfg.subtitulo = t.nome + " • " + t.fase + (donos ? " • " + donos : "");
   compMatch = { etapa:etapaIdx, jogo:jogoIdx, a:jogo.a, b:jogo.b, resultado:null };
   launchMatch();
+}
+/* ABANDONAR (pausa): volta ao menu. Em competição é W.O. — derrota
+   automática do time do jogador, registrada na tabela/chave antes
+   de sair; partida comum só sai, sem registrar nada. Em competição
+   pede confirmação no próprio botão (toque errado não custa o jogo). */
+function abandonarPartida(){
+  var emComp = !!(compMatch && TEMP && !compMatch.resultado);
+  if (!emComp){ sairDaPartida(); return; }
+  var agora = performance.now();
+  if (!_abandonArm || agora - _abandonArm > 3500){
+    _abandonArm = agora;
+    $("btnMenu").textContent = "Confirmar abandono? Perde por W.O.";
+    setTimeout(function(){
+      if (_abandonArm && performance.now() - _abandonArm >= 3400){
+        _abandonArm = 0;
+        $("btnMenu").textContent = compMatch ? "Abandonar (W.O.)" : "Abandonar";
+      }
+    }, 3550);
+    return;
+  }
+  _abandonArm = 0;
+  /* quem perde: o time do jogador em campo; se os dois lados são de
+     jogadores, perde o time do anfitrião (quem está com o aparelho) */
+  var chaves = TEMP.players.map(function(p){ return p.key; });
+  var aJog = chaves.indexOf(compMatch.a) >= 0;
+  var bJog = chaves.indexOf(compMatch.b) >= 0;
+  var perdedor = aJog && !bJog ? 0
+               : bJog && !aJog ? 1
+               : compMatch.a === TEMP.players[0].key ? 0 : 1;
+  var vencedor = 1 - perdedor;
+  function fiosVivos(ti){
+    var soma = 0;
+    balls.forEach(function(b){ if (b.alive && b.team === ti) soma += b.threads.length; });
+    return soma;
+  }
+  var fios = [0, 0];
+  fios[vencedor] = Math.max(1, fiosVivos(vencedor));
+  var et = TEMP.calendario[compMatch.etapa];
+  var comp = et ? TEMP.comps[et.comp] : null;
+  var jogo = et ? preparaEtapa(et)[compMatch.jogo] : null;
+  if (jogo && comp && !jogo.res){
+    jogo.res = { vencedor:vencedor, fios:fios,
+                 itens:[matchItems[0] || 0, matchItems[1] || 0],
+                 wo:true, detalhe:"W.O. — abandono" };
+    aplicaStats(comp, jogo);
+  }
+  /* perfil do anfitrião também registra a partida (derrota ou vitória) */
+  winner = activeTeams[vencedor];
+  matchDraw = false;
+  if (typeof registrarPartidaNoSave === "function") registrarPartidaNoSave();
+  compMatch = null;
+  aposResolver();   /* fecha a etapa como no fim normal da partida */
+  sairDaPartida();  /* volta ao hub da competição */
+  toast("🏳️ W.O. registrado — derrota automática.");
 }
 function sairDaPartida(){
   compMatch = null;
@@ -10104,6 +10315,8 @@ function updatePlayBtn(){
 }
 function resumeGame(){
   if (state !== "paused") return;
+  _abandonArm = 0;
+  $("btnMenu").textContent = compMatch ? "Abandonar (W.O.)" : "Abandonar";
   state = "playing";
   updatePlayBtn();
   if (typeof ensureAudio === "function") ensureAudio();
@@ -10116,7 +10329,7 @@ function togglePause(){
 $("btnPlay").addEventListener("click", resumeGame);
 $("btnRematch").addEventListener("click", launchMatch);
 $("btnReset").addEventListener("click", launchMatch);
-$("btnMenu").addEventListener("click", sairDaPartida);
+$("btnMenu").addEventListener("click", abandonarPartida);
 $("btnMenu2").addEventListener("click", sairDaPartida);
 $("btnSound").addEventListener("click", function(){
   cfg.som = !cfg.som;
@@ -10128,7 +10341,7 @@ $("btnSound").addEventListener("click", function(){
 });
 /* tela limpa: tocar na tela pausa; tocar de novo volta ao jogo.
    Vale na arena inteira e também sobre o aviso de pausado (fora dos
-   botões, que seguem com a função deles: continuar, som, trocar times) */
+   botões, que seguem com a função deles: continuar, som, abandonar) */
 $("stageBox").addEventListener("click", togglePause);
 $("pauseOverlay").addEventListener("click", function(e){
   if (e.target.closest && e.target.closest("button")) return;
@@ -10137,6 +10350,19 @@ $("pauseOverlay").addEventListener("click", function(e){
 document.addEventListener("visibilitychange", function(){
   if (document.hidden && state === "playing"){ state = "paused"; updatePlayBtn(); }
 });
+/* pinch-zoom travado DENTRO do jogo (tela fixa): iOS Safari dispara
+   gesturestart/gesturechange; Android/Chrome, touchmove com 2 dedos.
+   Fora da arena nada é bloqueado — menus rolam e ampliam normal, e o
+   toque de pause (1 dedo) não é afetado. */
+function jogoAberto(){ return $("gameScreen").classList.contains("on"); }
+["gesturestart", "gesturechange", "gestureend"].forEach(function(ev){
+  document.addEventListener(ev, function(e){
+    if (jogoAberto()) e.preventDefault();
+  }, { passive:false });
+});
+document.addEventListener("touchmove", function(e){
+  if (jogoAberto() && e.touches.length > 1) e.preventDefault();
+}, { passive:false });
 /* tela cheia / girar o aparelho / barra do navegador some: a arena
    se reajusta na hora para continuar ocupando a tela inteira */
 var fitTimer = null;
@@ -12055,7 +12281,7 @@ function initUserGame(){
    LOOP PRINCIPAL
    ================================================================ */
 var _gameScreenEl = null;
-var _perfFrames = 0, _perfTime = 0;
+var _perfFrames = 0, _perfTime = 0, _perfLong = 0;
 function frame(ts){
   requestAnimationFrame(frame);
   if (tableScreen && tableScreen.until && performance.now() >= tableScreen.until){
@@ -12065,33 +12291,53 @@ function frame(ts){
   }
   if (!lastTs) lastTs = ts;
   var frameMs = ts - lastTs;
-  /* teto de 1/30s: frame lento desacelera um instante em vez de
-     simular tempo demais e atrasar o próximo (espiral de travada) */
-  var dt = Math.min(1/30, frameMs/1000);
   lastTs = ts;
+  /* dt quantizado em múltiplos de 1/240 (o passo da física): cada
+     substep tem sempre a mesma duração, sem judder de passo variável;
+     teto de 1/30s: frame lento desacelera um instante em vez de
+     simular tempo demais e atrasar o próximo (espiral de travada) */
+  var dt = Math.min(1/30, Math.round(frameMs/1000*240)/240);
   /* fora da arena (login, menu, hub) não desenha o jogo escondido */
   if (!_gameScreenEl) _gameScreenEl = $("gameScreen");
   if (!_gameScreenEl.classList.contains("on")) return;
-  if (state !== "paused") update(dt);
+  if (state !== "paused"){
+    _pausedDrawn = false;
+    update(dt);
+  }
   try { musicTick(); } catch(e){}   /* trilha nunca derruba o jogo */
-  draw();
-  /* vigia de fluidez: mede o intervalo real entre frames durante a
-     partida e ajusta a resolução de renderização com histerese */
-  if (state === "playing" && matchTime > 3 && frameMs > 0 && frameMs < 250){
-    _perfFrames++; _perfTime += frameMs;
-    if (_perfFrames >= 90){
-      var avgMs = _perfTime / _perfFrames;
-      _perfFrames = 0; _perfTime = 0;
-      var steps = [1, 0.85, 0.72, 0.62];
-      var idx = steps.indexOf(renderScale);
-      if (avgMs > 19.5 && idx >= 0 && idx < steps.length - 1){
-        renderScale = steps[idx + 1];
-        fitCanvas();
-      } else if (avgMs < 13 && idx > 0){
-        renderScale = steps[idx - 1];
-        fitCanvas();
+  /* pausado: desenha uma vez e congela — nada de redesenhar a cena
+     inteira 60x/s atrás do painel (calor e bateria à toa) */
+  if (state !== "paused" || !_pausedDrawn){
+    draw();
+    if (state === "paused") _pausedDrawn = true;
+  }
+  /* vigia de fluidez: janela curta (24 frames) já na contagem e no
+     começo da partida; desce 1 degrau se a média passar de 18,2ms ou
+     houver frames longos demais, 2 degraus se estiver bem pesado.
+     Nunca sobe de volta na sessão — subir/descer realocava o canvas
+     e regenerava sprites no meio da partida (micro travada certa). */
+  var medindo = state === "countdown" ||
+                (state === "playing" && matchTime > 0.5);
+  if (medindo && frameMs > 0 && frameMs < 100){
+    if (_perfWarmup > 0){ _perfWarmup--; }
+    else {
+      _perfFrames++; _perfTime += frameMs;
+      if (frameMs > 25) _perfLong++;
+      if (_perfFrames >= 24){
+        var avgMs = _perfTime / _perfFrames;
+        var longos = _perfLong;
+        _perfFrames = 0; _perfTime = 0; _perfLong = 0;
+        var steps = [1, 0.85, 0.72, 0.62, 0.52];
+        var idx = steps.indexOf(renderScale);
+        var desce = avgMs > 24 ? 2 : (avgMs > 18.2 || longos >= 5) ? 1 : 0;
+        if (desce && idx >= 0 && idx < steps.length - 1){
+          renderScale = steps[Math.min(steps.length - 1, idx + desce)];
+          fitCanvas();
+        }
       }
     }
+  } else if (frameMs >= 100){
+    _perfFrames = 0; _perfTime = 0; _perfLong = 0;   /* aba dormiu: zera */
   }
 }
 
