@@ -62,12 +62,13 @@
   .btn:disabled{ opacity:.45; cursor:default; transform:none; }
   .btn-play{ background:linear-gradient(180deg,#ffe14d,#ffb800); border-color:#ffe98a; color:#221a00; flex:1; }
   .btn-ghost{ flex:1; }
-  .hint{ color:var(--mut); font-size:13px; text-align:center; margin:10px 4px 0; line-height:1.45; }
+  .hint{ color:var(--mut); font-size:11px; font-weight:600; text-align:center; margin:10px 4px 0; line-height:1.4; }
   .hint b{ color:var(--txt); }
 
+  /* aviso flutuante: sempre no centro superior da tela, nunca embaixo */
   .toast{
-    position:fixed; left:50%; bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-    transform:translateX(-50%) translateY(20px); background:#fff; color:#111; font-weight:800;
+    position:fixed; left:50%; top:calc(18px + env(safe-area-inset-top,0px));
+    transform:translateX(-50%) translateY(-20px); background:#fff; color:#111; font-weight:800;
     padding:12px 18px; border-radius:13px; opacity:0; pointer-events:none; transition:.25s; z-index:50;
     max-width:92vw; text-align:center; font-size:15px; box-shadow:0 12px 34px rgba(0,0,0,.5);
   }
@@ -116,8 +117,8 @@
       0 .16em .34em rgba(0,0,0,.85);
   }
   .cover-tag{
-    margin:22px 0 0; max-width:36ch; font-size:clamp(16.5px,1.7vw,20px);
-    line-height:1.5; font-weight:700; color:#e6ebff;
+    margin:14px 0 0; max-width:56ch; font-size:11px;
+    line-height:1.45; font-weight:600; color:#c9d2ee;
     text-shadow:0 2px 14px rgba(0,0,0,.9);
   }
   .cover-tag strong{ color:var(--acc); }
@@ -143,7 +144,7 @@
       padding:22px 16px calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     }
     .cover-title{ font-size:clamp(32px,11vw,64px); }
-    .cover-tag{ margin-top:13px; font-size:15px; line-height:1.42; }
+    .cover-tag{ margin-top:10px; font-size:11px; line-height:1.45; }
     .btn-regras{ margin-top:18px; padding:13px 20px; font-size:18px; min-height:54px; }
     .btn-regras .sub{ display:none; }
   }
@@ -417,7 +418,7 @@
     background:#0a0c16; color:var(--txt); border-radius:14px; padding:13px 15px;
     font-size:17px; font-weight:800; outline:none; }
   .campo input:focus{ border-color:var(--acc); box-shadow:0 0 0 1px var(--acc); }
-  .campo .dica-campo{ color:var(--mut); font-size:13px; font-weight:700; margin-top:6px; line-height:1.4; }
+  .campo .dica-campo{ color:var(--mut); font-size:11px; font-weight:600; margin-top:5px; line-height:1.35; }
   .btn-olho{ flex:none; width:54px; min-height:54px; border:1.5px solid var(--line);
     background:var(--panel2); border-radius:14px; font-size:20px; }
   .login-erro{ display:none; margin:0 0 14px; border:1.5px solid rgba(255,46,77,.6);
@@ -429,7 +430,7 @@
     font-family:"Anton","Archivo",system-ui,sans-serif; font-size:21px; letter-spacing:.05em;
     text-transform:uppercase; box-shadow:0 10px 30px rgba(255,184,0,.35); }
   .btn-login:active{ transform:scale(.98); }
-  .login-aviso{ margin:16px 2px 0; color:var(--mut); font-size:13.5px; font-weight:700; line-height:1.55; }
+  .login-aviso{ margin:16px 2px 0; color:var(--mut); font-size:11px; font-weight:600; line-height:1.45; }
   .login-aviso b{ color:var(--txt); }
   .login-apelidos{ margin-top:18px; display:none; }
   .login-apelidos.on{ display:block; }
@@ -460,7 +461,7 @@
     display:none; }
   .email-rec.on{ display:block; }
   .email-rec .t{ font-weight:900; font-size:16px; line-height:1.3; }
-  .email-rec .s{ color:var(--mut); font-size:13.5px; font-weight:700; line-height:1.5; margin-top:4px; }
+  .email-rec .s{ color:var(--mut); font-size:11px; font-weight:600; line-height:1.45; margin-top:3px; }
   .email-rec .s b{ color:var(--txt); }
   .email-rec form{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
   .email-rec input{ flex:1 1 220px; min-width:0; min-height:50px; border:1.5px solid var(--line);
@@ -510,7 +511,7 @@
   .setup-titulo{ font-family:"Anton","Archivo",system-ui,sans-serif; font-size:24px;
     letter-spacing:.04em; text-transform:uppercase; }
   .setup-titulo .hl{ color:var(--acc); }
-  .setup-sub{ color:var(--mut); font-weight:700; font-size:14px; line-height:1.5; margin:6px 0 4px; max-width:72ch; }
+  .setup-sub{ color:var(--mut); font-weight:600; font-size:11px; line-height:1.45; margin:6px 0 4px; max-width:72ch; }
   .setup-sub b{ color:var(--txt); }
   .estilo-row{ display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 4px; }
   .estilo-btn{ border:1.5px solid var(--line); background:var(--panel2); color:var(--txt);
@@ -584,8 +585,8 @@
   .mgr-tab.active .badge{ background:#221a00; color:var(--acc); }
   .mgr-barra .espaco{ flex:1; }
   .mgr-nota{ border:1.5px dashed rgba(138,255,193,.4); background:rgba(46,230,107,.06);
-    border-radius:14px; padding:11px 14px; font-weight:800; font-size:13.5px;
-    line-height:1.5; margin-top:12px; color:#c9f5da; }
+    border-radius:14px; padding:9px 12px; font-weight:600; font-size:11px;
+    line-height:1.45; margin-top:12px; color:#c9f5da; }
   .mgr-nota b{ color:#fff; }
   .mgr-sec{ margin:24px 0 10px; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
   .mgr-sec h2{ margin:0; font-size:19px; font-weight:900; }
@@ -816,6 +817,394 @@
   .master-corpo .intro b{ color:var(--txt); }
   .master-corpo .intro .amarelo{ color:var(--acc); font-weight:900; }
   @media (max-width:620px){ .master-corpo{ padding:15px 15px 16px; } }
+
+  /* ================================================================
+     LAYOUT PROFISSIONAL v2 (2026-12-21) — revisão inteira seguindo a
+     skill pool-jogos-layout: hierarquia clara (um botão principal
+     dourado por tela), regiões reservadas, contraste conferido,
+     área segura, texto cabendo sem crop, botões só com escrita,
+     movimento curto e consistente. Mecânica/regras/save intactos.
+     ================================================================ */
+  :root{
+    --bg:#05070d; --panel:#10131f; --panel2:#171b2c; --panel3:#1e2338;
+    --line:#2a3049; --line-soft:rgba(255,255,255,.08);
+    --txt:#f5f7ff; --mut:#a7b0cc; --mut2:#7e88a8;
+    --acc:#ffd60a; --acc2:#ffb800; --acc-ink:#241a00;
+    --red:#ff2e4d; --grn:#2ee66b; --blu:#2ea8ff; --pur:#b26bff; --teal:#19e3d2;
+    --r-lg:22px; --r-md:16px; --r-sm:12px;
+    --shadow-card:0 14px 36px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+    --shadow-pop:0 24px 60px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.08);
+    --ease:cubic-bezier(.16,1,.3,1);
+  }
+  ::selection{ background:var(--acc); color:var(--acc-ink); }
+  button{ -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  button:focus-visible, input:focus-visible, select:focus-visible,
+  summary:focus-visible, a:focus-visible{
+    outline:3px solid rgba(255,214,10,.85); outline-offset:2px;
+  }
+  .screen.on{ animation:screenIn .24s var(--ease) backwards; }
+  @keyframes screenIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+  /* a arena é tela toda: nada de animação deslocando o palco */
+  #gameScreen.on{ animation:none; }
+
+  /* ---------- sistema de botões ---------- */
+  .btn{
+    border:1.5px solid var(--line); border-radius:14px; min-height:48px;
+    background:linear-gradient(180deg,var(--panel3),var(--panel2));
+    color:var(--txt); font-weight:800; font-size:15px; padding:11px 18px;
+    box-shadow:0 6px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.07);
+    transition:transform .12s var(--ease), border-color .15s, background .15s, opacity .15s;
+  }
+  @media (hover:hover){ .btn:hover{ border-color:#46507a; } }
+  .btn:active{ transform:translateY(1px) scale(.985); }
+  .btn:disabled{ opacity:.45; box-shadow:none; }
+  /* ação principal: dourada, com "borda física" de jogo */
+  .btn-start, .btn-login, .overlay .btn-play, .confronto .acoes button.assistir,
+  .email-rec .btn-salvar, .btn-admin-master{
+    background:linear-gradient(180deg,#ffe95c 0%,var(--acc) 45%,var(--acc2) 100%) !important;
+    border:1.5px solid #fff3b0 !important; color:var(--acc-ink) !important;
+    box-shadow:0 5px 0 #a86e00, 0 16px 34px rgba(255,184,0,.30),
+               inset 0 1px 0 rgba(255,255,255,.65) !important;
+    transition:transform .12s var(--ease), box-shadow .12s var(--ease), opacity .15s;
+  }
+  .btn-start:not(:disabled):active, .btn-login:not(:disabled):active,
+  .overlay .btn-play:active, .confronto .acoes button.assistir:active,
+  .email-rec .btn-salvar:not(:disabled):active, .btn-admin-master:active{
+    transform:translateY(3px) !important;
+    box-shadow:0 2px 0 #a86e00, 0 8px 20px rgba(255,184,0,.28),
+               inset 0 1px 0 rgba(255,255,255,.65) !important;
+  }
+  /* desativado tem que PARECER desativado (não dourado apagado) */
+  .btn-start:disabled, .btn-login:disabled{
+    background:linear-gradient(180deg,#262b40,#1b1f31) !important;
+    border-color:var(--line) !important; color:var(--mut2) !important;
+    box-shadow:none !important; opacity:1;
+  }
+  .btn-perigo{ color:#ff9db0 !important; border-color:rgba(255,46,77,.45) !important; }
+  .btn-perigo.armado{ background:linear-gradient(180deg,#ff4763,#e01a3c) !important;
+    color:#fff !important; border-color:#ff8fa3 !important; }
+
+  /* ---------- abertura / login ---------- */
+  #loginScreen.on{ padding:30px 16px calc(30px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+  .login-box{ width:min(452px,100%); animation:screenIn .3s var(--ease) backwards; }
+  .login-title{ text-align:center; font-size:clamp(34px,11vw,56px); }
+  .login-card{
+    position:relative; margin-top:24px; padding:22px 20px 20px;
+    border:1.5px solid rgba(255,255,255,.12); border-radius:26px;
+    background:linear-gradient(180deg,rgba(24,28,46,.92),rgba(10,12,22,.94));
+    box-shadow:var(--shadow-pop);
+  }
+  .login-card::before{ content:""; position:absolute; top:0; left:26px; right:26px; height:3px;
+    border-radius:0 0 6px 6px; background:linear-gradient(90deg,transparent,var(--acc),transparent); }
+  .login-tabs{ gap:0; padding:5px; border:1.5px solid var(--line); border-radius:16px;
+    background:rgba(5,7,13,.72); margin-bottom:20px; }
+  .login-tab{ border:none; background:transparent; border-radius:12px; min-height:48px;
+    color:var(--mut); font-size:15.5px; transition:background .18s, color .18s; }
+  .login-tab.active{ background:linear-gradient(180deg,#ffe95c,var(--acc2)); color:var(--acc-ink);
+    box-shadow:0 6px 18px rgba(255,184,0,.32), inset 0 1px 0 rgba(255,255,255,.6); }
+  .campo label{ font-size:12.5px; letter-spacing:.1em; color:var(--mut); margin-bottom:8px; }
+  .campo input, .email-rec input, .jogador-row input,
+  .admin-ferramentas input[type="search"], .admin-ferramentas select{
+    border:1.5px solid var(--line); background:rgba(5,7,13,.85); border-radius:14px;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .campo input:focus, .email-rec input:focus, .jogador-row input:focus,
+  .admin-ferramentas input:focus, .admin-ferramentas select:focus{
+    border-color:var(--acc); box-shadow:0 0 0 3px rgba(255,214,10,.22); outline:none;
+  }
+  .campo input::placeholder, .email-rec input::placeholder{ color:#5d6785; }
+  .btn-olho{ width:auto; min-width:86px; padding:0 14px; font-size:14px; font-weight:900;
+    color:var(--mut); border:1.5px solid var(--line); border-radius:14px;
+    background:linear-gradient(180deg,var(--panel3),var(--panel2)); }
+  .btn-olho:active{ color:var(--acc); border-color:var(--acc); }
+  .btn-login{ min-height:60px; border-radius:16px; font-size:21px; }
+  .login-links{ margin-top:16px; gap:4px 22px; }
+  .btn-link{ color:#ffe98a; text-decoration:none; border-bottom:2px solid rgba(255,214,10,.4);
+    border-radius:2px; padding:8px 2px; }
+  .btn-link:active{ color:var(--acc); border-bottom-color:var(--acc); }
+  .login-chip{ background:linear-gradient(180deg,var(--panel3),var(--panel2)); }
+  .recupera-titulo{ font-family:"Anton","Archivo",system-ui,sans-serif; font-weight:400;
+    font-size:24px; letter-spacing:.04em; text-transform:uppercase; }
+
+  /* ---------- capa do menu ---------- */
+  #hero{ border-bottom:none; }
+  #hero::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:64px;
+    background:linear-gradient(180deg,transparent,var(--bg)); pointer-events:none; z-index:1; }
+  #hero .cover-inner{ padding:clamp(34px,6vh,60px) clamp(18px,4vw,52px) clamp(34px,5vh,52px); }
+  .cover-tag{ max-width:56ch; }
+  .btn-regras{
+    margin-top:24px; min-height:54px; padding:13px 24px; border-radius:999px;
+    border:1.5px solid rgba(255,255,255,.35); color:#fff; font-size:18px;
+    background:rgba(8,10,20,.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0 12px 30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.18);
+    transition:transform .12s var(--ease), border-color .15s;
+  }
+  @media (hover:hover){ .btn-regras:hover{ border-color:var(--acc); } }
+  .btn-regras:active{ transform:scale(.98); }
+  .btn-regras .sub{ color:var(--acc); opacity:1; }
+
+  /* ---------- menu: estrutura e passos ---------- */
+  .menu{ max-width:1120px; padding:4px 16px 150px; }
+  .step{ margin:34px 0 14px; align-items:center; gap:12px; }
+  .step .n{ width:34px; height:34px; font-size:16px; color:var(--acc);
+    background:rgba(255,214,10,.10); border:2px solid var(--acc);
+    box-shadow:0 0 0 4px rgba(255,214,10,.08); }
+  .step h2{ font-family:"Anton","Archivo",system-ui,sans-serif; font-weight:400;
+    font-size:clamp(20px,3.4vw,25px); letter-spacing:.05em; text-transform:uppercase; }
+  .step .dica{ font-size:13.5px; }
+  .step .btn{ min-height:44px; padding:8px 16px; font-size:14px; border-radius:999px; }
+  .group-title{ display:flex; align-items:center; gap:12px; margin:24px 0 12px;
+    color:var(--txt); font-size:13px; letter-spacing:.14em; }
+  .group-title::after{ content:""; flex:1; height:1.5px;
+    background:linear-gradient(90deg,var(--line),transparent); }
+
+  /* barra do jogador */
+  .perfil-bar{ margin-top:18px; border:1.5px solid var(--line-soft); border-radius:var(--r-lg);
+    padding:16px 18px; background:linear-gradient(180deg,var(--panel2),var(--panel));
+    box-shadow:var(--shadow-card); }
+  .perfil-info .nome{ font-size:18px; }
+  .perfil-acoes .btn{ border-radius:999px; min-height:44px; font-size:13.5px; padding:8px 16px; }
+  #btnSair{ color:#ff9db0; border-color:rgba(255,46,77,.4); }
+  .email-rec{ border-radius:var(--r-lg); border-color:rgba(255,214,10,.4);
+    background:linear-gradient(180deg,rgba(255,214,10,.09),rgba(255,214,10,.04));
+    box-shadow:var(--shadow-card); padding:17px 18px; }
+
+  /* modos: cada um com sua cor de identidade */
+  .modes{ gap:12px; }
+  .mode{ --mode-accent:var(--acc); position:relative; overflow:hidden;
+    container-type:inline-size;
+    border:1.5px solid var(--line-soft); border-radius:20px; min-height:122px;
+    padding:22px 20px 17px; gap:6px; justify-content:flex-start;
+    background:linear-gradient(165deg,var(--panel3) 0%,var(--panel) 72%);
+    box-shadow:var(--shadow-card);
+    transition:transform .15s var(--ease), border-color .15s, box-shadow .15s; }
+  .mode::before{ content:""; position:absolute; top:0; left:0; right:0; height:5px;
+    background:linear-gradient(90deg,var(--mode-accent),transparent 85%); opacity:.85; }
+  .mode[data-mode="1x1"]{ --mode-accent:var(--red); }
+  .mode[data-mode="5x5"]{ --mode-accent:var(--blu); }
+  .mode[data-mode="8"]{ --mode-accent:var(--pur); }
+  .mode[data-mode="temporada"]{ --mode-accent:var(--acc); }
+  .mode[data-mode="copa"]{ --mode-accent:var(--grn); }
+  /* título dimensionado pela largura do cartão (cqw): nunca alcança
+     o selo ✓ do canto, nem no TEMPORADA em tela estreita */
+  .mode .big{ font-size:clamp(16px,2.6vw,30px); font-size:clamp(16px,12cqw,30px);
+    letter-spacing:.02em; white-space:nowrap; }
+  .mode[data-mode="temporada"] .big, .mode[data-mode="8"] .big{
+    font-size:clamp(15px,2.4vw,28px); font-size:clamp(13px,10.5cqw,28px); }
+  .mode[data-mode="copa"] .big{
+    font-size:clamp(15px,2.2vw,28px); font-size:clamp(13px,8.6cqw,28px); }
+  .mode .small{ font-size:13px; color:var(--mut); }
+  @media (hover:hover){ .mode:hover{ transform:translateY(-3px); border-color:#46507a; } }
+  .mode:active{ transform:scale(.985); }
+  .mode.active{ border-color:var(--mode-accent);
+    background:linear-gradient(165deg,var(--panel3) 0%,var(--panel) 60%);
+    box-shadow:0 0 0 1.5px var(--mode-accent), 0 18px 40px rgba(0,0,0,.5),
+               inset 0 0 44px -18px var(--mode-accent); }
+  .mode.active .big{ color:var(--mode-accent); }
+  .mode.active::after{ content:"✓"; position:absolute; top:12px; right:12px;
+    width:24px; height:24px; border-radius:50%; background:var(--mode-accent);
+    color:#0a0c16; font-weight:900; font-size:15px;
+    display:inline-flex; align-items:center; justify-content:center;
+    box-shadow:0 5px 14px rgba(0,0,0,.5); }
+  @media (max-width:900px){
+    .mode{ min-height:108px; padding:17px 16px 15px; }
+    .mode .small{ font-size:12.5px; }
+  }
+
+  /* categorias: controle segmentado em pílulas */
+  .cats{ gap:9px; }
+  .cat{ border:1.5px solid var(--line-soft); border-radius:999px; min-height:48px;
+    padding:11px 20px; font-size:15px; color:var(--mut);
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    box-shadow:0 6px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
+    transition:transform .12s var(--ease), color .15s, border-color .15s; }
+  @media (hover:hover){ .cat:hover{ color:var(--txt); border-color:#46507a; } }
+  .cat:active{ transform:scale(.97); }
+  .cat.active{ background:linear-gradient(180deg,#ffe95c,var(--acc2)); color:var(--acc-ink);
+    border-color:#fff3b0; box-shadow:0 4px 0 #a86e00, 0 12px 26px rgba(255,184,0,.28); }
+
+  /* escolha de times */
+  .team-grid{ gap:11px; }
+  .team-pick{ border:1.5px solid var(--line-soft); border-radius:18px; min-height:122px;
+    container-type:inline-size;
+    padding:15px 8px 13px; gap:9px;
+    background:linear-gradient(170deg,var(--panel2),var(--panel));
+    box-shadow:var(--shadow-card);
+    transition:transform .15s var(--ease), border-color .15s, box-shadow .15s; }
+  .team-pick .ball{ width:60px; height:60px; font-size:17px; }
+  /* nome dimensionado pela largura do cartão (cqw) e sem quebra no
+     meio da palavra: "Novorizontino" cabe inteiro, sem letra solta */
+  .team-pick .nome{ font-size:12.5px; font-size:clamp(10.5px,11.5cqw,13.5px);
+    letter-spacing:-.02em; max-width:100%;
+    overflow-wrap:normal; word-break:normal; hyphens:none; }
+  @media (hover:hover){ .team-pick:hover{ transform:translateY(-3px); border-color:#46507a; } }
+  .team-pick:active{ transform:scale(.97); }
+  .team-pick.sel{ border-color:var(--acc);
+    background:linear-gradient(170deg,rgba(255,214,10,.16),rgba(255,214,10,.05));
+    box-shadow:0 0 0 1.5px var(--acc), 0 16px 34px rgba(255,184,0,.20); }
+  .team-pick .ordem{ width:28px; height:28px; top:8px; right:8px;
+    box-shadow:0 5px 14px rgba(0,0,0,.55); }
+  .team-pick.ocupado{ opacity:.5; }
+
+  /* barra de iniciar: dock flutuante (não faixa colada na borda) */
+  .pick-bar{ left:12px; right:12px; max-width:1096px; margin:0 auto;
+    bottom:calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    border:1.5px solid rgba(255,255,255,.14); border-radius:24px;
+    background:rgba(13,16,28,.92); box-shadow:0 26px 60px rgba(0,0,0,.7);
+    padding:14px 16px; transform:translateY(calc(100% + 40px)); }
+  .pick-bar.on{ transform:none; }
+  .pick-info .qtd{ font-size:16px; }
+  .pick-info .quem{ font-size:13px; white-space:normal; }
+  .btn-start{ min-height:58px; border-radius:16px; padding:14px 30px; font-size:20px; }
+  .pick-bar.setup .pick-bar-in{ flex-wrap:nowrap; }
+  @media (max-width:560px){
+    .pick-bar.setup .pick-bar-in{ flex-direction:column; align-items:stretch; gap:10px; }
+    .pick-bar.setup .pick-info .qtd{ font-size:15px; }
+    .pick-bar.setup .btn-start{ width:100%; }
+    .menu{ padding:4px 12px 150px; }
+    .pick-bar{ left:10px; right:10px; padding:12px 14px; border-radius:22px; }
+    .pick-info .quem{ white-space:normal; overflow:visible; text-overflow:clip; }
+    .btn-start{ padding:13px 20px; font-size:18px; }
+  }
+
+  /* continuar temporada / copa */
+  .liga-resume{ border:1.5px solid rgba(255,214,10,.5); border-radius:var(--r-lg);
+    padding:17px 18px; gap:14px;
+    background:linear-gradient(120deg,rgba(255,214,10,.14),rgba(255,214,10,.04) 60%),var(--panel);
+    box-shadow:var(--shadow-card); }
+  .liga-resume .info .t{ font-family:"Anton","Archivo",system-ui,sans-serif; font-weight:400;
+    font-size:19px; letter-spacing:.04em; text-transform:uppercase; }
+
+  /* ---------- montar temporada / copa ---------- */
+  .setup-box{ border:1.5px solid var(--line-soft); border-radius:var(--r-lg);
+    padding:22px 20px 14px; margin-top:14px;
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    box-shadow:var(--shadow-card); }
+  .setup-titulo{ font-size:clamp(23px,4.4vw,30px); }
+  .estilo-row{ gap:9px; }
+  .estilo-btn{ border:1.5px solid var(--line-soft); border-radius:14px; min-height:52px;
+    color:var(--mut); background:linear-gradient(180deg,var(--panel3),var(--panel2));
+    transition:transform .12s var(--ease), color .15s; }
+  .estilo-btn:active{ transform:scale(.98); }
+  .estilo-btn.active{ background:linear-gradient(180deg,#ffe95c,var(--acc2)); color:var(--acc-ink);
+    border-color:#fff3b0; box-shadow:0 4px 0 #a86e00, 0 12px 26px rgba(255,184,0,.28); }
+  .jogador-row{ border:1.5px solid var(--line-soft); border-radius:18px; padding:13px 14px;
+    background:rgba(5,7,13,.5); }
+  .jogador-row.ativo{ border-color:var(--acc); box-shadow:0 0 0 1.5px var(--acc),
+    0 14px 30px rgba(255,184,0,.14); }
+  .optin{ border:1.5px solid var(--line-soft); border-radius:18px; min-height:82px;
+    background:linear-gradient(170deg,var(--panel3),var(--panel2));
+    box-shadow:var(--shadow-card); transition:transform .12s var(--ease), border-color .15s; }
+  .optin:active{ transform:scale(.985); }
+  .optin.on{ border-color:var(--grn);
+    box-shadow:0 0 0 1.5px var(--grn), 0 14px 30px rgba(46,230,107,.12); }
+  .optin .check{ border-radius:9px; }
+
+  /* ---------- hub temporada / copa (Elifoot) ---------- */
+  .mgr{ padding:16px 14px calc(48px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+  .mgr-topo{ border:1.5px solid rgba(138,255,193,.28); border-radius:24px;
+    background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 72px,transparent 72px 144px),
+      linear-gradient(180deg,#0e4028,#07231a 78%);
+    box-shadow:var(--shadow-pop); }
+  .mgr-topo-in{ padding:22px 20px 18px; }
+  .mgr-kicker{ letter-spacing:.16em; }
+  .mgr-jogador{ border-color:rgba(138,255,193,.32); background:rgba(0,0,0,.42); }
+  .mgr-barra{ top:calc(8px + env(safe-area-inset-top,0px)); gap:7px; padding:8px;
+    border:1.5px solid rgba(138,255,193,.28); border-radius:20px;
+    background:rgba(5,26,17,.94); box-shadow:0 20px 44px rgba(0,0,0,.6); }
+  .mgr-tab{ border:1.5px solid transparent; border-radius:13px; min-height:48px;
+    padding:10px 16px; color:#b9ecd2; transition:background .15s, color .15s, transform .12s var(--ease); }
+  @media (hover:hover){ .mgr-tab:hover{ background:rgba(138,255,193,.12); color:#fff; } }
+  .mgr-tab:active{ transform:scale(.97); }
+  .mgr-tab.active{ background:linear-gradient(180deg,#ffe95c,var(--acc2)); color:var(--acc-ink);
+    border-color:#fff3b0; box-shadow:0 4px 0 #a86e00, 0 12px 26px rgba(255,184,0,.28); }
+  .mgr-sec{ margin:30px 0 12px; align-items:center; }
+  .mgr-sec h2{ font-family:"Anton","Archivo",system-ui,sans-serif; font-weight:400;
+    font-size:clamp(19px,3.4vw,24px); letter-spacing:.05em; text-transform:uppercase; }
+  .confronto{ border:1.5px solid var(--line-soft); border-radius:18px; padding:12px 14px;
+    background:linear-gradient(170deg,var(--panel2),var(--panel));
+    box-shadow:var(--shadow-card); }
+  .confronto.meu{ border-color:var(--acc); box-shadow:0 0 0 1.5px var(--acc),
+    0 16px 34px rgba(255,184,0,.16); }
+  .confronto .acoes button.assistir{ min-height:50px; border-radius:13px;
+    font-family:"Anton","Archivo",system-ui,sans-serif; font-weight:400;
+    font-size:16px; letter-spacing:.05em; text-transform:uppercase; padding:11px 20px; }
+  .tabela-box{ border:1.5px solid var(--line-soft); border-radius:20px;
+    box-shadow:var(--shadow-card); }
+  table.tabela th{ background:rgba(255,255,255,.04); padding:13px 4px 10px; }
+  table.tabela td{ padding:9px 4px; }
+  .comp-chip{ border:1.5px solid var(--line-soft); border-radius:999px; min-height:48px;
+    color:var(--mut); background:linear-gradient(180deg,var(--panel2),var(--panel));
+    transition:transform .12s var(--ease), color .15s; }
+  .comp-chip:active{ transform:scale(.97); }
+  .comp-chip.active{ background:linear-gradient(180deg,#ffe95c,var(--acc2)); color:var(--acc-ink);
+    border-color:#fff3b0; box-shadow:0 4px 0 #a86e00, 0 12px 26px rgba(255,184,0,.28); }
+  .cal-etapa{ border:1.5px solid var(--line-soft); border-radius:18px;
+    background:linear-gradient(170deg,var(--panel2),var(--panel)); }
+  .cal-etapa.atual{ border-color:var(--acc); box-shadow:0 0 0 1.5px var(--acc); }
+  .hist-temp{ border:1.5px solid var(--line-soft); border-radius:18px;
+    background:linear-gradient(170deg,var(--panel2),var(--panel)); box-shadow:var(--shadow-card); }
+  .campeao-box{ border-radius:26px; box-shadow:var(--shadow-pop),
+    0 0 0 1.5px rgba(255,214,10,.6); }
+  .mgr-acoes .btn{ border-radius:16px; min-height:58px; }
+  @media (max-width:560px){
+    .mgr{ padding:12px 10px calc(44px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+    .mgr-barra{ padding:7px; gap:6px; border-radius:18px; }
+    .mgr-tab{ padding:8px 11px; font-size:13px; min-height:46px; }
+    .confronto .lado .nome{ white-space:normal; overflow:visible; text-overflow:clip; }
+  }
+
+  /* ---------- administrador master ---------- */
+  .admin-panel{ border:1.5px solid rgba(255,214,10,.55); border-radius:24px;
+    padding:22px 20px 16px; box-shadow:var(--shadow-pop); }
+  .admin-stat{ border:1.5px solid var(--line-soft); border-radius:14px;
+    background:linear-gradient(180deg,var(--panel3),var(--panel2)); padding:10px 16px; }
+  .admin-user{ border:1.5px solid var(--line-soft); border-radius:18px; padding:14px 16px;
+    background:linear-gradient(170deg,rgba(23,27,44,.9),rgba(10,12,22,.9));
+    box-shadow:var(--shadow-card); }
+  .admin-user.online{ border-color:rgba(46,230,107,.55); }
+  .admin-vazio{ border-radius:18px; padding:26px 18px; }
+
+  /* ---------- regras / modais ---------- */
+  .regras-overlay{ background:rgba(2,3,10,.82); }
+  .regras-painel{ border:1.5px solid rgba(255,255,255,.14); border-radius:26px;
+    box-shadow:var(--shadow-pop); }
+  .regras-topo{ background:rgba(17,20,34,.97); }
+  .regras-sec h3{ font-family:"Anton","Archivo",system-ui,sans-serif; font-weight:400;
+    font-size:19px; letter-spacing:.04em; text-transform:uppercase; }
+  .regras-item .ico{ border-radius:13px; background:linear-gradient(180deg,var(--panel3),var(--panel2)); }
+  .regras-modo{ border:1.5px solid var(--line-soft); border-radius:18px;
+    background:linear-gradient(170deg,var(--panel2),var(--panel)); }
+
+  /* ---------- partida: pausa e fim (painel de ações) ---------- */
+  .overlay{ gap:14px;
+    padding:56px 16px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:linear-gradient(180deg,transparent,rgba(2,3,10,.72) 34%,rgba(2,3,10,.94) 78%); }
+  .overlay.on{ animation:overlayIn .22s var(--ease) both; }
+  @keyframes overlayIn{ from{ opacity:0; } to{ opacity:1; } }
+  .overlay .titulo{ font-size:clamp(30px,7vw,42px); }
+  .overlay .botoes{ width:min(540px,100%); gap:10px; padding:14px;
+    border:1.5px solid rgba(255,255,255,.14); border-radius:24px;
+    background:rgba(13,16,28,.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    box-shadow:var(--shadow-pop); }
+  .overlay .btn{ flex:1 1 40%; min-height:54px; border-radius:15px; font-size:15px; white-space:nowrap; padding:12px 10px;
+    background:linear-gradient(180deg,var(--panel3),var(--panel2)); color:var(--txt); }
+  .overlay .btn-play{ flex:1 1 100%; min-height:62px; font-size:19px;
+    font-family:"Anton","Archivo",system-ui,sans-serif; font-weight:400;
+    letter-spacing:.06em; text-transform:uppercase; }
+  #tapHint{ bottom:calc(84px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:rgba(5,7,13,.72); border:1.5px solid rgba(255,255,255,.16);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    padding:8px 16px; font-size:13px; }
+  .toast{ border-radius:16px; background:linear-gradient(180deg,#fff,#e8ecff);
+    box-shadow:0 20px 44px rgba(0,0,0,.6); padding:14px 20px; }
+
+  @media (prefers-reduced-motion: reduce){
+    .screen.on, .login-box, .overlay.on{ animation:none; }
+    .mode, .team-pick, .btn, .cat, .mgr-tab, .optin, .estilo-btn, .toast{ transition:none; }
+    .mode:hover, .team-pick:hover{ transform:none; }
+  }
 </style>
 </head>
 <body class="in-menu">
@@ -833,7 +1222,7 @@
       </div>
       <div class="login-voltar" id="loginVoltar"></div>
       <div id="recuperaCabeca" style="display:none">
-        <p class="recupera-titulo">🔑 Esqueci a senha</p>
+        <p class="recupera-titulo">Esqueci a senha</p>
         <p class="recupera-sub" id="recuperaSub">Digite seu <b>apelido</b> que a gente manda um <b>código de 6 dígitos</b> para o e-mail de recuperação da conta. O código vale por <b>15 minutos</b>.</p>
       </div>
       <div class="campo">
@@ -848,14 +1237,13 @@
         <input id="loginEmail" type="email" maxlength="254" autocomplete="email"
                inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false"
                placeholder="voce@email.com" />
-        <div class="dica-campo">📧 Se você esquecer a senha, o código para criar uma nova chega neste e-mail. Confira se digitou certinho.</div>
       </div>
       <div class="campo" id="campoSenha">
         <label for="loginSenha">Senha básica</label>
         <div class="linha">
           <input id="loginSenha" type="password" inputmode="numeric" pattern="[0-9]*"
                  maxlength="10" autocomplete="current-password" placeholder="4 a 10 dígitos" />
-          <button type="button" class="btn-olho" id="btnOlhoSenha" aria-label="Mostrar ou esconder a senha">👁️</button>
+          <button type="button" class="btn-olho" id="btnOlhoSenha" aria-label="Mostrar ou esconder a senha">Mostrar</button>
         </div>
         <div class="dica-campo">Só números, de 4 a 10 dígitos. É a mesma senha no celular e no desktop — não use uma senha importante.</div>
       </div>
@@ -875,7 +1263,7 @@
         <div class="linha">
           <input id="loginNovaSenha" type="password" inputmode="numeric" pattern="[0-9]*"
                  maxlength="10" autocomplete="new-password" placeholder="4 a 10 dígitos" />
-          <button type="button" class="btn-olho" id="btnOlhoNovaSenha" aria-label="Mostrar ou esconder a nova senha">👁️</button>
+          <button type="button" class="btn-olho" id="btnOlhoNovaSenha" aria-label="Mostrar ou esconder a nova senha">Mostrar</button>
         </div>
         <div class="dica-campo">Só números, de 4 a 10 dígitos. Vale no celular e no desktop.</div>
       </div>
@@ -886,10 +1274,10 @@
       </div>
       <div class="login-ok" id="loginOk" role="status" aria-live="polite"></div>
       <div class="login-erro" id="loginErro" role="alert" aria-live="polite"></div>
-      <button type="submit" class="btn-login" id="btnLogin">⚔️ Entrar na arena</button>
+      <button type="submit" class="btn-login" id="btnLogin">Entrar na arena</button>
       <div class="login-links">
-        <button type="button" class="btn-link" id="btnEsqueciSenha">🔑 Esqueci a senha</button>
-        <button type="button" class="btn-link" id="btnReenviarCodigo" style="display:none">📧 Reenviar código</button>
+        <button type="button" class="btn-link" id="btnEsqueciSenha">Esqueci a senha</button>
+        <button type="button" class="btn-link" id="btnReenviarCodigo" style="display:none">Reenviar código</button>
         <button type="button" class="btn-link" id="btnVoltarLogin" style="display:none">← Voltar para entrar</button>
       </div>
       <div class="login-apelidos" id="loginApelidos">
@@ -909,7 +1297,7 @@
       <div class="cover-copy">
         <h1 class="cover-title"><span class="metal">Balls</span> <span class="hl">Combate</span></h1>
         <p class="cover-tag">Cada bolinha vive pendurada nos <strong>fios luminosos</strong>. Encostou no fio do adversário, ele arrebenta. Sem fio, cai fora. <strong>Quem sobrevive?</strong></p>
-        <button type="button" class="btn-regras" id="btnRegras" aria-haspopup="dialog" aria-controls="regrasOverlay">📖 Regras do jogo<span class="sub">como funciona tudo</span></button>
+        <button type="button" class="btn-regras" id="btnRegras" aria-haspopup="dialog" aria-controls="regrasOverlay">Regras do jogo<span class="sub">como funciona tudo</span></button>
       </div>
     </div>
   </header>
@@ -923,14 +1311,14 @@
         <div class="perfil-sync" id="perfilSync"></div>
       </div>
       <div class="perfil-acoes">
-        <button type="button" class="btn btn-admin-master" id="btnAdminMaster" style="display:none" aria-expanded="false" aria-controls="adminPanel">👑 Administrador Master</button>
-        <button type="button" class="btn" id="btnRestaurarCopia" style="display:none">↩️ Restaurar cópia local</button>
-        <button type="button" class="btn" id="btnTrocarApelido">🔄 Trocar apelido</button>
-        <button type="button" class="btn" id="btnSair">🚪 Sair</button>
+        <button type="button" class="btn btn-admin-master" id="btnAdminMaster" style="display:none" aria-expanded="false" aria-controls="adminPanel">Administrador Master</button>
+        <button type="button" class="btn" id="btnRestaurarCopia" style="display:none">Restaurar cópia local</button>
+        <button type="button" class="btn" id="btnTrocarApelido">Trocar apelido</button>
+        <button type="button" class="btn" id="btnSair">Sair</button>
       </div>
     </div>
     <div class="email-rec" id="emailRecBox">
-      <div class="t" id="emailRecTitulo">📧 Cadastre um e-mail para recuperar a senha</div>
+      <div class="t" id="emailRecTitulo">Cadastre um e-mail para recuperar a senha</div>
       <div class="s" id="emailRecSub">Deixe um e-mail aqui: se esquecer a senha, o <b>código de 6 dígitos</b> para criar outra chega nele (vale por <b>15 minutos</b>).</div>
       <form id="emailRecForm" novalidate>
         <input id="emailRecInput" type="email" maxlength="254" autocomplete="email"
@@ -945,21 +1333,21 @@
     <section class="admin-panel" id="adminPanel" aria-label="Administrador Master">
       <div class="admin-topo">
         <div class="tit">
-          <h2>👑 Administrador <span class="hl">Master</span></h2>
+          <h2>Administrador <span class="hl">Master</span></h2>
           <div class="sub">Só você vê esta aba, <b>pool</b>. Aqui estão todos os apelidos, os e-mails de recuperação e quem está online agora. Para ajudar alguém que perdeu a senha, use <b>Resetar senha</b>: o código vai para o e-mail da pessoa — se o envio ainda não estiver ligado, o código aparece aqui para você passar para ela.</div>
         </div>
-        <button type="button" class="btn" id="btnAdminFechar">✕ Fechar</button>
+        <button type="button" class="btn" id="btnAdminFechar">Fechar</button>
       </div>
       <div class="admin-stats" id="adminStats"></div>
       <div class="admin-ferramentas">
-        <input type="search" id="adminBusca" placeholder="🔎 Buscar apelido ou e-mail…" aria-label="Buscar apelido ou e-mail" autocapitalize="none" autocorrect="off" spellcheck="false" />
+        <input type="search" id="adminBusca" placeholder="Buscar apelido ou e-mail…" aria-label="Buscar apelido ou e-mail" autocapitalize="none" autocorrect="off" spellcheck="false" />
         <select id="adminFiltro" aria-label="Filtrar jogadores">
           <option value="todos">Todos</option>
           <option value="online">🟢 Online agora</option>
           <option value="offline">⚪ Offline</option>
           <option value="sem-email">📧 Sem e-mail</option>
         </select>
-        <button type="button" class="btn" id="btnAdminAtualizar">🔄 Atualizar</button>
+        <button type="button" class="btn" id="btnAdminAtualizar">Atualizar</button>
       </div>
       <div class="admin-msg" id="adminMsg" role="status" aria-live="polite"></div>
       <div class="admin-resultado" id="adminResultado" role="status" aria-live="polite"></div>
@@ -980,27 +1368,27 @@
         <span class="small">Oito times, todos contra todos. Quem sobrar ganha.</span>
       </button>
       <button type="button" class="mode" data-mode="temporada" aria-pressed="false">
-        <span class="big">🏆 TEMPORADA</span>
-        <span class="small">Estilo Elifoot: Brasileirão A e B, Copa do Brasil, Libertadores, Sul-Americana e Mundial. Até 6 jogadores.</span>
+        <span class="big">TEMPORADA</span>
+        <span class="small">Elifoot: Brasileirão A/B, Copa do Brasil, Libertadores, Sul-Americana e Mundial. Até 6 jogadores.</span>
       </button>
       <button type="button" class="mode" data-mode="copa" aria-pressed="false">
-        <span class="big">🌍 COPA DO MUNDO</span>
+        <span class="big">COPA DO MUNDO</span>
         <span class="small">32 seleções, grupos e mata-mata até a final. Até 6 jogadores, cada um com sua seleção.</span>
       </button>
     </div>
     <div class="liga-resume" id="tempResume">
       <div class="info">
-        <div class="t" id="tempResumeTitulo">🏆 Temporada em andamento</div>
+        <div class="t" id="tempResumeTitulo">Temporada em andamento</div>
         <div class="s" id="tempResumeSub"></div>
       </div>
-      <button type="button" class="btn-start" id="btnTempContinuar">▶ Continuar temporada</button>
+      <button type="button" class="btn-start" id="btnTempContinuar">Continuar temporada</button>
     </div>
     <div class="liga-resume" id="copaResume">
       <div class="info">
-        <div class="t" id="copaResumeTitulo">🌍 Copa do Mundo em andamento</div>
+        <div class="t" id="copaResumeTitulo">Copa do Mundo em andamento</div>
         <div class="s" id="copaResumeSub"></div>
       </div>
-      <button type="button" class="btn-start" id="btnCopaContinuar">▶ Continuar copa</button>
+      <button type="button" class="btn-start" id="btnCopaContinuar">Continuar copa</button>
     </div>
     <div id="setupPanel" style="display:none"></div>
 
@@ -1013,7 +1401,7 @@
       <button type="button" class="cat" data-cat="selecoes" aria-pressed="false">🌍 Seleções</button>
     </div>
 
-    <div class="step"><span class="n">3</span><h2>Escolha os times</h2><span class="dica" id="pickHint">Toque em 2 times</span><button type="button" class="btn" id="btnShuffle" style="margin-left:auto">🎲 Sortear</button></div>
+    <div class="step"><span class="n">3</span><h2>Escolha os times</h2><span class="dica" id="pickHint">Toque em 2 times</span><button type="button" class="btn" id="btnShuffle" style="margin-left:auto">Sortear</button></div>
     <div id="teamGroups"></div>
     </div>
 
@@ -1025,7 +1413,7 @@
         <div class="qtd" id="pickCount">Escolha 2 times</div>
         <div class="quem" id="pickWho">Nenhum time escolhido ainda</div>
       </div>
-      <button type="button" class="btn-start" id="btnStart" disabled>⚔️ Iniciar batalha</button>
+      <button type="button" class="btn-start" id="btnStart" disabled>Iniciar batalha</button>
     </div>
   </div>
 </div>
@@ -1038,7 +1426,7 @@
   <form class="regras-painel master-painel" id="masterForm" novalidate>
     <div class="regras-topo">
       <div class="tit">
-        <h2 id="masterTitulo">👑 Acesso <span class="hl">master</span></h2>
+        <h2 id="masterTitulo">Acesso <span class="hl">master</span></h2>
         <div class="sub">Primeiro login do administrador do jogo.</div>
       </div>
       <button type="button" class="regras-fechar" id="btnMasterFechar" aria-label="Cancelar e voltar">✕</button>
@@ -1050,7 +1438,7 @@
         <div class="linha">
           <input id="masterNovaSenha" type="password" inputmode="numeric" pattern="[0-9]*"
                  maxlength="10" autocomplete="new-password" placeholder="4 a 10 dígitos" />
-          <button type="button" class="btn-olho" id="btnOlhoMaster" aria-label="Mostrar ou esconder a nova senha">👁️</button>
+          <button type="button" class="btn-olho" id="btnOlhoMaster" aria-label="Mostrar ou esconder a nova senha">Mostrar</button>
         </div>
         <div class="dica-campo">Só números, de 4 a 10 dígitos. É a senha do seu login <b>pool</b> no celular e no desktop.</div>
       </div>
@@ -1060,7 +1448,7 @@
                maxlength="10" autocomplete="new-password" placeholder="Mesma senha de novo" />
       </div>
       <div class="login-erro" id="masterErro" role="alert" aria-live="polite"></div>
-      <button type="submit" class="btn-login" id="btnMasterAtivar">👑 Criar senha e entrar</button>
+      <button type="submit" class="btn-login" id="btnMasterAtivar">Criar senha e entrar</button>
     </div>
   </form>
 </div>
@@ -1071,7 +1459,7 @@
   <div class="regras-painel" id="regrasPainel">
     <div class="regras-topo">
       <div class="tit">
-        <h2 id="regrasTitulo">📖 Regras <span class="hl">do jogo</span></h2>
+        <h2 id="regrasTitulo">Regras <span class="hl">do jogo</span></h2>
         <div class="sub">Tudo resumido: fios, itens, modos, campeonatos, jogadores e save.</div>
       </div>
       <button type="button" class="regras-fechar" id="btnRegrasFechar" aria-label="Fechar as regras">✕</button>
@@ -1079,7 +1467,7 @@
     <div class="regras-corpo">
 
       <section class="regras-sec">
-        <h3>⚔️ Como vence</h3>
+        <h3>Como vence</h3>
         <p>Cada bolinha vive <b>pendurada nos fios luminosos</b> presos na borda da arena. Quando uma bolinha adversária <b>atravessa um fio, o fio arrebenta</b>.</p>
         <ul>
           <li><b>Sem nenhum fio, a bolinha cai fora</b> e está eliminada.</li>
@@ -1089,7 +1477,7 @@
       </section>
 
       <section class="regras-sec">
-        <h3>⏸️ Pause e tela</h3>
+        <h3>Pause e tela</h3>
         <ul>
           <li><b>Um toque na tela pausa</b> a partida. <b>Outro toque</b> em qualquer lugar <b>volta o jogo</b>.</li>
           <li>O combate é num <b>campo retangular tipo campo de futebol</b>, ocupando a <b>tela inteira</b> — no celular e também no <b>browser do PC</b>, sem cortar nomes nem placar.</li>
@@ -1098,12 +1486,12 @@
       </section>
 
       <section class="regras-sec">
-        <h3>☠️ Morte súbita</h3>
+        <h3>Morte súbita</h3>
         <p>Se a partida passar de <b>2 minutos</b>, entra a <b>morte súbita</b>: o anunciador grita <b>SUDDEN DEATH ON!</b>, o campo <b>encolhe a cada 10 segundos</b>, o limite de fios cai e os fios excedentes arrebentam sozinhos. Ninguém escapa — alguém vai cair.</p>
       </section>
 
       <section class="regras-sec">
-        <h3>🎁 Itens da arena</h3>
+        <h3>Itens da arena</h3>
         <p>Os itens <b>surgem em lugares aleatórios</b> durante a partida. Quem encostar, pega. <b>Cada efeito dura 10 segundos</b>, salvo aviso no item:</p>
         <div class="regras-itens">
           <div class="regras-item"><span class="ico">⚡</span><div><div class="nome">Super velocidade</div><div class="desc">A bolinha fica <b>muito rápida</b> e corta fios sem parar.</div></div></div>
@@ -1119,17 +1507,17 @@
       </section>
 
       <section class="regras-sec">
-        <h3>🎮 Modos rápidos</h3>
+        <h3>Modos rápidos</h3>
         <div class="regras-modos">
           <div class="regras-modo"><div class="big">1 × 1</div><div class="desc">Uma bolinha de cada lado. Duelo direto, sem piedade.</div></div>
           <div class="regras-modo"><div class="big">5 × 5</div><div class="desc">Cinco bolinhas de cada time na mesma arena. Caiu uma, o time continua com as outras.</div></div>
           <div class="regras-modo"><div class="big">8 BOLINHAS</div><div class="desc">Oito times, todos contra todos. Quem sobrar por último ganha.</div></div>
         </div>
-        <p>Nos modos rápidos você escolhe a <b>categoria</b> (Nacional, Sul-americano, Internacional ou Seleções) e os <b>times</b> — ou toca em <b>🎲 Sortear</b>.</p>
+        <p>Nos modos rápidos você escolhe a <b>categoria</b> (Nacional, Sul-americano, Internacional ou Seleções) e os <b>times</b> — ou toca em <b>Sortear</b>.</p>
       </section>
 
       <section class="regras-sec">
-        <h3>👥 Jogadores (players)</h3>
+        <h3>Jogadores (players)</h3>
         <ul>
           <li>Na <b>Temporada</b> e na <b>Copa do Mundo</b> jogam <b>até 6 jogadores</b> no mesmo aparelho, cada um com seu <b>apelido</b> e seu <b>time/seleção</b>. O resto é CPU.</li>
           <li>Ninguém controla a bolinha na mão: você <b>monta a disputa e assiste</b> seu time lutar na arena.</li>
@@ -1138,7 +1526,7 @@
       </section>
 
       <section class="regras-sec">
-        <h3>🏆 Temporada — estilo Elifoot</h3>
+        <h3>Temporada — estilo Elifoot</h3>
         <p>O ano inteiro de futebol, no estilo do velho <b>Elifoot</b>: calendário, rodadas e tabelas. Você <b>escolhe de quais campeonatos participar</b> ao montar a temporada:</p>
         <ul>
           <li><b>🇧🇷 Brasileirão Série A e B</b> — 38 rodadas, pontos corridos (vitória 3 pts, empate 1), com <b>acesso e rebaixamento</b>. Desmarcado, seu time joga no automático e você não assiste.</li>
@@ -1152,22 +1540,22 @@
       </section>
 
       <section class="regras-sec">
-        <h3>🌍 Copa do Mundo</h3>
+        <h3>Copa do Mundo</h3>
         <p><b>32 seleções</b>, até <b>6 jogadores</b> cada um com a sua. <b>Fase de grupos</b> (os 2 primeiros de cada grupo classificam) e depois <b>mata-mata</b> até a final, com disputa de 3º lugar. Caiu? Continua acompanhando os outros jogadores até sair o campeão.</p>
       </section>
 
       <section class="regras-sec">
-        <h3>👀 Jogos assistidos × simulados</h3>
+        <h3>Jogos assistidos × simulados</h3>
         <ul>
           <li><b>Só os jogos dos players são assistidos</b>: qualquer partida com time de jogador acontece <b>de verdade na arena</b>, no estilo escolhido ao montar (<b>1x1 ou 5x5</b>). Nada de emulação escondida.</li>
           <li><b>Jogos NPC × NPC</b> (só CPU) são <b>simulados automaticamente</b> ao avançar — sem botão de assistir nem de simular um por um. O resultado entra direto na tabela.</li>
-          <li>Conforme você <b>avança</b>, vão aparecendo na aba <b>⚽ Rodada</b> os <b>próximos jogos assistidos dos players</b> disponíveis, conforme a tabela e os campeonatos.</li>
-          <li>Todo o andamento fica no <b>menu de cima</b>: <b>⚽ Rodada</b> (jogos dos players), <b>🗓️ Calendário</b> (todos os jogos e resultados), <b>📊 Tabelas e chaves</b> e <b>🏆 Histórico</b>.</li>
+          <li>Conforme você <b>avança</b>, vão aparecendo na aba <b>Rodada</b> os <b>próximos jogos assistidos dos players</b> disponíveis, conforme a tabela e os campeonatos.</li>
+          <li>Todo o andamento fica no <b>menu de cima</b>: <b>Rodada</b> (jogos dos players), <b>Calendário</b> (todos os jogos e resultados), <b>Tabelas e chaves</b> e <b>Histórico</b>.</li>
         </ul>
       </section>
 
       <section class="regras-sec">
-        <h3>💾 Apelido, senha e save</h3>
+        <h3>Apelido, senha e save</h3>
         <ul>
           <li>Antes de jogar, você entra com <b>apelido + senha básica de 4 a 10 dígitos</b> (só números). O <b>login é sempre em minúsculo</b>, para todo mundo. Não precisa ser senha difícil — e <b>não use uma senha importante</b> nela.</li>
           <li>📧 Ao <b>criar a conta</b>, cadastre um <b>e-mail de recuperação</b>. Conta antiga sem e-mail? Dá para cadastrar no <b>menu</b>, logo abaixo do seu apelido.</li>
@@ -1180,7 +1568,7 @@
       </section>
 
       <div class="regras-fim">
-        <button type="button" class="btn-start" id="btnRegrasEntendi">⚔️ Entendi, bora jogar</button>
+        <button type="button" class="btn-start" id="btnRegrasEntendi">Entendi, bora jogar</button>
       </div>
     </div>
   </div>
@@ -1193,19 +1581,19 @@
   </div>
   <div id="tapHint">Toque na tela para pausar • toque de novo para continuar</div>
   <div class="overlay" id="pauseOverlay">
-    <div class="titulo">⏸ Pausado</div>
+    <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
     <div class="botoes">
-      <button type="button" class="btn btn-play" id="btnPlay">▶ Continuar</button>
-      <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">🔊 Som</button>
+      <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
+      <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
       <button type="button" class="btn" id="btnMenu">← Trocar times</button>
     </div>
   </div>
   <div class="overlay" id="endOverlay">
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnCompNext" style="display:none">Voltar para a temporada</button>
-      <button type="button" class="btn btn-play" id="btnRematch">🔁 Revanche</button>
-      <button type="button" class="btn" id="btnReset">🎲 Nova arena</button>
+      <button type="button" class="btn btn-play" id="btnRematch">Revanche</button>
+      <button type="button" class="btn" id="btnReset">Nova arena</button>
       <button type="button" class="btn" id="btnMenu2">← Trocar times</button>
     </div>
   </div>
@@ -2105,6 +2493,7 @@
   <audio preload="none" data-audio-file="vocal-clone-ball"></audio>
   <audio preload="none" data-audio-file="vocal-mega-shoot-ball"></audio>
   <audio preload="none" data-audio-file="vocal-sudden-death"></audio>
+</div>
 <script src="audio/t01-a.js"></script>
 <script src="audio/t01-b.js"></script>
 <script src="audio/t01-c.js"></script>
@@ -2200,7 +2589,6 @@
 <script src="audio/vocal-clone-ball.js"></script>
 <script src="audio/vocal-mega-shoot-ball.js"></script>
 <script src="audio/vocal-sudden-death.js"></script>
-</div>
 
 <script>
 "use strict";
@@ -2235,6 +2623,12 @@ var state = "idle";        // idle | countdown | playing | paused | finished
 var champ = null, champMatch = false, tableScreen = null;
 var matchItems = [0,0];   /* itens pegos por time na partida (desempate nos campeonatos) */
 var compMatch = null;     /* partida de campeonato assistida: {etapa,jogo,a,b,resultado} */
+var tituloDecidido = null; /* placar final: {rotulo, team} quando esta partida
+                              decide um título — "CAMPEÃO" (com troféu) na final
+                              de competição e no encerramento da liga, "CAMPEÃO
+                              ANTECIPADO" quando o título da liga sai antes da
+                              última rodada. Sem título decidido, o placar
+                              mostra só o "VENCEDOR" (ou EMPATE) da partida */
 var elimOrder = [], killCredits = {}, lastBreaker = {}, matchDraw = null, overtime = false;
 var balls = [];            // competidores
 var particles = [], rings = [], snaps = [], banners = [];
@@ -3750,7 +4144,7 @@ function drawBallFace(team, cx, cy, br){
     var fs = br * (posting
       ? (emo.length <= 2 ? 0.84 : (emo.length === 3 ? 0.68 : 0.54))
       : (emo.length <= 2 ? 0.72 : 0.56));
-    ctx.font = "900 " + fs + "px system-ui, Arial, sans-serif";
+    ctx.font = "900 " + fs + "px Archivo, system-ui, Arial, sans-serif";
     if (posting){
       var tw = ctx.measureText(emo.toUpperCase()).width;
       var pw = Math.min(br*1.86, tw + fs*0.42), ph = fs*1.22;
@@ -3767,7 +4161,7 @@ function drawBallFace(team, cx, cy, br){
     ctx.fillText(emo.toUpperCase(), cx, cy + br*0.03);
   } else if (isText){
     var fs2 = br * (emo.length <= 2 ? 0.78 : 0.58);
-    ctx.font = "900 " + fs2 + "px system-ui, Arial, sans-serif";
+    ctx.font = "900 " + fs2 + "px Archivo, system-ui, Arial, sans-serif";
     ctx.fillStyle = "rgba(0,0,0,0.72)";
     ctx.fillText(emo.toUpperCase(), cx, cy + br*0.05);
     ctx.fillStyle = "#ffffff";
@@ -4124,6 +4518,7 @@ function resetMatch(idle){
   if (!champMatch) activeTeams = teams;
   aplicarContrasteFios(activeTeams);
   elimOrder = []; killCredits = {}; itemCredits = {}; lastBreaker = {}; matchDraw = null; overtime = false;
+  tituloDecidido = null;
   var idx = 0;
   var totalCfg = Math.max(2, totalBallsCfg());
   activeTeams.forEach(function(team, ti){
@@ -4413,6 +4808,21 @@ function checkEnd(){
     finishMatch();
   }
 }
+/* liga de pontos corridos: devolve o líder só quando ele já é
+   inalcançável — nem vencendo todos os jogos restantes um rival
+   empata em pontos (empate em pontos ainda pode virar nos fios) */
+function campeaoMatematicoPontos(comp, pts, restantes){
+  var lider = null;
+  comp.ids.forEach(function(k){
+    if (lider === null || pts[k] > pts[lider]) lider = k;
+  });
+  if (lider === null) return null;
+  for (var i=0;i<comp.ids.length;i++){
+    var k = comp.ids[i];
+    if (k !== lider && pts[lider] <= pts[k] + 3*(restantes[k] || 0)) return null;
+  }
+  return lider;
+}
 function finishMatch(){
   state = "finished";
   items = []; mines = []; projectiles = []; cutscene = null; supremeFx = null; tronFx = null; pendingRare = null; comboFx = null; banners = [];
@@ -4426,6 +4836,7 @@ function finishMatch(){
   SFX.fanfare();
   if (!matchDraw && winner) VOICE.victory();
   updatePlayBtn();
+  tituloDecidido = null;   /* partida comum nunca coroa campeão */
   /* campeonato: guarda o resultado para a tabela/rodada */
   if (compMatch){
     var vencedorIdx = matchDraw ? -1
@@ -4440,6 +4851,107 @@ function finishMatch(){
       fios: [fiosDoTime(0), fiosDoTime(1)],
       itens: [matchItems[0] || 0, matchItems[1] || 0]
     };
+    /* título decidido nesta partida (regra do Pool): CAMPEÃO só
+       na final de competição e no encerramento da liga; CAMPEÃO
+       ANTECIPADO quando o título da liga é decidido antes da
+       última rodada — inclusive com empate ou derrota do líder,
+       porque quem levanta a taça é o campeão, não o vencedor do
+       jogo. Sem título decidido, o placar mostra só o VENCEDOR
+       (ou o EMPATE) da partida */
+    if (TEMP){
+      var etF = TEMP.calendario[compMatch.etapa];
+      var compF = etF ? TEMP.comps[etF.comp] : null;
+      var chaveVencedor = vencedorIdx === 0 ? compMatch.a : compMatch.b;
+      function coroaCampeao(chave, rotulo){
+        tituloDecidido = { rotulo:rotulo,
+          team: activeTeams[chave === compMatch.a ? 0 : 1] };
+      }
+      if (etF && compF && etF.kind === "mata" && compF.fasesMata.length &&
+          etF.fase >= compF.fasesMata.length - 1){
+        /* final de competição */
+        var faseF = compF.fasesMata[etF.fase];
+        if (faseF.legs < 2){
+          /* final única: venceu, é campeão; empate decide nos
+             fios/itens que sobraram (empate total: pênaltis no hub) */
+          if (vencedorIdx >= 0) coroaCampeao(chaveVencedor, "CAMPEÃO");
+          else if (compMatch.resultado.fios[0] !== compMatch.resultado.fios[1])
+            coroaCampeao(compMatch.resultado.fios[0] > compMatch.resultado.fios[1]
+              ? compMatch.a : compMatch.b, "CAMPEÃO");
+          else if (compMatch.resultado.itens[0] !== compMatch.resultado.itens[1])
+            coroaCampeao(compMatch.resultado.itens[0] > compMatch.resultado.itens[1]
+              ? compMatch.a : compMatch.b, "CAMPEÃO");
+        } else if (etF.leg >= 1){
+          /* final ida e volta (Copa do Brasil): o jogo de ida ainda
+             não coroa ninguém; na volta, é CAMPEÃO quem leva o
+             confronto no agregado de fios/itens, tenha vencido,
+             empatado ou perdido a volta — empate total vai aos
+             pênaltis no hub, sem troféu aqui */
+          var idaF = null;
+          for (var eF = compMatch.etapa - 1; eF >= 0; eF--){
+            var antF = TEMP.calendario[eF];
+            if (antF.comp === etF.comp && antF.kind === "mata" &&
+                antF.fase === etF.fase && antF.leg === 0){ idaF = antF; break; }
+          }
+          var jogoIda = idaF && idaF.jogos ? idaF.jogos[compMatch.jogo] : null;
+          if (jogoIda && jogoIda.res){
+            var fiosAgg = {}, itensAgg = {};
+            [[jogoIda.a, jogoIda.res.fios[0], jogoIda.res.itens[0]],
+             [jogoIda.b, jogoIda.res.fios[1], jogoIda.res.itens[1]],
+             [compMatch.a, compMatch.resultado.fios[0], compMatch.resultado.itens[0]],
+             [compMatch.b, compMatch.resultado.fios[1], compMatch.resultado.itens[1]]
+            ].forEach(function(linha){
+              fiosAgg[linha[0]] = (fiosAgg[linha[0]] || 0) + linha[1];
+              itensAgg[linha[0]] = (itensAgg[linha[0]] || 0) + linha[2];
+            });
+            if (fiosAgg[compMatch.a] !== fiosAgg[compMatch.b])
+              coroaCampeao(fiosAgg[compMatch.a] > fiosAgg[compMatch.b]
+                ? compMatch.a : compMatch.b, "CAMPEÃO");
+            else if (itensAgg[compMatch.a] !== itensAgg[compMatch.b])
+              coroaCampeao(itensAgg[compMatch.a] > itensAgg[compMatch.b]
+                ? compMatch.a : compMatch.b, "CAMPEÃO");
+          }
+        }
+      } else if (etF && compF && etF.kind === "rodada" && compF.tipo === "pontos" &&
+                 compF.fixtures && compF.stats){
+        /* liga de pontos corridos (Brasileirão A/B): o título só
+           aparece quando esta partida o decide de vez — antecipado
+           antes da última rodada, ou no encerramento dela. Os
+           outros jogos da rodada ainda não foram simulados, então
+           o campeão precisa estar inalcançável mesmo se todos os
+           rivais vencerem os jogos que lhes restam */
+        var ultimaRodada = etF.rodada >= compF.fixtures.length - 1;
+        var ptsAntes = {}, restantesAntes = {};
+        compF.ids.forEach(function(k){
+          ptsAntes[k] = compF.stats[k] ? compF.stats[k].pts : 0;
+          restantesAntes[k] = compF.fixtures.length - etF.rodada;
+        });
+        (etF.jogos || []).forEach(function(j){
+          if (j.res || j.aplicado){
+            restantesAntes[j.a]--; restantesAntes[j.b]--;
+          }
+        });
+        var ptsDepois = {}, restantesDepois = {};
+        compF.ids.forEach(function(k){
+          ptsDepois[k] = ptsAntes[k] +
+            (k === compMatch.a ? (vencedorIdx === 0 ? 3 : vencedorIdx < 0 ? 1 : 0)
+             : k === compMatch.b ? (vencedorIdx === 1 ? 3 : vencedorIdx < 0 ? 1 : 0) : 0);
+          restantesDepois[k] = restantesAntes[k] -
+            ((k === compMatch.a || k === compMatch.b) ? 1 : 0);
+        });
+        var campeaoDepois =
+          campeaoMatematicoPontos(compF, ptsDepois, restantesDepois);
+        /* só coroa no placar quem estava em campo; título de um
+           terceiro time é declarado no hub ao fechar a rodada */
+        if (campeaoDepois === compMatch.a || campeaoDepois === compMatch.b){
+          var jaEraCampeao = compF.campeao === campeaoDepois ||
+            campeaoMatematicoPontos(compF, ptsAntes, restantesAntes) === campeaoDepois;
+          if (ultimaRodada) coroaCampeao(campeaoDepois, "CAMPEÃO");
+          else if (!jaEraCampeao) coroaCampeao(campeaoDepois, "CAMPEÃO ANTECIPADO");
+          /* já era campeão antecipado de rodada anterior: esta
+             partida comum volta a mostrar só o vencedor dela */
+        }
+      }
+    }
   }
   if (typeof registrarPartidaNoSave === "function") registrarPartidaNoSave();
   /* botões de revanche/menu aparecem depois da comemoração */
@@ -5407,10 +5919,10 @@ function layout(){
 }
 function fitFont(text, maxW, base, weight){
   var size = base;
-  ctx.font = weight + " " + size + "px system-ui, Arial, sans-serif";
+  ctx.font = weight + " " + size + "px Archivo, system-ui, Arial, sans-serif";
   while (ctx.measureText(text).width > maxW && size > 18){
     size -= 4;
-    ctx.font = weight + " " + size + "px system-ui, Arial, sans-serif";
+    ctx.font = weight + " " + size + "px Archivo, system-ui, Arial, sans-serif";
   }
   return size;
 }
@@ -5501,21 +6013,21 @@ function drawPlatformScoreboard(L){
       }
       ctx.textAlign = "left";
       var dnfs = fitFont(team.name || "", chipW*0.42, chipH*0.235, "900");
-      ctx.font = "900 " + dnfs + "px system-ui, Arial, sans-serif";
+      ctx.font = "900 " + dnfs + "px Archivo, system-ui, Arial, sans-serif";
       ctx.fillStyle = "#ffffff";
       ctx.fillText(team.name || "", x + dx + chipH*0.64, y + chipH*0.36);
-      ctx.font = "800 " + (chipH*0.145) + "px system-ui, Arial, sans-serif";
+      ctx.font = "800 " + (chipH*0.145) + "px Archivo, system-ui, Arial, sans-serif";
       ctx.fillStyle = "rgba(255,255,255,0.72)";
       var dsub = out ? ("✖ eliminado" + (st.place ? " • #" + st.place : ""))
-               : ("🧵 " + st.threads + " fios");
+               : (st.threads + (st.threads === 1 ? " fio" : " fios"));
       ctx.fillText(dsub, x + dx + chipH*0.64, y + chipH*0.60);
       ctx.textAlign = "center";
-      ctx.font = "900 " + (chipH*0.52) + "px system-ui, Arial, sans-serif";
+      ctx.font = (chipH*0.56) + "px Anton, Archivo, system-ui, Arial, sans-serif";
       ctx.lineWidth = chipH*0.035; ctx.strokeStyle = "rgba(0,0,0,0.85)";
       ctx.strokeText(String(st.alive), countX, y + chipH*0.42);
       ctx.fillStyle = team.color;
       ctx.fillText(String(st.alive), countX, y + chipH*0.42);
-      ctx.font = "800 " + (chipH*0.13) + "px system-ui, Arial, sans-serif";
+      ctx.font = "800 " + (chipH*0.13) + "px Archivo, system-ui, Arial, sans-serif";
       ctx.fillStyle = "rgba(255,255,255,0.75)";
       ctx.fillText(st.alive === 1 ? "bolinha" : "bolinhas", countX, y + chipH*0.72);
     } else if (compact){
@@ -5526,7 +6038,7 @@ function drawPlatformScoreboard(L){
       }
       ctx.textAlign = "left";
       var cnfs = fitFont(team.name || "", chipW - chipH*1.25, chipH*0.32, "900");
-      ctx.font = "900 " + cnfs + "px system-ui, Arial, sans-serif";
+      ctx.font = "900 " + cnfs + "px Archivo, system-ui, Arial, sans-serif";
       ctx.fillStyle = "#ffffff";
       ctx.fillText(team.name || "", x + chipH*0.62, y + chipH*0.42);
       var cbr = chipH*0.29, cbx = x + chipW - cbr - chipW*0.045, cby = y + chipH*0.42;
@@ -5534,7 +6046,7 @@ function drawPlatformScoreboard(L){
       ctx.beginPath(); ctx.arc(cbx, cby, cbr, 0, 6.2832); ctx.fill();
       ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.5; ctx.stroke();
       ctx.textAlign = "center";
-      ctx.font = "900 " + (chipH*0.36) + "px system-ui, Arial, sans-serif";
+      ctx.font = "900 " + (chipH*0.36) + "px Archivo, system-ui, Arial, sans-serif";
       ctx.fillStyle = "#ffffff";
       ctx.fillText(out ? "✖" : String(st.alive), cbx, cby + 1);
     } else {
@@ -5545,20 +6057,20 @@ function drawPlatformScoreboard(L){
       }
       ctx.textAlign = "left";
       var nfs = fitFont(team.name || "", chipW - chipH*1.55, chipH*0.33, "900");
-      ctx.font = "900 " + nfs + "px system-ui, Arial, sans-serif";
+      ctx.font = "900 " + nfs + "px Archivo, system-ui, Arial, sans-serif";
       ctx.fillStyle = "#ffffff";
       ctx.fillText(team.name || "", x + chipH*0.80, y + chipH*0.36);
-      ctx.font = "800 " + (chipH*0.21) + "px system-ui, Arial, sans-serif";
+      ctx.font = "800 " + (chipH*0.21) + "px Archivo, system-ui, Arial, sans-serif";
       ctx.fillStyle = out ? "#ff8296" : "rgba(255,255,255,0.72)";
       var sub = out ? ("✖ caiu" + (st.place ? " • #" + st.place : ""))
-              : ((st.pts !== null ? st.pts + " pts • " : "") + "🧵 " + st.threads);
+              : ((st.pts !== null ? st.pts + " pts • " : "") + st.threads + " fios");
       ctx.fillText(sub, x + chipH*0.80, y + chipH*0.64);
       var br = chipH*0.30, bx = x + chipW - br - chipW*0.05, by = y + chipH*0.44;
       ctx.fillStyle = out ? "#3a3f57" : team.color;
       ctx.beginPath(); ctx.arc(bx, by, br, 0, 6.2832); ctx.fill();
       ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3; ctx.stroke();
       ctx.textAlign = "center";
-      ctx.font = "900 " + (chipH*0.38) + "px system-ui, Arial, sans-serif";
+      ctx.font = "900 " + (chipH*0.38) + "px Archivo, system-ui, Arial, sans-serif";
       ctx.lineWidth = chipH*0.03; ctx.strokeStyle = "rgba(0,0,0,0.7)";
       ctx.strokeText(out ? "✖" : String(st.alive), bx, by + 1);
       ctx.fillStyle = "#ffffff";
@@ -5572,7 +6084,7 @@ function drawPlatformScoreboard(L){
     ctx.fillStyle = "#ffd60a"; ctx.fill();
     ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4; ctx.stroke();
     ctx.textAlign = "center";
-    ctx.font = "900 " + (vr*0.78) + "px system-ui, Arial, sans-serif";
+    ctx.font = (vr*0.82) + "px Anton, Archivo, system-ui, Arial, sans-serif";
     ctx.fillStyle = "#221a00";
     ctx.fillText("VS", vx, vy + 1);
   }
@@ -5582,7 +6094,7 @@ function drawPlatformScoreboard(L){
 function drawPlatformFooter(L, text){
   var W = L.W;
   var fs = fitFont(text, W*0.86, (L.vertical ? W*0.046 : Math.min(W, L.H)*0.046), "900");
-  ctx.font = "900 " + fs + "px system-ui, Arial, sans-serif";
+  ctx.font = "900 " + fs + "px Archivo, system-ui, Arial, sans-serif";
   var tw = ctx.measureText(text).width;
   var pw = tw + fs*1.7, ph = fs*1.72;
   var px = W/2 - pw/2, py = L.counterY - ph/2;
@@ -5647,7 +6159,7 @@ function drawMiniScore(L){
     var label = (team.emoji || "") + " " + (out ? "✖" : st.threads) +
                 ((team.count || 1) > 1 && !out ? " ·" + st.alive + "●" : "");
     var fs = fitFont(label, chipW*0.70, barH*0.40, "900");
-    ctx.font = "900 " + fs + "px system-ui, Arial, sans-serif";
+    ctx.font = "900 " + fs + "px Archivo, system-ui, Arial, sans-serif";
     var tw = ctx.measureText(label).width;
     var groupW = dotR*2 + 7 + tw;
     dotX = x + (chipW - groupW)/2 + dotR;
@@ -5655,11 +6167,15 @@ function drawMiniScore(L){
     ctx.fillStyle = lineCol(team); ctx.fill();
     ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 2; ctx.stroke();
     if (isLeader){
-      ctx.font = (barH*0.30) + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("👑", dotX, barY + barH*0.16);
+      var tw2 = barH*0.13;
+      ctx.beginPath();
+      ctx.moveTo(dotX - tw2, barY + barH*0.07);
+      ctx.lineTo(dotX + tw2, barY + barH*0.07);
+      ctx.lineTo(dotX, barY + barH*0.07 + tw2*1.15);
+      ctx.closePath();
+      ctx.fillStyle = "#ffd60a"; ctx.fill();
     }
-    ctx.font = "900 " + fs + "px system-ui, Arial, sans-serif";
+    ctx.font = "900 " + fs + "px Archivo, system-ui, Arial, sans-serif";
     ctx.textAlign = "left"; ctx.textBaseline = "middle";
     ctx.fillStyle = "#ffffff";
     ctx.fillText(label, dotX + dotR + 7, dotY + 1);
@@ -5675,8 +6191,8 @@ function drawMiniScore(L){
     ctx.restore();
   });
   /* cronômetro pequenininho pendurado no meio da legendazinha */
-  var tTxt = (sudden && state === "playing" ? "☠️ " : "") + fmtTime(matchTime);
-  ctx.font = "900 " + (barH*0.34) + "px system-ui, Arial, sans-serif";
+  var tTxt = (sudden && state === "playing" ? "MORTE SÚBITA " : "") + fmtTime(matchTime);
+  ctx.font = "900 " + (barH*0.34) + "px Archivo, system-ui, Arial, sans-serif";
   var ttw = ctx.measureText(tTxt).width, tpw = ttw + barH*0.55, tph = barH*0.52;
   ctx.fillStyle = "rgba(4,6,13,0.82)";
   roundRect(W/2 - tpw/2, barY + barH - tph*0.42, tpw, tph, tph/2); ctx.fill();
@@ -5687,10 +6203,93 @@ function drawMiniScore(L){
   ctx.fillText(tTxt, W/2, barY + barH + tph*0.09);
   ctx.restore();
 }
+/* troféu dourado desenhado (taça, alças, haste e base) */
+function drawTrophy(cx, cy, h){
+  var w = h*0.78, top = cy - h/2;
+  ctx.save();
+  var grad = ctx.createLinearGradient(cx - w/2, top, cx + w/2, top + h);
+  grad.addColorStop(0, "#fff3b0"); grad.addColorStop(0.45, "#ffd60a");
+  grad.addColorStop(1, "#c47f00");
+  ctx.fillStyle = grad;
+  ctx.strokeStyle = "rgba(90,55,0,0.85)"; ctx.lineWidth = Math.max(2, h*0.02);
+  /* alças */
+  [-1, 1].forEach(function(lado){
+    ctx.beginPath();
+    ctx.arc(cx + lado*w*0.46, top + h*0.30, w*0.20, 0, 6.2832);
+    ctx.lineWidth = h*0.075; ctx.strokeStyle = grad; ctx.stroke();
+  });
+  /* taça */
+  ctx.beginPath();
+  ctx.moveTo(cx - w/2, top);
+  ctx.lineTo(cx + w/2, top);
+  ctx.bezierCurveTo(cx + w/2, top + h*0.42, cx + w*0.26, top + h*0.58, cx, top + h*0.58);
+  ctx.bezierCurveTo(cx - w*0.26, top + h*0.58, cx - w/2, top + h*0.42, cx - w/2, top);
+  ctx.closePath(); ctx.fill();
+  ctx.lineWidth = Math.max(2, h*0.018); ctx.strokeStyle = "rgba(90,55,0,0.7)"; ctx.stroke();
+  /* boca da taça */
+  roundRect(cx - w*0.56, top - h*0.045, w*1.12, h*0.09, h*0.045); ctx.fill(); ctx.stroke();
+  /* haste e base */
+  ctx.fillRect(cx - w*0.07, top + h*0.58, w*0.14, h*0.20);
+  roundRect(cx - w*0.30, top + h*0.78, w*0.60, h*0.10, h*0.04); ctx.fill(); ctx.stroke();
+  roundRect(cx - w*0.38, top + h*0.88, w*0.76, h*0.12, h*0.04); ctx.fill(); ctx.stroke();
+  /* brilho */
+  ctx.fillStyle = "rgba(255,255,255,0.35)";
+  ctx.beginPath();
+  ctx.ellipse(cx - w*0.24, top + h*0.26, w*0.09, h*0.20, 0.35, 0, 6.2832);
+  ctx.fill();
+  ctx.restore();
+}
+/* medalha dourada de vencedor da partida (fitas + estrela) —
+   ocupa o lugar do troféu quando não é título de campeão */
+function drawVictoryBadge(cx, cy, h){
+  var r = h*0.32, my = cy + h*0.14;
+  ctx.save();
+  /* fitas */
+  [[-1, "#ff2e4d"], [1, "#2ea8ff"]].forEach(function(fita){
+    ctx.beginPath();
+    ctx.moveTo(cx + fita[0]*r*0.16, cy - h*0.5);
+    ctx.lineTo(cx + fita[0]*r*0.98, cy - h*0.5);
+    ctx.lineTo(cx + fita[0]*r*0.58, my - r*0.52);
+    ctx.lineTo(cx, my - r*0.22);
+    ctx.closePath();
+    ctx.fillStyle = fita[1]; ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,0.45)";
+    ctx.lineWidth = Math.max(2, h*0.018); ctx.stroke();
+  });
+  /* medalha */
+  var grad = ctx.createLinearGradient(cx - r, my - r, cx + r, my + r);
+  grad.addColorStop(0, "#fff3b0"); grad.addColorStop(0.45, "#ffd60a");
+  grad.addColorStop(1, "#c47f00");
+  ctx.beginPath(); ctx.arc(cx, my, r, 0, 6.2832);
+  ctx.fillStyle = grad; ctx.fill();
+  ctx.strokeStyle = "rgba(90,55,0,0.85)";
+  ctx.lineWidth = Math.max(2, h*0.02); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, my, r*0.80, 0, 6.2832);
+  ctx.strokeStyle = "rgba(90,55,0,0.5)";
+  ctx.lineWidth = Math.max(2, h*0.016); ctx.stroke();
+  /* estrela */
+  ctx.beginPath();
+  for (var i=0;i<10;i++){
+    var ang = -Math.PI/2 + i*Math.PI/5;
+    var rad = i % 2 === 0 ? r*0.58 : r*0.25;
+    var sx = cx + Math.cos(ang)*rad, sy = my + Math.sin(ang)*rad;
+    if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+  }
+  ctx.closePath();
+  ctx.fillStyle = "#7a4d00"; ctx.fill();
+  /* brilho */
+  ctx.fillStyle = "rgba(255,255,255,0.35)";
+  ctx.beginPath();
+  ctx.ellipse(cx - r*0.42, my - r*0.48, r*0.20, r*0.34, 0.5, 0, 6.2832);
+  ctx.fill();
+  ctx.restore();
+}
 /* ================================================================
-   PLACAR FINAL — aparece quando a partida acaba: campeão em
-   destaque e a classificação completa (posição, fios que sobraram
-   ou eliminação), por cima da arena em tela cheia.
+   PLACAR FINAL — aparece quando a partida acaba: vencedor em
+   destaque (CAMPEÃO/CAMPEÃO ANTECIPADO só com título decidido,
+   com troféu; vitória comum é VENCEDOR, com medalha) e a
+   classificação completa (posição, fios que sobraram ou
+   eliminação), por cima da arena em tela cheia.
    ================================================================ */
 function drawFinalScore(L){
   var W = L.W, H = L.H;
@@ -5708,16 +6307,15 @@ function drawFinalScore(L){
     ctx.translate(W/2, H*0.42); ctx.scale(fScale, fScale);
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     var ffs = fitFont(finalCall, W*0.92, W*0.17, "900");
-    ctx.font = "900 " + ffs + "px system-ui, Arial, sans-serif";
+    ctx.font = ffs + "px Anton, Archivo, system-ui, Arial, sans-serif";
     ctx.shadowColor = "rgba(255,46,77,0.95)"; ctx.shadowBlur = 46;
     ctx.lineWidth = ffs*0.14; ctx.strokeStyle = "rgba(0,0,0,0.95)";
     ctx.strokeText(finalCall, 0, 0);
     ctx.fillStyle = "#ff2e4d";
     ctx.fillText(finalCall, 0, 0);
     ctx.shadowBlur = 0;
-    ctx.font = "900 " + (ffs*0.34) + "px system-ui, Arial, sans-serif";
-    ctx.fillStyle = "rgba(255,255,255,0.92)";
-    ctx.fillText("💥", 0, ffs*0.85);
+    ctx.fillStyle = "#ffd60a";
+    roundRect(-ffs*0.9, ffs*0.72, ffs*1.8, Math.max(6, ffs*0.07), ffs*0.035); ctx.fill();
     ctx.restore();
     if (aIn <= 0) return;
   }
@@ -5746,45 +6344,61 @@ function drawFinalScore(L){
   roundRect(px, py, pw, ph, 38); ctx.stroke();
   ctx.shadowBlur = 0;
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  /* campeão */
-  ctx.font = (headH*0.30) + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
-  ctx.fillText(matchDraw ? "🤝" : "🏆", W/2, py + headH*0.20);
-  ctx.font = "900 " + (headH*0.155) + "px system-ui, Arial, sans-serif";
-  ctx.lineWidth = headH*0.02; ctx.strokeStyle = "rgba(0,0,0,0.9)";
-  var champWord = matchDraw ? "EMPATE!" : "CAMPEÃO";
+  /* destaque do placar: título decidido nesta partida mostra o
+     CAMPEÃO/CAMPEÃO ANTECIPADO com troféu (mesmo se ele empatou
+     ou perdeu o jogo); sem título, é o VENCEDOR da partida, com
+     medalha. A classificação abaixo segue o resultado do jogo */
+  var champTeam = tituloDecidido ? tituloDecidido.team : winner;
+  if (!champTeam){
+    [-1, 1].forEach(function(lado){
+      var bx3 = W/2 + lado*headH*0.16, by3 = py + headH*0.20, br3 = headH*0.105;
+      ctx.beginPath(); ctx.arc(bx3, by3, br3, 0, 6.2832);
+      ctx.fillStyle = lado < 0 ? "#2ea8ff" : "#ff2e4d"; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 4; ctx.stroke();
+    });
+  } else if (tituloDecidido) {
+    drawTrophy(W/2, py + headH*0.20, headH*0.30);
+  } else {
+    drawVictoryBadge(W/2, py + headH*0.20, headH*0.30);
+  }
+  var champWord = tituloDecidido ? tituloDecidido.rotulo
+    : matchDraw ? "EMPATE!" : winner ? "VENCEDOR" : "SEM VENCEDOR";
+  var champFs = fitFont(champWord, pw*0.86, headH*0.17, "900");
+  ctx.font = champFs + "px Anton, Archivo, system-ui, Arial, sans-serif";
+  ctx.lineWidth = champFs*0.12; ctx.strokeStyle = "rgba(0,0,0,0.9)";
   ctx.strokeText(champWord, W/2, py + headH*0.435);
   ctx.fillStyle = "#ffd60a";
   ctx.fillText(champWord, W/2, py + headH*0.435);
-  if (winner){
+  if (champTeam){
     var br2 = headH*0.115, by2 = py + headH*0.635;
     var glow2 = ctx.createRadialGradient(W/2, by2, br2*0.4, W/2, by2, br2*2.2);
-    glow2.addColorStop(0, rgba(lineCol(winner), 0.65));
-    glow2.addColorStop(1, rgba(lineCol(winner), 0));
+    glow2.addColorStop(0, rgba(lineCol(champTeam), 0.65));
+    glow2.addColorStop(1, rgba(lineCol(champTeam), 0));
     ctx.fillStyle = glow2;
     ctx.beginPath(); ctx.arc(W/2, by2, br2*2.2, 0, 6.2832); ctx.fill();
-    ctx.fillStyle = winner.color;
+    ctx.fillStyle = champTeam.color;
     ctx.beginPath(); ctx.arc(W/2, by2, br2, 0, 6.2832); ctx.fill();
-    drawBallFace(winner, W/2, by2, br2*0.94);
-    ctx.strokeStyle = lineCol(winner); ctx.lineWidth = br2*0.14;
+    drawBallFace(champTeam, W/2, by2, br2*0.94);
+    ctx.strokeStyle = lineCol(champTeam); ctx.lineWidth = br2*0.14;
     ctx.beginPath(); ctx.arc(W/2, by2, br2, 0, 6.2832); ctx.stroke();
-    var nfs2 = fitFont(winner.name || "", pw*0.86, headH*0.17, "900");
-    ctx.font = "900 " + nfs2 + "px system-ui, Arial, sans-serif";
+    var nfs2 = fitFont(champTeam.name || "", pw*0.86, headH*0.17, "900");
+    ctx.font = "900 " + nfs2 + "px Archivo, system-ui, Arial, sans-serif";
     ctx.lineWidth = nfs2*0.16; ctx.strokeStyle = "rgba(0,0,0,0.9)";
-    ctx.strokeText(winner.name || "", W/2, py + headH*0.875);
+    ctx.strokeText(champTeam.name || "", W/2, py + headH*0.875);
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(winner.name || "", W/2, py + headH*0.875);
+    ctx.fillText(champTeam.name || "", W/2, py + headH*0.875);
   } else {
     var dn = matchDraw ? matchDraw.map(function(ti){
       var t = activeTeams[ti];
       return (t.emoji || "") + " " + (t.name || "");
     }).join("  x  ") : "Ninguém sobrou!";
     var dfs = fitFont(dn, pw*0.86, headH*0.15, "900");
-    ctx.font = "900 " + dfs + "px system-ui, Arial, sans-serif";
+    ctx.font = "900 " + dfs + "px Archivo, system-ui, Arial, sans-serif";
     ctx.fillStyle = "#ffffff";
     ctx.fillText(dn, W/2, py + headH*0.68);
   }
   /* classificação */
-  var medals = ["🥇","🥈","🥉"];
+  var medals = ["#ffd60a", "#cfd6e8", "#e09a5a"];
   stats.forEach(function(st, i){
     var team = st.team, ry = py + headH + i*rowH;
     var out = st.alive === 0;
@@ -5800,10 +6414,15 @@ function drawFinalScore(L){
     var cy = ry + rowH/2;
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     if (i < 3){
-      ctx.font = (rowH*0.52) + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
-      ctx.fillText(medals[i], px + pw*0.085, cy);
+      var medalR = rowH*0.30;
+      ctx.beginPath(); ctx.arc(px + pw*0.085, cy, medalR, 0, 6.2832);
+      ctx.fillStyle = medals[i]; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.font = (rowH*0.40) + "px Anton, Archivo, system-ui, Arial, sans-serif";
+      ctx.fillStyle = "#241a00";
+      ctx.fillText(String(i+1), px + pw*0.085, cy + 1);
     } else {
-      ctx.font = "900 " + (rowH*0.40) + "px system-ui, Arial, sans-serif";
+      ctx.font = "900 " + (rowH*0.40) + "px Archivo, system-ui, Arial, sans-serif";
       ctx.fillStyle = "rgba(255,255,255,0.75)";
       ctx.fillText((i+1) + "º", px + pw*0.085, cy);
     }
@@ -5817,21 +6436,21 @@ function drawFinalScore(L){
     ctx.strokeStyle = lineCol(team); ctx.lineWidth = Math.max(3, rowH*0.055); ctx.stroke();
     ctx.textAlign = "left";
     var nameFs = fitFont(team.name || "", pw*0.44, rowH*0.42, "900");
-    ctx.font = "900 " + nameFs + "px system-ui, Arial, sans-serif";
+    ctx.font = "900 " + nameFs + "px Archivo, system-ui, Arial, sans-serif";
     ctx.fillStyle = "#ffffff";
     ctx.fillText(team.name || "", px + pw*0.245, cy);
     ctx.textAlign = "right";
     var right = out ? "✖ eliminado"
-      : ((team.count || 1) > 1 ? st.alive + "●  " : "") + "🧵 " + st.threads + " fios";
-    ctx.font = "800 " + (rowH*0.36) + "px system-ui, Arial, sans-serif";
+      : ((team.count || 1) > 1 ? st.alive + "●  " : "") + st.threads + (st.threads === 1 ? " fio" : " fios");
+    ctx.font = "800 " + (rowH*0.36) + "px Archivo, system-ui, Arial, sans-serif";
     ctx.fillStyle = out ? "#ff8296" : lineCoreCol(team);
     ctx.fillText(right, px + pw*0.945, cy);
     ctx.restore();
   });
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.font = "800 " + clamp(H*0.017, 26, 40) + "px system-ui, Arial, sans-serif";
+  ctx.font = "800 " + clamp(H*0.017, 26, 40) + "px Archivo, system-ui, Arial, sans-serif";
   ctx.fillStyle = "rgba(255,255,255,0.66)";
-  ctx.fillText("⏱️ partida de " + fmtTime(matchTime), W/2, py + ph - H*0.016);
+  ctx.fillText("Partida de " + fmtTime(matchTime), W/2, py + ph - H*0.016);
   ctx.restore();
 }
 /* ================================================================
@@ -6210,7 +6829,7 @@ function drawTron(L){
     if ((br > 20 || isFocus) && tm.name){
       var nfs = clamp(br*0.42, 18, 42);
       var label = tm.name + "  🧵" + b.threads.length;
-      ctx.font = "800 "+nfs+"px system-ui, Arial, sans-serif";
+      ctx.font = "800 "+nfs+"px Archivo, system-ui, Arial, sans-serif";
       var tw = ctx.measureText(label).width;
       ctx.fillStyle = "rgba(1,8,16,0.72)";
       roundRect(q.x-tw/2-nfs*0.45, q.y-br-nfs*1.55, tw+nfs*0.9, nfs*1.35, nfs*0.4);
@@ -6258,15 +6877,15 @@ function drawTron(L){
   var hudY = H*0.79;   /* acima do contador do palco */
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   var hfs = clamp(W*0.045, 24, 54);
-  ctx.font = "900 "+hfs+"px system-ui, Arial, sans-serif";
+  ctx.font = "900 "+hfs+"px Archivo, system-ui, Arial, sans-serif";
   ctx.lineWidth = hfs*0.16; ctx.strokeStyle = "rgba(0,0,0,0.9)";
-  var hudTxt = "👁️ " + (team.emoji||"") + " " + (team.name||"") + "  •  🧵" + me.threads.length;
+  var hudTxt = (team.name||"") + "  •  " + me.threads.length + (me.threads.length === 1 ? " fio" : " fios");
   ctx.strokeText(hudTxt, W/2, hudY);
   ctx.fillStyle = "#19e3d2"; ctx.fillText(hudTxt, W/2, hudY);
   var focusBall = tronFx.focusId >= 0 ? balls[tronFx.focusId] : null;
   if (focusBall && focusBall.alive){
     var ffs = clamp(W*0.034, 19, 40);
-    ctx.font = "800 "+ffs+"px system-ui, Arial, sans-serif";
+    ctx.font = "800 "+ffs+"px Archivo, system-ui, Arial, sans-serif";
     var fTxt = "🎯 olhando: " + (activeTeams[focusBall.team].emoji||"") + " " +
                (activeTeams[focusBall.team].name||"");
     ctx.lineWidth = ffs*0.16;
@@ -6340,7 +6959,7 @@ function drawTron(L){
     }
     ctx.shadowBlur = 0;
     var bfs2 = clamp(W*0.042, 22, 50);
-    ctx.font = "900 " + bfs2 + "px system-ui, Arial, sans-serif";
+    ctx.font = "900 " + bfs2 + "px Archivo, system-ui, Arial, sans-serif";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.lineWidth = bfs2*0.16; ctx.strokeStyle = "rgba(0,0,0,0.9)";
     var bTxt = "🔋 IMUNE " + Math.ceil(batteryFx.left) + "s";
@@ -6670,7 +7289,7 @@ function draw(){
     ctx.strokeStyle = rgba(pst.color, 0.9);
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(X(pendingRare.x), Y(pendingRare.y), pr, 0, 6.2832); ctx.stroke();
-    ctx.font = "900 " + (pr*1.1) + "px system-ui, Arial, sans-serif";
+    ctx.font = "900 " + (pr*1.1) + "px Archivo, system-ui, Arial, sans-serif";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillStyle = "#ffffff";
     ctx.fillText("?", X(pendingRare.x), Y(pendingRare.y));
@@ -6979,7 +7598,7 @@ function draw(){
     if (state !== "finished"){
       var label = String(b.threads.length);
       var fs = clamp(br*0.55, 12, 34);
-      ctx.font = "900 " + fs + "px system-ui, Arial, sans-serif";
+      ctx.font = "900 " + fs + "px Archivo, system-ui, Arial, sans-serif";
       var tw = ctx.measureText(label).width;
       var pw = tw + fs*0.72, ph = fs*1.32;
       var px2 = clamp(bx + br*0.80, pw/2 + 4, W - pw/2 - 4), py2 = clamp(by + br*0.74, ph/2 + 4, H - ph/2 - 4);
@@ -7031,7 +7650,7 @@ function draw(){
         L.landscape ? clamp(Math.min(W,H)*0.03, 18, 34) : clamp(W*0.036, 20, 42), "700");
       ctx.save();
       ctx.globalAlpha = creditA * 0.92;
-      ctx.font = "700 " + creditFs + "px system-ui, Arial, sans-serif";
+      ctx.font = "700 " + creditFs + "px Archivo, system-ui, Arial, sans-serif";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.lineWidth = creditFs*0.18; ctx.strokeStyle = "rgba(0,0,0,0.85)";
       /* paisagem: crédito abaixo da arena (no topo brigaria com o placar) */
@@ -7058,7 +7677,7 @@ function draw(){
     var bannerY = L.topReserve + bfs*0.75 + i*bfs*1.25;
     ctx.translate(W/2, bannerY);
     ctx.scale(scale, scale);
-    ctx.font = "900 " + bfs + "px system-ui, Arial, sans-serif";
+    ctx.font = "900 " + bfs + "px Archivo, system-ui, Arial, sans-serif";
     ctx.lineWidth = bfs*0.16; ctx.strokeStyle = "rgba(0,0,0,0.9)";
     ctx.strokeText(bn.text, 0, 0);
     ctx.fillStyle = bn.color === "#ffffff" ? "#ffffff" : bn.color;
@@ -7078,19 +7697,19 @@ function draw(){
     ctx.translate(W/2, H*0.44); ctx.scale(stScale, stScale);
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     var sfs = fitFont("SUDDEN DEATH ON!", W*0.94, Math.min(W,H)*0.17, "900");
-    ctx.font = "900 " + sfs + "px system-ui, Arial, sans-serif";
+    ctx.font = "900 " + sfs + "px Archivo, system-ui, Arial, sans-serif";
     ctx.shadowColor = "rgba(255,46,77,0.95)"; ctx.shadowBlur = 48;
     ctx.lineWidth = sfs*0.14; ctx.strokeStyle = "rgba(0,0,0,0.95)";
     ctx.strokeText("SUDDEN DEATH ON!", 0, 0);
     ctx.fillStyle = "#ff2e4d";
     ctx.fillText("SUDDEN DEATH ON!", 0, 0);
     ctx.shadowBlur = 0;
-    var subFs = fitFont("☠️ MORTE SÚBITA — O CAMPO ENCOLHE A CADA 10s", W*0.9, sfs*0.34, "900");
-    ctx.font = "900 " + subFs + "px system-ui, Arial, sans-serif";
+    var subFs = fitFont("MORTE SÚBITA — O CAMPO ENCOLHE A CADA 10s", W*0.9, sfs*0.34, "900");
+    ctx.font = "900 " + subFs + "px Archivo, system-ui, Arial, sans-serif";
     ctx.lineWidth = subFs*0.16; ctx.strokeStyle = "rgba(0,0,0,0.9)";
-    ctx.strokeText("☠️ MORTE SÚBITA — O CAMPO ENCOLHE A CADA 10s", 0, sfs*0.85);
+    ctx.strokeText("MORTE SÚBITA — O CAMPO ENCOLHE A CADA 10s", 0, sfs*0.85);
     ctx.fillStyle = "#ffffff";
-    ctx.fillText("☠️ MORTE SÚBITA — O CAMPO ENCOLHE A CADA 10s", 0, sfs*0.85);
+    ctx.fillText("MORTE SÚBITA — O CAMPO ENCOLHE A CADA 10s", 0, sfs*0.85);
     ctx.restore();
   }
 
@@ -7104,7 +7723,7 @@ function draw(){
       ctx.translate(L.cx, L.cy);
       ctx.scale(sc, sc);
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.font = "900 " + (L.arenaR*0.62) + "px system-ui, Arial, sans-serif";
+      ctx.font = "900 " + (L.arenaR*0.62) + "px Archivo, system-ui, Arial, sans-serif";
       ctx.lineWidth = L.arenaR*0.045; ctx.strokeStyle = "rgba(0,0,0,0.85)";
       ctx.strokeText(String(n), 0, 0);
       ctx.fillStyle = "#ffffff";
@@ -7119,7 +7738,7 @@ function draw(){
     ctx.translate(L.cx, L.cy); ctx.scale(gs,gs);
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     var goFs = fitFont("VALENDO!", W*0.62, L.arenaR*0.4, "900");
-    ctx.font = "900 " + goFs + "px system-ui, Arial, sans-serif";
+    ctx.font = "900 " + goFs + "px Archivo, system-ui, Arial, sans-serif";
     ctx.lineWidth = goFs*0.09; ctx.strokeStyle = "rgba(0,0,0,0.85)";
     ctx.strokeText("VALENDO!", 0, 0);
     ctx.fillStyle = "#2ee66b";
@@ -7247,7 +7866,7 @@ function draw(){
     ctx.scale(cScale, cScale);
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     var cfs2 = L.arenaR*0.16;
-    ctx.font = "900 " + cfs2 + "px system-ui, Arial, sans-serif";
+    ctx.font = "900 " + cfs2 + "px Archivo, system-ui, Arial, sans-serif";
     ctx.lineWidth = cfs2*0.18; ctx.strokeStyle = "rgba(0,0,0,0.92)";
     var comboTxt = "x" + comboFx.count + " LINHAS!";
     ctx.strokeText(comboTxt, 0, 0);
@@ -7405,32 +8024,34 @@ function renderPickBar(){
     var erro = validaSetup();
     var prontos = setup.jogadores.filter(function(j){ return j.key; }).length;
     $("pickCount").textContent = uiMode === "copa"
-      ? "🌍 Copa do Mundo • " + setup.estilo + " • " + setup.jogadores.length +
+      ? "Copa do Mundo • " + setup.estilo + " • " + setup.jogadores.length +
         (setup.jogadores.length === 1 ? " jogador" : " jogadores")
-      : "🏆 Temporada • " + setup.estilo + " • " + setup.jogadores.length +
+      : "Temporada • " + setup.estilo + " • " + setup.jogadores.length +
         (setup.jogadores.length === 1 ? " jogador" : " jogadores");
     $("pickWho").textContent = erro
       ? prontos + " de " + setup.jogadores.length + " com time escolhido"
       : setup.jogadores.map(function(j){
           return j.apelido.trim() + " (" + entryOfKey(j.key).emoji + ")";
         }).join(" • ");
-    $("btnStart").textContent = uiMode === "copa" ? "🌍 Começar a Copa" : "🏆 Começar temporada";
+    $("btnStart").textContent = uiMode === "copa" ? "Começar a Copa" : "Começar temporada";
     $("btnStart").disabled = !!erro;
     document.querySelector(".pick-bar").classList.toggle("on", true);
+    document.querySelector(".pick-bar").classList.toggle("setup", true);
     return;
   }
   $("pickHint").textContent = uiMode === "8"
     ? "Toque em 8 times — todos contra todos"
     : "Toque em 2 times";
   $("pickCount").textContent = n >= need
-    ? "Pronto para o combate! ⚔️"
+    ? "Pronto para o combate!"
     : "Escolha " + need + " times (" + n + " de " + need + ")";
-  $("btnStart").textContent = "⚔️ Iniciar batalha";
+  $("btnStart").textContent = "Iniciar batalha";
   $("pickWho").textContent = !n ? "Nenhum time escolhido ainda"
     : n > 2 ? n + " times escolhidos"
     : uiSel.map(function(x){ return entryOf(x.cat, x.id).emoji; }).join("  ×  ");
   $("btnStart").disabled = n < need;
   document.querySelector(".pick-bar").classList.toggle("on", n > 0);
+  document.querySelector(".pick-bar").classList.toggle("setup", false);
 }
 function fitCanvas(){
   /* canvas na proporção exata da tela, sem distorcer: o campo
@@ -7547,7 +8168,7 @@ function startFromMenu(){
   cfg.fios = uiMode === "8" ? 26 : (uiMode === "5x5" ? 24 : 18);
   cfg.teto = uiMode === "8" ? 34 : (uiMode === "5x5" ? 32 : 26);
   if (uiMode === "8"){
-    cfg.titulo = "8 times, 1 campeão";
+    cfg.titulo = "8 times, 1 vencedor";
     cfg.subtitulo = "Todos contra todos • Quem sobra?";
   } else {
     cfg.titulo = teams[0].name + " x " + teams[1].name;
@@ -8057,6 +8678,16 @@ function finalizarEtapa(){
   if (et.kind === "rodada" && et.rodada === comp.fixtures.length - 1){
     comp.campeao = tabelaOrdenadaComp(comp)[0];
     comp.vice = tabelaOrdenadaComp(comp)[1];
+  } else if (et.kind === "rodada" && !comp.campeao){
+    /* título da liga decidido antes da última rodada: declara o
+       campeão antecipado já no fechamento da rodada — a caixa de
+       campeão e a coroa na tabela aparecem no hub desde já */
+    var ptsLiga = {}, restantesLiga = {};
+    comp.ids.forEach(function(k){
+      ptsLiga[k] = comp.stats[k] ? comp.stats[k].pts : 0;
+      restantesLiga[k] = comp.fixtures.length - 1 - et.rodada;
+    });
+    comp.campeao = campeaoMatematicoPontos(comp, ptsLiga, restantesLiga);
   }
   if (et.kind === "grupos" && et.rodada === comp.grupoFixtures.length - 1){
     /* classificam os 2 primeiros de cada grupo; cruzamento 1º x 2º */
@@ -8352,7 +8983,7 @@ function novaEdicaoCopa(){
   salvaTemp();
   sincronizarSaveComp();
   mostraHub();
-  toast("🌍 Nova Copa do Mundo! Quem levanta a taça desta vez?");
+  toast("Nova Copa do Mundo! Quem levanta a taça desta vez?");
 }
 
 /* ---------- render do hub (manager clássico) ---------- */
@@ -8381,7 +9012,7 @@ function confrontoHtml(jogo, comp, comAcoes, etapaIdx, jogoIdx){
   var acoes = "";
   if (comAcoes && !jogo.res && dePlayer){
     acoes = '<span class="acoes">' +
-      '<button type="button" class="assistir" data-assistir="' + jogoIdx + '">▶ Assistir na arena</button></span>';
+      '<button type="button" class="assistir" data-assistir="' + jogoIdx + '">Assistir na arena</button></span>';
   }
   return '<div class="confronto' + (dePlayer ? " meu" : "") + (jogo.res ? " jogado" : "") + '">' +
     '<span class="lado">' + miniBallHtml(jogo.a) +
@@ -8476,7 +9107,11 @@ function compViewHtml(comp){
   }
   if (comp.campeao){
     html += '<div class="campeao-box"><div class="trofeu">' + comp.icone + '</div>' +
-      '<div class="rotulo">Campeão — ' + comp.nome + '</div>' + miniBallHtml(comp.campeao) +
+      '<div class="rotulo">' +
+        (comp.tipo === "pontos" && comp.fixtures && comp.stats[comp.campeao] &&
+         comp.stats[comp.campeao].j < comp.fixtures.length
+           ? "Campeão antecipado — " : "Campeão — ") +
+        comp.nome + '</div>' + miniBallHtml(comp.campeao) +
       '<div class="quem">' + escHtml(entryOfKey(comp.campeao).name) + '</div>' +
       (donoDoTime(comp.campeao)
         ? '<div class="resumo">👑 Título de <b>' + escHtml(donoDoTime(comp.campeao).apelido) + '</b>!</div>' : '') +
@@ -8579,13 +9214,13 @@ function renderHub(){
     return '<span class="mgr-jogador">' + miniBallHtml(p.key) +
       escHtml(p.apelido) + ' • ' + escHtml(entryOfKey(p.key).name) + ' ' + extra + '</span>';
   }).join("");
-  var tabs = [["rodada","⚽ Rodada"],["calendario","🗓️ Calendário"],
-              ["tabelas","📊 Tabelas e chaves"],["historico","🏆 Histórico"]];
+  var tabs = [["rodada","Rodada"],["calendario","Calendário"],
+              ["tabelas","Tabelas e chaves"],["historico","Histórico"]];
   /* menu de cima = navegação principal de todo o andamento */
   var html = '<div class="mgr-topo"><div class="mgr-topo-in">' +
     '<div class="mgr-kicker">' + (TEMP.tipo === "copa"
-      ? "🌍 Seleções • grupos e mata-mata"
-      : "🏆 Manager estilo Elifoot • até 6 jogadores") + '</div>' +
+      ? "Seleções • grupos e mata-mata"
+      : "Manager estilo Elifoot • até 6 jogadores") + '</div>' +
     '<div class="mgr-titulo">' + titulo + '</div>' +
     '<div class="mgr-sub">' + sub + '</div>' +
     '<div class="mgr-jogadores">' + jogadoresHtml + '</div></div></div>' +
@@ -8599,7 +9234,7 @@ function renderHub(){
     '<span class="espaco"></span>' +
     '<button type="button" class="mgr-tab" data-acao="menu">← Menu</button>' +
     '<button type="button" class="mgr-tab btn-perigo' + (abandonarArmado ? " armado" : "") +
-      '" data-acao="abandonar">' + (abandonarArmado ? "⚠️ Confirmar abandono?" : "🗑 Abandonar") + '</button>' +
+      '" data-acao="abandonar">' + (abandonarArmado ? "Confirmar abandono?" : "Abandonar") + '</button>' +
     '</nav>';
 
   if (hubTab === "rodada") html += hubRodadaHtml();
@@ -8613,7 +9248,7 @@ function renderHub(){
 function hubRodadaHtml(){
   var html = "";
   if (TEMP.encerrada){
-    html += '<div class="mgr-sec"><h2>🏆 Campeões</h2></div>';
+    html += '<div class="mgr-sec"><h2>Campeões</h2></div>';
     Object.keys(TEMP.comps).forEach(function(id){
       var comp = TEMP.comps[id];
       if (!comp.campeao) return;
@@ -8642,8 +9277,8 @@ function hubRodadaHtml(){
       : '<div class="mgr-aviso">Nenhum jogador levantou taça desta vez — a próxima é de vocês!</div>';
     html += '<div class="mgr-acoes">' +
       (TEMP.tipo === "copa"
-        ? '<button type="button" class="btn-start" data-acao="nova-edicao">🌍 Nova Copa do Mundo</button>'
-        : '<button type="button" class="btn-start" data-acao="proxima-temporada">🏆 Começar temporada ' +
+        ? '<button type="button" class="btn-start" data-acao="nova-edicao">Nova Copa do Mundo</button>'
+        : '<button type="button" class="btn-start" data-acao="proxima-temporada">Começar temporada ' +
           (TEMP.temporada+1) + (((TEMP.temporada+1) % 4 === 0) ? " — ano de Super Mundial 👑" : "") + '</button>') +
       '<button type="button" class="btn" data-acao="menu">← Menu</button></div>';
     return html;
@@ -8696,16 +9331,16 @@ function hubRodadaHtml(){
     html += '<div class="mgr-nota">🤖 <b>' + npcPendentes +
       (npcPendentes === 1 ? ' jogo NPC × NPC' : ' jogos NPC × NPC') +
       ' nesta etapa</b> — simulados automaticamente ao avançar, sem precisar assistir. ' +
-      'Resultados em <b>🗓️ Calendário</b> e <b>📊 Tabelas e chaves</b>, no menu de cima.</div>';
+      'Resultados em <b>Calendário</b> e <b>Tabelas e chaves</b>, no menu de cima.</div>';
   html += '<div class="mgr-acoes">' +
     (pendentes
-      ? '<button type="button" class="btn" data-acao="avancar">⏩ Avançar</button>'
-      : '<button type="button" class="btn-start" data-acao="avancar">⏩ Avançar — simular NPCs até o próximo jogo de player</button>') +
+      ? '<button type="button" class="btn" data-acao="avancar">Avançar</button>'
+      : '<button type="button" class="btn-start" data-acao="avancar">Avançar — simular NPCs até o próximo jogo de player</button>') +
     '</div>';
   return html;
 }
 function hubCalendarioHtml(){
-  var html = '<div class="mgr-sec"><h2>🗓️ Calendário</h2>' +
+  var html = '<div class="mgr-sec"><h2>Calendário</h2>' +
     '<span class="dica">todos os jogos e resultados, inclusive os NPC × NPC simulados automaticamente — toque numa data para abrir</span></div>';
   TEMP.calendario.forEach(function(et, idx){
     var comp = TEMP.comps[et.comp];
@@ -8735,7 +9370,7 @@ function hubTabelasHtml(){
   var ids = Object.keys(TEMP.comps);
   if (!hubComp || ids.indexOf(hubComp) < 0)
     hubComp = TEMP.tipo === "copa" ? "copa" : "brA";
-  var html = '<div class="mgr-sec"><h2>📊 Tabelas e chaves</h2>' +
+  var html = '<div class="mgr-sec"><h2>Tabelas e chaves</h2>' +
     '<span class="dica">caiu num torneio? continua nos outros</span></div>' +
     '<div class="comp-chips">' + ids.map(function(id){
       var comp = TEMP.comps[id];
@@ -8751,7 +9386,7 @@ function hubTabelasHtml(){
   return html;
 }
 function hubHistoricoHtml(){
-  var html = '<div class="mgr-sec"><h2>🏆 Histórico de campeões</h2></div>';
+  var html = '<div class="mgr-sec"><h2>Histórico de campeões</h2></div>';
   if (!TEMP.historico.length)
     html += '<div class="mgr-aviso">Ainda sem campeão registrado — a primeira taça está em disputa!</div>';
   TEMP.historico.slice().reverse().forEach(function(h){
@@ -8896,8 +9531,8 @@ function renderSetup(){
   } catch(e){}
   var html = '<div class="setup-box">' +
     '<div class="setup-titulo">' + (copa
-      ? '🌍 Montar a <span class="hl">Copa do Mundo</span>'
-      : '🏆 Montar a <span class="hl">Temporada</span>') + '</div>' +
+      ? 'Montar a <span class="hl">Copa do Mundo</span>'
+      : 'Montar a <span class="hl">Temporada</span>') + '</div>' +
     '<p class="setup-sub">' + (copa
       ? 'Até <b>6 jogadores</b>, cada um com sua seleção (o resto é CPU). Grupos e mata-mata até a final — os jogos dos jogadores são <b>assistidos na arena</b>, sem emulação. Caiu? Continua acompanhando os outros.'
       : 'Estilo <b>Elifoot</b>: até <b>6 jogadores</b>, cada um com seu apelido e seu time (o resto é CPU). Escolha de quais campeonatos participar — caiu num torneio, <b>continua nos outros</b>. Os jogos dos jogadores são <b>assistidos na arena</b>, sem emulação.') + '</p>' +
@@ -8907,7 +9542,7 @@ function renderSetup(){
     ["1x1", "5x5"].map(function(e){
       return '<button type="button" class="estilo-btn' + (setup.estilo === e ? " active" : "") +
         '" data-estilo="' + e + '" aria-pressed="' + (setup.estilo === e) + '">' +
-        (e === "1x1" ? "⚔️ 1 × 1 — duelo direto" : "🔥 5 × 5 — cinco bolinhas por time") + '</button>';
+        (e === "1x1" ? "1 × 1 — duelo direto" : "5 × 5 — cinco bolinhas por time") + '</button>';
     }).join("") + '</div>' +
     '<div class="step"><span class="n">3</span><h2>Jogadores (máximo ' + MAX_JOGADORES + ')</h2>' +
     '<span class="dica">o save fica no apelido de quem está logado</span></div>' +
@@ -8925,14 +9560,14 @@ function renderSetup(){
           ? miniBallHtml(j.key) + '<span>' + escHtml(time.name) + '</span>'
           : '<span class="sem">sem ' + (copa ? "seleção" : "time") + ' ainda</span>') + '</span>' +
         '<button type="button" class="btn" data-escolher="' + i + '">' +
-          (setup.ativo === i ? "👇 Escolhendo…" : "Escolher " + (copa ? "seleção" : "time")) + '</button>' +
+          (setup.ativo === i ? "Escolhendo…" : "Escolher " + (copa ? "seleção" : "time")) + '</button>' +
         (i > 0 ? '<button type="button" class="btn btn-perigo" data-remover="' + i + '" aria-label="Remover jogador ' + (i+1) + '">✕</button>' : '') +
         '</div>';
     }).join("") +
     (setup.jogadores.length < MAX_JOGADORES
-      ? '<button type="button" class="btn" id="btnAddJogador" style="margin:4px 0 8px">➕ Adicionar jogador (' +
+      ? '<button type="button" class="btn" id="btnAddJogador" style="margin:4px 0 8px">Adicionar jogador (' +
         setup.jogadores.length + ' de ' + MAX_JOGADORES + ')</button>'
-      : '<p class="setup-sub">👥 Mesa cheia: ' + MAX_JOGADORES + ' jogadores.</p>');
+      : '<p class="setup-sub">Mesa cheia: ' + MAX_JOGADORES + ' jogadores.</p>');
   if (!copa){
     html += '<div class="step"><span class="n">4</span><h2>Campeonatos da temporada</h2>' +
       '<span class="dica">marque de quais vocês vão participar</span></div>' +
@@ -8993,7 +9628,7 @@ function renderSetupTeams(){
       if (donoIdx >= 0){
         var dono = document.createElement("span");
         dono.className = "dono";
-        dono.textContent = "👤 " + (setup.jogadores[donoIdx].apelido || ("Jogador " + (donoIdx+1)));
+        dono.textContent = (setup.jogadores[donoIdx].apelido || ("Jogador " + (donoIdx+1)));
         b.appendChild(dono);
       }
       b.addEventListener("click", function(){
@@ -9154,7 +9789,7 @@ $("btnMenu2").addEventListener("click", sairDaPartida);
 $("btnSound").addEventListener("click", function(){
   cfg.som = !cfg.som;
   ensureAudio(); applyVolume();
-  $("btnSound").textContent = cfg.som ? "🔊 Som" : "🔇 Mudo";
+  $("btnSound").textContent = cfg.som ? "Som ligado" : "Som desligado";
   if (!cfg.som){
     annSeq++; if (annCurrent){ try { annCurrent.stop(); } catch(e){} annCurrent = null; }
   }
@@ -9567,7 +10202,7 @@ function atualizarStatusSync(){
       tem = !!(r.u && r.u.backupConflito);
     }
     btn.style.display = tem ? "" : "none";
-    if (!restaurarArmado) btn.textContent = "↩️ Restaurar cópia local";
+    if (!restaurarArmado) btn.textContent = "Restaurar cópia local";
   }
 }
 function definirEstadoSync(estado){
@@ -9634,7 +10269,7 @@ function tratarConflito(dados){
     syncFalhas = 0;
     definirEstadoSync("sincronizado");
     refrescarTelasSave();
-    toast("☁️ Save mais novo de outro aparelho carregado. Sua cópia deste aparelho ficou guardada no menu (↩️ Restaurar cópia local).");
+    toast("☁️ Save mais novo de outro aparelho carregado. Sua cópia deste aparelho ficou guardada no menu (Restaurar cópia local).");
   } else {
     usuarioAtual.nuvemBloqueada = true;
     var r = usuarioLocal(usuarioAtual.chave);
@@ -9834,7 +10469,7 @@ function restaurarCopiaLocal(){
   if (!r.u || !r.u.backupConflito) return;
   if (!restaurarArmado){
     restaurarArmado = true;
-    $("btnRestaurarCopia").textContent = "⚠️ Toque de novo para restaurar";
+    $("btnRestaurarCopia").textContent = "Toque de novo para restaurar";
     toast("↩️ Restaurar a cópia deste aparelho por cima do save da nuvem? Toque no botão de novo para confirmar.");
     clearTimeout(restaurarTimer);
     restaurarTimer = setTimeout(function(){
@@ -9964,16 +10599,16 @@ function renderAdmin(){
     if (ehMaster || souEu){
       acoes = '<span class="admin-user-meta"><b>👑 conta master</b></span>';
     } else if (adminResetEmAndamento === apelido){
-      acoes = '<button type="button" class="btn" disabled>⏳ Gerando código…</button>';
+      acoes = '<button type="button" class="btn" disabled>Gerando código…</button>';
     } else {
-      acoes = '<button type="button" class="btn" data-admin-reset="' + escHtml(apelido) + '">🔑 Resetar senha</button>';
+      acoes = '<button type="button" class="btn" data-admin-reset="' + escHtml(apelido) + '">Resetar senha</button>';
     }
     var confirma = "";
     if (adminResetArmado === apelido && !ehMaster && !souEu){
       confirma = '<div class="admin-confirm"><span>Resetar a senha de <b>' + escHtml(apelido) +
         '</b>? Gera um código novo de 6 dígitos (vale 15 minutos) e dispara para o e-mail dela. ' +
         'A senha atual dela só muda quando ela usar o código em <b>Esqueci a senha</b>.</span>' +
-        '<button type="button" class="btn btn-admin-master" data-admin-reset-confirma="' + escHtml(apelido) + '">✅ Confirmar reset</button>' +
+        '<button type="button" class="btn btn-admin-master" data-admin-reset-confirma="' + escHtml(apelido) + '">Confirmar reset</button>' +
         '<button type="button" class="btn" data-admin-reset-cancela="1">Cancelar</button></div>';
     }
     return '<div class="admin-user' + (u.online ? " online" : "") + '">' +
@@ -9998,13 +10633,13 @@ function carregarAdminUsuarios(manual){
   if (adminCarregando) return Promise.resolve(false);
   adminCarregando = true;
   var btn = $("btnAdminAtualizar");
-  if (btn){ btn.disabled = true; btn.textContent = "⏳ Atualizando…"; }
+  if (btn){ btn.disabled = true; btn.textContent = "Atualizando…"; }
   if (!adminUsuarios.length) renderAdmin();
   var chave = usuarioAtual.chave, senha = usuarioAtual.senha;
   return nuvemPost("/api/admin/users", { nickname:chave, password:senha }, 15000)
     .then(function(resp){
       adminCarregando = false;
-      if (btn){ btn.disabled = false; btn.textContent = "🔄 Atualizar"; }
+      if (btn){ btn.disabled = false; btn.textContent = "Atualizar"; }
       if (!usuarioAtual || usuarioAtual.chave !== chave) return false;
       if (resp.ok && resp.dados && Array.isArray(resp.dados.users)){
         adminUsuarios = resp.dados.users.slice().sort(function(a, b){
@@ -10039,7 +10674,7 @@ function carregarAdminUsuarios(manual){
     })
     .catch(function(){
       adminCarregando = false;
-      if (btn){ btn.disabled = false; btn.textContent = "🔄 Atualizar"; }
+      if (btn){ btn.disabled = false; btn.textContent = "Atualizar"; }
       msgAdmin("Sem conexão com a nuvem agora. Verifique a internet e toque em Atualizar.", "erro");
       renderAdmin();
       return false;
@@ -10085,7 +10720,7 @@ function resetarSenhaAdmin(alvo){
             "Ele não foi por e-mail porque " + escHtml(motivoEmailAdmin(d)) +
             " — então passa o código para a pessoa:" +
             '<div class="admin-codigo"><span class="codigo">' + escHtml(d.code || "------") + '</span>' +
-            '<button type="button" class="btn" data-admin-copiar="' + escHtml(d.code || "") + '">📋 Copiar código</button></div>' +
+            '<button type="button" class="btn" data-admin-copiar="' + escHtml(d.code || "") + '">Copiar código</button></div>' +
             "A pessoa abre o jogo, toca em <b>Esqueci a senha</b>, digita o apelido <b>" + escHtml(apelido) +
             "</b> e esse código para criar a senha nova." + validadeTxt;
           toast("🔑 Código de " + apelido + " gerado — passa para a pessoa.");
@@ -10175,7 +10810,7 @@ function abrirAtivacaoMaster(ctx){
   $("masterConfirma").value = "";
   $("masterNovaSenha").type = "password";
   $("masterConfirma").type = "password";
-  $("btnOlhoMaster").textContent = "👁️";
+  $("btnOlhoMaster").textContent = "Mostrar";
   erroMaster("");
   var ov = $("masterOverlay");
   ov.classList.add("on");
@@ -10208,13 +10843,13 @@ function enviarAtivacaoMaster(e){
   }
   var btn = $("btnMasterAtivar");
   btn.disabled = true;
-  btn.textContent = "⏳ Criando sua senha…";
+  btn.textContent = "Criando sua senha…";
   erroMaster("");
   nuvemPost("/api/master/activate",
       { nickname:ctx.chave, password:ctx.senhaAtual, newPassword:nova }, 15000)
     .then(function(resp){
       btn.disabled = false;
-      btn.textContent = "👑 Criar senha e entrar";
+      btn.textContent = "Criar senha e entrar";
       if (resp.ok){
         /* a cópia deste aparelho acompanha a senha nova */
         var r = usuarioLocal(ctx.chave);
@@ -10274,7 +10909,7 @@ function enviarAtivacaoMaster(e){
     })
     .catch(function(){
       btn.disabled = false;
-      btn.textContent = "👑 Criar senha e entrar";
+      btn.textContent = "Criar senha e entrar";
       erroMaster("Sem conexão com a nuvem agora. Verifique a internet e tente de novo.");
     });
 }
@@ -10288,7 +10923,7 @@ function atualizarBarraPerfil(){
   var nome = $("perfilNome"), stats = $("perfilStats"), ball = $("perfilBall");
   if (!nome || !usuarioAtual) return;
   var save = saveAtual() || savePadrao();
-  nome.textContent = "👋 " + apelidoMinusculo(usuarioAtual.apelido) +
+  nome.textContent = apelidoMinusculo(usuarioAtual.apelido) +
     (usuarioAtual.isAdmin ? " 👑" : "");
   atualizarBotaoAdmin();
   ball.textContent = iniciaisApelido(usuarioAtual.apelido);
@@ -10302,7 +10937,7 @@ function atualizarBarraPerfil(){
   var ligaTxt = save.temporada && save.temporada.emAndamento
     ? " • 🏆 temporada em andamento"
     : save.copa && save.copa.emAndamento
-    ? " • 🌍 Copa do Mundo em andamento"
+    ? " • Copa do Mundo em andamento"
     : titulos
     ? " • 👑 " + titulos + (titulos === 1 ? " título" : " títulos")
     : "";
@@ -10327,10 +10962,10 @@ function okLogin(msg){
   box.classList.toggle("on", !!msg);
 }
 function textoBotaoLogin(){
-  if (modoLogin === "criar") return "✨ Criar e entrar na arena";
+  if (modoLogin === "criar") return "Criar e entrar na arena";
   if (modoLogin === "recuperar")
-    return recuperaEtapa === 2 ? "🔑 Criar nova senha" : "📧 Enviar código";
-  return "⚔️ Entrar na arena";
+    return recuperaEtapa === 2 ? "Criar nova senha" : "Enviar código";
+  return "Entrar na arena";
 }
 function alternarModoLogin(modo){
   modoLogin = modo;
@@ -10379,14 +11014,14 @@ function atualizarCaixaEmail(){
   var tem = u.temEmailRecuperacao === true || !!u.emailRecuperacao;
   box.classList.add("on");
   if (tem){
-    $("emailRecTitulo").textContent = "📧 E-mail de recuperação cadastrado";
+    $("emailRecTitulo").textContent = "E-mail de recuperação cadastrado";
     $("emailRecSub").innerHTML = (u.emailRecuperacao
       ? "Se esquecer a senha, o código chega em <b>" + escHtml(mascararEmail(u.emailRecuperacao)) + "</b>. "
       : "Se esquecer a senha, o código chega no e-mail cadastrado. ") +
       "Quer usar outro e-mail? Digite aqui embaixo e salve.";
     $("btnSalvarEmail").textContent = "Trocar e-mail";
   } else {
-    $("emailRecTitulo").textContent = "📧 Cadastre um e-mail para recuperar a senha";
+    $("emailRecTitulo").textContent = "Cadastre um e-mail para recuperar a senha";
     $("emailRecSub").innerHTML = "Deixe um e-mail aqui: se esquecer a senha, o <b>código de 6 dígitos</b> para criar outra chega nele (vale por <b>15 minutos</b>). Já cadastrou em outro aparelho? Pode deixar o mesmo e-mail ou trocar por outro.";
     $("btnSalvarEmail").textContent = "Salvar e-mail";
   }
@@ -10403,7 +11038,7 @@ function salvarEmailRecuperacao(e){
   var btn = $("btnSalvarEmail");
   var chave = usuarioAtual.chave, senha = usuarioAtual.senha;
   btn.disabled = true;
-  btn.textContent = "⏳ Salvando…";
+  btn.textContent = "Salvando…";
   msgCaixaEmail("");
   nuvemPost("/api/set-email", { nickname:chave, password:senha, email:email }, 12000)
     .then(function(resp){
@@ -10449,7 +11084,7 @@ function montarLogin(limparApelido){
   var ultimo = db.ultimo && db.usuarios[db.ultimo] ? db.usuarios[db.ultimo] : null;
   var voltar = $("loginVoltar");
   if (ultimo && !limparApelido){
-    voltar.textContent = "👋 Bem-vindo de volta, " + apelidoMinusculo(ultimo.apelido) +
+    voltar.textContent = "Bem-vindo de volta, " + apelidoMinusculo(ultimo.apelido) +
       "! Digite sua senha básica para continuar de onde parou.";
     voltar.classList.add("on");
     $("loginApelido").value = apelidoMinusculo(ultimo.apelido);
@@ -10472,7 +11107,7 @@ function montarLogin(limparApelido){
     var b = document.createElement("button");
     b.type = "button";
     b.className = "login-chip";
-    b.textContent = "👤 " + apelidoMinusculo(u.apelido);
+    b.textContent = apelidoMinusculo(u.apelido);
     b.addEventListener("click", function(){
       alternarModoLogin("entrar");
       $("loginApelido").value = apelidoMinusculo(u.apelido);
@@ -10545,7 +11180,7 @@ function entrarComo(chave, apelido, contaNova, opcoes){
   window.scrollTo(0, 0);
   toast(opcoes.mensagem || (contaNova
     ? "✨ Conta criada, " + apelido + "! Seu save vive na nuvem, neste apelido."
-    : "👋 Bem-vindo de volta, " + apelido + "! Save carregado."));
+    : "Bem-vindo de volta, " + apelido + "! Save carregado."));
   if (usuarioAtual.senha && !usuarioAtual.nuvemBloqueada){
     var r = usuarioLocal(chave);
     var meta = r.u ? metaNuvem(r.u) : null;
@@ -10689,7 +11324,7 @@ function entrarContaNuvem(chave, apelido, senha, opcoes){
           }
           entrarComo(chave, apelidoFinal, false, { senha:senha, nuvemVerificada:true,
             estadoSync:"pendente",
-            mensagem:"👋 Bem-vindo de volta, " + apelidoFinal +
+            mensagem:"Bem-vindo de volta, " + apelidoFinal +
               "! Sincronizando o save deste aparelho com a nuvem…" });
           agendarSync(300);
           return;
@@ -10697,7 +11332,7 @@ function entrarContaNuvem(chave, apelido, senha, opcoes){
         if (meta.pendente && rev !== null && meta.revision === rev){
           entrarComo(chave, apelidoFinal, false, { senha:senha, nuvemVerificada:true,
             estadoSync:"pendente",
-            mensagem:"👋 Bem-vindo de volta, " + apelidoFinal +
+            mensagem:"Bem-vindo de volta, " + apelidoFinal +
               "! Sincronizando o save deste aparelho com a nuvem…" });
           agendarSync(300);
           return;
@@ -10709,7 +11344,7 @@ function entrarContaNuvem(chave, apelido, senha, opcoes){
           entrarComo(chave, apelidoFinal, false, { senha:senha, nuvemVerificada:true,
             estadoSync:"sincronizado",
             mensagem:"☁️ Save mais novo da nuvem carregado, " + apelidoFinal +
-              "! Sua cópia deste aparelho ficou guardada no menu (↩️ Restaurar cópia local)." });
+              "! Sua cópia deste aparelho ficou guardada no menu (Restaurar cópia local)." });
           return;
         }
         if (bundle) aplicarBundle(chave, bundle, rev);
@@ -10719,7 +11354,7 @@ function entrarContaNuvem(chave, apelido, senha, opcoes){
         }
         entrarComo(chave, apelidoFinal, false, { senha:senha, nuvemVerificada:true,
           estadoSync:"sincronizado",
-          mensagem:"👋 Bem-vindo de volta, " + apelidoFinal + "! Save da nuvem carregado ☁️" });
+          mensagem:"Bem-vindo de volta, " + apelidoFinal + "! Save da nuvem carregado ☁️" });
         return;
       }
       if (resp.status === 401 || resp.status === 403){
@@ -10772,7 +11407,7 @@ function entrarContaNuvem(chave, apelido, senha, opcoes){
               if (resp2.status === 409){
                 entrarComo(chave, existente.apelido, false, { senha:senha,
                   estadoSync:"pendente",
-                  mensagem:"👋 Bem-vindo de volta, " + existente.apelido +
+                  mensagem:"Bem-vindo de volta, " + existente.apelido +
                     "! Conferindo seu save na nuvem…" });
                 agendarSync(300);
                 return;
@@ -11055,7 +11690,7 @@ $("btnOlhoMaster").addEventListener("click", function(){
   var mostrar = campo.type === "password";
   campo.type = mostrar ? "text" : "password";
   $("masterConfirma").type = campo.type;
-  this.textContent = mostrar ? "🙈" : "👁️";
+  this.textContent = mostrar ? "Ocultar" : "Mostrar";
   campo.focus();
 });
 $("loginCodigo").addEventListener("input", function(){
@@ -11066,7 +11701,7 @@ $("btnOlhoSenha").addEventListener("click", function(){
   var mostrar = campo.type === "password";
   campo.type = mostrar ? "text" : "password";
   $("loginConfirma").type = campo.type;
-  this.textContent = mostrar ? "🙈" : "👁️";
+  this.textContent = mostrar ? "Ocultar" : "Mostrar";
   campo.focus();
 });
 $("btnOlhoNovaSenha").addEventListener("click", function(){
@@ -11074,7 +11709,7 @@ $("btnOlhoNovaSenha").addEventListener("click", function(){
   var mostrar = campo.type === "password";
   campo.type = mostrar ? "text" : "password";
   $("loginNovaConfirma").type = campo.type;
-  this.textContent = mostrar ? "🙈" : "👁️";
+  this.textContent = mostrar ? "Ocultar" : "Mostrar";
   campo.focus();
 });
 /* ---------- Regras do jogo: abrir/fechar o painel ---------- */
