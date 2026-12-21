@@ -2631,9 +2631,13 @@ var _fxTier = _isTouch ? 1 : 0;
    de arcos por frame num canvas de 1080x2337 — as micro travadas.
    O visual é o mesmo; muda só o custo por frame.
    ================================================================ */
-function _mkCanvas(w, h){
+function _mkCanvas(w, h, opaco){
   var cv = document.createElement("canvas");
   cv.width = Math.max(2, Math.round(w)); cv.height = Math.max(2, Math.round(h));
+  /* sprite opaco (cenário/fundo/gramado): contexto sem alfa faz o
+     drawImage de tela cheia ir pelo caminho rápido, sem mistura
+     alfa pixel a pixel — no Safari isso é a passada mais cara */
+  if (opaco) cv.getContext("2d", { alpha:false });
   return cv;
 }
 var _glowSprites = {};
@@ -2737,6 +2741,10 @@ var elimOrder = [], killCredits = {}, lastBreaker = {}, matchDraw = null, overti
 var balls = [];            // competidores
 var particles = [], rings = [], snaps = [], banners = [];
 var _particleGroups = {}, _particleUsed = [];   /* lote de desenho reutilizado */
+var _particlePool = [], _ringPool = [];         /* objetos reciclados: sem
+                                                   alocação por impacto (GC
+                                                   no meio da partida = travada) */
+var _threadBuckets = [], _threadUsed = [];      /* fios em lote por time/estado */
 var items = [], nextItemAt = 3.5;   // itens sorteados na arena (sorteio único, ver pickItemType)
 var cutscene = null;                // mini-cena de coleta (pause + zoom)
 var supremeFx = null, supremeCount = 0;
@@ -2774,7 +2782,7 @@ function launchMegaShoot(ball){
   sfxPan(ball.x); SFX.megaShoot();   /* baque do chute + assobio das 3 bolas */
   /* recuo do chute na bolinha */
   ball.squash = 1; ball.squashV = 0; ball.squashAng = Math.atan2(ball.vy, ball.vx);
-  rings.push({ x:ball.x, y:ball.y, r:ball.r*1.5, vr:2.8, life:0.7, maxLife:0.7, color:"#ff2e4d", width:0.016 });
+  ringPush(ball.x, ball.y, ball.r*1.5, 2.8, 0.7, "#ff2e4d", 0.016);
 }
 function updateProjectiles(dt){
   /* substeps como a física das bolinhas (1/240): a bola chutada é
@@ -2831,7 +2839,7 @@ function updateProjectiles(dt){
               Math.hypot(hit.x-v.x, hit.y-v.y) > v.r*0.85){
             burst(pr.x, pr.y, "#ff2e4d", 26, 1.2, 0.6, 0.013);
             burst(pr.x, pr.y, "#ffffff", 12, 1.5, 0.4, 0.010);
-            rings.push({ x:pr.x, y:pr.y, r:0.04, vr:2.6, life:0.55, maxLife:0.55, color:"#ff2e4d", width:0.013 });
+            ringPush(pr.x, pr.y, 0.04, 2.6, 0.55, "#ff2e4d", 0.013);
             sfxPan(pr.x); SFX.shootHit();
             breakThread(v, ti, hit.x, hit.y, pr.owner);
             cortou = true;
@@ -2847,7 +2855,7 @@ function updateProjectiles(dt){
           if (!bv.alive || bv.team === pr.team || !bv.threads.length) continue;
           if (Math.hypot(bv.x-pr.x, bv.y-pr.y) < bv.r + pr.r*0.7){
             burst(pr.x, pr.y, "#ff2e4d", 30, 1.35, 0.65, 0.014);
-            rings.push({ x:pr.x, y:pr.y, r:0.05, vr:3.0, life:0.6, maxLife:0.6, color:"#ffffff", width:0.014 });
+            ringPush(pr.x, pr.y, 0.05, 3.0, 0.6, "#ffffff", 0.014);
             if (cfg.efeitos) shake = Math.min(1.1, shake + 0.3);
             sfxPan(pr.x); SFX.shootHit();
             breakThread(bv, (Math.random()*bv.threads.length)|0, pr.x, pr.y, pr.owner);
@@ -2862,7 +2870,7 @@ function updateProjectiles(dt){
       }
       if (pr.life <= 0){
         burst(pr.x, pr.y, "#ff2e4d", 18, 0.9, 0.55, 0.012);
-        rings.push({ x:pr.x, y:pr.y, r:0.03, vr:1.8, life:0.5, maxLife:0.5, color:"#ff2e4d", width:0.011 });
+        ringPush(pr.x, pr.y, 0.03, 1.8, 0.5, "#ff2e4d", 0.011);
         projectiles.splice(pi, 1);
       }
     }
@@ -2965,7 +2973,7 @@ function spawnMine(pos){
   mines.push({ x:pos.x, y:pos.y, r:0.078, born:matchTime, armAt:matchTime+1.0, ttl:9 });
   /* sem vocal nem escrita no surgimento: a mina só fala ao explodir */
   SFX.mineBeep(false);
-  rings.push({ x:pos.x, y:pos.y, r:0.04, vr:1.4, life:0.6, maxLife:0.6, color:"#ff2e4d", width:0.012 });
+  ringPush(pos.x, pos.y, 0.04, 1.4, 0.6, "#ff2e4d", 0.012);
   return true;
 }
 function explodeMine(ball, mine){
@@ -2988,13 +2996,13 @@ function explodeMine(ball, mine){
   }
   burst(mine.x, mine.y, "#ff8a1e", 60, 1.9, 1.0, 0.02);
   burst(mine.x, mine.y, "#ffd60a", 36, 1.4, 0.8, 0.016);
-  rings.push({ x:mine.x, y:mine.y, r:0.05, vr:3.6, life:0.7, maxLife:0.7, color:"#ff8a1e", width:0.02 });
-  rings.push({ x:mine.x, y:mine.y, r:MINE_DANGER_R, vr:0.7, life:0.5, maxLife:0.5, color:"#ff2e4d", width:0.012 });
+  ringPush(mine.x, mine.y, 0.05, 3.6, 0.7, "#ff8a1e", 0.02);
+  ringPush(mine.x, mine.y, MINE_DANGER_R, 0.7, 0.5, "#ff2e4d", 0.012);
   if (shielded){
     /* escudo estilhaçando em fragmentos elétricos */
     burst(ball.x, ball.y, "#8aff2e", 46, 1.7, 0.9, 0.016);
     burst(ball.x, ball.y, "#ffffff", 22, 2.1, 0.6, 0.011);
-    rings.push({ x:ball.x, y:ball.y, r:ball.r*1.6, vr:3.1, life:0.65, maxLife:0.65, color:"#8aff2e", width:0.016 });
+    ringPush(ball.x, ball.y, ball.r*1.6, 3.1, 0.65, "#8aff2e", 0.016);
     flashA = Math.max(flashA, 0.34); flashColor = "#8aff2e";
   } else {
   /* linhas da vítima arrebentam em cascata (visual) */
@@ -3456,11 +3464,15 @@ var VOZ_FRASES = ["ball-destroyed","battery-shield","break-them-all","champion",
   "unstoppable","you-win","perfect-victory","the-only-survivor","giga-ball","clone-ball","mega-shoot-ball","sudden-death"];
 var vozCache = {}, vozAtual = null, vozOcupadaAte = 0, vozPanLado = 1;
 var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida */
-/* Ritmo dos vocais: 1,32x com preservesPitch — acelera a fala SEM afinar
-   o tom (BufferSource.playbackRate afinava, voz de Tico e Teco). Por isso
-   cada frase toca num <audio> próprio, roteado pro voiceBus (ganho, pan,
-   reverb e gravação seguem valendo). */
-var VOZ_RATE = 1.32;
+/* Ritmo dos vocais: a aceleração de 1,32x já vem GRAVADA nos arquivos
+   (assets/vocal-*-132.mp3, time-stretch sem afinar o tom) e a reprodução
+   é sempre a 1x. Antes era playbackRate=1,32 com preservesPitch, mas o
+   Safari do iPhone não honra preservesPitch nesse caminho (elemento
+   roteado pro WebAudio) e a voz afinava — o Mega Shoot, frase mais aguda
+   do pacote (172Hz), virava Tico e Teco (~227Hz). Com o ritmo no arquivo,
+   nenhum navegador consegue afinar: conferido frase a frase, tom igual
+   ao original e duração ~1,3x menor nas 33 frases. */
+var VOZ_RATE = 1;
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -3502,12 +3514,26 @@ function vozRoteia(item){
     item.gain = g; item.routed = true;
   } catch(e){ item.routed = false; }
 }
+var _vozPreloadFila = null;
 function preloadVozes(){
-  if (!AC || !cfg.vozes) return;
-  VOZ_FRASES.forEach(function(n){
-    var item = vozElemento(n);
-    if (item){ try { item.el.load(); } catch(e){} }
-  });
+  if (!AC || !cfg.vozes || _vozPreloadFila) return;
+  /* escalonado: carregar as 33 frases de uma vez na largada disputava
+     rede/decode com os primeiros frames da partida (travada inicial).
+     Uma a cada 90ms, itens primeiro (são as que falam na coleta). */
+  var prioridade = ["mega-shoot-ball","clone-ball","giga-ball","super-speed",
+    "slow-down","time-stop","tron-vision","battery-shield","mine-boom",
+    "sudden-death","dark-power","no-escape","danger","break-them-all"];
+  _vozPreloadFila = prioridade.concat(VOZ_FRASES.filter(function(n){
+    return prioridade.indexOf(n) < 0;
+  }));
+  (function proxima(){
+    if (!_vozPreloadFila || !_vozPreloadFila.length){ _vozPreloadFila = null; return; }
+    var item = vozElemento(_vozPreloadFila.shift());
+    if (item && item.el.readyState === 0){
+      try { item.el.load(); } catch(e){}
+    }
+    setTimeout(proxima, 90);
+  })();
 }
 /* escolhe a próxima frase do grupo sem repetir a anterior */
 function vozEscolhe(grupo, lista){
@@ -4554,10 +4580,24 @@ function ballRadius(){
   return 0.074 * cfg.tamanho * autoSizeScale(total);
 }
 function aliveBalls(){ return balls.filter(function(b){ return b.alive; }).length; }
+var _aliveIdx = [], _aliveMark = [];
 function aliveTeamIdx(){
-  var s = {};
-  balls.forEach(function(b){ if (b.alive) s[b.team] = true; });
-  return Object.keys(s).map(Number);
+  /* sem alocar: roda todo frame no update (itens) */
+  _aliveIdx.length = 0;
+  for (var i=0; i<balls.length; i++){
+    var b = balls[i];
+    if (b.alive && !_aliveMark[b.team]){
+      _aliveMark[b.team] = true;
+      _aliveIdx.push(b.team);
+    }
+  }
+  for (var j=0; j<_aliveIdx.length; j++) _aliveMark[_aliveIdx[j]] = false;
+  for (var a=1; a<_aliveIdx.length; a++){   /* ordem crescente, como antes */
+    var v = _aliveIdx[a], k = a-1;
+    while (k >= 0 && _aliveIdx[k] > v){ _aliveIdx[k+1] = _aliveIdx[k]; k--; }
+    _aliveIdx[k+1] = v;
+  }
+  return _aliveIdx;
 }
 
 
@@ -4641,6 +4681,10 @@ function aplicarContrasteFios(lista){
 function fioCor(team){ return (team && team.threadColor) || (team && team.color) || "#ffffff"; }
 
 function resetMatch(idle){
+  for (var _pi=0; _pi<particles.length && _particlePool.length<700; _pi++)
+    _particlePool.push(particles[_pi]);
+  for (var _ri=0; _ri<rings.length && _ringPool.length<120; _ri++)
+    _ringPool.push(rings[_ri]);
   balls = []; particles = []; rings = []; snaps = []; banners = [];
   items = []; nextItemAt = rand(2, 4.5); cutscene = null; supremeFx = null;
   supremeCount = 0; tronFx = null; tronCount = 0;
@@ -4857,6 +4901,19 @@ function segIntersect(ax,ay,bx,by,cx,cy,dx,dy){
 }
 
 /* ---------- efeitos ---------- */
+/* partícula/anél reciclados do pool: impacto não aloca objeto novo,
+   então a coleta de lixo não pausa no meio da partida (micro travada) */
+function particleGet(){
+  var p = _particlePool.pop() || {};
+  p.smoke = false; p.confetti = false;
+  return p;
+}
+function ringPush(x, y, r, vr, life, color, width){
+  var g = _ringPool.pop() || {};
+  g.x = x; g.y = y; g.r = r; g.vr = vr;
+  g.life = life; g.maxLife = life; g.color = color; g.width = width;
+  rings.push(g);
+}
 function burst(x, y, color, n, power, life, size){
   if (!cfg.efeitos && n > 10) n = 10;
   /* aparelho sofrendo (travada sustentada): menos partículas por
@@ -4867,24 +4924,30 @@ function burst(x, y, color, n, power, life, size){
   else if (balls.length > 24) n = Math.ceil(n*0.55);
   for (var i=0;i<n;i++){
     var a = rand(0, Math.PI*2), sp = rand(0.15,1)*power;
-    particles.push({
-      x:x, y:y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - power*0.12,
-      life: rand(0.5,1)*life, maxLife: life,
-      size: rand(0.4,1)*size, color: Math.random()<0.25 ? "#ffffff" : color,
-      grav: 0.55, rect: Math.random()<0.4, rot: rand(0,6.28), vr: rand(-9,9)
-    });
+    var pt = particleGet();
+    pt.x = x; pt.y = y;
+    pt.vx = Math.cos(a)*sp; pt.vy = Math.sin(a)*sp - power*0.12;
+    pt.life = rand(0.5,1)*life; pt.maxLife = life;
+    pt.size = rand(0.4,1)*size;
+    pt.color = Math.random()<0.25 ? "#ffffff" : color;
+    pt.grav = 0.55; pt.rect = Math.random()<0.4;
+    pt.rot = rand(0,6.28); pt.vr = rand(-9,9);
+    particles.push(pt);
   }
 }
 function confettiBurst(){
   var colors = PALETTE.concat(["#ffffff"]);
   for (var i=0;i<46;i++){
-    particles.push({
-      x: rand(-ARENA_X*0.92,ARENA_X*0.92), y: rand(-ARENA_Y-0.1,-ARENA_Y+0.25),
-      vx: rand(-0.12,0.12), vy: rand(0.05,0.3),
-      life: rand(1.6,2.8), maxLife: 2.8,
-      size: rand(0.012,0.026), color: colors[(Math.random()*colors.length)|0],
-      grav: 0.16, rect:true, rot: rand(0,6.28), vr: rand(-10,10), confetti:true
-    });
+    var pt = particleGet();
+    pt.x = rand(-ARENA_X*0.92,ARENA_X*0.92);
+    pt.y = rand(-ARENA_Y-0.1,-ARENA_Y+0.25);
+    pt.vx = rand(-0.12,0.12); pt.vy = rand(0.05,0.3);
+    pt.life = rand(1.6,2.8); pt.maxLife = 2.8;
+    pt.size = rand(0.012,0.026);
+    pt.color = colors[(Math.random()*colors.length)|0];
+    pt.grav = 0.16; pt.rect = true;
+    pt.rot = rand(0,6.28); pt.vr = rand(-10,10); pt.confetti = true;
+    particles.push(pt);
   }
 }
 function banner(text, color){
@@ -4911,9 +4974,9 @@ function eliminate(ball, cause){
       color:"#9aa3c0", grav:-0.05, rect:false, rot:0, vr:0, smoke:true
     });
   }
-  rings.push({ x:ball.x, y:ball.y, r:ball.r, vr:2.9, life:0.6, maxLife:0.6, color:team.color, width:0.018 });
-  rings.push({ x:ball.x, y:ball.y, r:ball.r*0.4, vr:1.9, life:0.9, maxLife:0.9, color:"#ffffff", width:0.009 });
-  rings.push({ x:ball.x, y:ball.y, r:0.02, vr:3.8, life:0.75, maxLife:0.75, color:team.color, width:0.006 });
+  ringPush(ball.x, ball.y, ball.r, 2.9, 0.6, team.color, 0.018);
+  ringPush(ball.x, ball.y, ball.r*0.4, 1.9, 0.9, "#ffffff", 0.009);
+  ringPush(ball.x, ball.y, 0.02, 3.8, 0.75, team.color, 0.006);
   /* onda de choque empurra visualmente as outras (sem tocar na física) */
   balls.forEach(function(other){
     if (!other.alive || other === ball) return;
@@ -5191,7 +5254,7 @@ function breakThread(victim, threadIdx, hitX, hitY, attacker){
     var n = recentBreaks.length;
     comboFx = { count:n, t:0 };
     if (fx > 0){
-      rings.push({ x:hitX, y:hitY, r:0.04, vr:2.0, life:0.5, maxLife:0.5, color:"#ffffff", width:0.010 });
+      ringPush(hitX, hitY, 0.04, 2.0, 0.5, "#ffffff", 0.010);
       flashA = Math.max(flashA, Math.min(0.30, 0.10 + n*0.025)*fx); flashColor = "#ffffff";
       shake = Math.min(1.1, shake + Math.min(0.55, 0.16 + n*0.05)*fx);
     }
@@ -5206,7 +5269,7 @@ function breakThread(victim, threadIdx, hitX, hitY, attacker){
       shake = Math.min(1.1, shake + 0.42*fx);
       flashA = Math.max(flashA, 0.30*fx); flashColor = "#8aff2e";
       dangerVignette = Math.max(dangerVignette, 0.55*fx);
-      rings.push({ x:victim.x, y:victim.y, r:victim.r*1.4, vr:2.6, life:0.6, maxLife:0.6, color:"#8aff2e", width:0.015 });
+      ringPush(victim.x, victim.y, victim.r*1.4, 2.6, 0.6, "#8aff2e", 0.015);
     } else if (immune){
       shake = Math.min(1, shake + 0.12*fx);
       flashA = Math.max(flashA, 0.10*fx); flashColor = "#8aff2e";
@@ -5217,7 +5280,7 @@ function breakThread(victim, threadIdx, hitX, hitY, attacker){
       shake = Math.min(1.15, shake + 0.6*fx);
       flashA = Math.max(flashA, 0.42*fx); flashColor = "#ffffff";
       lastLineFx = Math.max(lastLineFx, fx);
-      rings.push({ x:hitX, y:hitY, r:0.05, vr:3.2, life:0.7, maxLife:0.7, color:activeTeams[victim.team].color, width:0.016 });
+      ringPush(hitX, hitY, 0.05, 3.2, 0.7, activeTeams[victim.team].color, 0.016);
     } else if (remaining <= 3){
       /* linha importante: peso, vinheta e micro câmera lenta */
       dangerVignette = Math.max(dangerVignette, (remaining===1?1:0.65)*fx);
@@ -5536,27 +5599,27 @@ function spawnItem(forceType, pos){
   items.push({ type:type, x:pos.x, y:pos.y,
                r:(type==="supreme"||type==="giga"||type==="clone"||type==="shoot")?0.105:(type==="tron"?0.09:0.085),
                born:matchTime, ttl:(type==="supreme"||type==="tron"||type==="battery"||type==="giga"||type==="clone"||type==="shoot")?9:7 });
-  rings.push({ x:pos.x, y:pos.y, r:0.03, vr:0.85, life:0.45, maxLife:0.45, color:ITEM_STYLE[type].color, width:0.009 });
+  ringPush(pos.x, pos.y, 0.03, 0.85, 0.45, ITEM_STYLE[type].color, 0.009);
   burst(pos.x, pos.y, ITEM_STYLE[type].color, 10, 0.45, 0.45, 0.009);
   /* surgimento silencioso de vocal e de escrita: só o efeito visual
      e o som de aparição — o vocal do item fala na coleta */
   if (type === "supreme"){
     SFX.sceneStart(true);
-    rings.push({ x:pos.x, y:pos.y, r:0.05, vr:2.6, life:0.8, maxLife:0.8, color:"#ffd60a", width:0.014 });
+    ringPush(pos.x, pos.y, 0.05, 2.6, 0.8, "#ffd60a", 0.014);
   } else if (type === "tron"){
     SFX.sceneStart(false);
   } else if (type === "giga"){
     SFX.sceneStart(true);
-    rings.push({ x:pos.x, y:pos.y, r:0.05, vr:2.6, life:0.8, maxLife:0.8, color:"#ff8a1e", width:0.014 });
+    ringPush(pos.x, pos.y, 0.05, 2.6, 0.8, "#ff8a1e", 0.014);
   } else if (type === "clone"){
     SFX.batterySpawn();
-    rings.push({ x:pos.x, y:pos.y, r:0.04, vr:1.9, life:0.6, maxLife:0.6, color:"#ff5fd2", width:0.011 });
+    ringPush(pos.x, pos.y, 0.04, 1.9, 0.6, "#ff5fd2", 0.011);
   } else if (type === "shoot"){
     SFX.sceneStart(true);
-    rings.push({ x:pos.x, y:pos.y, r:0.05, vr:2.6, life:0.8, maxLife:0.8, color:"#ff3860", width:0.014 });
+    ringPush(pos.x, pos.y, 0.05, 2.6, 0.8, "#ff3860", 0.014);
   } else if (type === "battery"){
     SFX.batterySpawn();
-    rings.push({ x:pos.x, y:pos.y, r:0.04, vr:1.9, life:0.6, maxLife:0.6, color:"#ffd60a", width:0.011 });
+    ringPush(pos.x, pos.y, 0.04, 1.9, 0.6, "#ffd60a", 0.011);
   }
   return true;
 }
@@ -5584,7 +5647,7 @@ function spawnClone(origem, k){
   };
   balls.push(clone);
   burst(x, y, "#ff5fd2", 26, 0.8, 0.6, 0.012);
-  rings.push({ x:x, y:y, r:0.03, vr:1.8, life:0.55, maxLife:0.55, color:"#ff5fd2", width:0.012 });
+  ringPush(x, y, 0.03, 1.8, 0.55, "#ff5fd2", 0.012);
   return clone;
 }
 /* ⚽ Mega Shoot: 3 bolas chutadas para o espaço da arena, voando e
@@ -5596,25 +5659,25 @@ function applyItemEffect(ball, type){
   if (type === "supreme"){
     balls.forEach(function(b){ b.boostType = null; b.boostLeft = 0; });
     supremeFx = { ownerId: ball.id, left: cfg.itemDur, total: cfg.itemDur };
-    rings.push({ x:ball.x, y:ball.y, r:0.06, vr:3.4, life:0.9, maxLife:0.9, color:"#b26bff", width:0.016 });
-    rings.push({ x:ball.x, y:ball.y, r:0.03, vr:2.2, life:1.1, maxLife:1.1, color:"#ffd60a", width:0.010 });
+    ringPush(ball.x, ball.y, 0.06, 3.4, 0.9, "#b26bff", 0.016);
+    ringPush(ball.x, ball.y, 0.03, 2.2, 1.1, "#ffd60a", 0.010);
   } else if (type === "tron"){
     tronFx = { ballId: ball.id, left: cfg.itemDur, total: cfg.itemDur,
                heading: Math.atan2(ball.vy, ball.vx), transIn: 0.55,
                focusId:-1, focusUntil:0, focalK:0.92, cutFlash:0 };
   } else if (type === "battery"){
     batteryFx = { ballId: ball.id, left: cfg.itemDur, total: cfg.itemDur };
-    rings.push({ x:ball.x, y:ball.y, r:ball.r*1.5, vr:2.4, life:0.7, maxLife:0.7, color:"#8aff2e", width:0.014 });
-    rings.push({ x:ball.x, y:ball.y, r:ball.r, vr:1.6, life:0.9, maxLife:0.9, color:"#ffd60a", width:0.009 });
+    ringPush(ball.x, ball.y, ball.r*1.5, 2.4, 0.7, "#8aff2e", 0.014);
+    ringPush(ball.x, ball.y, ball.r, 1.6, 0.9, "#ffd60a", 0.009);
   } else if (type === "giga"){
     var baseRG = ball.baseR || ball.r;
     gigaFx = { ballId: ball.id, left: cfg.itemDur, total: cfg.itemDur,
                baseR: baseRG, targetR: baseRG * 3.2 };
-    rings.push({ x:ball.x, y:ball.y, r:ball.r*2, vr:3.2, life:0.8, maxLife:0.8, color:"#ff8a1e", width:0.018 });
+    ringPush(ball.x, ball.y, ball.r*2, 3.2, 0.8, "#ff8a1e", 0.018);
     if (cfg.efeitos){ shake = Math.min(1.15, shake + 0.55); zoomPunch = Math.min(1, zoomPunch + 0.6); }
   } else if (type === "clone"){
     for (var ci2=0; ci2<2; ci2++) spawnClone(ball, ci2);
-    rings.push({ x:ball.x, y:ball.y, r:0.06, vr:2.6, life:0.8, maxLife:0.8, color:"#ff5fd2", width:0.015 });
+    ringPush(ball.x, ball.y, 0.06, 2.6, 0.8, "#ff5fd2", 0.015);
   } else if (type === "shoot"){
     launchMegaShoot(ball);
   } else {
@@ -5623,7 +5686,7 @@ function applyItemEffect(ball, type){
     ball.boostTotal = cfg.itemDur;
   }
   burst(ball.x, ball.y, st.color, 34, 0.95, 0.7, 0.013);
-  rings.push({ x:ball.x, y:ball.y, r:0.05, vr:1.7, life:0.5, maxLife:0.5, color:st.color, width:0.012 });
+  ringPush(ball.x, ball.y, 0.05, 1.7, 0.5, st.color, 0.012);
 }
 var MINE_DANGER_R = 0.34;
 
@@ -5751,7 +5814,7 @@ function stepPhysics(dt, competitive){
               sfxPan((a.x+c.x)/2); SFX.clash(strength);
               if (strength > 0.45){
                 burst((a.x+c.x)/2, (a.y+c.y)/2, "#ffffff", 8, 0.55, 0.4, 0.009);
-                rings.push({ x:(a.x+c.x)/2, y:(a.y+c.y)/2, r:0.02, vr:0.9, life:0.3, maxLife:0.3, color:"#ffffff", width:0.006 });
+                ringPush((a.x+c.x)/2, (a.y+c.y)/2, 0.02, 0.9, 0.3, "#ffffff", 0.006);
                 if (cfg.efeitos) shake = Math.min(1, shake + strength*0.16);
               }
             }
@@ -5813,10 +5876,15 @@ function update(dt){
     if (_p.confetti){ _p.vx += Math.sin((idleTime+_p.rot)*6)*dt*0.25; _p.vy = Math.min(_p.vy, 0.42); }
     _p.x += _p.vx*dt; _p.y += _p.vy*dt; _p.rot += _p.vr*dt;
     if (_p.life > 0) particles[_w++] = _p;
+    else if (_particlePool.length < 700) _particlePool.push(_p);
   }
   particles.length = _w;
   _w = 0;
-  for (_i=0; _i<rings.length; _i++){ _p = rings[_i]; _p.life -= dt; _p.r += _p.vr*dt; if (_p.life > 0) rings[_w++] = _p; }
+  for (_i=0; _i<rings.length; _i++){
+    _p = rings[_i]; _p.life -= dt; _p.r += _p.vr*dt;
+    if (_p.life > 0) rings[_w++] = _p;
+    else if (_ringPool.length < 120) _ringPool.push(_p);
+  }
   rings.length = _w;
   _w = 0;
   for (_i=0; _i<snaps.length; _i++){ _p = snaps[_i]; _p.t += dt; if (_p.t < _p.dur) snaps[_w++] = _p; }
@@ -6063,7 +6131,7 @@ function update(dt){
       if (batteryFx.left <= 0){
         batteryFx = null;
         SFX.batteryOff();
-        rings.push({ x:bb.x, y:bb.y, r:bb.r*1.5, vr:1.1, life:0.55, maxLife:0.55, color:"#8aff2e", width:0.010 });
+        ringPush(bb.x, bb.y, bb.r*1.5, 1.1, 0.55, "#8aff2e", 0.010);
         burst(bb.x, bb.y, "#8aff2e", 18, 0.7, 0.55, 0.011);
       }
     }
@@ -6093,7 +6161,7 @@ function update(dt){
       if (gigaFx.left <= 0){
         gb2.r = gigaFx.baseR;
         gigaFx = null;
-        rings.push({ x:gb2.x, y:gb2.y, r:gb2.r*2.2, vr:1.6, life:0.6, maxLife:0.6, color:"#ff5a1e", width:0.012 });
+        ringPush(gb2.x, gb2.y, gb2.r*2.2, 1.6, 0.6, "#ff5a1e", 0.012);
         burst(gb2.x, gb2.y, "#ff5a1e", 22, 0.8, 0.6, 0.012);
         SFX.batteryOff();
       }
@@ -6259,18 +6327,26 @@ function textWidth(text, font){
 }
 /* placar: bolinhas vivas, fios restantes,
    posição de quem caiu */
+var _scoreStats = [];
 function teamScoreStats(){
-  return activeTeams.map(function(team, ti){
+  /* objetos reutilizados: isto roda todo frame (placarzinho) e
+     alocar array+objetos 60x/s alimentava a coleta de lixo */
+  _scoreStats.length = activeTeams.length;
+  for (var ti=0; ti<activeTeams.length; ti++){
+    var team = activeTeams[ti];
+    var st = _scoreStats[ti] || (_scoreStats[ti] = {});
     var alive = 0, threads = 0;
-    balls.forEach(function(b){
+    for (var bi=0; bi<balls.length; bi++){
+      var b = balls[bi];
       if (b.team === ti && b.alive){ alive++; threads += b.threads.length; }
-    });
+    }
     var elimIdx = elimOrder.indexOf(ti);
-    return { team:team, alive:alive, threads:threads,
-             place: elimIdx >= 0 ? activeTeams.length - elimIdx : 0,
-             pts: (champ && team.origIdx !== undefined && champ.table[team.origIdx])
-                  ? champ.table[team.origIdx].pts : null };
-  });
+    st.team = team; st.alive = alive; st.threads = threads;
+    st.place = elimIdx >= 0 ? activeTeams.length - elimIdx : 0;
+    st.pts = (champ && team.origIdx !== undefined && champ.table[team.origIdx])
+             ? champ.table[team.origIdx].pts : null;
+  }
+  return _scoreStats;
 }
 /* marca do time no placar: clube vira mini-bolinha com cores/listras e
    sigla (a mesma cara da arena); os demais seguem com emoji/bandeira */
@@ -6863,7 +6939,7 @@ var _tronFundoCache = { key:"", cv:null };
 function tronFundoSprite(W, H, horizon){
   var key = W + "x" + H + "|" + Math.round(horizon);
   if (_tronFundoCache.key === key) return _tronFundoCache.cv;
-  var cv = _mkCanvas(W, H), c = cv.getContext("2d");
+  var cv = _mkCanvas(W, H, true), c = cv.getContext("2d");
   var sky = c.createLinearGradient(0,0,0,horizon*1.12);
   sky.addColorStop(0,"#000108"); sky.addColorStop(0.55,"#020d1d");
   sky.addColorStop(0.88,"#04304a"); sky.addColorStop(1,"#0a5a74");
@@ -7365,7 +7441,7 @@ function fundoSprite(L, meta){
   var key = L.W + "x" + L.H + "|" + meta.fill + "|" + meta.color + "|" +
             Math.round(L.cx) + "," + Math.round(L.cy);
   if (_fundoCache.key === key) return _fundoCache.cv;
-  var cv = _mkCanvas(L.W, L.H), c = cv.getContext("2d");
+  var cv = _mkCanvas(L.W, L.H, true), c = cv.getContext("2d");
   var W = L.W, H = L.H;
   c.fillStyle = meta.fill;
   c.fillRect(0, 0, W, H);
@@ -7403,7 +7479,7 @@ function campoSprite(L, meta){
   var fw = ARENA_X*L.arenaR*2, fh = ARENA_Y*L.arenaR*2;
   var key = Math.round(fw) + "x" + Math.round(fh) + "|" + meta.color;
   if (_campoCache.key === key) return _campoCache.cv;
-  var cv = _mkCanvas(fw, fh), c = cv.getContext("2d");
+  var cv = _mkCanvas(fw, fh, true), c = cv.getContext("2d");
   var cx = fw/2, cy = fh/2, R = L.arenaR;
   /* faixas de corte do gramado */
   var faixas = 12, gi;
@@ -7481,7 +7557,7 @@ function cenarioSprite(L, meta){
             Math.round(L.arenaR) + "|" + ARENA_X.toFixed(3) + "x" + ARENA_Y.toFixed(3);
   if (_cenarioCache.key === key) return _cenarioCache.cv;
   var M = CEN_MARGEM;
-  var cv = _mkCanvas(L.W + M*2, L.H + M*2), c = cv.getContext("2d");
+  var cv = _mkCanvas(L.W + M*2, L.H + M*2, true), c = cv.getContext("2d");
   c.drawImage(fundoSprite(L, meta), M, M, L.W, L.H);
   /* halo ao redor do campo (mesmo brilho de antes, assado) */
   var rx = ARENA_X*L.arenaR*1.06, ry = ARENA_Y*L.arenaR*1.06;
@@ -7607,19 +7683,35 @@ function draw(){
        (cor + núcleo). Resolução Full HD não muda em nenhum nível. */
     var passes = _fxTier === 0 ? [0,1,2,3]
                : _fxTier === 1 ? [0,2,3] : [2,3];
+    /* fios em LOTE por time+estado: um stroke por grupo em vez de um
+       por bolinha (5x5: ~30 strokes/frame viram ~6, com o mesmo
+       desenho) — menos troca de estado e de caminho no Safari */
+    _threadUsed.length = 0;
+    for (var bi3=0; bi3<balls.length; bi3++){
+      var bb3 = balls[bi3];
+      if (!bb3.alive) continue;
+      var danger3 = bb3.threads.length === 1 && state === "playing";
+      var bkey = bb3.team*8 + (danger3 ? 4 : 0) +
+                 (bb3.boostType === "fast" ? 1 : (bb3.boostType === "slow" ? 2 : 0));
+      var bucket = _threadBuckets[bkey];
+      if (!bucket) bucket = _threadBuckets[bkey] = { list:[], team:0, danger:false, boostA:1 };
+      if (!bucket.list.length) _threadUsed.push(bucket);
+      bucket.team = bb3.team; bucket.danger = danger3;
+      bucket.boostA = bb3.boostType === "fast" ? 1.25 : (bb3.boostType === "slow" ? 0.55 : 1);
+      bucket.list.push(bb3);
+    }
     for (var pi6=0; pi6<passes.length; pi6++){
       var p = passes[pi6];
       /* ponta reta nas camadas largas (ficam sob bolinha e pontinho);
          redonda só na cor viva e no núcleo */
       ctx.lineCap = p >= 2 ? "round" : "butt";
-      balls.forEach(function(b){
-        if (!b.alive) return;
-        var team = activeTeams[b.team];
-        var danger = b.threads.length === 1 && state === "playing";
-        var boostA = b.boostType === "fast" ? 1.25 : (b.boostType === "slow" ? 0.55 : 1);
+      for (var gi6=0; gi6<_threadUsed.length; gi6++){
+        var grp6 = _threadUsed[gi6];
+        var team = activeTeams[grp6.team];
+        var danger = grp6.danger;
         var pulse = danger ? 1.35 + Math.sin(idleTime*12)*0.30 : 1;
         ctx.lineWidth = passW[p] * pulse * (L.arenaR/490);
-        var alpha = clamp(passA[p]*cfg.rastro*boostA*(danger?1.15:1),0,1);
+        var alpha = clamp(passA[p]*cfg.rastro*grp6.boostA*(danger?1.15:1),0,1);
         if (p === 0)
           ctx.strokeStyle = "rgba(2,4,12," + alpha + ")";
         else if (p === 3)
@@ -7627,25 +7719,29 @@ function draw(){
         else
           ctx.strokeStyle = rgba(lineCol(team), alpha);
         ctx.beginPath();
-        var bx0 = X(b.x), by0 = Y(b.y);
-        for (var ti3=0; ti3<b.threads.length; ti3++){
-          var ax = b._anchors[ti3*2], ay = b._anchors[ti3*2+1];
-          if (danger){ /* fio único tremendo de tensão */
-            var mx = (b.x+ax)/2, my = (b.y+ay)/2;
-            var px = -(ay-b.y), py = (ax-b.x);
-            var pl = Math.hypot(px,py)||1;
-            var vib = Math.sin(idleTime*46 + b.id)*0.008;
-            ctx.moveTo(bx0, by0);
-            ctx.lineTo(X(mx+px/pl*vib), Y(my+py/pl*vib));
-            ctx.lineTo(X(ax), Y(ay));
-          } else {
-            ctx.moveTo(bx0, by0);
-            ctx.lineTo(X(ax), Y(ay));
+        for (var li6=0; li6<grp6.list.length; li6++){
+          var b = grp6.list[li6];
+          var bx0 = X(b.x), by0 = Y(b.y);
+          for (var ti3=0; ti3<b.threads.length; ti3++){
+            var ax = b._anchors[ti3*2], ay = b._anchors[ti3*2+1];
+            if (danger){ /* fio único tremendo de tensão */
+              var mx = (b.x+ax)/2, my = (b.y+ay)/2;
+              var px = -(ay-b.y), py = (ax-b.x);
+              var pl = Math.hypot(px,py)||1;
+              var vib = Math.sin(idleTime*46 + b.id)*0.008;
+              ctx.moveTo(bx0, by0);
+              ctx.lineTo(X(mx+px/pl*vib), Y(my+py/pl*vib));
+              ctx.lineTo(X(ax), Y(ay));
+            } else {
+              ctx.moveTo(bx0, by0);
+              ctx.lineTo(X(ax), Y(ay));
+            }
           }
         }
         ctx.stroke();
-      });
+      }
     }
+    for (var ci6=0; ci6<_threadUsed.length; ci6++) _threadUsed[ci6].list.length = 0;
     /* pontinhos de ancoragem na borda: um caminho só para o fundo
        escuro de todos e um por time para a cor (antes: 2 fills/fio) */
     var dotR1 = 5.2*(L.arenaR/490), dotR2 = 3.8*(L.arenaR/490);
@@ -8627,6 +8723,8 @@ function launchMatch(){
   $("gameScreen").classList.add("on");
   fitCanvas();   /* depois de abrir o palco: mede o tamanho real dele */
   _perfWarmup = 45;   /* primeiros frames (sprites, áudio) fora da média */
+  _fxTier = _isTouch ? 1 : 0;   /* nível de efeitos recomeça a cada partida;
+                                   dentro dela o vigia só desce, nunca sobe */
   _abandonArm = 0;
   /* pausa: abandonar — em competição é W.O. (derrota automática) */
   $("btnMenu").textContent = compMatch ? "Abandonar (W.O.)" : "Abandonar";
@@ -12455,7 +12553,8 @@ function initUserGame(){
    LOOP PRINCIPAL
    ================================================================ */
 var _gameScreenEl = null;
-var _perfFrames = 0, _perfTime = 0, _perfBadStreak = 0, _perfGoodStreak = 0;
+var _perfFrames = 0, _perfTime = 0, _perfBadStreak = 0;
+var _accMs = 0;
 function frame(ts){
   requestAnimationFrame(frame);
   if (tableScreen && tableScreen.until && performance.now() >= tableScreen.until){
@@ -12464,8 +12563,19 @@ function frame(ts){
     if (then) then();
   }
   if (!lastTs) lastTs = ts;
-  var frameMs = ts - lastTs;
+  var rawMs = ts - lastTs;
   lastTs = ts;
+  /* TETO DE 60 FPS EM TELA RÁPIDA: iPhone ProMotion e Android 120Hz
+     chamam o rAF 120x/s e o jogo desenhava o canvas Full HD inteiro
+     120x/s — o dobro do trabalho, a GPU/CPU saturava e os frames
+     caíam de forma irregular (as micro travadas que sobravam). Em
+     tela >100Hz, pula o frame intermediário e desenha a 60fps
+     cravados, com o dt acumulado (física e ritmo idênticos). Em
+     tela de 60/90Hz nada muda: todo frame desenha. */
+  _accMs += Math.min(rawMs, 100);
+  if (rawMs < 10.5 && _accMs < 13.5) return;
+  var frameMs = _accMs;
+  _accMs = 0;
   /* dt = tempo real do frame, sem quantizar: quantizar em 1/240
      fazia a velocidade oscilar ±25% num frame quando o vsync do
      Safari variava 1ms (picote visível mesmo a 60fps). A física já
@@ -12491,9 +12601,12 @@ function frame(ts){
      quem cede é só o nível de efeitos (_fxTier). Picote é ritmo
      quebrado, não média baixa: alternar 8ms/25ms dá média boa e
      imagem tremendo. Então o vigia conta FRAMES PERDIDOS (>20ms,
-     perdeu o vsync de 60Hz): janela de 30 frames com 6+ perdidos
-     desce 1 nível na hora (~0,5s de picote, não 2s); subir de
-     volta exige 6 janelas limpas seguidas (~3s), sem gangorra.
+     perdeu o vsync de 60Hz): janela de 24 frames com 5+ perdidos
+     desce 1 nível na hora (~0,4s de picote). E NÃO sobe de volta
+     durante a partida: antes subia após ~3s limpos, o picote
+     voltava, descia de novo — gangorra que virava micro travada
+     periódica no celular. O nível só recomeça na próxima partida
+     (launchMatch), onde o aparelho prova de novo que aguenta.
      Um pico isolado (decode de áudio, retorno de app) não muda nada. */
   var medindo = state === "countdown" ||
                 (state === "playing" && matchTime > 0.5);
@@ -12502,18 +12615,11 @@ function frame(ts){
     else {
       _perfFrames++; _perfTime += frameMs;
       if (frameMs > 20) _perfBadStreak++;   /* frames perdidos na janela */
-      if (_perfFrames >= 30){
+      if (_perfFrames >= 24){
         var avgMs = _perfTime / _perfFrames;
         var perdidos = _perfBadStreak;
         _perfFrames = 0; _perfTime = 0; _perfBadStreak = 0;
-        if (perdidos >= 6 || avgMs > 20.5){
-          _perfGoodStreak = 0;
-          if (_fxTier < 2) _fxTier++;
-        } else if (perdidos <= 1 && avgMs < 14.5){
-          if (++_perfGoodStreak >= 6 && _fxTier > 0){
-            _fxTier--; _perfGoodStreak = 0;
-          }
-        } else _perfGoodStreak = 0;
+        if ((perdidos >= 5 || avgMs > 20.5) && _fxTier < 2) _fxTier++;
       }
     }
   } else if (frameMs >= 100){
