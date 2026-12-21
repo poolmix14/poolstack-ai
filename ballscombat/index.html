@@ -2048,6 +2048,8 @@
     font-weight:700; }
   .pts-chave b{ font-size:17px; color:var(--txt); }
   .chave-linha.venceu .pts-chave b{ color:#7bf0ae; }
+  .chave-rotulo{ font-size:11px; font-weight:900; letter-spacing:.07em;
+    text-transform:uppercase; color:var(--acc); padding:2px 9px 0; }
   .chave-jogo{ font-size:12.5px; color:var(--mut); padding:0 9px; }
   .chave-jogo .rot{ font-weight:900; color:var(--mut2); text-transform:uppercase;
     font-size:10.5px; letter-spacing:.06em; }
@@ -2060,6 +2062,48 @@
   .confronto .lado.perdeu{ opacity:.42; }
   .confronto .lado.venceu .nome{ color:#7bf0ae; }
   .confronto .check{ color:var(--ok,#3ddc84); font-weight:900; flex:none; }
+
+  /* ---------- histórico: quadro de títulos por time ---------- */
+  .titulos-legenda{ display:flex; flex-wrap:wrap; gap:6px; margin:2px 0 12px; }
+  .tit-selo{ display:inline-flex; align-items:center; gap:5px;
+    border:1px solid var(--line); background:var(--panel2); color:var(--mut);
+    border-radius:999px; padding:4px 10px; font-size:11.5px; font-weight:600;
+    line-height:1.35; white-space:nowrap; }
+  .tit-selo b{ color:var(--txt); font-weight:900; letter-spacing:.05em; }
+  .hist-linha .comp .tit-selo{ margin-right:7px; vertical-align:1px; }
+  table.tabela.titulos{ table-layout:fixed; }
+  table.tabela.titulos col.c-pos{ width:32px; }
+  table.tabela.titulos col.c-num{ width:40px; }
+  table.tabela.titulos col.c-tot{ width:46px; }
+  table.tabela.titulos th .tit-ico{ display:block; font-size:14px;
+    line-height:1.25; letter-spacing:0; }
+  table.tabela.titulos th.tot{ color:var(--txt); }
+  table.tabela.titulos td.num{ font-variant-numeric:tabular-nums; }
+  table.tabela.titulos td.num .zero{ color:var(--mut2,#8a93a6); opacity:.55; font-weight:500; }
+  table.tabela.titulos td.num .tem{ font-weight:900; color:var(--txt); }
+  table.tabela.titulos td.tot{ font-size:16px; font-weight:900; color:var(--txt);
+    background:rgba(255,201,51,.09); font-variant-numeric:tabular-nums; }
+  table.tabela.titulos tr.lider td.pos{ color:var(--acc); }
+  table.tabela.titulos td.time .nome{ max-width:none; }
+  .titulos-nota{ color:var(--mut2,#8a93a6); font-size:11.5px; font-weight:600;
+    line-height:1.5; margin:9px 2px 0; }
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden;
+    clip:rect(0 0 0 0); white-space:nowrap; }
+  @media (max-width:560px){
+    table.tabela.titulos col.c-pos{ width:20px; }
+    table.tabela.titulos col.c-num{ width:28px; }
+    table.tabela.titulos col.c-tot{ width:33px; }
+    table.tabela.titulos th{ font-size:10px; padding:9px 1px 7px; letter-spacing:.03em; }
+    table.tabela.titulos th .tit-ico{ font-size:12.5px; }
+    table.tabela.titulos td{ padding:6px 1px; font-size:12.5px; }
+    table.tabela.titulos td.pos{ font-size:12px; }
+    table.tabela.titulos td.tot{ font-size:14.5px; }
+    table.tabela.titulos td.time .cel{ gap:6px; }
+    table.tabela.titulos .mini-ball{ width:24px; height:24px; }
+    table.tabela.titulos .mini-ball .sigla{ font-size:7.5px; padding:1px 3px; }
+    table.tabela.titulos .player-tag{ display:none; }
+    .tit-selo{ font-size:11px; padding:3px 8px; }
+  }
 </style>
 </head>
 <body class="in-menu">
@@ -2102,7 +2146,7 @@
     <div class="boot-pct" id="bootPct">0%</div>
     <div class="boot-etapa" id="bootEtapa">Preparando a arena</div>
   </div>
-  <div class="boot-versao">v48</div>
+  <div class="boot-versao">v49</div>
 </div>
 
 <!-- ============ APELIDO + SENHA (save do jogador) ============ -->
@@ -2246,8 +2290,8 @@
     <div class="oferta-sub">Jogo completo</div>
     <ul class="oferta-lista">
       <li><b>5 × 5</b> e <b>8 bolinhas</b> — batalhas com mais times na arena</li>
-      <li><b>Temporada</b> com Brasileirão, Copa do Brasil, Sul-Americana, Libertadores e Mundial</li>
-      <li>No fim da caminhada, o <b>Super Mundial</b> — só para quem levanta a Libertadores</li>
+      <li><b>Temporada</b> com Brasileirão, Copa do Brasil, Sul-Americana, Libertadores e Intercontinental</li>
+      <li>No fim da caminhada, o <b>Super Mundial</b> de 32 times — só para quem levanta a Libertadores</li>
       <li><b>Copa do Mundo</b> com 32 seleções</li>
       <li>Até <b>6 jogadores</b> no mesmo aparelho</li>
     </ul>
@@ -2368,7 +2412,7 @@
       </button>
       <button type="button" class="mode" data-mode="temporada" aria-pressed="false">
         <span class="big">TEMPORADA</span>
-        <span class="small">Ligas, copas e mundial · até 6 jogadores</span>
+        <span class="small">Ligas, copas e Intercontinental · até 6 jogadores</span>
       </button>
       <button type="button" class="mode" data-mode="copa" aria-pressed="false">
         <span class="big">COPA</span>
@@ -2532,8 +2576,8 @@
           <li><b>🏆 Copa do Brasil</b> — 32 times, mata-mata <b>ida e volta (casa e fora)</b> da 1ª fase até a final.</li>
           <li><b>🌎 Libertadores</b> — <b>32 times em 8 grupos de 4</b>, ida e volta. O 1º e o 2º de cada grupo vão às oitavas; o <b>3º cai para a repescagem da Sul-Americana</b>. Mata-mata <b>ida e volta (casa e fora)</b>, final também. Time da Série B não entra: joga a Sul-Americana.</li>
           <li><b>🥈 Sul-Americana</b> — <b>32 times em 8 grupos de 4</b>. O 1º de cada grupo vai direto às oitavas; o 2º disputa a <b>repescagem contra o 3º da Libertadores</b> — quem vence pega o 1º nas oitavas. Mata-mata <b>ida e volta (casa e fora)</b>, final também.</li>
-          <li><b>🌐 Mundial de Clubes</b> — todo ano, no fim da temporada, com os campeões do ano.</li>
-          <li><b>👑 Super Mundial</b> — só a cada <b>4 temporadas</b>, e <b>só entra quem ganhou 1 Libertadores</b> nesse ciclo.</li>
+          <li><b>🌐 Intercontinental</b> — todo ano, no fim da temporada: <b>6 campeões continentais, 5 jogos, sem grupos</b>. Playoff África-Ásia-Pacífico (Ásia × Oceania) e <b>Dérbi das Américas</b> (campeão da Libertadores × Concacaf); o campeão africano espera o vencedor do playoff, os vencedores fazem a <b>Copa Challenger</b> e quem passar encara o <b>campeão europeu na final</b>. Os times da África, Ásia, Oceania, Concacaf e Europa são sorteados a cada ano.</li>
+          <li><b>👑 Super Mundial</b> — só a cada <b>4 temporadas</b>, com <b>32 times em 8 grupos de 4</b> (turno único; os 2 primeiros de cada grupo vão às oitavas, depois quartas, semi e final em jogo único, sem 3º lugar). Vagas por continente, sorteadas a cada edição: <b>Europa 12, América do Sul 6, África 4, Ásia 4, América do Norte 4, Oceania 1 e +1</b> (campeão do Intercontinental). <b>Só entra quem ganhou 1 Libertadores</b> nesse ciclo.</li>
         </ul>
         <p><b>Caiu num torneio? Continua nos outros.</b> Ser eliminado da Copa do Brasil, por exemplo, não tira você do Brasileirão nem da Libertadores. No mata-mata de ida e volta, avança quem fizer <b>mais pontos</b> nos dois jogos (vitória 3, empate 1) — a mesma pontuação do Brasileirão. Empatou nos pontos, decide nos <b>fios economizados</b>, depois nos <b>itens pegos</b> e, se persistir, nos <b>pênaltis</b>. Na chave, quem avançou fica verde com os pontos do confronto e quem caiu aparece apagado. Na tabela, o desempate é <b>fios economizados</b>, depois <b>itens pegos</b>.</p>
       </section>
@@ -2549,7 +2593,7 @@
           <li><b>Só os jogos dos players são assistidos</b>: qualquer partida com time de jogador acontece <b>de verdade na arena</b>, no estilo escolhido ao montar (<b>1x1 ou 5x5</b>). Nada de emulação escondida.</li>
           <li><b>Os demais jogos</b> são <b>simulados automaticamente</b> ao avançar, com a <b>mesma probabilidade da arena</b> — empate é raríssimo, como no jogo assistido. O resultado entra direto na tabela.</li>
           <li>Conforme você <b>avança</b>, vão aparecendo na aba <b>Rodada</b> os <b>próximos jogos assistidos dos players</b> disponíveis, conforme a tabela e os campeonatos.</li>
-          <li>Todo o andamento fica no <b>menu de cima</b>: <b>Rodada</b> (jogos dos players), <b>Calendário</b> (todos os jogos e resultados), <b>Tabelas e chaves</b> e <b>Histórico</b>.</li>
+          <li>Todo o andamento fica no <b>menu de cima</b>: <b>Rodada</b> (jogos dos players), <b>Calendário</b> (todos os jogos e resultados), <b>Tabelas e chaves</b> e <b>Histórico</b> — lá fica o <b>quadro de títulos</b>: quantas vezes cada time foi campeão de cada competição (<b>BRA</b> Brasileirão, <b>CDB</b> Copa do Brasil, <b>SUL</b> Sul-Americana, <b>LIB</b> Libertadores, <b>INT</b> Intercontinental, <b>SUP</b> Super Mundial), somando todas as temporadas.</li>
         </ul>
       </section>
 
@@ -2580,7 +2624,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
-    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v48</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v49</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -3718,7 +3762,6 @@
 <script src="audio/vocal-mega-shoot-ball.js"></script>
 <script src="audio/vocal-sudden-death.js"></script>
 
-
 <script>
 "use strict";
 /* ================================================================
@@ -4666,7 +4709,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v48";
+window.__BALLS_VERSAO = "v49";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -5484,7 +5527,141 @@ var CLUBS = {
   gua:["Guaraní","GUA","#ffc933","v",["#ffc933","#141414"],"#141414",6],
   uni:["Universitario","UNI","#f5e6c8","s",["#efe0bd"],"#8a1538"],
   scr:["Sporting Cristal","SCR","#7fd4ff","s",["#6cabdd"],"#0a2a4a"],
-  str:["The Strongest","STR","#ffc933","v",["#ffc933","#141414"],"#141414",8]
+  str:["The Strongest","STR","#ffc933","v",["#ffc933","#141414"],"#141414",8],
+  /* ---- África ---- */
+  ahl:["Al Ahly","AHL","#ff2e4d","s",["#c8102e"],"#ffffff"],
+  tun:["Espérance de Tunis","TUN","#ffc933","band",["#c8102e","#ffc933"],"#ffffff"],
+  sun:["Mamelodi Sundowns","SUN","#ffc933","s",["#ffc933"],"#0a4a2a"],
+  wyd:["Wydad Casablanca","WYD","#ff4757","v",["#c8102e","#ffffff"],"#ffffff",6],
+  maz:["TP Mazembe","MAZ","#f2f2f2","band",["#141414","#ffffff"],"#ffffff"],
+  raj:["Raja Casablanca","RAJ","#2ee66b","v",["#0a7a3d","#ffffff"],"#ffffff",6],
+  /* ---- Ásia (Japão, Indonésia...) ---- */
+  ura:["Urawa Red Diamonds","URA","#ff2e4d","s",["#c8102e"],"#ffffff"],
+  kas:["Kashima Antlers","KAS","#ff5c74","band",["#8a1538","#ffffff"],"#ffffff"],
+  yok:["Yokohama F. Marinos","YOK","#4da3ff","v",["#1450c8","#ffffff","#e01e2b"],"#ffffff",6],
+  hil:["Al Hilal","HIL","#4da3ff","s",["#1450c8"],"#ffffff"],
+  ain:["Al Ain","AIN","#b26bff","s",["#5b2ea6"],"#ffffff"],
+  psj:["Persija Jakarta","PSJ","#ff8a1e","s",["#ff7a00"],"#ffffff"],
+  psb:["Persib Bandung","PSB","#4da3ff","band",["#1450c8","#ffffff"],"#ffffff"],
+  uls:["Ulsan Hyundai","ULS","#4da3ff","h",["#1450c8","#ffffff"],"#ffffff",6],
+  /* ---- Oceania (Austrália/Nova Zelândia) ---- */
+  auc:["Auckland City","AUC","#4da3ff","v",["#1450c8","#ffffff"],"#ffffff",6],
+  syd:["Sydney FC","SYD","#7fd4ff","s",["#19b5e6"],"#062a3a"],
+  mel:["Melbourne Victory","MEL","#2e6bff","band",["#0a1e4a","#ffffff"],"#ffffff"],
+  wel:["Wellington Phoenix","WEL","#ffc933","band",["#141414","#ffc933"],"#141414"],
+  /* ---- Concacaf ---- */
+  pac:["Pachuca","PAC","#4da3ff","v",["#1450c8","#ffffff"],"#ffffff",8],
+  ame:["América-MEX","AME","#ffc933","band",["#ffc933","#1450c8"],"#0a1e4a"],
+  mty:["Monterrey","MTY","#7fd4ff","v",["#1450c8","#ffffff"],"#ffffff",8],
+  caz:["Cruz Azul","CAZ","#4da3ff","s",["#1450c8"],"#ffffff"],
+  mia:["Inter Miami","MIA","#ff8fab","s",["#ff8fab"],"#141414"],
+  lafc:["LAFC","LAFC","#ffc933","band",["#141414","#ffc933"],"#ffc933"],
+  sea:["Seattle Sounders","SEA","#2ee66b","band",["#0a7a3d","#1450c8"],"#ffffff"],
+  /* ---- Europa (mais conhecidos de Champions/Liga Europa) ---- */
+  rbl:["RB Leipzig","RBL","#ff4757","v",["#ffffff","#c8102e"],"#c8102e",6],
+  b04:["Bayer Leverkusen","B04","#ff2e4d","band",["#c8102e","#141414"],"#ffffff"],
+  ata:["Atalanta","ATA","#4da3ff","v",["#1450c8","#141414"],"#ffffff",8],
+  rom:["Roma","ROM","#ff8a1e","band",["#8a1538","#ff8a1e"],"#ffffff"],
+  sev:["Sevilla","SEV","#f2f2f2","band",["#ffffff","#c8102e"],"#c8102e"],
+  vre:["Villarreal","VRE","#ffc933","s",["#ffc933"],"#0a1e4a"],
+  val:["Valencia","VAL","#f2f2f2","band",["#ffffff","#141414"],"#141414"],
+  bet:["Real Betis","BET","#2ee66b","v",["#0a7a3d","#ffffff"],"#0a4a2a",8],
+  new:["Newcastle","NEW","#f2f2f2","v",["#141414","#ffffff"],"#141414",8],
+  avl:["Aston Villa","AVL","#ff5c74","band",["#8a1538","#7fd4ff"],"#ffffff"],
+  whu:["West Ham","WHU","#ff5c74","band",["#8a1538","#7fd4ff"],"#ffffff"],
+  eve:["Everton","EVE","#4da3ff","s",["#1450c8"],"#ffffff"],
+  wol:["Wolves","WOL","#ffc933","band",["#ffc933","#141414"],"#141414"],
+  cel:["Celtic","CEL","#2ee66b","h",["#0a7a3d","#ffffff"],"#0a4a2a",6],
+  ran:["Rangers","RAN","#4da3ff","s",["#1450c8"],"#ffffff"],
+  gal:["Galatasaray","GAL","#ffc933","half",["#c8102e","#ffc933"],"#ffffff"],
+  fen:["Fenerbahçe","FEN","#ffc933","v",["#ffc933","#0a1e4a"],"#0a1e4a",8],
+  shk:["Shakhtar Donetsk","SHK","#ff8a1e","v",["#ff7a00","#141414"],"#ffffff",8],
+  sal:["RB Salzburg","SAL","#ff4757","band",["#c8102e","#ffffff"],"#ffffff"],
+  bru:["Club Brugge","BRU","#4da3ff","v",["#1450c8","#141414"],"#ffffff",8],
+  fey:["Feyenoord","FEY","#ff4757","half",["#c8102e","#ffffff"],"#c8102e"],
+  /* ---- América do Sul (mais conhecidos da Libertadores/Sula) ---- */
+  arj:["Argentinos Juniors","ARJ","#ff2e4d","s",["#c8102e"],"#ffffff"],
+  tal:["Talleres","TAL","#7fd4ff","v",["#1450c8","#ffffff"],"#ffffff",8],
+  ros:["Rosario Central","ROS","#ffc933","v",["#1450c8","#ffc933"],"#ffffff",8],
+  nob:["Newell's Old Boys","NOB","#ff2e4d","half",["#c8102e","#141414"],"#ffffff"],
+  gcr:["Godoy Cruz","GCR","#4da3ff","v",["#1450c8","#ffffff"],"#ffffff",8],
+  bel:["Belgrano","BEL","#7fd4ff","s",["#19b5e6"],"#ffffff"],
+  mlg:["Melgar","MLG","#ff2e4d","band",["#c8102e","#141414"],"#ffffff"],
+  cie:["Cienciano","CIE","#ff4757","s",["#c8102e"],"#ffffff"],
+  tac:["Deportivo Táchira","TAC","#ffc933","v",["#ffc933","#141414"],"#141414",8],
+  car:["Caracas","CAR","#ff2e4d","s",["#c8102e"],"#ffffff"],
+  alw:["Always Ready","ALW","#f2f2f2","band",["#ffffff","#c8102e"],"#c8102e"],
+  npy:["Nacional-PAR","NPY","#f2f2f2","band",["#ffffff","#1450c8","#c8102e"],"#1450c8"],
+  blo:["Blooming","BLO","#7fd4ff","s",["#19b5e6"],"#ffffff"],
+  ori:["Oriente Petrolero","ORI","#2ee66b","v",["#0a7a3d","#ffffff"],"#ffffff",8],
+  /* ---- África (mais conhecidos da Champions africana) ---- */
+  zam:["Zamalek","ZAM","#f2f2f2","band",["#ffffff","#c8102e"],"#c8102e"],
+  pyr:["Pyramids FC","PYR","#4da3ff","s",["#1450c8"],"#ffffff"],
+  orl:["Orlando Pirates","ORL","#f2f2f2","band",["#141414","#ffffff"],"#ffffff"],
+  kai:["Kaizer Chiefs","KAI","#ffc933","band",["#ffc933","#141414"],"#141414"],
+  far:["AS FAR Rabat","FAR","#2ee66b","band",["#c8102e","#0a7a3d"],"#ffffff"],
+  usm:["USM Alger","USM","#ff2e4d","v",["#c8102e","#141414"],"#ffffff",8],
+  blz:["CR Belouizdad","BLZ","#ff4757","v",["#c8102e","#ffffff"],"#ffffff",8],
+  yaf:["Young Africans","YAF","#2ee66b","band",["#0a7a3d","#ffc933"],"#ffffff"],
+  sim:["Simba SC","SIM","#ff4757","band",["#c8102e","#ffffff"],"#ffffff"],
+  pet:["Petro de Luanda","PET","#ffc933","band",["#c8102e","#ffc933","#141414"],"#ffffff"],
+  ase:["ASEC Mimosas","ASE","#ffc933","v",["#ffc933","#141414"],"#141414",8],
+  hor:["Horoya AC","HOR","#ff4757","band",["#c8102e","#ffffff"],"#ffffff"],
+  /* ---- Ásia: China, Japão, Coreia, Arábia, Indonésia... ---- */
+  gzf:["Guangzhou FC","GZF","#ff2e4d","s",["#c8102e"],"#ffffff"],
+  shp:["Shanghai Port","SHP","#ff4757","band",["#c8102e","#ffffff"],"#ffffff"],
+  sdt:["Shandong Taishan","SDT","#ff8a1e","s",["#ff7a00"],"#ffffff"],
+  guo:["Beijing Guoan","GUO","#2ee66b","band",["#0a7a3d","#ffc933"],"#ffffff"],
+  wuh:["Wuhan Three Towns","WUH","#4da3ff","s",["#1450c8"],"#ffffff"],
+  kaw:["Kawasaki Frontale","KAW","#7fd4ff","v",["#19b5e6","#141414"],"#ffffff",8],
+  vis:["Vissel Kobe","VIS","#ff5c74","s",["#8a1538"],"#ffffff"],
+  gam:["Gamba Osaka","GAM","#4da3ff","v",["#1450c8","#141414"],"#ffffff",8],
+  jeo:["Jeonbuk Hyundai","JEO","#2ee66b","s",["#0a7a3d"],"#ffffff"],
+  poh:["Pohang Steelers","POH","#ff2e4d","v",["#c8102e","#141414"],"#ffffff",8],
+  nas:["Al Nassr","NAS","#ffc933","band",["#ffc933","#1450c8"],"#0a1e4a"],
+  itt:["Al Ittihad","ITT","#ffc933","v",["#ffc933","#141414"],"#141414",8],
+  sad:["Al Sadd","SAD","#f2f2f2","band",["#ffffff","#141414"],"#141414"],
+  duh:["Al Duhail","DUH","#ff4757","s",["#c8102e"],"#ffffff"],
+  per:["Persepolis","PER","#ff2e4d","s",["#c8102e"],"#ffffff"],
+  esg:["Esteghlal","ESG","#4da3ff","s",["#1450c8"],"#ffffff"],
+  bal:["Bali United","BAL","#ff4757","band",["#c8102e","#ffffff","#141414"],"#ffffff"],
+  bor:["Borneo FC","BOR","#ff8a1e","s",["#ff7a00"],"#ffffff"],
+  bur:["Buriram United","BUR","#2e6bff","s",["#0a1e4a"],"#ffffff"],
+  bgp:["BG Pathum United","BGP","#4da3ff","band",["#1450c8","#ffffff"],"#ffffff"],
+  jdt:["Johor Darul Ta'zim","JDT","#4da3ff","band",["#1450c8","#c8102e"],"#ffffff"],
+  pak:["Pakhtakor","PAK","#ffc933","s",["#ffc933"],"#0a1e4a"],
+  mum:["Mumbai City","MUM","#7fd4ff","s",["#19b5e6"],"#ffffff"],
+  was:["Al Wasl","WAS","#ffc933","s",["#ffc933"],"#141414"],
+  /* ---- Oceania (Austrália, Nova Zelândia, ilhas do Pacífico) ---- */
+  woc:["Wellington Olympic","WOC","#4da3ff","band",["#1450c8","#ffffff"],"#ffffff"],
+  ccm:["Central Coast Mariners","CCM","#ffc933","v",["#ffc933","#1450c8"],"#0a1e4a",8],
+  ade:["Adelaide United","ADE","#ff2e4d","s",["#c8102e"],"#ffffff"],
+  wsw:["Western Sydney Wanderers","WSW","#ff4757","h",["#c8102e","#141414"],"#ffffff",6],
+  bri:["Brisbane Roar","BRI","#ff8a1e","band",["#ff7a00","#141414"],"#ffffff"],
+  pgl:["Perth Glory","PGL","#b26bff","band",["#5b2ea6","#ffffff"],"#ffffff"],
+  auf:["Auckland FC","AUF","#4da3ff","band",["#1450c8","#141414"],"#ffffff"],
+  pir:["AS Pirae","PIR","#ff4757","band",["#c8102e","#ffffff"],"#ffffff"],
+  hie:["Hienghène Sport","HIE","#4da3ff","s",["#1450c8"],"#ffffff"],
+  lau:["Lautoka FC","LAU","#2e6bff","s",["#0a1e4a"],"#ffffff"],
+  /* ---- América do Norte / Concacaf (México, MLS, Caribe...) ---- */
+  tig:["Tigres UANL","TIG","#ffc933","band",["#ffc933","#1450c8"],"#0a1e4a"],
+  chv:["Chivas Guadalajara","CHV","#ff4757","v",["#c8102e","#ffffff"],"#c8102e",8],
+  tol:["Toluca","TOL","#ff2e4d","s",["#c8102e"],"#ffffff"],
+  leo:["León","LEO","#2ee66b","s",["#0a7a3d"],"#ffffff"],
+  atl:["Atlas","ATL","#ff2e4d","half",["#c8102e","#141414"],"#ffffff"],
+  sla:["Santos Laguna","SLA","#2ee66b","h",["#0a7a3d","#ffffff"],"#0a4a2a",6],
+  pum:["Pumas UNAM","PUM","#ffc933","band",["#ffc933","#0a1e4a"],"#0a1e4a"],
+  clb:["Columbus Crew","CLB","#ffc933","band",["#ffc933","#141414"],"#141414"],
+  cin:["FC Cincinnati","CIN","#ff8a1e","band",["#ff7a00","#1450c8"],"#ffffff"],
+  lag:["LA Galaxy","LAG","#f2f2f2","band",["#ffffff","#1450c8","#ffc933"],"#1450c8"],
+  nyc:["New York City FC","NYC","#7fd4ff","s",["#19b5e6"],"#0a1e4a"],
+  atu:["Atlanta United","ATU","#ff2e4d","v",["#c8102e","#141414"],"#ffffff",8],
+  tor:["Toronto FC","TOR","#ff4757","s",["#c8102e"],"#ffffff"],
+  van:["Vancouver Whitecaps","VAN","#f2f2f2","band",["#ffffff","#1450c8"],"#1450c8"],
+  sap:["Saprissa","SAP","#b26bff","s",["#5b2ea6"],"#ffffff"],
+  ala:["Alajuelense","ALA","#ff2e4d","v",["#c8102e","#141414"],"#ffffff",8],
+  olh:["Olimpia-HON","OLH","#f2f2f2","band",["#ffffff","#1450c8"],"#1450c8"],
+  com:["Comunicaciones","COM","#f2f2f2","band",["#ffffff","#ffc933"],"#141414"]
 };
 function club(id, count){
   var c = CLUBS[id];
@@ -5498,9 +5675,26 @@ function cloneTeam(t){
 }
 var SERIE_A = ["cap","cam","bah","rbb","cor","cfc","cru","fla","flu","for","gre","juv","mir","nov","pal","san","spo","vas","vil","vit"];
 var SERIE_B = ["ath","acg","bot","bsp","cea","cha","crb","cri","cui","fer","goi","int","inl","mar","nau","ope","rem","sta","sbe","spt"];
-var EUROPA  = ["rma","bar","atm","mci","liv","ars","che","mun","tot","bay","bvb","psg","inter","mil","jve","nap","por","ben","scp","aja"];
+var EUROPA  = ["rma","bar","atm","mci","liv","ars","che","mun","tot","bay","bvb","psg","inter","mil","jve","nap","por","ben","scp","aja",
+               "rbl","b04","ata","rom","sev","vre","val","bet","new","avl","whu","eve","wol","cel","ran","gal","fen","shk","sal","bru","fey"];
 var SUL     = ["boc","riv","rac","ind","slo","est","pen","nac","col","uch","oli","cer","ldu","atn","ali","bol",
-               "vel","hur","lan","dfj","dca","jun","milc","uca","pst","idv","eme","lbt","gua","uni","scr","str"];
+               "vel","hur","lan","dfj","dca","jun","milc","uca","pst","idv","eme","lbt","gua","uni","scr","str",
+               "arj","tal","ros","nob","gcr","bel","mlg","cie","tac","car","alw","npy","blo","ori"];
+/* pool amplo por continente: times conhecidos que disputam os
+   torneios continentais e mundiais — sorteados a cada edição
+   como campeões continentais do Intercontinental e nas vagas
+   do Super Mundial, para variar sempre */
+var AFRICA   = ["ahl","tun","sun","wyd","maz","raj",
+                "zam","pyr","orl","kai","far","usm","blz","yaf","sim","pet","ase","hor"];
+var ASIA     = ["ura","kas","yok","hil","ain","psj","psb","uls",
+                "gzf","shp","sdt","guo","wuh","kaw","vis","gam","jeo","poh",
+                "nas","itt","sad","duh","per","esg","bal","bor","bur","bgp",
+                "jdt","pak","mum","was"];
+var OCEANIA  = ["auc","syd","mel","wel",
+                "woc","ccm","ade","wsw","bri","pgl","auf","pir","hie","lau"];
+var CONCACAF = ["pac","ame","mty","caz","mia","lafc","sea",
+                "tig","chv","tol","leo","atl","sla","pum","clb","cin","lag",
+                "nyc","atu","tor","van","sap","ala","olh","com"];
 var CLASSICS = [
   ["fla","flu","Flamengo x Fluminense"],["fla","vas","Flamengo x Vasco"],
   ["bot","vas","Botafogo x Vasco"],["cor","pal","Corinthians x Palmeiras"],
@@ -9816,7 +10010,12 @@ var CATS = {
   nacional:      { groups:[["Brasileirão Série A", SERIE_A, "club"],
                             ["Brasileirão Série B", SERIE_B, "club"]] },
   sul:           { groups:[["América do Sul", SUL, "club"]] },
-  internacional: { groups:[["Europa", EUROPA, "club"]] },
+  internacional: { groups:[["Europa", EUROPA, "club"],
+                            ["América do Sul", SUL, "club"],
+                            ["América do Norte", CONCACAF, "club"],
+                            ["África", AFRICA, "club"],
+                            ["Ásia", ASIA, "club"],
+                            ["Oceania", OCEANIA, "club"]] },
   selecoes:      { groups:[["Seleções do mundo", Object.keys(SELECOES), "sel"]] }
 };
 var uiMode = "1x1", uiCat = "nacional", uiSel = [];   /* [{cat,id}] */
@@ -10075,9 +10274,10 @@ function startFromMenu(){
    6 jogadores humanos (apelido + time cada um; os demais times no automático):
    • TEMPORADA: Brasileirão Série A e B (38 rodadas, acesso e
      rebaixamento), Copa do Brasil, Libertadores, Sul-Americana e
-     Mundial — o jogador escolhe de quais participar. A cada 4
-     temporadas rola o Super Mundial, e só entra quem ganhou uma
-     Libertadores no ciclo. Caiu num torneio? Continua nos outros.
+     Intercontinental — o jogador escolhe de quais participar.
+     A cada 4 temporadas rola o Super Mundial (32 times), e só
+     entra quem ganhou uma Libertadores no ciclo. Caiu num
+     torneio? Continua nos outros.
    • COPA DO MUNDO: 32 seleções, grupos e mata-mata até a final.
    Só os jogos dos jogadores são assistidos de verdade na arena
    (1x1 ou 5x5, sem emulação); os outros jogos são simulados
@@ -10228,6 +10428,26 @@ var FASES_CDB = [
   { nome:"Quartas de final", legs:2 }, { nome:"Semifinal", legs:2 },
   { nome:"Final", legs:2 }
 ];
+/* Intercontinental anual (o antigo "Mundial"): 6 campeões
+   continentais, 5 jogos, sem grupos, tudo jogo único —
+   playoff África-Ásia-Pacífico (Ásia x Oceania) + Dérbi das
+   Américas (Libertadores x Concacaf) na mesma etapa; depois a
+   final África-Ásia-Pacífico (África x vencedor do playoff), a
+   Copa Challenger (vencedores se enfrentam) e a final contra o
+   campeão europeu, que entra direto nela */
+var FASES_INTER = [
+  { nome:"Playoff e Dérbi das Américas", legs:1 },
+  { nome:"Final África-Ásia-Pacífico", legs:1 },
+  { nome:"Copa Challenger", legs:1 },
+  { nome:"Final", legs:1 }
+];
+/* Super Mundial a cada 4 temporadas: 32 times, 8 grupos de 4 em
+   turno único, 2 primeiros às oitavas; mata-mata em jogo único
+   até a final, sem disputa de 3º lugar */
+var FASES_SUPER = [
+  { nome:"Oitavas de final", legs:1 }, { nome:"Quartas de final", legs:1 },
+  { nome:"Semifinal", legs:1 }, { nome:"Final", legs:1 }
+];
 
 /* ---------- jogadores / participação ---------- */
 function chavesJogadores(temp){
@@ -10288,7 +10508,8 @@ function novaTemporada(players, estilo, optins, carreira){
   var divA = temp.divisoes.A, divB = temp.divisoes.B;
   var sulKeys = keysDe("sul", SUL);
   garanteForca(temp, divA.concat(divB).concat(sulKeys)
-    .concat(keysDe("internacional", EUROPA)));
+    .concat(keysDe("internacional",
+      EUROPA.concat(AFRICA).concat(ASIA).concat(OCEANIA).concat(CONCACAF))));
 
   temp.comps.brA = compPontos("brA", "Brasileirão Série A", "🇧🇷", divA);
   temp.comps.brB = compPontos("brB", "Brasileirão Série B", "🇧🇷", divB);
@@ -10324,21 +10545,17 @@ function novaTemporada(players, estilo, optins, carreira){
   temp.comps.sula = compGruposMata("sula", "Sul-Americana", "🥈", sulaTimes, 8, true,
     FASES_SULA, humanos);
 
-  /* Mundial anual e Super Mundial: montados no fim do ano,
-     quando os campeões já são conhecidos */
-  var mundial = compBase("mundial", "Mundial de Clubes", "🌐", "mata");
-  mundial.fasesMata = [
-    { nome:"Quartas de final", legs:1 }, { nome:"Semifinal", legs:1 },
-    { nome:"Final", legs:1 }
-  ];
+  /* Intercontinental anual e Super Mundial: montados no fim do
+     ano, quando os campeões já são conhecidos. O id interno do
+     Intercontinental continua "mundial" para o save antigo valer */
+  var mundial = compBase("mundial", "Intercontinental", "🌐", "mata");
+  mundial.fasesMata = FASES_INTER;
+  mundial.intercontinental = true;
   mundial.pendente = true;
   temp.comps.mundial = mundial;
   if (temp.temporada % 4 === 0){
     var superM = compBase("super", "Super Mundial de Clubes", "👑", "grupos-mata");
-    superM.fasesMata = [
-      { nome:"Quartas de final", legs:1 }, { nome:"Semifinal", legs:1 },
-      { nome:"Final", legs:1 }
-    ];
+    superM.fasesMata = FASES_SUPER;
     superM.pendente = true;
     temp.comps.super = superM;
   }
@@ -10390,14 +10607,19 @@ function calendarioTemporada(temp){
       else add(ins[0], "mata", 0, ins[2], ins[3]);
     });
   }
+  /* Intercontinental: 5 jogos em 4 etapas (playoff + dérbi juntos) */
   add("mundial", "mata", 0, 0, 0);
   add("mundial", "mata", 0, 1, 0);
   add("mundial", "mata", 0, 2, 0);
+  add("mundial", "mata", 0, 3, 0);
   if (temp.comps.super){
+    /* Super Mundial: 32 times, 8 grupos de 4 (turno único) e
+       mata-mata de jogo único das oitavas à final */
     add("super", "grupos", 0); add("super", "grupos", 1); add("super", "grupos", 2);
     add("super", "mata", 0, 0, 0);
     add("super", "mata", 0, 1, 0);
     add("super", "mata", 0, 2, 0);
+    add("super", "mata", 0, 3, 0);
   }
   return cal;
 }
@@ -10429,27 +10651,67 @@ function novaCopaMundo(players, estilo, edicao, historico){
   return temp;
 }
 
-/* ---------- Mundial / Super Mundial: montagem no fim do ano ---------- */
+/* ---------- Intercontinental / Super Mundial: montagem no fim do ano ---------- */
 function campeaoDe(compId){
   var c = TEMP.comps[compId];
   return c ? c.campeao : null;
 }
 function montaMundial(comp){
-  var humanos = chavesJogadores(TEMP);
   var europa = keysDe("internacional", EUROPA);
   var sul = keysDe("sul", SUL);
-  var times = unicos([
-    campeaoDe("lib"), campeaoDe("sula"), campeaoDe("cdb"),
-    sorteia(europa, 1, null)[0]
-  ].concat(TEMP.optins.mundial === false ? [] : humanos));
-  var preenchimento = embaralha(europa.concat(sul).concat(TEMP.divisoes.A));
-  while (times.length < 8){
-    var k = preenchimento.pop();
-    if (times.indexOf(k) < 0) times.push(k);
+  if (!comp.intercontinental){
+    /* save antigo já com o Mundial de 8 times em andamento:
+       mantém o formato dele até o fim, sem quebrar a temporada */
+    var humanos = chavesJogadores(TEMP);
+    var timesAntigos = unicos([
+      campeaoDe("lib"), campeaoDe("sula"), campeaoDe("cdb"),
+      sorteia(europa, 1, null)[0]
+    ].concat(TEMP.optins.mundial === false ? [] : humanos));
+    var preenchimentoAntigo = embaralha(europa.concat(sul).concat(TEMP.divisoes.A));
+    while (timesAntigos.length < 8){
+      var ka = preenchimentoAntigo.pop();
+      if (timesAntigos.indexOf(ka) < 0) timesAntigos.push(ka);
+    }
+    timesAntigos = timesAntigos.slice(0, 8);
+    garanteForca(TEMP, timesAntigos);
+    var antigo = compMata("mundial", comp.nome, comp.icone, timesAntigos, comp.fasesMata);
+    Object.keys(antigo).forEach(function(k){ comp[k] = antigo[k]; });
+    return;
   }
-  times = times.slice(0, 8);
+  /* Intercontinental: 6 campeões continentais sorteados a cada
+     ano (África, Ásia, Oceania, Concacaf e Europa) + o campeão
+     da Libertadores da temporada. Chave de 5 jogos, sem grupos:
+     playoff Ásia x Oceania e Dérbi das Américas (Libertadores x
+     Concacaf) primeiro; a África espera o vencedor do playoff
+     na final África-Ásia-Pacífico; os vencedores fazem a Copa
+     Challenger e quem passar pega o europeu na final */
+  var vagas = {
+    africa:   sorteia(keysDe("internacional", AFRICA), 1, null)[0],
+    asia:     sorteia(keysDe("internacional", ASIA), 1, null)[0],
+    oceania:  sorteia(keysDe("internacional", OCEANIA), 1, null)[0],
+    concacaf: sorteia(keysDe("internacional", CONCACAF), 1, null)[0],
+    lib:      campeaoDe("lib") ||
+              sorteia(sul.concat(TEMP.divisoes.A), 1, null)[0],
+    europa:   sorteia(europa, 1, null)[0]
+  };
+  var times = [vagas.asia, vagas.oceania, vagas.lib, vagas.concacaf,
+               vagas.africa, vagas.europa];
   garanteForca(TEMP, times);
-  var novo = compMata("mundial", comp.nome, comp.icone, times, comp.fasesMata);
+  var novo = compBase("mundial", comp.nome, comp.icone, "mata");
+  novo.fasesMata = comp.fasesMata;
+  novo.intercontinental = true;
+  novo.ids = times.slice();
+  novo.stats = novoStats(times);
+  novo.vagasInter = vagas;
+  novo.origens = {};
+  novo.origens[vagas.africa] = "África";
+  novo.origens[vagas.asia] = "Ásia";
+  novo.origens[vagas.oceania] = "Oceania";
+  novo.origens[vagas.concacaf] = "Concacaf";
+  novo.origens[vagas.lib] = "Libertadores";
+  novo.origens[vagas.europa] = "Europa";
+  novo.pares = [[vagas.asia, vagas.oceania], [vagas.lib, vagas.concacaf]];
+  novo.rotulosPares = ["Playoff África-Ásia-Pacífico", "Dérbi das Américas"];
   Object.keys(novo).forEach(function(k){ comp[k] = novo[k]; });
 }
 function montaSuperMundial(comp){
@@ -10464,17 +10726,89 @@ function montaSuperMundial(comp){
   comp.campeoesLibCiclo = campeoesLib;
   var europa = keysDe("internacional", EUROPA);
   var sul = keysDe("sul", SUL);
-  var times = unicos(campeoesLib.concat(humanosQualificados)
-    .concat([campeaoDe("sula"), campeaoDe("cdb"), campeaoDe("mundial")]));
-  var preenchimento = embaralha(europa.concat(sul).concat(TEMP.divisoes.A));
-  while (times.length < 16){
-    var k = preenchimento.pop();
-    if (times.indexOf(k) < 0) times.push(k);
+  var continentais = keysDe("internacional",
+    AFRICA.concat(ASIA).concat(OCEANIA).concat(CONCACAF));
+  /* regulamento novo: 32 times, 8 grupos de 4. Save antigo com
+     o Super de 16 já montado (3 fases) segue no formato dele */
+  var total = comp.fasesMata.length >= 4 ? 32 : 16;
+  var times;
+  if (total === 32){
+    /* vagas por continente, sorteadas do pool amplo a cada
+       edição para variar: Europa 12, América do Sul 6, África 4,
+       Ásia 4, América do Norte (Concacaf) 4, Oceania 1 e +1
+       (campeão do Intercontinental; se já entrou, um anfitrião
+       sorteado do mundo todo). Campeões da Libertadores do
+       ciclo e jogadores qualificados entram garantidos dentro
+       da vaga sul-americana */
+    var vagasCont = { europa:12, sul:6, africa:4, asia:4,
+                      concacaf:4, oceania:1 };
+    var poolsCont = {
+      europa: europa,
+      sul: sul.concat(TEMP.divisoes.A).concat(TEMP.divisoes.B),
+      africa: keysDe("internacional", AFRICA),
+      asia: keysDe("internacional", ASIA),
+      concacaf: keysDe("internacional", CONCACAF),
+      oceania: keysDe("internacional", OCEANIA)
+    };
+    function continenteDe(k){
+      var id = k.split(":")[1];
+      if (k.indexOf("nacional:") === 0 || k.indexOf("sul:") === 0) return "sul";
+      if (EUROPA.indexOf(id) >= 0) return "europa";
+      if (AFRICA.indexOf(id) >= 0) return "africa";
+      if (ASIA.indexOf(id) >= 0) return "asia";
+      if (CONCACAF.indexOf(id) >= 0) return "concacaf";
+      if (OCEANIA.indexOf(id) >= 0) return "oceania";
+      return "sul";
+    }
+    times = unicos(campeoesLib.concat(humanosQualificados)
+      .concat([campeaoDe("sula"), campeaoDe("cdb")]));
+    var contagem = { europa:0, sul:0, africa:0, asia:0, concacaf:0, oceania:0 };
+    times.forEach(function(k){ contagem[continenteDe(k)]++; });
+    /* garantidos acima da vaga do continente reduzem a vaga
+       europeia, para fechar os 32 sem cortar ninguém de direito */
+    var excesso = 0;
+    Object.keys(vagasCont).forEach(function(c){
+      if (contagem[c] > vagasCont[c]) excesso += contagem[c] - vagasCont[c];
+    });
+    vagasCont.europa = Math.max(8, vagasCont.europa - excesso);
+    Object.keys(vagasCont).forEach(function(c){
+      var candidatos = embaralha(poolsCont[c]).filter(function(k){
+        return times.indexOf(k) < 0;
+      });
+      while (contagem[c] < vagasCont[c] && candidatos.length){
+        times.push(candidatos.pop());
+        contagem[c]++;
+      }
+    });
+    var maisUm = campeaoDe("mundial");
+    if (!maisUm || times.indexOf(maisUm) >= 0){
+      var restoMundo = embaralha(europa.concat(sul).concat(continentais)
+        .concat(TEMP.divisoes.A)).filter(function(k){
+          return times.indexOf(k) < 0;
+        });
+      maisUm = restoMundo[0];
+    }
+    if (maisUm && times.indexOf(maisUm) < 0) times.push(maisUm);
+    var preenchimento32 = embaralha(europa.concat(sul).concat(continentais)
+      .concat(TEMP.divisoes.A)).filter(function(k){
+        return times.indexOf(k) < 0;
+      });
+    while (times.length < 32 && preenchimento32.length)
+      times.push(preenchimento32.pop());
+    times = times.slice(0, 32);
+  } else {
+    times = unicos(campeoesLib.concat(humanosQualificados)
+      .concat([campeaoDe("sula"), campeaoDe("cdb"), campeaoDe("mundial")]));
+    var preenchimento = embaralha(europa.concat(sul).concat(TEMP.divisoes.A));
+    while (times.length < total){
+      var k = preenchimento.pop();
+      if (times.indexOf(k) < 0) times.push(k);
+    }
+    times = times.slice(0, total);
   }
-  times = times.slice(0, 16);
   garanteForca(TEMP, times);
-  var novo = compGruposMata("super", comp.nome, comp.icone, times, 4, false,
-    comp.fasesMata, humanosQualificados);
+  var novo = compGruposMata("super", comp.nome, comp.icone, times,
+    total === 32 ? 8 : 4, false, comp.fasesMata, humanosQualificados);
   novo.humanosQualificados = humanosQualificados;
   novo.campeoesLibCiclo = campeoesLib;
   Object.keys(novo).forEach(function(k){ comp[k] = novo[k]; });
@@ -10853,6 +11187,7 @@ function finalizarEtapa(){
            fios, itens e quem avançou) — antes só ficava a volta e
            não dava para entender quem tinha vencido */
         confrontos.push({ a:par[0], b:par[1], vencedor:v.vencedor,
+          rotulo:(comp.rotulosPares || [])[tie] || null,
           criterio:v.criterio, pontos:v.pontos, fios:v.fios,
           itens:v.itens, vitorias:v.vitorias, empates:v.empates,
           jogos:resultados.map(function(j){
@@ -10872,6 +11207,21 @@ function finalizarEtapa(){
         comp.pares = comp.primeirosSula.map(function(k, idx){
           return [k, vencedores[idx]];
         });
+        comp.faseAtual = et.fase + 1;
+      } else if (comp.intercontinental){
+        /* chave assimétrica: África e Europa entram depois */
+        var vagasInter = comp.vagasInter || {};
+        if (et.fase === 0){
+          comp.vencDerbi = vencedores[1];
+          comp.pares = [[vagasInter.africa, vencedores[0]]];
+          comp.rotulosPares = ["Final África-Ásia-Pacífico"];
+        } else if (et.fase === 1){
+          comp.pares = [[vencedores[0], comp.vencDerbi]];
+          comp.rotulosPares = ["Copa Challenger"];
+        } else {
+          comp.pares = [[vencedores[0], vagasInter.europa]];
+          comp.rotulosPares = ["Final"];
+        }
         comp.faseAtual = et.fase + 1;
       } else {
         var proximos = [];
@@ -11073,12 +11423,61 @@ function salvaTemp(){
   try { localStorage.setItem(saveKeyComp(TEMP.tipo), JSON.stringify(TEMP)); } catch(e){}
   if (typeof marcarSavePendente === "function") marcarSavePendente();
 }
+/* save de antes do Intercontinental/Super de 32: se a temporada
+   ainda não chegou nesses torneios (pendentes), troca o formato
+   no lugar — nome, fases e as etapas do fim do calendário. Se já
+   começou no formato antigo, termina nele. Nada quebra. */
+function migraSaveTemporada(t){
+  if (!t || t.tipo !== "temporada" || t.encerrada) return false;
+  var mudou = false;
+  function trocaEtapas(compId, novas){
+    var idx = -1, i;
+    for (i=0;i<t.calendario.length;i++)
+      if (t.calendario[i].comp === compId){ idx = i; break; }
+    if (idx < 0 || t.etapa >= idx) return false;
+    t.calendario = t.calendario.filter(function(et){ return et.comp !== compId; });
+    novas.forEach(function(et, j){ t.calendario.splice(idx + j, 0, et); });
+    return true;
+  }
+  function etapaNova(comp, kind, rodada, fase){
+    return { comp:comp, kind:kind, rodada:rodada || 0, fase:fase || 0,
+             leg:0, jogos:null, data:"" };
+  }
+  var mundial = t.comps.mundial;
+  if (mundial && mundial.pendente && !mundial.intercontinental){
+    if (trocaEtapas("mundial", [0,1,2,3].map(function(f){
+          return etapaNova("mundial", "mata", 0, f); }))){
+      mundial.nome = "Intercontinental";
+      mundial.fasesMata = FASES_INTER;
+      mundial.intercontinental = true;
+      mudou = true;
+    }
+  }
+  var superM = t.comps.super;
+  if (superM && superM.pendente && superM.fasesMata.length < 4){
+    if (trocaEtapas("super", [
+          etapaNova("super", "grupos", 0), etapaNova("super", "grupos", 1),
+          etapaNova("super", "grupos", 2),
+          etapaNova("super", "mata", 0, 0), etapaNova("super", "mata", 0, 1),
+          etapaNova("super", "mata", 0, 2), etapaNova("super", "mata", 0, 3)])){
+      superM.fasesMata = FASES_SUPER;
+      mudou = true;
+    }
+  }
+  if (mudou)
+    t.calendario.forEach(function(et, i){ et.data = dataDaEtapa(i, "temporada"); });
+  return mudou;
+}
 function carregaSaveComp(tipo){
   try {
     var raw = localStorage.getItem(saveKeyComp(tipo));
     if (!raw) return null;
     var t = JSON.parse(raw);
-    return (t && t.versao === 2 && t.comps && t.calendario && t.players) ? t : null;
+    if (!(t && t.versao === 2 && t.comps && t.calendario && t.players)) return null;
+    if (migraSaveTemporada(t)){
+      try { localStorage.setItem(saveKeyComp(tipo), JSON.stringify(t)); } catch(e){}
+    }
+    return t;
   } catch(e){ return null; }
 }
 function apagaSaveComp(tipo){
@@ -11310,9 +11709,29 @@ function compViewHtml(comp){
   if (comp.pendente){
     html += '<div class="mgr-aviso"><b>' + comp.nome + '</b> é montado no fim da temporada, com os campeões do ano.' +
       (comp.id === "super"
-        ? ' Só entra quem <b>ganhou uma Libertadores</b> nas últimas 4 temporadas — e marcou participar.'
-        : ' Entram os campeões da Libertadores, da Sul-Americana e da Copa do Brasil, um europeu e os jogadores que marcaram participar.') +
+        ? ' São <b>32 times em 8 grupos de 4</b> (turno único; os 2 primeiros vão às oitavas). Só entra quem <b>ganhou uma Libertadores</b> nas últimas 4 temporadas — e marcou participar.'
+        : comp.intercontinental
+          ? ' São <b>6 campeões continentais e só 5 jogos, sem grupos</b>: o campeão da <b>Libertadores</b> entra no Dérbi das Américas, e os times da África, Ásia, Oceania, Concacaf e Europa são sorteados no fim do ano.'
+          : ' Entram os campeões da Libertadores, da Sul-Americana e da Copa do Brasil, um europeu e os jogadores que marcaram participar.') +
       '</div>';
+    if (comp.intercontinental)
+      html += '<div class="grupo-titulo chave-fase">Chave do Intercontinental ' +
+        '<span class="sub">5 jogos · jogo único</span></div>' +
+        '<div class="confrontos">' +
+        [["Playoff África-Ásia-Pacífico", "Campeão da Ásia", "Campeão da Oceania"],
+         ["Dérbi das Américas", "Campeão da Libertadores", "Campeão da Concacaf"],
+         ["Final África-Ásia-Pacífico", "Campeão da África", "Vencedor do playoff"],
+         ["Copa Challenger", "Vencedor África-Ásia-Pacífico", "Vencedor do Dérbi"],
+         ["Final", "Vencedor da Copa Challenger", "Campeão da Europa"]
+        ].map(function(c){
+          return '<div class="confronto-chave"><div class="chave-rotulo">' + c[0] + '</div>' +
+            '<div class="chave-linha"><span class="nome">' + c[1] + '</span></div>' +
+            '<div class="chave-linha"><span class="nome">' + c[2] + '</span></div></div>';
+        }).join("") + '</div>';
+    if (comp.id === "super" && comp.fasesMata.length >= 4)
+      html += '<div class="grupo-titulo chave-fase">Formato do Super Mundial ' +
+        '<span class="sub">a cada 4 temporadas</span></div>' +
+        '<div class="liga-legenda"><span><b>32 times</b> em <b>8 grupos de 4</b>, turno único — os grupos aparecem aqui quando o torneio for montado, no fim da temporada. Vagas por continente: <b>Europa 12, América do Sul 6, África 4, Ásia 4, América do Norte 4, Oceania 1 e +1</b>, sorteadas a cada edição. Os <b>2 primeiros</b> de cada grupo vão às <b>oitavas</b>; depois quartas, semifinal e final em <b>jogo único</b>, sem disputa de 3º lugar.</span></div>';
     return html;
   }
   if (comp.campeao){
@@ -11343,6 +11762,18 @@ function compViewHtml(comp){
     html += chaveHtml(comp);
   } else {
     html += chaveHtml(comp);
+    if (comp.intercontinental && !comp.campeao && comp.vagasInter){
+      var esperando = [];
+      if (comp.faseAtual === 0)
+        esperando.push("Campeão da África: <b>" +
+          escHtml(entryOfKey(comp.vagasInter.africa).name) + "</b> (entra na final África-Ásia-Pacífico)");
+      if (comp.faseAtual <= 2)
+        esperando.push("Campeão da Europa: <b>" +
+          escHtml(entryOfKey(comp.vagasInter.europa).name) + "</b> (entra direto na final)");
+      if (esperando.length)
+        html += '<div class="liga-legenda" style="margin-top:12px"><span>' +
+          esperando.join("<br>") + '</span></div>';
+    }
   }
   /* situação de cada jogador neste campeonato */
   html += '<div class="liga-legenda" style="margin-top:14px">' +
@@ -11358,7 +11789,7 @@ function compViewHtml(comp){
    caiu apagado como eliminado, ida e volta linha a linha e a
    frase do critério (venceu os dois jogos / venceu um / decidiu
    nos fios...). Vale para Copa do Brasil, Libertadores,
-   Sul-Americana, Mundial, Super Mundial e Copa do Mundo. */
+   Sul-Americana, Intercontinental, Super Mundial e Copa do Mundo. */
 function nomeChave(k){ return escHtml(entryOfKey(k).name); }
 function linhaJogoChave(rotulo, par, jogo){
   /* números sempre na ordem do par, mesmo na volta (a/b trocados) */
@@ -11407,6 +11838,8 @@ function confrontoChaveHtml(comp, par, dados){
     return '<div class="chave-linha' +
       (venceu ? ' venceu' : perdeu ? ' perdeu' : '') + '">' +
       miniBallHtml(k) + '<span class="nome">' + nomeChave(k) + '</span>' +
+      (comp.origens && comp.origens[k]
+        ? '<span class="player-tag">' + escHtml(comp.origens[k]) + '</span>' : '') +
       (dono ? '<span class="player-tag">' + escHtml(dono.apelido) + '</span>' : '') +
       selo +
       (dados.pontos
@@ -11426,6 +11859,7 @@ function confrontoChaveHtml(comp, par, dados){
       dados.fios[0] + ' × ' + dados.fios[1] + '</b> • Itens <b>' +
       dados.itens[0] + ' × ' + dados.itens[1] + '</b></div>';
   return '<div class="confronto-chave' + (dePlayer ? ' meu' : '') + '">' +
+    (dados.rotulo ? '<div class="chave-rotulo">' + escHtml(dados.rotulo) + '</div>' : '') +
     linhas + jogos + resumo + '</div>';
 }
 /* save antigo: a fase guardava só o último jogo (a volta, com
@@ -11457,6 +11891,7 @@ function chaveHtml(comp){
         if (r.vencedor && r.jogos){
           var par = [r.a, r.b];
           return confrontoChaveHtml(comp, par, {
+            rotulo:r.rotulo || null,
             vencedor:r.vencedor, pontos:r.pontos, fios:r.fios,
             itens:r.itens, legs:legs,
             final:h.fase === ultimaFase && comp.campeao === r.vencedor,
@@ -11509,7 +11944,8 @@ function chaveHtml(comp){
         ? (idaEtapa ? ' — volta por jogar' : ' — ida e volta')
         : ' — jogo único') + '</span></div>' +
       '<div class="confrontos">' + comp.pares.map(function(par, tie){
-        var dados = { vencedor:null, legs:legsAtual, jogos:[] };
+        var dados = { vencedor:null, legs:legsAtual, jogos:[],
+                      rotulo:(comp.rotulosPares || [])[tie] || null };
         var idaJogo = idaEtapa ? idaEtapa.jogos[tie] : null;
         if (idaJogo && idaJogo.res){
           var parcial = vencedorDoConfronto(par, [idaJogo]);
@@ -11676,7 +12112,9 @@ function hubRodadaHtml(){
       : '<div class="mgr-aviso"><b>Super Mundial</b> rolando — nenhum jogador ganhou uma Libertadores no ciclo, então ninguém da mesa entrou.</div>';
   }
   if (comp.id === "mundial" && et.fase === 0)
-    aviso = '<div class="mgr-aviso"><b>Mundial de Clubes</b>: os campeões do ano e os jogadores que marcaram participar decidem o título.</div>';
+    aviso = comp.intercontinental
+      ? '<div class="mgr-aviso"><b>Intercontinental</b>: 6 campeões continentais, 5 jogos. O campeão da Libertadores estreia no <b>Dérbi das Américas</b>; a África e a Europa entram depois.</div>'
+      : '<div class="mgr-aviso"><b>' + comp.nome + '</b>: os campeões do ano e os jogadores que marcaram participar decidem o título.</div>';
   html += aviso;
   var dica = pendentes
     ? pendentes + (pendentes === 1 ? " jogo para assistir na arena"
@@ -11746,8 +12184,104 @@ function hubTabelasHtml(){
   html += compViewHtml(TEMP.comps[hubComp]);
   return html;
 }
+/* siglas + símbolo de cada competição no quadro de títulos do
+   histórico: BRA Brasileirão (Série A), CDB Copa do Brasil,
+   SUL Sul-Americana, LIB Libertadores, INT Intercontinental,
+   SUP Super Mundial. BRB/COP só nomeiam a linha da temporada. */
+var TITULOS_DEFS = [
+  { id:"brA",     sigla:"BRA", icone:"🇧🇷", nome:"Brasileirão Série A" },
+  { id:"cdb",     sigla:"CDB", icone:"🏆", nome:"Copa do Brasil" },
+  { id:"sula",    sigla:"SUL", icone:"🥈", nome:"Sul-Americana" },
+  { id:"lib",     sigla:"LIB", icone:"🌎", nome:"Libertadores" },
+  { id:"mundial", sigla:"INT", icone:"🌐", nome:"Intercontinental" },
+  { id:"super",   sigla:"SUP", icone:"👑", nome:"Super Mundial" }
+];
+var TITULO_POR_ID = {};
+TITULOS_DEFS.forEach(function(d){ TITULO_POR_ID[d.id] = d; });
+TITULO_POR_ID.brB  = { id:"brB",  sigla:"BRB", icone:"🇧🇷", nome:"Brasileirão Série B" };
+TITULO_POR_ID.copa = { id:"copa", sigla:"COP", icone:"🌍", nome:"Copa do Mundo" };
+function titSeloHtml(def, comNome){
+  return '<span class="tit-selo">' + def.icone + ' <b>' + def.sigla + '</b>' +
+    (comNome === false ? '' : ' ' + def.nome) + '</span>';
+}
+/* tabelinha de títulos por time: soma os campeões de todas as
+   temporadas salvas no histórico (+ título já decidido nesta
+   temporada, que ainda não entrou no histórico), ordenada pelo
+   total; empate desempata pelo título mais pesado (SUP, INT,
+   LIB, BRA, CDB, SUL) e depois pelo nome */
+function quadroTitulosHtml(){
+  var porTime = {};
+  function conta(compId, key){
+    if (!key || !TITULO_POR_ID[compId] ||
+        TITULOS_DEFS.every(function(d){ return d.id !== compId; })) return;
+    if (!porTime[key]) porTime[key] = { key:key, total:0, qtd:{} };
+    porTime[key].qtd[compId] = (porTime[key].qtd[compId] || 0) + 1;
+    porTime[key].total++;
+  }
+  TEMP.historico.forEach(function(h){
+    Object.keys(h.campeoes || {}).forEach(function(id){ conta(id, h.campeoes[id]); });
+  });
+  if (!TEMP.encerrada)
+    Object.keys(TEMP.comps).forEach(function(id){ conta(id, TEMP.comps[id].campeao); });
+  var linhas = Object.keys(porTime).map(function(k){ return porTime[k]; });
+  var peso = ["super","mundial","lib","brA","cdb","sula"];
+  linhas.sort(function(a, b){
+    if (b.total !== a.total) return b.total - a.total;
+    for (var i=0;i<peso.length;i++){
+      var d = (b.qtd[peso[i]] || 0) - (a.qtd[peso[i]] || 0);
+      if (d) return d;
+    }
+    return entryOfKey(a.key).name.localeCompare(entryOfKey(b.key).name, "pt-BR");
+  });
+  var html = '<div class="mgr-sec"><h2>Quadro de títulos</h2>' +
+    '<span class="dica">quantas vezes cada time foi campeão, somando todas as temporadas</span></div>' +
+    '<div class="titulos-legenda">' +
+    TITULOS_DEFS.map(function(d){ return titSeloHtml(d); }).join("") + '</div>';
+  if (!linhas.length)
+    return html + '<div class="mgr-aviso">Ainda sem título registrado — ' +
+      'quando sair o primeiro campeão, ele entra nesta tabelinha.</div>';
+  html += '<div class="tabela-box"><table class="tabela titulos">' +
+    '<caption class="sr-only">Títulos por time em cada competição</caption>' +
+    '<colgroup><col class="c-pos"><col>' +
+    TITULOS_DEFS.map(function(){ return '<col class="c-num">'; }).join("") +
+    '<col class="c-tot"></colgroup><thead><tr>' +
+    '<th scope="col">#</th><th scope="col" class="time">Time</th>' +
+    TITULOS_DEFS.map(function(d){
+      return '<th scope="col" title="' + d.nome + '"><span class="tit-ico">' +
+        d.icone + '</span>' + d.sigla + '</th>';
+    }).join("") +
+    '<th scope="col" class="tot" title="Total de títulos"><span class="tit-ico">★</span>TOT</th>' +
+    '</tr></thead><tbody>';
+  linhas.forEach(function(l, idx){
+    var dono = donoDoTime(l.key);
+    html += '<tr class="' + (idx === 0 ? "lider" : "") + (dono ? " humano" : "") + '">' +
+      '<td class="pos">' + (idx+1) + '</td>' +
+      '<td class="time"><span class="cel">' + miniBallHtml(l.key) +
+        '<span class="nome">' + escHtml(entryOfKey(l.key).name) + '</span>' +
+        (dono ? '<span class="player-tag">' + escHtml(dono.apelido) + '</span>' : '') +
+      '</span></td>' +
+      TITULOS_DEFS.map(function(d){
+        var q = l.qtd[d.id] || 0;
+        return '<td class="num" title="' + d.nome + '">' + (q
+          ? '<span class="tem">' + q + '</span>'
+          : '<span class="zero">–</span>') + '</td>';
+      }).join("") +
+      '<td class="tot">' + l.total + '</td></tr>';
+  });
+  html += '</tbody></table></div>' +
+    '<p class="titulos-nota">BRA conta só o título da Série A ' +
+    '(o campeão da Série B aparece na lista abaixo). ' +
+    'Título já decidido nesta temporada já entra na conta.</p>';
+  return html;
+}
 function hubHistoricoHtml(){
-  var html = '<div class="mgr-sec"><h2>Histórico de campeões</h2></div>';
+  var html = "";
+  if (TEMP.tipo === "temporada"){
+    html += quadroTitulosHtml();
+    html += '<div class="mgr-sec"><h2>Campeões por temporada</h2></div>';
+  } else {
+    html += '<div class="mgr-sec"><h2>Histórico de campeões</h2></div>';
+  }
   if (!TEMP.historico.length)
     html += '<div class="mgr-aviso">Ainda sem campeão registrado — a primeira taça está em disputa.</div>';
   TEMP.historico.slice().reverse().forEach(function(h){
@@ -11756,10 +12290,12 @@ function hubHistoricoHtml(){
         ? "Copa do Mundo " + (2026 + (h.temporada-1)*4)
         : "Temporada " + h.temporada + " • " + (2026 + h.temporada)) + '</div>';
     Object.keys(h.campeoes).forEach(function(id){
+      var def = TITULO_POR_ID[id];
       var comp = TEMP.comps[id];
-      var nome = comp ? comp.nome : id;
+      var nome = def ? def.nome : (comp ? comp.nome : id);
       var dono = donoDoTime(h.campeoes[id]);
-      html += '<div class="hist-linha"><span class="comp">' + nome + '</span>' +
+      html += '<div class="hist-linha"><span class="comp">' +
+        (def ? titSeloHtml(def, false) : '') + nome + '</span>' +
         miniBallHtml(h.campeoes[id]) + '<b>' + escHtml(entryOfKey(h.campeoes[id]).name) + '</b>' +
         (dono ? '<span class="player-tag">' + escHtml(dono.apelido) + '</span>' : '') + '</div>';
     });
@@ -11840,10 +12376,10 @@ var OPTIN_DEFS = [
    "32 times em 8 grupos de 4, ida e volta. 1º e 2º às oitavas; 3º cai para a repescagem da Sul-Americana. Mata-mata ida e volta, final também. Série B não entra."],
   ["sula", "Sul-Americana",
    "32 times em 8 grupos de 4. 1º direto às oitavas; 2º na repescagem contra o 3º da Libertadores. Mata-mata ida e volta, final também."],
-  ["mundial", "Mundial de Clubes",
-   "Todo ano, no fim da temporada: campeões do ano + seu time convidado."],
+  ["mundial", "Intercontinental",
+   "Todo ano, no fim da temporada: 6 campeões continentais, 5 jogos, sem grupos. Só entra o campeão da Libertadores (Dérbi das Américas)."],
   ["super", "Super Mundial",
-   "A cada <b>4 temporadas</b>. Só entra quem <b>ganhou 1 Libertadores</b> no ciclo."]
+   "A cada <b>4 temporadas</b>: <b>32 times, 8 grupos de 4</b> (Europa 12, América do Sul 6, África 4, Ásia 4, América do Norte 4, Oceania 1, +1). Só entra quem <b>ganhou 1 Libertadores</b> no ciclo."]
 ];
 function ehSetupMode(){ return uiMode === "temporada" || uiMode === "copa"; }
 function poolSetup(){
@@ -14669,7 +15205,7 @@ function _dbgDesenhaHud(){
   ctx.font = "800 " + fs + "px Archivo, system-ui, Arial, sans-serif";
   ctx.textAlign = "left"; ctx.textBaseline = "top";
   var offs = Object.keys(DBG.off).join(",") || "-";
-  ctx.fillText("dbg v48  " + _dbgFps.toFixed(0) + " fps  tela " +
+  ctx.fillText(dbg v49  " + _dbgFps.toFixed(0) + " fps  tela " +
                (1000/_vsyncPeriod).toFixed(0) + "Hz  n=" + _lastVsyncs,
                x0 + pad, y0 + pad);
   ctx.fillText("JS p50 " + _dbgP50.toFixed(1) + "ms  p95 " +
