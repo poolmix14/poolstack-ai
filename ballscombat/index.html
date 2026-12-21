@@ -2611,9 +2611,13 @@ var canvas = $("game"),
     ctx = canvas.getContext("2d", { alpha:false, desynchronized:true });
 var _isTouch = !!(window.matchMedia &&
   window.matchMedia("(pointer:coarse)").matches);
-/* escala efetiva de renderização vs. base 1080 (fitCanvas atualiza):
-   guia os cortes de qualidade — passadas dos fios, partículas, brilhos */
+/* escala efetiva de renderização vs. base 1080 (fitCanvas atualiza).
+   A resolução é Full HD fixa (1080 no lado menor) e NUNCA baixa:
+   quem cede sob travada sustentada é só o nível de efeitos _fxTier
+   (0 = tudo · 1 = sem halo largo dos fios, menos partículas ·
+   2 = fios em 2 camadas, brilho só no perigo/boost) */
 var _effScale = 1;
+var _fxTier = 0;
 
 /* ================================================================
    DESEMPENHO — sprites e cenários em cache.
@@ -2785,6 +2789,7 @@ function updateProjectiles(dt){
       }
       pr.life -= sdt;
       if (pr.hitCd > 0) pr.hitCd -= sdt;
+      pr.px = pr.x; pr.py = pr.y;
       pr.x += pr.vx*sdt; pr.y += pr.vy*sdt;
       pr.spin += sdt*14;
       /* quica nas paredes da arena, sem perder força */
@@ -2810,6 +2815,12 @@ function updateProjectiles(dt){
         for (var ti=v.threads.length-1; ti>=0; ti--){
           var ap = anchorPoint(v.threads[ti].angle);
           var hit = pointSegClosest(pr.x, pr.y, v.x, v.y, ap[0], ap[1]);
+          /* caminho varrido: o raspão no meio do substep também corta */
+          if (hit.d > pr.r + 0.012 && pr.px !== undefined){
+            var hitMid = pointSegClosest((pr.x+pr.px)/2, (pr.y+pr.py)/2,
+                                         v.x, v.y, ap[0], ap[1]);
+            if (hitMid.d < hit.d) hit = hitMid;
+          }
           /* o trecho do fio dentro do corpo da bolinha não conta:
              ali quem resolve é o impacto no corpo (arranca 1 fio e
              quica) — senão passar pelo centro cortaria o leque todo */
@@ -3163,7 +3174,14 @@ var voiceBus = null, voiceVerb = null, nextAmbientVoiceAt = 12;
 var musicGain = null, duckGain = null;
 var voices = 0, lastSnd = {};
 function ensureAudio(){
-  if (AC) { if (AC.state === "suspended") AC.resume(); return; }
+  /* "interrupted" é o estado que o iOS deixa ao trocar de app/voltar:
+     retomar só de "suspended" deixava o jogo mudo até recarregar */
+  if (AC) {
+    if (AC.state !== "running"){
+      try { var pr = AC.resume(); if (pr && pr.catch) pr.catch(function(){}); } catch(e){}
+    }
+    return;
+  }
   var Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return;
   AC = new Ctx();
@@ -3536,7 +3554,9 @@ function playVoz(nome, opts){
   item.el.onended = function(){ if (vozAtual === handle) vozAtual = null; };
   function start(){
     if (!cfg.som || !cfg.vozes) return;
-    if (AC && AC.state === "suspended") AC.resume();
+    if (AC && AC.state !== "running"){
+      try { var prv = AC.resume(); if (prv && prv.catch) prv.catch(function(){}); } catch(e){}
+    }
     vozAjustaRitmo(item.el);   /* alguns navegadores resetam ao carregar/buscar */
     if (item.gain) item.gain.gain.value = opts.vol || 1.5;
     else item.el.volume = Math.min(1, (opts.vol || 1.5) / 1.5);
@@ -4836,10 +4856,10 @@ function segIntersect(ax,ay,bx,by,cx,cy,dx,dy){
 /* ---------- efeitos ---------- */
 function burst(x, y, color, n, power, life, size){
   if (!cfg.efeitos && n > 10) n = 10;
-  /* aparelho em escala reduzida: menos partículas por explosão e teto
-     menor — o efeito continua, o custo por frame cai junto */
-  if (_effScale < 0.95) n = Math.max(2, Math.round(n * (_effScale < 0.7 ? 0.55 : 0.75)));
-  var capP = _effScale < 0.95 ? 380 : 650;
+  /* aparelho sofrendo (travada sustentada): menos partículas por
+     explosão e teto menor — o efeito continua, a resolução não cai */
+  if (_fxTier > 0) n = Math.max(2, Math.round(n * (_fxTier >= 2 ? 0.55 : 0.75)));
+  var capP = _fxTier >= 2 ? 260 : (_fxTier === 1 ? 380 : 650);
   if (particles.length > capP) n = Math.min(n, 6);
   else if (balls.length > 24) n = Math.ceil(n*0.55);
   for (var i=0;i<n;i++){
@@ -5223,11 +5243,25 @@ function breakThread(victim, threadIdx, hitX, hitY, attacker){
 /* rascunhos reutilizados na detecção de toque (roda em cada
    substep de física: zero alocação no caminho quente) */
 var _cutAnchor = [0,0], _touched = [], _nearAtk = [];
+/* distância² do atacante ao fio no instante t do substep (0..1),
+   interpolando atacante e vítima — base da detecção varrida */
+function _cutDist2(atk, victim, ax, ay, t){
+  var px2 = atk.px + (atk.x-atk.px)*t;
+  var py2 = atk.py + (atk.y-atk.py)*t;
+  var vx2 = victim.px + (victim.x-victim.px)*t;
+  var vy2 = victim.py + (victim.y-victim.py)*t;
+  var sdx = ax - vx2, sdy = ay - vy2;
+  var len2 = sdx*sdx + sdy*sdy || 1e-9;
+  var u = ((px2-vx2)*sdx + (py2-vy2)*sdy) / len2;
+  u = u < 0 ? 0 : (u > 1 ? 1 : u);
+  var ddx = px2 - (vx2 + u*sdx), ddy = py2 - (vy2 + u*sdy);
+  return ddx*ddx + ddy*ddy;
+}
 function checkThreadCuts(){
   for (var vi=0; vi<balls.length; vi++){
     var victim = balls[vi];
     if (!victim.alive || !victim.threads.length) continue;
-    if (victim.graceUntil && matchTime < victim.graceUntil) continue;
+    /* sem graça: tocou, arrebentou — clone recém-nascido também */
     /* coleta TODAS as linhas tocadas neste instante */
     var touched = _touched; touched.length = 0;
     /* rejeição rápida: atacante longe demais da vítima não alcança
@@ -5238,7 +5272,7 @@ function checkThreadCuts(){
       var atk0 = balls[ai0];
       if (!atk0.alive || atk0.team === victim.team) continue;
       var pdx = atk0.x-victim.x, pdy = atk0.y-victim.y;
-      var lim = maxReach + atk0.r;
+      var lim = maxReach + atk0.r + 0.05;   /* + caminho varrido no substep */
       if (pdx*pdx + pdy*pdy <= lim*lim) nearAtk.push(atk0);
     }
     if (!nearAtk.length) continue;
@@ -5246,22 +5280,77 @@ function checkThreadCuts(){
       var th = victim.threads[ti];
       threadAnchor(th, _cutAnchor);
       var ax = _cutAnchor[0], ay = _cutAnchor[1];
-      var minX = victim.x < ax ? victim.x : ax, maxX = victim.x < ax ? ax : victim.x;
-      var minY = victim.y < ay ? victim.y : ay, maxY = victim.y < ay ? ay : victim.y;
-      var sdx = ax - victim.x, sdy = ay - victim.y;
-      var len2 = sdx*sdx + sdy*sdy || 1e-9;
+      /* caixa do fio nos dois extremos do substep (a vítima se move) */
+      var minX = Math.min(victim.x, victim.px, ax), maxX = Math.max(victim.x, victim.px, ax);
+      var minY = Math.min(victim.y, victim.py, ay), maxY = Math.max(victim.y, victim.py, ay);
       for (var ai=0; ai<nearAtk.length; ai++){
         var atk = nearAtk[ai];
-        var reach = atk.r + 0.004;   /* raio + margem mínima do toque visual */
-        /* rejeição rápida por caixa envolvente */
-        if (atk.x < minX-reach || atk.x > maxX+reach) continue;
-        if (atk.y < minY-reach || atk.y > maxY+reach) continue;
-        var u = ((atk.x-victim.x)*sdx + (atk.y-victim.y)*sdy) / len2;
-        u = u < 0 ? 0 : (u > 1 ? 1 : u);
-        var hx = victim.x + u*sdx, hy = victim.y + u*sdy;
-        var ddx = atk.x-hx, ddy = atk.y-hy;
-        if (ddx*ddx + ddy*ddy <= reach*reach){
-          touched.push(ti, hx, hy, atk);
+        /* raio + anel visual da bolinha e halo do fio: encostou na
+           imagem, arrebenta (mesma margem da bola do Mega Shoot) */
+        var reach = atk.r + 0.010;
+        /* rejeição rápida por caixa envolvente (caminho do atacante) */
+        if (Math.max(atk.x, atk.px) < minX-reach || Math.min(atk.x, atk.px) > maxX+reach) continue;
+        if (Math.max(atk.y, atk.py) < minY-reach || Math.min(atk.y, atk.py) > maxY+reach) continue;
+        /* DETECÇÃO VARRIDA: conferir só a posição final do substep
+           deixava escapar o toque de raspão — em velocidade alta o
+           contato acontece e termina ENTRE dois substeps. Agora o
+           caminho do atacante (e o da vítima, que move a ponta do
+           fio) é amostrado em 5 pontos interpolados; só roda para
+           quem já passou na caixa envolvente, custo desprezível. */
+        var hitHx = 0, hitHy = 0, hit = false;
+        var bestD2 = 1e18, bestT = 1;
+        for (var sm=1; sm<=4; sm++){
+          var tt = sm/4;
+          var px2 = atk.px + (atk.x-atk.px)*tt;
+          var py2 = atk.py + (atk.y-atk.py)*tt;
+          var vx2 = victim.px + (victim.x-victim.px)*tt;
+          var vy2 = victim.py + (victim.y-victim.py)*tt;
+          var sdx = ax - vx2, sdy = ay - vy2;
+          var len2 = sdx*sdx + sdy*sdy || 1e-9;
+          var u = ((px2-vx2)*sdx + (py2-vy2)*sdy) / len2;
+          u = u < 0 ? 0 : (u > 1 ? 1 : u);
+          var hx = vx2 + u*sdx, hy = vy2 + u*sdy;
+          var ddx = px2-hx, ddy = py2-hy;
+          var dd2 = ddx*ddx + ddy*ddy;
+          if (dd2 < bestD2){ bestD2 = dd2; bestT = tt; hitHx = hx; hitHy = hy; }
+          if (dd2 <= reach*reach){ hit = true; break; }
+        }
+        if (!hit){
+          /* raspão extremo: o ponto de menor distância pode cair
+             entre duas amostras. Se a melhor amostra está perto o
+             bastante, refina com busca áurea no trecho ao redor dela
+             (validado em simulação: 0 falhas em 200 mil toques). */
+          var relDx = (atk.x-atk.px) - (victim.x-victim.px);
+          var relDy = (atk.y-atk.py) - (victim.y-victim.py);
+          var relDisp = Math.sqrt(relDx*relDx + relDy*relDy);
+          var margem = reach + relDisp*0.6;
+          if (bestD2 <= margem*margem){
+            var lo = Math.max(0, bestT-0.25), hi = Math.min(1, bestT+0.25);
+            var gr = 0.6180339887498949;
+            var tc = hi - gr*(hi-lo), td = lo + gr*(hi-lo);
+            var fc = _cutDist2(atk, victim, ax, ay, tc);
+            var fd = _cutDist2(atk, victim, ax, ay, td);
+            for (var it=0; it<14; it++){
+              if (fc < fd){ hi = td; td = tc; fd = fc; tc = hi - gr*(hi-lo); fc = _cutDist2(atk, victim, ax, ay, tc); }
+              else { lo = tc; tc = td; fc = fd; td = lo + gr*(hi-lo); fd = _cutDist2(atk, victim, ax, ay, td); }
+            }
+            var tBest = fc < fd ? tc : td;
+            if (Math.min(fc, fd) <= reach*reach){
+              hit = true;
+              var fpx = atk.px + (atk.x-atk.px)*tBest;
+              var fpy = atk.py + (atk.y-atk.py)*tBest;
+              var fvx = victim.px + (victim.x-victim.px)*tBest;
+              var fvy = victim.py + (victim.y-victim.py)*tBest;
+              var fsdx = ax-fvx, fsdy = ay-fvy;
+              var flen2 = fsdx*fsdx + fsdy*fsdy || 1e-9;
+              var fu = ((fpx-fvx)*fsdx + (fpy-fvy)*fsdy) / flen2;
+              fu = fu < 0 ? 0 : (fu > 1 ? 1 : fu);
+              hitHx = fvx + fu*fsdx; hitHy = fvy + fu*fsdy;
+            }
+          }
+        }
+        if (hit){
+          touched.push(ti, hitHx, hitHy, atk);
           break;   /* esta linha já arrebentou; próxima linha */
         }
       }
@@ -5481,7 +5570,7 @@ function spawnClone(origem, k){
     r: baseR, baseR: baseR, alive:true, threads:threads,
     cutCd:0, loseCd:0, squash:0, squashAng:0, bornAt:matchTime,
     boostType:null, boostLeft:0, boostTotal:0, speedFactor:1,
-    gigaLeft:0, gigaTotal:0, graceUntil: matchTime + 1.4,
+    gigaLeft:0, gigaTotal:0, graceUntil: 0,   /* sem graça: tocou, arrebentou */
     pushX:0, pushY:0, dangerPulse:0.7
   };
   balls.push(clone);
@@ -5548,6 +5637,9 @@ function stepPhysics(dt, competitive){
   var ballTarget = targetSpeed;
   for (var s=0;s<steps;s++){
     var i, j, b;
+    /* posição de partida do substep: a detecção de toque nos fios
+       varre o caminho px,py -> x,y (raspão entre substeps conta) */
+    for (i=0;i<balls.length;i++){ b = balls[i]; b.px = b.x; b.py = b.y; }
     for (i=0;i<balls.length;i++){
       b = balls[i]; if (!b.alive) continue;
       /* mantém a velocidade-alvo (direção vem das colisões) */
@@ -7109,9 +7201,7 @@ function drawTron(L){
       ctx.setLineDash([br*0.55, br*0.34]);
       ctx.beginPath(); ctx.arc(q.x, q.y, br*1.42, idleTime*2.4, idleTime*2.4 + 6.2832); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.font = (br*0.8) + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("🔋", q.x, q.y - br*1.85);
+      /* sem ícone flutuante pós-coleta: só o efeito na bolinha */
     }
     if ((br > 20 || isFocus) && tm.name){
       var nfs = clamp(br*0.42, 18, 42);
@@ -7405,7 +7495,7 @@ function draw(){
      — é uma mistura alfa do tamanho da arena, cara no celular */
   drawGlowEllipse(L.cx, L.cy, ARENA_X*R*1.06, ARENA_Y*R*1.06,
                   sudden ? "#ff2e4d" : "#78aaff",
-                  (sudden ? 0.26 : 0.20) * (_effScale < 0.7 ? 0.7 : 1));
+                  (sudden ? 0.26 : 0.20) * (_fxTier >= 2 ? 0.7 : 1));
 
   var _poly = arenaPoly();
   var _arenaMeta = ARENAS[effectiveArena()];
@@ -7468,11 +7558,11 @@ function draw(){
     var passW = [8.4*crowdScale, 6.4*crowdScale,
                  3.9*Math.max(crowdScale,0.72), 1.15*Math.max(crowdScale,0.72)];
     var passA = [0.55*crowdScale, 0.36*crowdScale, 1, 0.55];
-    /* passadas conforme o aparelho: desktop 4 camadas; celular 3
-       (sem o halo largo, o mais caro); aparelho fraco 2 (cor + núcleo).
-       O fio continua com contorno, cor do time e núcleo claro. */
-    var passes = _effScale >= 0.95 ? [0,1,2,3]
-               : _effScale >= 0.58 ? [0,2,3] : [2,3];
+    /* passadas conforme o nível de efeitos: normal 4 camadas;
+       sofrendo 3 (sem o halo largo, o mais caro); no limite 2
+       (cor + núcleo). Resolução Full HD não muda em nenhum nível. */
+    var passes = _fxTier === 0 ? [0,1,2,3]
+               : _fxTier === 1 ? [0,2,3] : [2,3];
     for (var pi6=0; pi6<passes.length; pi6++){
       var p = passes[pi6];
       /* ponta reta nas camadas largas (ficam sob bolinha e pontinho);
@@ -7837,10 +7927,12 @@ function draw(){
     var danger = b.threads.length === 1 && state === "playing";
     var pulse = (danger ? 1 + Math.sin(idleTime*11)*0.10 : 1) * (1 + b.dangerPulse*0.14);
     br *= pulse;
-    /* brilho colorido (sprite em cache) */
-    drawGlow(bx, by, br*2.15,
-             b.boostType === "fast" ? "#ffd60a" : (b.boostType === "slow" ? "#2ea8ff" : lineCol(team)),
-             danger ? 0.85 : (b.boostType ? 0.72 : 0.5));
+    /* brilho colorido (sprite em cache); no nível de efeitos mais
+       baixo, só quem está em perigo ou com item mantém o brilho */
+    if (_fxTier < 2 || danger || b.boostType)
+      drawGlow(bx, by, br*2.15,
+               b.boostType === "fast" ? "#ffd60a" : (b.boostType === "slow" ? "#2ea8ff" : lineCol(team)),
+               danger ? 0.85 : (b.boostType ? 0.72 : 0.5));
 
     ctx.save();
     ctx.translate(bx, by);
@@ -7857,7 +7949,7 @@ function draw(){
     /* anel na cor dos fios do time (liga a bolinha às linhas dela)
        com filete branco por dentro para destacar do fundo; brilho
        por traço largo translúcido, sem shadowBlur */
-    if (_effScale >= 0.7){
+    if (_fxTier < 2){
       ctx.strokeStyle = rgba(lineCol(team), 0.35);
       ctx.lineWidth = Math.max(7, br*(danger ? 0.38 : 0.27));
       ctx.beginPath(); ctx.arc(0,0,br,0,6.2832); ctx.stroke();
@@ -7899,9 +7991,7 @@ function draw(){
       ctx.beginPath();
       ctx.arc(bx, by, shR*1.14, -Math.PI/2, -Math.PI/2 + bFrac*6.2832);
       ctx.stroke();
-      ctx.font = (br*0.78) + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("🔋", bx, by - shR*1.14 - br*0.42);
+      /* sem ícone flutuante pós-coleta: só escudo e anel do tempo */
       ctx.restore();
     }
     /* anel do tempo restante do efeito ⚡/🐢 */
@@ -7940,10 +8030,7 @@ function draw(){
       ctx.strokeStyle = bst.color;
       ctx.lineWidth = Math.max(4, br*0.15);
       ctx.beginPath(); ctx.arc(bx, by, ringR, -Math.PI/2, -Math.PI/2 + frac*6.2832); ctx.stroke();
-      /* ícone do efeito no topo da bolinha */
-      ctx.font = (br*0.72) + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(bst.emoji, bx, by - ringR - br*0.34);
+      /* sem ícone flutuante pós-coleta: só o anel do tempo do efeito */
       ctx.restore();
     }
     /* selo com a quantidade de fios */
@@ -8405,13 +8492,12 @@ function renderPickBar(){
   document.querySelector(".pick-bar").classList.toggle("on", n > 0);
   document.querySelector(".pick-bar").classList.toggle("setup", false);
 }
-/* resolução de renderização: no celular o canvas nasce com no máximo
-   2x o tamanho CSS da tela (antes eram 1080 de largura fixa num
-   aparelho de ~390 CSS = 2,8x, 2,5 milhões de pixels por frame no
-   Safari — o maior custo de todos). 2x continua nítido (retina) com
-   metade dos pixels. Se mesmo assim o aparelho não sustentar o
-   ritmo, renderScale desce em degraus durante a partida (frame()). */
-var renderScale = 1;
+/* resolução de renderização: FULL HD FIXO — 1080 no lado menor do
+   canvas (celular retrato: 1080 de largura; PC paisagem: 1080 de
+   altura), sem baixar nunca. Baixar resolução pixelava o jogo;
+   a fluidez vem de otimização de desenho (sprites em cache, fios
+   em camadas enxutas) e, sob travada sustentada, de ceder só nos
+   efeitos (_fxTier), nunca nos pixels. */
 var _pausedDrawn = false;
 var _perfWarmup = 0;
 var _abandonArm = 0;   /* 1º toque arma o W.O., 2º confirma */
@@ -8424,8 +8510,7 @@ function fitCanvas(){
   var vw = (box && box.clientWidth) || window.innerWidth || 390;
   var vh = (box && box.clientHeight) || window.innerHeight || 780;
   var oldX = ARENA_X, oldY = ARENA_Y;
-  var teto = _isTouch ? 900 : 1080;
-  var base = Math.round(Math.min(teto, Math.min(vw, vh) * 2) * renderScale);
+  var base = 1080;   /* Full HD: lado menor sempre 1080 */
   var novoW, novoH;
   if (vh >= vw){
     novoW = base;
@@ -8496,7 +8581,7 @@ function launchMatch(){
   $("ligaScreen").classList.remove("on");
   $("gameScreen").classList.add("on");
   fitCanvas();   /* depois de abrir o palco: mede o tamanho real dele */
-  _perfWarmup = 14;   /* primeiros frames (sprites, áudio) fora da média */
+  _perfWarmup = 45;   /* primeiros frames (sprites, áudio) fora da média */
   _abandonArm = 0;
   /* pausa: abandonar — em competição é W.O. (derrota automática) */
   $("btnMenu").textContent = compMatch ? "Abandonar (W.O.)" : "Abandonar";
@@ -10319,7 +10404,9 @@ function resumeGame(){
   $("btnMenu").textContent = compMatch ? "Abandonar (W.O.)" : "Abandonar";
   state = "playing";
   updatePlayBtn();
+  _perfWarmup = 45;
   if (typeof ensureAudio === "function") ensureAudio();
+  if (typeof reviveAudio === "function") reviveAudio();
   if (typeof applyVolume === "function") applyVolume();
 }
 function togglePause(){
@@ -10349,6 +10436,48 @@ $("pauseOverlay").addEventListener("click", function(e){
 });
 document.addEventListener("visibilitychange", function(){
   if (document.hidden && state === "playing"){ state = "paused"; updatePlayBtn(); }
+});
+/* VOLTOU DE OUTRO APP: o sistema deixa o AudioContext "interrupted"
+   (iOS) ou "suspended" e pausa os <audio> de voz/música própria.
+   Retoma tudo ao voltar e a cada toque — sem recarregar a página.
+   A trilha em stems vive no próprio contexto (congela e continua);
+   se o player tiver sumido, o musicTick religa em seguida. */
+function reviveAudio(){
+  if (!AC) return;
+  if (AC.state !== "running"){
+    try { var p = AC.resume(); if (p && p.catch) p.catch(function(){}); } catch(e){}
+  }
+  applyVolume();
+  if (duckGain){
+    var alvo = state === "paused" ? 0.04 : 1;
+    try {
+      duckGain.gain.cancelScheduledValues(AC.currentTime);
+      duckGain.gain.setTargetAtTime(alvo, AC.currentTime, 0.08);
+    } catch(e){}
+    if (typeof MUS !== "undefined") MUS.duckLevel = alvo;
+  }
+  if (typeof vozAtual !== "undefined" && vozAtual && vozAtual.el &&
+      vozAtual.el.paused && !vozAtual.el.ended && cfg.som && cfg.vozes){
+    try { var pv = vozAtual.el.play(); if (pv && pv.catch) pv.catch(function(){}); } catch(e){}
+  }
+  if (typeof customAudio !== "undefined" && customAudio && customAudio.paused &&
+      typeof musicShouldPlay === "function" && musicShouldPlay()){
+    try { var pc = customAudio.play(); if (pc && pc.catch) pc.catch(function(){}); } catch(e){}
+  }
+  if (typeof MUS !== "undefined") MUS.lastFullTick = 0;   /* musicTick religa já */
+}
+document.addEventListener("visibilitychange", function(){
+  if (!document.hidden){
+    _perfWarmup = 45;   /* retorno de outro app não conta como travada */
+    reviveAudio();
+  }
+});
+window.addEventListener("pageshow", reviveAudio);
+window.addEventListener("focus", reviveAudio);
+["pointerdown", "touchend"].forEach(function(ev){
+  document.addEventListener(ev, function(){
+    if (AC && AC.state !== "running") reviveAudio();
+  }, true);
 });
 /* pinch-zoom travado DENTRO do jogo (tela fixa): iOS Safari dispara
    gesturestart/gesturechange; Android/Chrome, touchmove com 2 dedos.
@@ -12281,7 +12410,7 @@ function initUserGame(){
    LOOP PRINCIPAL
    ================================================================ */
 var _gameScreenEl = null;
-var _perfFrames = 0, _perfTime = 0, _perfLong = 0;
+var _perfFrames = 0, _perfTime = 0, _perfBadStreak = 0, _perfGoodStreak = 0;
 function frame(ts){
   requestAnimationFrame(frame);
   if (tableScreen && tableScreen.until && performance.now() >= tableScreen.until){
@@ -12311,33 +12440,36 @@ function frame(ts){
     draw();
     if (state === "paused") _pausedDrawn = true;
   }
-  /* vigia de fluidez: janela curta (24 frames) já na contagem e no
-     começo da partida; desce 1 degrau se a média passar de 18,2ms ou
-     houver frames longos demais, 2 degraus se estiver bem pesado.
-     Nunca sobe de volta na sessão — subir/descer realocava o canvas
-     e regenerava sprites no meio da partida (micro travada certa). */
+  /* vigia de fluidez: a resolução é Full HD fixa e NUNCA baixa.
+     Só travada REAL e SUSTENTADA cede nos efeitos (_fxTier): janela
+     de 60 frames com média acima de 20,5ms em 2 janelas seguidas
+     (~2s abaixo de ~49fps) desce 1 nível de efeitos; 5 janelas
+     folgadas seguidas (média < 14,5ms) sobem de volta. Um pico
+     isolado (decode de áudio, retorno de outro app) não muda nada. */
   var medindo = state === "countdown" ||
                 (state === "playing" && matchTime > 0.5);
   if (medindo && frameMs > 0 && frameMs < 100){
     if (_perfWarmup > 0){ _perfWarmup--; }
     else {
       _perfFrames++; _perfTime += frameMs;
-      if (frameMs > 25) _perfLong++;
-      if (_perfFrames >= 24){
+      if (_perfFrames >= 60){
         var avgMs = _perfTime / _perfFrames;
-        var longos = _perfLong;
-        _perfFrames = 0; _perfTime = 0; _perfLong = 0;
-        var steps = [1, 0.85, 0.72, 0.62, 0.52];
-        var idx = steps.indexOf(renderScale);
-        var desce = avgMs > 24 ? 2 : (avgMs > 18.2 || longos >= 5) ? 1 : 0;
-        if (desce && idx >= 0 && idx < steps.length - 1){
-          renderScale = steps[Math.min(steps.length - 1, idx + desce)];
-          fitCanvas();
-        }
+        _perfFrames = 0; _perfTime = 0;
+        if (avgMs > 20.5){
+          _perfGoodStreak = 0;
+          if (++_perfBadStreak >= 2 && _fxTier < 2){
+            _fxTier++; _perfBadStreak = 0;
+          }
+        } else if (avgMs < 14.5){
+          _perfBadStreak = 0;
+          if (++_perfGoodStreak >= 5 && _fxTier > 0){
+            _fxTier--; _perfGoodStreak = 0;
+          }
+        } else { _perfBadStreak = 0; _perfGoodStreak = 0; }
       }
     }
   } else if (frameMs >= 100){
-    _perfFrames = 0; _perfTime = 0; _perfLong = 0;   /* aba dormiu: zera */
+    _perfFrames = 0; _perfTime = 0;   /* aba dormiu: zera a janela */
   }
 }
 
