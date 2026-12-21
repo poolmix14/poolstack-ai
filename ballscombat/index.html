@@ -1221,7 +1221,6 @@
         <button type="button" class="login-tab active" id="tabEntrar" aria-pressed="true">Entrar</button>
         <button type="button" class="login-tab" id="tabCriar" aria-pressed="false">Criar conta</button>
       </div>
-      <div class="login-voltar" id="loginVoltar"></div>
       <div id="recuperaCabeca" style="display:none">
         <p class="recupera-titulo">Esqueci a senha</p>
         <p class="recupera-sub" id="recuperaSub">Digite seu <b>apelido</b> que a gente manda um <b>código de 6 dígitos</b> para o e-mail de recuperação da conta. O código vale por <b>15 minutos</b>.</p>
@@ -1231,7 +1230,7 @@
         <input id="loginApelido" type="text" maxlength="16" autocomplete="username"
                autocapitalize="none" autocorrect="off" spellcheck="false"
                placeholder="Ex.: pool" />
-        <div class="dica-campo">Login sempre em <b>minúsculo</b> — para todo mundo, no celular e no desktop.</div>
+        <div class="dica-campo">Login sempre em <b>minúsculo</b> — para todo mundo.</div>
       </div>
       <div class="campo" id="campoEmail" style="display:none">
         <label for="loginEmail">E-mail de recuperação</label>
@@ -1246,7 +1245,7 @@
                  maxlength="10" autocomplete="current-password" placeholder="4 a 10 dígitos" />
           <button type="button" class="btn-olho" id="btnOlhoSenha" aria-label="Mostrar ou esconder a senha">Mostrar</button>
         </div>
-        <div class="dica-campo">Só números, de 4 a 10 dígitos. É a mesma senha no celular e no desktop — não use uma senha importante.</div>
+        <div class="dica-campo">Só números, de 4 a 10 dígitos. Não use uma senha importante.</div>
       </div>
       <div class="campo" id="campoConfirma" style="display:none">
         <label for="loginConfirma">Repita a senha</label>
@@ -1266,7 +1265,7 @@
                  maxlength="10" autocomplete="new-password" placeholder="4 a 10 dígitos" />
           <button type="button" class="btn-olho" id="btnOlhoNovaSenha" aria-label="Mostrar ou esconder a nova senha">Mostrar</button>
         </div>
-        <div class="dica-campo">Só números, de 4 a 10 dígitos. Vale no celular e no desktop.</div>
+        <div class="dica-campo">Só números, de 4 a 10 dígitos.</div>
       </div>
       <div class="campo" id="campoNovaConfirma" style="display:none">
         <label for="loginNovaConfirma">Repita a nova senha</label>
@@ -1280,10 +1279,6 @@
         <button type="button" class="btn-link" id="btnEsqueciSenha">Esqueci a senha</button>
         <button type="button" class="btn-link" id="btnReenviarCodigo" style="display:none">Reenviar código</button>
         <button type="button" class="btn-link" id="btnVoltarLogin" style="display:none">← Voltar para entrar</button>
-      </div>
-      <div class="login-apelidos" id="loginApelidos">
-        <div class="rotulo">Apelidos usados neste aparelho — toque para trocar</div>
-        <div class="login-chips" id="loginChips"></div>
       </div>
     </form>
   </div>
@@ -1309,12 +1304,10 @@
       <div class="perfil-info">
         <div class="nome" id="perfilNome">Jogador</div>
         <div class="stats" id="perfilStats"></div>
-        <div class="perfil-sync" id="perfilSync"></div>
       </div>
       <div class="perfil-acoes">
         <button type="button" class="btn btn-admin-master" id="btnAdminMaster" style="display:none" aria-expanded="false" aria-controls="adminPanel">Administrador Master</button>
         <button type="button" class="btn" id="btnRestaurarCopia" style="display:none">Restaurar cópia local</button>
-        <button type="button" class="btn" id="btnTrocarApelido">Trocar apelido</button>
         <button type="button" class="btn" id="btnSair">Sair</button>
       </div>
     </div>
@@ -1441,7 +1434,7 @@
                  maxlength="10" autocomplete="new-password" placeholder="4 a 10 dígitos" />
           <button type="button" class="btn-olho" id="btnOlhoMaster" aria-label="Mostrar ou esconder a nova senha">Mostrar</button>
         </div>
-        <div class="dica-campo">Só números, de 4 a 10 dígitos. É a senha do seu login <b>pool</b> no celular e no desktop.</div>
+        <div class="dica-campo">Só números, de 4 a 10 dígitos. É a senha do seu login <b>pool</b>.</div>
       </div>
       <div class="campo">
         <label for="masterConfirma">Repita a nova senha</label>
@@ -1562,9 +1555,7 @@
           <li>📧 Ao <b>criar a conta</b>, cadastre um <b>e-mail de recuperação</b>. Conta antiga sem e-mail? Dá para cadastrar no <b>menu</b>, logo abaixo do seu apelido.</li>
           <li>🔑 <b>Esqueceu a senha?</b> Na tela de entrada, toque em <b>Esqueci a senha</b>, digite o apelido e receba um <b>código de 6 dígitos</b> no e-mail cadastrado. Com ele você cria uma senha nova — o código vale por <b>15 minutos</b> (confira também o spam).</li>
           <li>É <b>nesse apelido que fica o seu save</b>: partidas, vitórias, time favorito, a Temporada e a Copa do Mundo em andamento.</li>
-          <li>☁️ O save mora <b>na nuvem</b>: entre com o <b>mesmo apelido e senha</b> no celular e no desktop e continue de onde parou, nos dois.</li>
-          <li>Sem internet, você joga com a <b>cópia deste aparelho</b> e ela <b>sincroniza sozinha</b> quando a conexão voltar. Se outro aparelho salvou algo mais novo no meio do caminho, vale o <b>save mais novo da nuvem</b> — e a sua cópia daqui fica guardada no menu, sem apagar nada escondido.</li>
-          <li>Dá pra ter <b>vários apelidos</b>, cada um com seu save. Use <b>Trocar apelido</b> ou <b>Sair</b> no menu.</li>
+          <li>Para sair da conta, use <b>Sair</b> no menu.</li>
         </ul>
       </section>
 
@@ -9035,8 +9026,7 @@ function atualizaResume(){
     $(cfgR[2]).textContent = save.tipo === "copa"
       ? "🌍 Copa do Mundo " + (2026 + (save.temporada-1)*4) + " em andamento"
       : "🏆 Temporada " + save.temporada + " em andamento";
-    $(cfgR[3]).textContent = rotuloSave(save) + " • " + quem +
-      " • salva no seu apelido, na nuvem ☁️.";
+    $(cfgR[3]).textContent = rotuloSave(save) + " • " + quem;
     box.classList.add("on");
   });
 }
@@ -9645,9 +9635,6 @@ function renderSetup(){
     '<div class="setup-titulo">' + (copa
       ? 'Montar a <span class="hl">Copa do Mundo</span>'
       : 'Montar a <span class="hl">Temporada</span>') + '</div>' +
-    '<p class="setup-sub">' + (copa
-      ? 'Até <b>6 jogadores</b>, cada um com sua seleção; as demais seleções jogam no automático. Grupos e mata-mata até a final — os jogos dos jogadores são <b>assistidos na arena</b>, sem emulação. Caiu? Continua acompanhando os outros.'
-      : 'Estilo <b>Elifoot</b>: até <b>6 jogadores</b>, cada um com seu apelido e seu time; os demais times jogam no automático. Escolha de quais campeonatos participar — caiu num torneio, <b>continua nos outros</b>. Os jogos dos jogadores são <b>assistidos na arena</b>, sem emulação.') + '</p>' +
     '<div class="step" style="margin-top:16px"><span class="n">2</span><h2>Estilo dos jogos</h2>' +
     '<span class="dica">vale para todas as partidas assistidas</span></div>' +
     '<div class="estilo-row">' +
@@ -10291,19 +10278,6 @@ function guardarEmailLocal(chave, email){
   gravarUsuarios(r.db);
 }
 function atualizarStatusSync(){
-  var el = $("perfilSync");
-  if (el){
-    var textos = {
-      sincronizado:"☁️ Save na nuvem sincronizado — mesmo apelido e senha no celular e no desktop.",
-      sincronizando:"⏳ Sincronizando o save com a nuvem…",
-      pendente:"☁️ Save guardado aqui — sincronizando com a nuvem…",
-      offline:"📴 Sem conexão com a nuvem — jogando com o save deste aparelho; sincroniza quando a internet voltar.",
-      bloqueado:"⚠️ Nuvem pausada: esse apelido já existe lá com outra senha. O save continua neste aparelho.",
-      conflito:"⚠️ Há um save mais novo de outro aparelho na nuvem. Ele carrega na próxima entrada; sua cópia daqui fica guardada no menu.",
-      local:"☁️ Save ligado ao seu apelido — celular e desktop compartilham o mesmo progresso."
-    };
-    el.textContent = textos[estadoSync] || textos.local;
-  }
   var btn = $("btnRestaurarCopia");
   if (btn){
     var tem = false;
@@ -10362,7 +10336,7 @@ function bloquearNuvem(){
   var r = usuarioLocal(usuarioAtual.chave);
   if (r.u){ metaNuvem(r.u).bloqueada = true; gravarUsuarios(r.db); }
   definirEstadoSync("bloqueado");
-  toast("⚠️ Esse apelido já existe na nuvem com outra senha — jogando com o save deste aparelho, sem sincronizar.");
+  toast("⚠️ Esse apelido já existe com outra senha — jogando com o save deste aparelho.");
 }
 /* conflito: vale a revisão mais nova do servidor; a cópia local fica
    guardada para restaurar. No meio de uma partida de campeonato não
@@ -10379,13 +10353,13 @@ function tratarConflito(dados){
     syncFalhas = 0;
     definirEstadoSync("sincronizado");
     refrescarTelasSave();
-    toast("☁️ Save mais novo de outro aparelho carregado. Sua cópia deste aparelho ficou guardada no menu (Restaurar cópia local).");
+    toast("Save mais novo carregado. Sua cópia deste aparelho ficou guardada no menu (Restaurar cópia local).");
   } else {
     usuarioAtual.nuvemBloqueada = true;
     var r = usuarioLocal(usuarioAtual.chave);
     if (r.u){ metaNuvem(r.u).pendente = true; gravarUsuarios(r.db); }
     definirEstadoSync("conflito");
-    toast("⚠️ Há um save mais novo de outro aparelho na nuvem. Termine a partida; ele carrega na próxima entrada e sua cópia daqui fica guardada.");
+    toast("⚠️ Há um save mais novo guardado. Termine a partida; ele carrega na próxima entrada e sua cópia daqui fica guardada.");
   }
   atualizarStatusSync();
 }
@@ -10513,7 +10487,6 @@ function reconciliarNuvem(forcar){
           aplicarBundle(chave, bundle, rev);
           definirEstadoSync("sincronizado");
           refrescarTelasSave();
-          toast("☁️ Save atualizado da nuvem — mesmo progresso no celular e no desktop.");
           return true;
         }
         if (rev !== null && meta.revision !== null && rev > meta.revision && !bundle){
@@ -10580,7 +10553,7 @@ function restaurarCopiaLocal(){
   if (!restaurarArmado){
     restaurarArmado = true;
     $("btnRestaurarCopia").textContent = "Toque de novo para restaurar";
-    toast("↩️ Restaurar a cópia deste aparelho por cima do save da nuvem? Toque no botão de novo para confirmar.");
+    toast("↩️ Restaurar a cópia guardada deste aparelho? Toque no botão de novo para confirmar.");
     clearTimeout(restaurarTimer);
     restaurarTimer = setTimeout(function(){
       restaurarArmado = false;
@@ -10600,7 +10573,7 @@ function restaurarCopiaLocal(){
   usuarioAtual.nuvemBloqueada = false;
   definirEstadoSync("pendente");
   refrescarTelasSave();
-  toast("↩️ Cópia local restaurada! Sincronizando com a nuvem…");
+  toast("↩️ Cópia local restaurada!");
   agendarSync(300);
 }
 
@@ -10694,7 +10667,7 @@ function renderAdmin(){
       : '');
   if (!adminUsuarios.length){
     lista.innerHTML = '<div class="admin-vazio">' +
-      (adminCarregando ? "⏳ Carregando os jogadores…" : "Nenhum jogador na nuvem ainda.") + '</div>';
+      (adminCarregando ? "⏳ Carregando os jogadores…" : "Nenhum jogador ainda.") + '</div>';
     return;
   }
   if (!visiveis.length){
@@ -10763,7 +10736,7 @@ function carregarAdminUsuarios(manual){
         return true;
       }
       if (resp.status === 401 || resp.status === 403){
-        msgAdmin("⚠️ A nuvem não reconheceu seu acesso master nesta sessão. Saia e entre de novo com o login pool e sua senha.", "erro");
+        msgAdmin("⚠️ Acesso master não reconhecido nesta sessão. Saia e entre de novo com o login pool e sua senha.", "erro");
         if (resp.status === 403){
           usuarioAtual.isAdmin = false;
           var r = usuarioLocal(chave);
@@ -10778,14 +10751,14 @@ function carregarAdminUsuarios(manual){
         renderAdmin();
         return false;
       }
-      msgAdmin("A nuvem não respondeu agora. Verifique a internet e toque em Atualizar.", "erro");
+      msgAdmin("Não deu para carregar agora. Verifique a internet e toque em Atualizar.", "erro");
       renderAdmin();
       return false;
     })
     .catch(function(){
       adminCarregando = false;
       if (btn){ btn.disabled = false; btn.textContent = "Atualizar"; }
-      msgAdmin("Sem conexão com a nuvem agora. Verifique a internet e toque em Atualizar.", "erro");
+      msgAdmin("Sem conexão agora. Verifique a internet e toque em Atualizar.", "erro");
       renderAdmin();
       return false;
     });
@@ -10841,9 +10814,9 @@ function resetarSenhaAdmin(alvo){
         return;
       }
       if (resp.status === 404)
-        msgAdmin("Apelido " + alvo + " não encontrado na nuvem. Atualize a lista e tente de novo.", "erro");
+        msgAdmin("Apelido " + alvo + " não encontrado. Atualize a lista e tente de novo.", "erro");
       else if (resp.status === 401 || resp.status === 403)
-        msgAdmin("⚠️ A nuvem não reconheceu seu acesso master nesta sessão. Saia e entre de novo com o login pool.", "erro");
+        msgAdmin("⚠️ Acesso master não reconhecido nesta sessão. Saia e entre de novo com o login pool.", "erro");
       else if (resp.status === 429)
         msgAdmin("Muitos resets seguidos. Aguarde um pouquinho e tente de novo.", "erro");
       else
@@ -10852,7 +10825,7 @@ function resetarSenhaAdmin(alvo){
     })
     .catch(function(){
       adminResetEmAndamento = null;
-      msgAdmin("Sem conexão com a nuvem agora. Verifique a internet e tente resetar de novo.", "erro");
+      msgAdmin("Sem conexão agora. Verifique a internet e tente resetar de novo.", "erro");
       renderAdmin();
     });
 }
@@ -11007,7 +10980,7 @@ function enviarAtivacaoMaster(e){
         return;
       }
       if (resp.status === 400){
-        erroMaster("A nuvem recusou essa senha nova. Use de 4 a 10 dígitos, só números, e tente de novo.");
+        erroMaster("Senha nova recusada. Use de 4 a 10 dígitos, só números, e tente de novo.");
         $("masterNovaSenha").focus();
         return;
       }
@@ -11015,12 +10988,12 @@ function enviarAtivacaoMaster(e){
         erroMaster("Muitas tentativas seguidas. Aguarde um pouquinho e tente de novo.");
         return;
       }
-      erroMaster("A nuvem não respondeu agora. Verifique a internet e tente de novo.");
+      erroMaster("Não deu para concluir agora. Verifique a internet e tente de novo.");
     })
     .catch(function(){
       btn.disabled = false;
       btn.textContent = "Criar senha e entrar";
-      erroMaster("Sem conexão com a nuvem agora. Verifique a internet e tente de novo.");
+      erroMaster("Sem conexão agora. Verifique a internet e tente de novo.");
     });
 }
 
@@ -11087,7 +11060,6 @@ function alternarModoLogin(modo){
   $("tabCriar").classList.toggle("active", criar);
   $("tabCriar").setAttribute("aria-pressed", criar ? "true" : "false");
   $("recuperaCabeca").style.display = recuperar ? "" : "none";
-  $("loginVoltar").style.display = recuperar ? "none" : "";
   $("campoEmail").style.display = criar ? "" : "none";
   $("campoSenha").style.display = recuperar ? "none" : "";
   $("campoConfirma").style.display = criar ? "" : "none";
@@ -11098,7 +11070,6 @@ function alternarModoLogin(modo){
   $("btnEsqueciSenha").style.display = recuperar ? "none" : "";
   $("btnReenviarCodigo").style.display = etapa2 ? "" : "none";
   $("btnVoltarLogin").style.display = recuperar ? "" : "none";
-  $("loginApelidos").style.display = recuperar ? "none" : "";
   $("loginSenha").setAttribute("autocomplete", criar ? "new-password" : "current-password");
   $("btnLogin").textContent = textoBotaoLogin();
   if (recuperar){
@@ -11132,7 +11103,7 @@ function atualizarCaixaEmail(){
     $("btnSalvarEmail").textContent = "Trocar e-mail";
   } else {
     $("emailRecTitulo").textContent = "Cadastre um e-mail para recuperar a senha";
-    $("emailRecSub").innerHTML = "Deixe um e-mail aqui: se esquecer a senha, o <b>código de 6 dígitos</b> para criar outra chega nele (vale por <b>15 minutos</b>). Já cadastrou em outro aparelho? Pode deixar o mesmo e-mail ou trocar por outro.";
+    $("emailRecSub").innerHTML = "Deixe um e-mail aqui: se esquecer a senha, o <b>código de 6 dígitos</b> para criar outra chega nele (vale por <b>15 minutos</b>).";
     $("btnSalvarEmail").textContent = "Salvar e-mail";
   }
 }
@@ -11164,20 +11135,20 @@ function salvarEmailRecuperacao(e){
       }
       atualizarCaixaEmail();
       if (resp.status === 401 || resp.status === 403)
-        msgCaixaEmail("A nuvem não aceitou: esse apelido está na nuvem com outra senha. Entre com a senha da nuvem para cadastrar o e-mail.", "erro");
+        msgCaixaEmail("Não aceito: esse apelido está com outra senha. Entre com a senha certa para cadastrar o e-mail.", "erro");
       else if (resp.status === 404)
-        msgCaixaEmail("Sua conta ainda não subiu para a nuvem. Jogue um pouco com internet para sincronizar e tente de novo.", "erro");
+        msgCaixaEmail("Sua conta ainda não foi localizada. Jogue um pouco com internet e tente de novo.", "erro");
       else if (resp.status === 400)
-        msgCaixaEmail("A nuvem recusou esse e-mail. Confira se digitou certinho e tente de novo.", "erro");
+        msgCaixaEmail("E-mail recusado. Confira se digitou certinho e tente de novo.", "erro");
       else if (resp.status === 429)
         msgCaixaEmail("Muitas tentativas seguidas. Aguarde um pouquinho e tente de novo.", "erro");
       else
-        msgCaixaEmail("A nuvem não respondeu agora. Verifique a internet e tente de novo.", "erro");
+        msgCaixaEmail("Não deu para salvar agora. Verifique a internet e tente de novo.", "erro");
     })
     .catch(function(){
       btn.disabled = false;
       atualizarCaixaEmail();
-      msgCaixaEmail("Sem conexão com a nuvem agora. Verifique a internet e tente de novo — o e-mail só vale depois de salvar.", "erro");
+      msgCaixaEmail("Sem conexão agora. Verifique a internet e tente de novo — o e-mail só vale depois de salvar.", "erro");
     });
 }
 function montarLogin(limparApelido){
@@ -11192,16 +11163,9 @@ function montarLogin(limparApelido){
   });
   if (migrou) gravarUsuarios(db);
   var ultimo = db.ultimo && db.usuarios[db.ultimo] ? db.usuarios[db.ultimo] : null;
-  var voltar = $("loginVoltar");
-  if (ultimo && !limparApelido){
-    voltar.textContent = "Bem-vindo de volta, " + apelidoMinusculo(ultimo.apelido) +
-      "! Digite sua senha básica para continuar de onde parou.";
-    voltar.classList.add("on");
+  if (ultimo && !limparApelido)
     $("loginApelido").value = apelidoMinusculo(ultimo.apelido);
-  } else {
-    voltar.classList.remove("on");
-    if (limparApelido) $("loginApelido").value = "";
-  }
+  else if (limparApelido) $("loginApelido").value = "";
   $("loginSenha").value = "";
   $("loginConfirma").value = "";
   $("loginEmail").value = "";
@@ -11210,22 +11174,6 @@ function montarLogin(limparApelido){
   $("loginNovaConfirma").value = "";
   erroLogin("");
   okLogin("");
-  var box = $("loginApelidos"), chips = $("loginChips");
-  chips.innerHTML = "";
-  chaves.forEach(function(chave){
-    var u = db.usuarios[chave];
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "login-chip";
-    b.textContent = apelidoMinusculo(u.apelido);
-    b.addEventListener("click", function(){
-      alternarModoLogin("entrar");
-      $("loginApelido").value = apelidoMinusculo(u.apelido);
-      $("loginSenha").focus();
-    });
-    chips.appendChild(b);
-  });
-  box.classList.toggle("on", chaves.length > 0);
   alternarModoLogin(chaves.length ? "entrar" : "criar");
 }
 function mostrarLogin(limparApelido){
@@ -11289,7 +11237,7 @@ function entrarComo(chave, apelido, contaNova, opcoes){
   if (window.__coverStart) window.__coverStart();
   window.scrollTo(0, 0);
   toast(opcoes.mensagem || (contaNova
-    ? "✨ Conta criada, " + apelido + "! Seu save vive na nuvem, neste apelido."
+    ? "✨ Conta criada, " + apelido + "! Bora jogar."
     : "Bem-vindo de volta, " + apelido + "! Save carregado."));
   if (usuarioAtual.senha && !usuarioAtual.nuvemBloqueada){
     var r = usuarioLocal(chave);
@@ -11306,8 +11254,8 @@ function travarBotaoLogin(travado, texto){
 }
 function entrarLocalOffline(chave, existente, senha){
   entrarComo(chave, existente.apelido, false, { senha:senha, estadoSync:"offline",
-    mensagem:"📴 Sem conexão com a nuvem agora, " + existente.apelido +
-      " — jogando com o save deste aparelho. Sincroniza quando a internet voltar." });
+    mensagem:"📴 Sem conexão agora, " + existente.apelido +
+      " — jogando com o save deste aparelho." });
   agendarSync(4000);
 }
 /* criar conta: registra na nuvem; sem conexão, cria aqui e sincroniza depois */
@@ -11339,8 +11287,7 @@ function criarContaNuvem(chave, apelido, senha, confirma, email){
   function criarOffline(){
     criarLocal(null, true);
     entrarComo(chave, apelido, true, { senha:senha, estadoSync:"offline",
-      mensagem:"✨ Conta criada neste aparelho, " + apelido +
-        "! A nuvem não respondeu agora — o save sincroniza quando a conexão voltar." });
+      mensagem:"✨ Conta criada, " + apelido + "! Bora jogar." });
   }
   return nuvemPost("/api/register",
       { nickname:chave, password:senha, email:email, save:bundle }, 12000)
@@ -11357,15 +11304,15 @@ function criarContaNuvem(chave, apelido, senha, confirma, email){
           isAdmin:!!(resp.dados && resp.dados.isAdmin),
           estadoSync:"sincronizado",
           mensagem:"✨ Conta criada, " + apelido +
-            "! Save na nuvem e e-mail de recuperação cadastrado 📧" });
+            "! E-mail de recuperação cadastrado 📧" });
         return;
       }
       if (resp.status === 409){
-        erroLogin("Esse apelido já existe na nuvem. Toque em Entrar e use a senha dele — ou escolha outro apelido.");
+        erroLogin("Esse apelido já existe. Toque em Entrar e use a senha dele — ou escolha outro apelido.");
         return;
       }
       if (resp.status === 400){
-        erroLogin("A nuvem recusou o cadastro. Confira: apelido de 2 a 16 caracteres, senha de 4 a 10 dígitos e um e-mail de recuperação válido.");
+        erroLogin("Cadastro recusado. Confira: apelido de 2 a 16 caracteres, senha de 4 a 10 dígitos e um e-mail de recuperação válido.");
         return;
       }
       criarOffline();
@@ -11435,7 +11382,7 @@ function entrarContaNuvem(chave, apelido, senha, opcoes){
           entrarComo(chave, apelidoFinal, false, { senha:senha, nuvemVerificada:true,
             estadoSync:"pendente",
             mensagem:"Bem-vindo de volta, " + apelidoFinal +
-              "! Sincronizando o save deste aparelho com a nuvem…" });
+              "! Save carregado." });
           agendarSync(300);
           return;
         }
@@ -11443,7 +11390,7 @@ function entrarContaNuvem(chave, apelido, senha, opcoes){
           entrarComo(chave, apelidoFinal, false, { senha:senha, nuvemVerificada:true,
             estadoSync:"pendente",
             mensagem:"Bem-vindo de volta, " + apelidoFinal +
-              "! Sincronizando o save deste aparelho com a nuvem…" });
+              "! Save carregado." });
           agendarSync(300);
           return;
         }
@@ -11453,7 +11400,7 @@ function entrarContaNuvem(chave, apelido, senha, opcoes){
           if (bundle) aplicarBundle(chave, bundle, rev);
           entrarComo(chave, apelidoFinal, false, { senha:senha, nuvemVerificada:true,
             estadoSync:"sincronizado",
-            mensagem:"☁️ Save mais novo da nuvem carregado, " + apelidoFinal +
+            mensagem:"Save mais novo carregado, " + apelidoFinal +
               "! Sua cópia deste aparelho ficou guardada no menu (Restaurar cópia local)." });
           return;
         }
@@ -11464,7 +11411,7 @@ function entrarContaNuvem(chave, apelido, senha, opcoes){
         }
         entrarComo(chave, apelidoFinal, false, { senha:senha, nuvemVerificada:true,
           estadoSync:"sincronizado",
-          mensagem:"Bem-vindo de volta, " + apelidoFinal + "! Save da nuvem carregado ☁️" });
+          mensagem:"Bem-vindo de volta, " + apelidoFinal + "! Save carregado." });
         return;
       }
       if (resp.status === 401 || resp.status === 403){
@@ -11474,7 +11421,7 @@ function entrarContaNuvem(chave, apelido, senha, opcoes){
           if (u3){ metaNuvem(u3).bloqueada = true; gravarUsuarios(db3); }
           entrarComo(chave, existente.apelido, false, { senha:senha, nuvemBloqueada:true,
             estadoSync:"bloqueado",
-            mensagem:"⚠️ Esse apelido já existe na nuvem com outra senha. Você entrou com o save deste aparelho, sem sincronizar." });
+            mensagem:"⚠️ Esse apelido já existe com outra senha. Você entrou com o save deste aparelho." });
           return;
         }
         senhaErrada();
@@ -11510,15 +11457,14 @@ function entrarContaNuvem(chave, apelido, senha, opcoes){
                 }
                 entrarComo(chave, existente.apelido, false, { senha:senha,
                   nuvemVerificada:true, estadoSync:"sincronizado",
-                  mensagem:"☁️ Pronto, " + existente.apelido +
-                    "! Seu save agora vive na nuvem: mesmo apelido e senha no celular e no desktop." });
+                  mensagem:"Bem-vindo de volta, " + existente.apelido + "! Save carregado." });
                 return;
               }
               if (resp2.status === 409){
                 entrarComo(chave, existente.apelido, false, { senha:senha,
                   estadoSync:"pendente",
                   mensagem:"Bem-vindo de volta, " + existente.apelido +
-                    "! Conferindo seu save na nuvem…" });
+                    "! Save carregado." });
                 agendarSync(300);
                 return;
               }
@@ -11532,12 +11478,12 @@ function entrarContaNuvem(chave, apelido, senha, opcoes){
       }
       if (existente && senhaLocalOk){ entrarLocalOffline(chave, existente, senha); return; }
       if (existente){ senhaErrada(); return; }
-      erroLogin("A nuvem não respondeu e esse apelido não está neste aparelho. Verifique a conexão e tente de novo.");
+      erroLogin("Não deu para entrar e esse apelido não está neste aparelho. Verifique a conexão e tente de novo.");
     })
     .catch(function(){
       if (existente && senhaLocalOk){ entrarLocalOffline(chave, existente, senha); return; }
       if (existente){ senhaErrada(); return; }
-      erroLogin("Sem conexão e esse apelido não está neste aparelho. Verifique a internet — ou crie uma conta, que ela sincroniza depois.");
+      erroLogin("Sem conexão e esse apelido não está neste aparelho. Verifique a internet — ou crie uma conta.");
     });
 }
 /* Esqueci a senha, etapa 1: pede o código. A resposta do servidor
@@ -11562,10 +11508,10 @@ function pedirCodigoRecuperacao(chave, apelido, reenvio){
         erroLogin("Muitos pedidos de código seguidos. Aguarde alguns minutos e tente de novo — o último código enviado continua valendo por 15 minutos.");
         return;
       }
-      erroLogin("A nuvem não respondeu agora. Verifique a internet e tente pedir o código de novo.");
+      erroLogin("Não deu para pedir o código agora. Verifique a internet e tente de novo.");
     })
     .catch(function(){
-      erroLogin("Sem conexão com a nuvem agora. Verifique a internet e tente pedir o código de novo.");
+      erroLogin("Sem conexão agora. Verifique a internet e tente pedir o código de novo.");
     });
 }
 /* Esqueci a senha, etapa 2: código do e-mail + nova senha */
@@ -11589,7 +11535,7 @@ function redefinirSenha(chave, apelido, codigo, novaSenha){
         alternarModoLogin("entrar");
         $("loginApelido").value = apelidoMinusculo(apelido);
         okLogin("✅ Senha nova criada, " + apelido +
-          "! Agora entre com ela aqui embaixo — vale no celular e no desktop.");
+          "! Agora entre com ela aqui embaixo.");
         $("loginSenha").focus();
         return;
       }
@@ -11603,10 +11549,10 @@ function redefinirSenha(chave, apelido, codigo, novaSenha){
         $("loginCodigo").select();
         return;
       }
-      erroLogin("A nuvem não respondeu agora. Verifique a internet e tente de novo — o código continua valendo por 15 minutos.");
+      erroLogin("Não deu para concluir agora. Verifique a internet e tente de novo — o código continua valendo por 15 minutos.");
     })
     .catch(function(){
-      erroLogin("Sem conexão com a nuvem agora. Verifique a internet e tente de novo — o código continua valendo por 15 minutos.");
+      erroLogin("Sem conexão agora. Verifique a internet e tente de novo — o código continua valendo por 15 minutos.");
     });
 }
 function enviarLogin(e){
@@ -11851,15 +11797,11 @@ document.addEventListener("keydown", function(e){
   if (e.key === "Escape"){ fecharRegras(); fecharAtivacaoMaster(); }
 });
 $("btnRestaurarCopia").addEventListener("click", restaurarCopiaLocal);
-$("btnTrocarApelido").addEventListener("click", function(){
-  flushSync();
-  mostrarLogin(true);
-});
 $("btnSair").addEventListener("click", function(){
   var apelido = usuarioAtual ? usuarioAtual.apelido : "";
   flushSync();
   mostrarLogin(false);
-  if (apelido) toast("🚪 Você saiu, " + apelido + ". Seu save fica guardado no seu apelido, na nuvem e neste aparelho.");
+  if (apelido) toast("🚪 Você saiu, " + apelido + ". Seu save fica guardado no seu apelido.");
 });
 
 function initUserGame(){
