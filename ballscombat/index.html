@@ -2,6 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
+<!-- v41: HTML sempre revalidado — Safari com HTML velho em cache
+     apontava para os vocais antigos (Mega Shoot afinado). Os arquivos
+     de voz também ganharam nomes novos (vocal-*-v41.mp3). -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
@@ -1580,6 +1586,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v41</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -2675,7 +2682,7 @@ function drawGlowEllipse(x, y, rx, ry, color, alpha){
 function ballSprite(team){
   var posting = platformRender() ? 1 : 0;
   var key = team.color + "|" + (team.emoji || "") + "|" + posting + "|" +
-            (team.skin ? JSON.stringify(team.skin) : "");
+            (team.skin ? team.skin.p + team.skin.c.join(",") + team.skin.t + team.skin.n : "");
   if (team._sprite && team._spriteKey === key) return team._sprite;
   var S = 320, R = S/2 - 4;
   var cv = _mkCanvas(S, S);
@@ -3209,7 +3216,9 @@ function ensureAudio(){
   voiceBus.connect(master);
   try {
     voiceVerb = AC.createConvolver();
-    var irLen = Math.floor(AC.sampleRate * 1.9);
+    /* celular: impulso mais curto — convolver estéreo de 1,9s roda o
+       tempo todo no grafo e disputa CPU com o desenho no Safari */
+    var irLen = Math.floor(AC.sampleRate * (_isTouch ? 1.1 : 1.9));
     var ir = AC.createBuffer(2, irLen, AC.sampleRate);
     for (var ch=0; ch<2; ch++){
       var dd = ir.getChannelData(ch);
@@ -3234,6 +3243,9 @@ function ensureAudio(){
   noiseBuf = AC.createBuffer(1, AC.sampleRate*1, AC.sampleRate);
   var d = noiseBuf.getChannelData(0);
   for (var i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+  /* vozes decodificadas desde já (menu/login), nunca durante a
+     partida: na coleta do item é só disparar o buffer */
+  if (typeof preloadVozes === "function") preloadVozes();
 }
 function applyVolume(){
   if (master) master.gain.value = cfg.som ? cfg.volume : 0;
@@ -3464,21 +3476,51 @@ var VOZ_FRASES = ["ball-destroyed","battery-shield","break-them-all","champion",
   "unstoppable","you-win","perfect-victory","the-only-survivor","giga-ball","clone-ball","mega-shoot-ball","sudden-death"];
 var vozCache = {}, vozAtual = null, vozOcupadaAte = 0, vozPanLado = 1;
 var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida */
-/* Ritmo dos vocais: a aceleração de 1,32x já vem GRAVADA nos arquivos
-   (assets/vocal-*-132.mp3, time-stretch sem afinar o tom) e a reprodução
-   é sempre a 1x. Antes era playbackRate=1,32 com preservesPitch, mas o
-   Safari do iPhone não honra preservesPitch nesse caminho (elemento
-   roteado pro WebAudio) e a voz afinava — o Mega Shoot, frase mais aguda
-   do pacote (172Hz), virava Tico e Teco (~227Hz). Com o ritmo no arquivo,
-   nenhum navegador consegue afinar: conferido frase a frase, tom igual
-   ao original e duração ~1,3x menor nas 33 frases. */
+/* Ritmo e tom dos vocais (v41): a aceleração de 1,32x vem GRAVADA nos
+   arquivos (assets/vocal-*-v41.mp3, time-stretch sem afinar) e a
+   reprodução é sempre a 1x, por AudioBuffer decodificado — nenhum
+   navegador consegue afinar, e não há seek/decode de elemento de
+   mídia no meio da partida (isso também picotava o Safari na coleta
+   do item). CAUSA RAIZ do Mega Shoot Tico e Teco: o arquivo dele tinha
+   nascido afinado — a frase original aprovada é grave (123Hz, 2,69s),
+   mas a versão que entrou no jogo em 20/12 estava 2,07x mais curta e
+   40% mais aguda (172Hz), ou seja, acelerada por reamostragem. Acelerar
+   esse arquivo sem afinar só manteve o tom errado. Na v41 as 5 frases
+   que divergiam do original (mega-shoot-ball, you-win, giga-ball,
+   clone-ball, perfect-victory) foram regeneradas da frase aprovada
+   com atempo=1,32: Mega Shoot de volta a 123Hz, You Win de 160Hz para
+   105Hz. Conferido frase a frase nas 33: tom igual ao original.
+   Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
+   sem cache da versão anterior. */
 var VOZ_RATE = 1;
+window.__BALLS_VERSAO = "v41";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
   el.webkitPreservesPitch = true;
   el.defaultPlaybackRate = VOZ_RATE;
   el.playbackRate = VOZ_RATE;
+}
+/* buffers decodificados das frases: baixar+decodificar acontece fora
+   da partida (preload escalonado desde o primeiro toque no menu);
+   na hora de falar é só disparar o buffer, custo ~zero no frame */
+var vozBuffers = {}, vozBufferPromises = {};
+function vozCarrega(nome){
+  if (vozBuffers[nome]) return Promise.resolve(vozBuffers[nome]);
+  if (vozBufferPromises[nome]) return vozBufferPromises[nome];
+  var url = (typeof AUDIO_FILES !== "undefined") ? AUDIO_FILES["vocal-" + nome] : null;
+  if (!url || !AC) return Promise.reject(new Error("sem voz"));
+  var p = decodeUrl(url).then(function(buf){
+    vozBuffers[nome] = buf;
+    return buf;
+  });
+  vozBufferPromises[nome] = p;
+  p.catch(function(){ delete vozBufferPromises[nome]; });
+  return p;
+}
+function vozDuracao(nome){
+  var buf = vozBuffers[nome];
+  return buf ? buf.duration : null;
 }
 function vozElemento(nome){
   if (vozCache[nome]) return vozCache[nome];
@@ -3517,9 +3559,10 @@ function vozRoteia(item){
 var _vozPreloadFila = null;
 function preloadVozes(){
   if (!AC || !cfg.vozes || _vozPreloadFila) return;
-  /* escalonado: carregar as 33 frases de uma vez na largada disputava
-     rede/decode com os primeiros frames da partida (travada inicial).
-     Uma a cada 90ms, itens primeiro (são as que falam na coleta). */
+  /* escalonado e CEDO (desde o primeiro toque no menu/login, via
+     ensureAudio): baixar+decodificar as 33 frases durante a contagem
+     disputava rede/CPU com os primeiros frames da partida. Uma a
+     cada 70ms, itens primeiro (são as que falam na coleta). */
   var prioridade = ["mega-shoot-ball","clone-ball","giga-ball","super-speed",
     "slow-down","time-stop","tron-vision","battery-shield","mine-boom",
     "sudden-death","dark-power","no-escape","danger","break-them-all"];
@@ -3528,11 +3571,8 @@ function preloadVozes(){
   }));
   (function proxima(){
     if (!_vozPreloadFila || !_vozPreloadFila.length){ _vozPreloadFila = null; return; }
-    var item = vozElemento(_vozPreloadFila.shift());
-    if (item && item.el.readyState === 0){
-      try { item.el.load(); } catch(e){}
-    }
-    setTimeout(proxima, 90);
+    vozCarrega(_vozPreloadFila.shift()).catch(function(){});
+    setTimeout(proxima, 70);
   })();
 }
 /* escolhe a próxima frase do grupo sem repetir a anterior */
@@ -3562,29 +3602,66 @@ function playVoz(nome, opts){
     try { vozAtual.stop(); } catch(e){}
     vozAtual = null;
   }
-  var item = vozElemento(nome);
-  if (!item) return;
-  vozRoteia(item);
   var delay = opts.delay || 0;
   var t = AC.currentTime + delay;
   if (prioridade < 2 && t < vozOcupadaAte - 0.15 && !delay) return;
-  var vozDur = (item.el.duration && isFinite(item.el.duration))
-    ? item.el.duration / VOZ_RATE : 1.6;
+  var buf = vozBuffers[nome] || null;
+  var item = null;
+  if (!buf){
+    /* buffer ainda não chegou (primeiros segundos): dispara o
+       carregamento e usa o elemento de mídia só desta vez — arquivo
+       v41 já vem no tom certo e a reprodução é a 1x, sem afinar */
+    vozCarrega(nome).catch(function(){});
+    item = vozElemento(nome);
+    if (!item) return;
+    vozRoteia(item);
+  }
+  var vozDur = buf ? buf.duration
+    : (item.el.duration && isFinite(item.el.duration))
+      ? item.el.duration / VOZ_RATE : 1.6;
   vozOcupadaAte = Math.max(vozOcupadaAte, t + vozDur);
   musicDuckEvent(0.38, delay + vozDur + 0.25);
   var handle = {
-    el: item.el, timer: null,
+    el: item ? item.el : null, src: null, timer: null,
     stop: function(){
       if (handle.timer) clearTimeout(handle.timer);
-      try { item.el.pause(); item.el.currentTime = 0; } catch(e){}
+      if (handle.src){ try { handle.src.stop(); } catch(e){} handle.src = null; }
+      if (item){ try { item.el.pause(); item.el.currentTime = 0; } catch(e){} }
     }
   };
   vozAtual = handle;
-  item.el.onended = function(){ if (vozAtual === handle) vozAtual = null; };
+  if (item) item.el.onended = function(){ if (vozAtual === handle) vozAtual = null; };
   function start(){
     if (!cfg.som || !cfg.vozes) return;
     if (AC && AC.state !== "running"){
       try { var prv = AC.resume(); if (prv && prv.catch) prv.catch(function(){}); } catch(e){}
+    }
+    if (buf){
+      /* caminho normal: buffer a 1x cravado — tom do arquivo, sem
+         seek, sem decode, sem custo no frame da coleta */
+      var src = AC.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = 1;
+      var g = AC.createGain();
+      g.gain.value = opts.vol || 1.5;
+      src.connect(g);
+      var destino = g;
+      if (AC.createStereoPanner){
+        var pan = AC.createStereoPanner();
+        if (opts.pan !== undefined) pan.pan.value = opts.pan;
+        else { vozPanLado = -vozPanLado; pan.pan.value = vozPanLado * 0.18; }
+        g.connect(pan); destino = pan;
+      }
+      destino.connect(voiceBus);
+      if (voiceVerb){
+        var send = AC.createGain(); send.gain.value = 0.16;
+        g.connect(send); send.connect(voiceVerb);
+      }
+      handle.src = src;
+      src.onended = function(){ if (vozAtual === handle) vozAtual = null; };
+      src.start();
+      if (opts.impacto) vozImpacto(opts.impacto, 0);
+      return;
     }
     vozAjustaRitmo(item.el);   /* alguns navegadores resetam ao carregar/buscar */
     if (item.gain) item.gain.gain.value = opts.vol || 1.5;
@@ -3688,7 +3765,11 @@ var VOICE = {
       ["champion","king-of-the-arena","survivor","the-only-survivor","you-win"]);
     if (fecho === abertura) fecho = abertura === "champion" ? "king-of-the-arena" : "champion";
     playVoz(abertura, { prioridade:2, impacto:1, pan:0, vol:1.65 });
-    playVoz(fecho, { prioridade:2, impacto:0.8, pan:0, vol:1.65, delay:1.55 });
+    /* fecho só depois da abertura terminar (Perfect Victory v41 tem
+       1,67s no tom certo — o delay fixo de 1,55s cortava a frase) */
+    var durAbertura = vozDuracao(abertura) || 1.55;
+    playVoz(fecho, { prioridade:2, impacto:0.8, pan:0, vol:1.65,
+                     delay: Math.max(1.55, durAbertura + 0.12) });
   },
   draw: function(){
     if (!voiceGate("draw", 1500)) return;
@@ -10617,6 +10698,12 @@ document.addEventListener("visibilitychange", function(){
 });
 window.addEventListener("pageshow", reviveAudio);
 window.addEventListener("focus", reviveAudio);
+/* primeiro toque em qualquer tela (login/menu): cria o áudio e já
+   baixa+decodifica as vozes com calma, fora da partida */
+document.addEventListener("pointerdown", function primeiroToque(){
+  document.removeEventListener("pointerdown", primeiroToque, true);
+  if (cfg.som){ ensureAudio(); preloadVozes(); }
+}, true);
 ["pointerdown", "touchend"].forEach(function(ev){
   document.addEventListener(ev, function(){
     if (AC && AC.state !== "running") reviveAudio();
@@ -12555,6 +12642,34 @@ function initUserGame(){
 var _gameScreenEl = null;
 var _perfFrames = 0, _perfTime = 0, _perfBadStreak = 0;
 var _accMs = 0;
+var _STEP_MS = 1000/60;
+/* posições do passo anterior, para interpolar o desenho */
+function _salvaPrev(){
+  var i, b;
+  for (i=0;i<balls.length;i++){ b = balls[i]; b.ox = b.x; b.oy = b.y; }
+  for (i=0;i<projectiles.length;i++){ b = projectiles[i]; b.ox = b.x; b.oy = b.y; }
+  for (i=0;i<particles.length;i++){ b = particles[i]; b.ox = b.x; b.oy = b.y; }
+}
+function _interpola(alpha){
+  var i, b, dx, dy;
+  function um(o){
+    o._rx = o.x; o._ry = o.y;
+    if (alpha >= 1 || o.ox === undefined) return;
+    dx = o.x - o.ox; dy = o.y - o.oy;
+    if (dx*dx + dy*dy > 0.0625) return;   /* teleporte/respawn: sem arrastar */
+    o.x = o.ox + dx*alpha;
+    o.y = o.oy + dy*alpha;
+  }
+  for (i=0;i<balls.length;i++) um(balls[i]);
+  for (i=0;i<projectiles.length;i++) um(projectiles[i]);
+  for (i=0;i<particles.length;i++) um(particles[i]);
+}
+function _restauraPos(){
+  var i, b;
+  for (i=0;i<balls.length;i++){ b = balls[i]; if (b._rx !== undefined){ b.x = b._rx; b.y = b._ry; } }
+  for (i=0;i<projectiles.length;i++){ b = projectiles[i]; if (b._rx !== undefined){ b.x = b._rx; b.y = b._ry; } }
+  for (i=0;i<particles.length;i++){ b = particles[i]; if (b._rx !== undefined){ b.x = b._rx; b.y = b._ry; } }
+}
 function frame(ts){
   requestAnimationFrame(frame);
   if (tableScreen && tableScreen.until && performance.now() >= tableScreen.until){
@@ -12565,61 +12680,68 @@ function frame(ts){
   if (!lastTs) lastTs = ts;
   var rawMs = ts - lastTs;
   lastTs = ts;
-  /* TETO DE 60 FPS EM TELA RÁPIDA: iPhone ProMotion e Android 120Hz
-     chamam o rAF 120x/s e o jogo desenhava o canvas Full HD inteiro
-     120x/s — o dobro do trabalho, a GPU/CPU saturava e os frames
-     caíam de forma irregular (as micro travadas que sobravam). Em
-     tela >100Hz, pula o frame intermediário e desenha a 60fps
-     cravados, com o dt acumulado (física e ritmo idênticos). Em
-     tela de 60/90Hz nada muda: todo frame desenha. */
-  _accMs += Math.min(rawMs, 100);
-  if (rawMs < 10.5 && _accMs < 13.5) return;
-  var frameMs = _accMs;
-  _accMs = 0;
-  /* dt = tempo real do frame, sem quantizar: quantizar em 1/240
-     fazia a velocidade oscilar ±25% num frame quando o vsync do
-     Safari variava 1ms (picote visível mesmo a 60fps). A física já
-     subdivide em substeps de ~1/240 por dentro. Teto de 1/30s:
-     frame lento desacelera um instante em vez de simular tempo
-     demais e atrasar o próximo (espiral de travada) */
-  var dt = Math.min(1/30, Math.max(1/480, frameMs/1000));
+  var frameMs = rawMs;
   /* fora da arena (login, menu, hub) não desenha o jogo escondido */
   if (!_gameScreenEl) _gameScreenEl = $("gameScreen");
-  if (!_gameScreenEl.classList.contains("on")) return;
+  if (!_gameScreenEl.classList.contains("on")){ _accMs = 0; return; }
+  /* PASSO FIXO + INTERPOLAÇÃO (v41, o fim das micro travadas):
+     antes o dt era o tempo real de cada rAF e o desenho acontecia
+     no ritmo que o Safari entregasse — em tela de taxa variável
+     (LTPO 60/80/90/120Hz) e até em 60Hz com vsync tremendo 1-2ms,
+     cada frame a bolinha andava um tanto diferente do anterior:
+     fps alto no papel, movimento picotando na tela, mesmo em 1x1
+     com a cena leve. Agora a simulação anda em passos fixos de
+     1/60s (acumulador) e o desenho interpola as posições entre o
+     passo anterior e o atual conforme o instante real do vsync:
+     o movimento avança o mesmo tanto por milissegundo em qualquer
+     taxa de tela. Resolução segue Full HD fixa; quem cede sob
+     travada sustentada continua sendo só o nível de efeitos. */
   if (state !== "paused"){
     _pausedDrawn = false;
-    update(dt);
+    _accMs += Math.min(Math.max(rawMs, 0), 100);
+    var steps = 0;
+    while (_accMs >= _STEP_MS && steps < 3){
+      _salvaPrev();
+      update(_STEP_MS/1000);
+      _accMs -= _STEP_MS;
+      steps++;
+      if (state === "paused"){ _accMs = 0; break; }
+    }
+    /* aparelho não acompanhou nem 3 passos: descarta o atraso e
+       desacelera um instante, em vez de espiral de travada */
+    if (steps === 3 && _accMs >= _STEP_MS) _accMs = 0;
+  } else {
+    _accMs = 0;
   }
   try { musicTick(); } catch(e){}   /* trilha nunca derruba o jogo */
   /* pausado: desenha uma vez e congela — nada de redesenhar a cena
-     inteira 60x/s atrás do painel (calor e bateria à toa) */
+     inteira atrás do painel (calor e bateria à toa) */
   if (state !== "paused" || !_pausedDrawn){
+    var alpha = state === "paused" ? 1 : Math.min(1, Math.max(0, _accMs/_STEP_MS));
+    _interpola(alpha);
     draw();
+    _restauraPos();
     if (state === "paused") _pausedDrawn = true;
   }
   /* vigia de fluidez: a resolução é Full HD fixa e NUNCA baixa;
      quem cede é só o nível de efeitos (_fxTier). Picote é ritmo
-     quebrado, não média baixa: alternar 8ms/25ms dá média boa e
-     imagem tremendo. Então o vigia conta FRAMES PERDIDOS (>20ms,
-     perdeu o vsync de 60Hz): janela de 24 frames com 5+ perdidos
-     desce 1 nível na hora (~0,4s de picote). E NÃO sobe de volta
-     durante a partida: antes subia após ~3s limpos, o picote
-     voltava, descia de novo — gangorra que virava micro travada
-     periódica no celular. O nível só recomeça na próxima partida
-     (launchMatch), onde o aparelho prova de novo que aguenta.
-     Um pico isolado (decode de áudio, retorno de app) não muda nada. */
+     quebrado, não média baixa. Conta FRAMES PERDIDOS (intervalo
+     >20ms: perdeu vsync em qualquer taxa) numa janela de ~0,4s;
+     5+ perdidos desce 1 nível. E NÃO sobe de volta durante a
+     partida (gangorra virava micro travada periódica); o nível só
+     recomeça na próxima partida (launchMatch). Um pico isolado
+     (retorno de app) não muda nada. */
   var medindo = state === "countdown" ||
                 (state === "playing" && matchTime > 0.5);
   if (medindo && frameMs > 0 && frameMs < 100){
     if (_perfWarmup > 0){ _perfWarmup--; }
     else {
       _perfFrames++; _perfTime += frameMs;
-      if (frameMs > 20) _perfBadStreak++;   /* frames perdidos na janela */
-      if (_perfFrames >= 24){
-        var avgMs = _perfTime / _perfFrames;
+      if (frameMs > 20) _perfBadStreak++;
+      if (_perfTime >= 400){
         var perdidos = _perfBadStreak;
         _perfFrames = 0; _perfTime = 0; _perfBadStreak = 0;
-        if ((perdidos >= 5 || avgMs > 20.5) && _fxTier < 2) _fxTier++;
+        if (perdidos >= 5 && _fxTier < 2) _fxTier++;
       }
     }
   } else if (frameMs >= 100){
