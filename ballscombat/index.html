@@ -94,16 +94,10 @@
   }
   .cover-copy{ animation:coverIn .7s cubic-bezier(.16,1,.3,1) both; }
   @keyframes coverIn{ from{ opacity:0; transform:translateY(26px); } to{ opacity:1; transform:none; } }
-  .cover-kicker{
-    display:inline-flex; align-items:center; gap:8px;
-    border:1.5px solid rgba(255,214,10,.65); color:var(--acc);
-    background:rgba(5,6,11,.55); border-radius:999px;
-    padding:7px 15px; font-size:12.5px; font-weight:900; letter-spacing:.16em;
-    text-transform:uppercase; margin-bottom:20px;
-  }
   .cover-title{
     margin:0; font-family:"Anton", "Archivo", system-ui, sans-serif; font-weight:400;
-    font-size:clamp(62px,9.2vw,124px); line-height:.94; letter-spacing:.005em;
+    font-size:clamp(38px,7.8vw,96px); line-height:1; letter-spacing:.005em;
+    white-space:nowrap;
     text-transform:uppercase; color:#fff;
     text-shadow:0 4px 0 rgba(0,0,0,.55), 0 18px 44px rgba(0,0,0,.75);
   }
@@ -148,8 +142,7 @@
       grid-template-columns:1fr; align-content:center; gap:20px;
       padding:22px 16px calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     }
-    .cover-kicker{ font-size:10.5px; letter-spacing:.11em; padding:6px 12px; margin-bottom:14px; }
-    .cover-title{ font-size:clamp(46px,13.2vw,72px); }
+    .cover-title{ font-size:clamp(32px,11vw,64px); }
     .cover-tag{ margin-top:13px; font-size:15px; line-height:1.42; }
     .btn-regras{ margin-top:18px; padding:13px 20px; font-size:18px; min-height:54px; }
     .btn-regras .sub{ display:none; }
@@ -173,7 +166,6 @@
   }
   #hero .cover-inner{ min-height:0; grid-template-columns:1fr; align-content:center;
     padding:clamp(30px,6vh,58px) clamp(18px,4vw,52px) clamp(26px,5vh,46px); }
-  #hero .cover-title{ font-size:clamp(52px,9vw,104px); }
   @media (max-width:920px){
     #hero .cover-shade{
       background:
@@ -397,11 +389,9 @@
       radial-gradient(760px 560px at 50% 115%, rgba(255,214,10,.13), transparent 60%),
       #05060b; }
   .login-box{ width:min(440px,100%); }
-  .login-kicker{ display:inline-flex; border:1.5px solid rgba(255,214,10,.65); color:var(--acc);
-    background:rgba(5,6,11,.55); border-radius:999px; padding:7px 15px; font-size:12px;
-    font-weight:900; letter-spacing:.16em; text-transform:uppercase; }
-  .login-title{ margin:16px 0 0; font-family:"Anton","Archivo",system-ui,sans-serif; font-weight:400;
-    font-size:clamp(48px,13vw,68px); line-height:.95; text-transform:uppercase; color:#fff;
+  .login-title{ margin:0; font-family:"Anton","Archivo",system-ui,sans-serif; font-weight:400;
+    font-size:clamp(32px,11.5vw,54px); line-height:1; white-space:nowrap;
+    text-transform:uppercase; color:#fff;
     text-shadow:0 4px 0 rgba(0,0,0,.55), 0 18px 44px rgba(0,0,0,.75); }
   .login-tag{ margin:14px 0 0; font-size:16px; line-height:1.5; font-weight:700; color:#e6ebff;
     text-shadow:0 2px 16px rgba(0,0,0,.95), 0 1px 3px rgba(0,0,0,.9); }
@@ -834,8 +824,7 @@
   <canvas id="loginCanvas" aria-hidden="true"></canvas>
   <div class="login-shade" aria-hidden="true"></div>
   <div class="login-box">
-    <span class="login-kicker">⚔️ Batalha de Bolinhas</span>
-    <h1 class="login-title"><span class="metal">Balls</span><br><span class="hl">Combate</span></h1>
+    <h1 class="login-title"><span class="metal">Balls</span> <span class="hl">Combate</span></h1>
     <form class="login-card" id="loginForm" novalidate>
       <div class="login-tabs" role="tablist" aria-label="Entrar ou criar conta">
         <button type="button" class="login-tab active" id="tabEntrar" aria-pressed="true">Entrar</button>
@@ -917,8 +906,7 @@
     <div class="cover-shade" aria-hidden="true"></div>
     <div class="cover-inner">
       <div class="cover-copy">
-        <span class="cover-kicker">⚔️ Batalha de Bolinhas</span>
-        <h1 class="cover-title"><span class="metal">Balls</span><br><span class="hl">Combate</span></h1>
+        <h1 class="cover-title"><span class="metal">Balls</span> <span class="hl">Combate</span></h1>
         <p class="cover-tag">Cada bolinha vive pendurada nos <strong>fios luminosos</strong>. Encostou no fio do adversário, ele arrebenta. Sem fio, cai fora. <strong>Quem sobrevive?</strong></p>
         <button type="button" class="btn-regras" id="btnRegras" aria-haspopup="dialog" aria-controls="regrasOverlay">📖 Regras do jogo<span class="sub">como funciona tudo</span></button>
       </div>
