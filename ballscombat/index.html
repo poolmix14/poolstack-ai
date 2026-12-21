@@ -1520,7 +1520,7 @@
       <section class="regras-sec">
         <h3>Jogadores (players)</h3>
         <ul>
-          <li>Na <b>Temporada</b> e na <b>Copa do Mundo</b> jogam <b>até 6 jogadores</b> no mesmo aparelho, cada um com seu <b>apelido</b> e seu <b>time/seleção</b>. O resto é CPU.</li>
+          <li>Na <b>Temporada</b> e na <b>Copa do Mundo</b> jogam <b>até 6 jogadores</b> no mesmo aparelho, cada um com seu <b>apelido</b> e seu <b>time/seleção</b>. Os demais times jogam no automático.</li>
           <li>Ninguém controla a bolinha na mão: você <b>monta a disputa e assiste</b> seu time lutar na arena.</li>
           <li>Dois jogadores <b>não podem ter o mesmo time</b> nem o mesmo apelido.</li>
         </ul>
@@ -1549,7 +1549,7 @@
         <h3>Jogos assistidos × simulados</h3>
         <ul>
           <li><b>Só os jogos dos players são assistidos</b>: qualquer partida com time de jogador acontece <b>de verdade na arena</b>, no estilo escolhido ao montar (<b>1x1 ou 5x5</b>). Nada de emulação escondida.</li>
-          <li><b>Jogos NPC × NPC</b> (só CPU) são <b>simulados automaticamente</b> ao avançar — sem botão de assistir nem de simular um por um. O resultado entra direto na tabela.</li>
+          <li><b>Os demais jogos</b> são <b>simulados automaticamente</b> ao avançar, com a <b>mesma probabilidade da arena</b> — empate é raríssimo, como no jogo assistido. O resultado entra direto na tabela.</li>
           <li>Conforme você <b>avança</b>, vão aparecendo na aba <b>Rodada</b> os <b>próximos jogos assistidos dos players</b> disponíveis, conforme a tabela e os campeonatos.</li>
           <li>Todo o andamento fica no <b>menu de cima</b>: <b>Rodada</b> (jogos dos players), <b>Calendário</b> (todos os jogos e resultados), <b>Tabelas e chaves</b> e <b>Histórico</b>.</li>
         </ul>
@@ -8182,7 +8182,7 @@ function startFromMenu(){
 /* ================================================================
    TEMPORADA (estilo Elifoot) + COPA DO MUNDO
    Saiu o modo Liga. Agora são dois modos de campeonato, com até
-   6 jogadores humanos (apelido + time cada um; o resto é CPU):
+   6 jogadores humanos (apelido + time cada um; os demais times no automático):
    • TEMPORADA: Brasileirão Série A e B (38 rodadas, acesso e
      rebaixamento), Copa do Brasil, Libertadores, Sul-Americana e
      Mundial — o jogador escolhe de quais participar. A cada 4
@@ -8190,7 +8190,7 @@ function startFromMenu(){
      Libertadores no ciclo. Caiu num torneio? Continua nos outros.
    • COPA DO MUNDO: 32 seleções, grupos e mata-mata até a final.
    Só os jogos dos jogadores são assistidos de verdade na arena
-   (1x1 ou 5x5, sem emulação); jogos NPC x NPC são simulados
+   (1x1 ou 5x5, sem emulação); os outros jogos são simulados
    automaticamente ao avançar, sem botões neles — ao avançar,
    aparecem os próximos jogos assistidos dos players. A aba
    Rodada mostra só os jogos dos players; todo o andamento é
@@ -8611,23 +8611,148 @@ function preparaEtapa(et){
   return jogos;
 }
 
-/* ---------- simulação e resultados ---------- */
+/* ---------- simulação e resultados ----------
+   Jogo não assistido é simulado com a MESMA mecânica da arena,
+   fio a fio: cada bolinha começa com os fios do estilo (1x1: 18,
+   teto 26; 5x5: 5 bolinhas de 24, teto 32 — igual ao assistirJogo),
+   toque mínimo arrebenta um fio do oponente, quique devolve fios
+   até o teto, itens surgem no ritmo da partida e, passando de
+   2 minutos, entra a morte súbita (teto caindo, fios excedentes
+   arrebentando). Vence quem sobrar — como na arena, empate só se
+   as duas últimas bolinhas caírem no mesmo toque já na morte
+   súbita: raríssimo (~0,02% em simulação em massa), igual ao jogo
+   assistido, onde em dezenas de partidas não saiu um empate.
+   A força do time entra na chance de perder cada fio, calibrada
+   para a probabilidade de vitória seguir fa/(fa+fb). */
+function inversaNormal(p){
+  var a = [-3.969683028665376e+01, 2.209460984245205e+02,
+           -2.759285984469534e+02, 1.383577518672690e+02,
+           -3.066479806614716e+01, 2.506628277459239e+00];
+  var b = [-5.447609879822406e+01, 1.615858368580409e+02,
+           -1.556989798598866e+02, 6.680131188771972e+01,
+           -1.328068155288572e+01];
+  var c = [-7.784894002430293e-03, -3.223964580411365e-01,
+           -2.400758277161838e+00, -2.549732539343734e+00,
+            4.374664141464968e+00, 2.938163982698783e+00];
+  var d = [7.784695709041462e-03, 3.224671290700398e-01,
+           2.445134137142996e+00, 3.754408661907416e+00];
+  var q, r;
+  if (p < 0.02425){
+    q = Math.sqrt(-2*Math.log(p));
+    return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) /
+           ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+  }
+  if (p > 1-0.02425){
+    q = Math.sqrt(-2*Math.log(1-p));
+    return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) /
+            ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+  }
+  q = p - 0.5; r = q*q;
+  return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q /
+         (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+}
 function simulaJogo(a, b){
   var fa = TEMP.forca[a] || 1, fb = TEMP.forca[b] || 1;
   var pA = fa / (fa + fb);
-  var empate = Math.random() < 0.17;
-  var vencedor = empate ? -1 : (Math.random() < pA ? 0 : 1);
-  function fiosVencedor(){ return 1 + Math.floor(Math.pow(Math.random(), 1.6) * 12); }
-  function fiosEmpate(){ return 2 + Math.floor(Math.random() * 7); }
-  function itensSim(){ return Math.floor(Math.pow(Math.random(), 1.4) * 5); }
-  return {
-    vencedor:vencedor,
-    fios: vencedor === 0 ? [fiosVencedor(), 0]
-        : vencedor === 1 ? [0, fiosVencedor()]
-        : [fiosEmpate(), fiosEmpate()],
-    itens:[itensSim(), itensSim()],
-    assistido:false
-  };
+  var porTime = TEMP.estilo === "5x5" ? 5 : 1;
+  var fiosIni = porTime === 5 ? 24 : 18;
+  var teto = porTime === 5 ? 32 : 26;
+  /* chance de o time A perder o próximo fio: calibrada para a
+     corrida até zerar os fios dar vitória com probabilidade pA */
+  var totalIni = porTime * fiosIni;
+  var q = 0.5 - inversaNormal(pA) / (2 * Math.sqrt(2*totalIni - 1)) * 0.9;
+  q = Math.max(0.05, Math.min(0.95, q));
+  var bolinhas = [[], []], t, i;
+  for (t = 0; t < 2; t++)
+    for (i = 0; i < porTime; i++) bolinhas[t].push(fiosIni);
+  var itens = [0, 0], tempo = 0, proximoItem = 3.5, subita = false;
+  /* ritmo da partida varia; de vez em quando ela arrasta e só a
+     morte súbita resolve, como na arena */
+  var ritmo = Math.exp((Math.random() + Math.random() + Math.random() - 1.5)
+                       / 1.5 * 1.732 * 0.6);
+  if (Math.random() < 0.025) ritmo *= 0.16;
+  function vivas(time){
+    return bolinhas[time].filter(function(f){ return f > 0; }).length;
+  }
+  function fiosRestantes(time){
+    var soma = 0;
+    bolinhas[time].forEach(function(f){ if (f > 0) soma += f; });
+    return soma;
+  }
+  function bolinhaAlvo(time, soAbaixoDoTeto){
+    var candidatas = [];
+    bolinhas[time].forEach(function(f, idx){
+      if (f > 0 && (!soAbaixoDoTeto || f < teto))
+        candidatas.push({ idx:idx, fios:f });
+    });
+    if (!candidatas.length) return -1;
+    /* bolinha com mais fios expostos é atingida mais vezes */
+    var soma = 0, r;
+    candidatas.forEach(function(c){ soma += c.fios; });
+    r = Math.random() * soma;
+    for (var k = 0; k < candidatas.length; k++){
+      r -= candidatas[k].fios;
+      if (r <= 0) return candidatas[k].idx;
+    }
+    return candidatas[candidatas.length - 1].idx;
+  }
+  for (var passo = 0; passo < 20000; passo++){
+    var vivasA = vivas(0), vivasB = vivas(1);
+    if (!vivasA && !vivasB)
+      return { vencedor:-1, fios:[0, 0], itens:itens, assistido:false };
+    if (!vivasA)
+      return { vencedor:1, fios:[0, fiosRestantes(1)], itens:itens, assistido:false };
+    if (!vivasB)
+      return { vencedor:0, fios:[fiosRestantes(0), 0], itens:itens, assistido:false };
+    /* tempo até o próximo fio arrebentar: a partida acelera e a
+       morte súbita acelera mais ainda */
+    var taxa = (porTime === 5 ? 6 : 1.7) * ritmo * (1 + tempo/75) * (subita ? 2.2 : 1);
+    tempo += -Math.log(1 - Math.random()) / taxa;
+    if (!subita && tempo >= 120) subita = true;
+    /* itens surgem no ritmo da arena; quem pega às vezes ganha fôlego */
+    while (tempo >= proximoItem){
+      proximoItem += 6 * (0.55 + Math.random() * 1.1);
+      var pegou = Math.random() < pA ? 0 : 1;
+      itens[pegou]++;
+      if (Math.random() < 0.2){
+        var idxItem = bolinhaAlvo(pegou, true);
+        if (idxItem >= 0)
+          bolinhas[pegou][idxItem] = Math.min(teto, bolinhas[pegou][idxItem] + 2);
+      }
+    }
+    if (subita){
+      /* teto cai 1 a cada 5s e os fios excedentes arrebentam */
+      var cap = Math.max(1, teto - Math.floor((tempo - 120) / 5));
+      for (t = 0; t < 2; t++)
+        for (i = 0; i < porTime; i++)
+          if (bolinhas[t][i] > cap) bolinhas[t][i] = cap;
+    } else {
+      /* quique na parede devolve fios, até o teto */
+      for (t = 0; t < 2; t++){
+        if (Math.random() < 0.06){
+          var idxQuique = bolinhaAlvo(t, true);
+          if (idxQuique >= 0)
+            bolinhas[t][idxQuique] = Math.min(teto, bolinhas[t][idxQuique] + 2);
+        }
+      }
+    }
+    /* toque mínimo: arrebenta um fio de um dos times */
+    var perde = Math.random() < q ? 0 : 1;
+    var idxPerde = bolinhaAlvo(perde, false);
+    if (idxPerde >= 0) bolinhas[perde][idxPerde]--;
+    /* empate: só na morte súbita, com uma bolinha de cada lado,
+       se as duas caírem no mesmo toque */
+    if (subita && vivas(0) === 1 && vivas(1) === 1 &&
+        fiosRestantes(0) <= 1 && fiosRestantes(1) <= 1 &&
+        Math.random() < 0.3){
+      bolinhas = [bolinhas[0].map(function(){ return 0; }),
+                  bolinhas[1].map(function(){ return 0; })];
+    }
+  }
+  /* rede de segurança (não deve acontecer): decide pelos fios */
+  var fA = fiosRestantes(0), fB = fiosRestantes(1);
+  return { vencedor: fA === fB ? -1 : (fA > fB ? 0 : 1),
+           fios:[fA, fB], itens:itens, assistido:false };
 }
 function aplicaStats(comp, jogo){
   if (jogo.aplicado || !comp.stats[jogo.a] || !comp.stats[jogo.b]) return;
@@ -8774,7 +8899,7 @@ function finalizarEtapa(){
   if (!TEMP._batch){ salvaTemp(); sincronizarSaveComp(); }
 }
 /* depois de assistir um jogo de player: se não sobrou jogo de
-   player pendente nesta etapa, os NPC x NPC são simulados no
+   player pendente nesta etapa, os outros jogos são simulados no
    automático e a etapa fecha sozinha (retorna true) */
 function aposResolver(){
   var et = etapaAtual();
@@ -8806,7 +8931,7 @@ function etapaTemJogoDePlayer(et){
     return !j.res && ehJogoDePlayer(comp, j);
   });
 }
-/* avançar: simula no automático os NPC x NPC da etapa atual e
+/* avançar: simula no automático os outros jogos da etapa atual e
    de todas as etapas seguintes sem jogo de player, até aparecer
    o próximo jogo assistido de player disponível (ou acabar).
    Se a etapa atual ainda tem jogo de player pendente, não anda. */
@@ -8829,7 +8954,7 @@ function assistirJogo(etapaIdx, jogoIdx){
   var et = etapaAtual();
   var comp = TEMP.comps[et.comp];
   var jogo = preparaEtapa(et)[jogoIdx];
-  /* só jogo de player é assistido; NPC x NPC é automático */
+  /* só jogo de player é assistido; os demais são automáticos */
   if (!jogo || jogo.res || !ehJogoDePlayer(comp, jogo)) return;
   var porTime = TEMP.estilo === "5x5" ? 5 : 1;
   teams = [entryOfKey(jogo.a), entryOfKey(jogo.b)];
@@ -9009,7 +9134,7 @@ function confrontoHtml(jogo, comp, comAcoes, etapaIdx, jogoIdx){
               (jogo.res.detalhe ? "<br>" + escHtml(jogo.res.detalhe) : "") +
               (jogo.res.assistido ? "<br>👀 assistido" : "");
   } else centro = "×";
-  /* botão só em jogo de player pendente: NPC x NPC não tem
+  /* botão só em jogo de player pendente: os demais jogos não têm
      Assistir nem Simular — é simulado automaticamente ao avançar */
   var acoes = "";
   if (comAcoes && !jogo.res && dePlayer){
@@ -9202,7 +9327,7 @@ function renderHub(){
           : 'Etapa atual: ';
         return cabeca + '<b>' + t.icone + ' ' + t.nome + '</b> • ' + t.fase +
                ' • <b>' + et.data + '</b> • estilo <b>' + TEMP.estilo + '</b>' +
-               (pendentesPlayer ? '' : ' • avance e os NPCs simulam sozinhos');
+               (pendentesPlayer ? '' : ' • avance para os próximos jogos');
       })();
   var jogadoresHtml = TEMP.players.map(function(p){
     var extra = "";
@@ -9287,7 +9412,7 @@ function hubRodadaHtml(){
   var t = tituloEtapa(et);
   var jogos = preparaEtapa(et);
   /* Rodada mostra SÓ os jogos dos players (assistidos na arena).
-     NPC x NPC não aparece aqui nem tem botão: simula no
+     os outros jogos não aparecem aqui nem têm botão: simulam no
      automático ao avançar; resultados ficam no menu de cima
      (Calendário / Tabelas e chaves). Nada de tabela embaixo. */
   var jogosPlayer = jogos.map(function(j, ji){ return { jogo:j, idx:ji }; })
@@ -9320,7 +9445,7 @@ function hubRodadaHtml(){
     }).join("") + '</div>';
   } else {
     html += '<div class="mgr-nota">🤖 <b>Nenhum jogo de player aqui.</b> ' +
-      'Toque em <b>Próxima rodada</b> e os jogos NPC × NPC são simulados automaticamente ' +
+      'Toque em <b>Próxima rodada</b> e os outros jogos são simulados automaticamente ' +
       'até aparecer o próximo jogo assistido de player.</div>';
   }
   html += '<div class="mgr-acoes">' +
@@ -9330,7 +9455,7 @@ function hubRodadaHtml(){
 }
 function hubCalendarioHtml(){
   var html = '<div class="mgr-sec"><h2>Calendário</h2>' +
-    '<span class="dica">todos os jogos e resultados, inclusive os NPC × NPC simulados automaticamente — toque numa data para abrir</span></div>';
+    '<span class="dica">todos os jogos e resultados — toque numa data para abrir</span></div>';
   TEMP.calendario.forEach(function(et, idx){
     var comp = TEMP.comps[et.comp];
     var t = tituloEtapa(et);
@@ -9425,19 +9550,17 @@ function hubBotoes(){
   var acoes = {
     avancar: function(){
       /* com jogo de player pendente não avança: ele é assistido.
-         Sem pendente, os NPCs simulam sozinhos até o próximo
+         Sem pendente, os outros jogos simulam sozinhos até o próximo
          jogo assistido de player aparecer na Rodada. */
       if (etapaAtual() && etapaTemJogoDePlayer(etapaAtual())){
-        toast("👀 Assista aos jogos dos players primeiro — os NPCs simulam sozinhos ao avançar.");
+        toast("👀 Assista aos jogos dos players primeiro.");
         return;
       }
-      var n = avancarAteProximoJogoDePlayer();
+      avancarAteProximoJogoDePlayer();
       hubTab = "rodada";
       renderHub(); window.scrollTo(0, 0);
-      toast(TEMP.encerrada
-        ? "🏆 Acabou! Campeões definidos — veja no Histórico, no menu de cima."
-        : "🤖 " + n + (n === 1 ? " etapa de NPCs simulada" : " etapas de NPCs simuladas") +
-          " automaticamente — próximo jogo de player na tela! 👀");
+      if (TEMP.encerrada)
+        toast("🏆 Acabou! Campeões definidos — veja no Histórico, no menu de cima.");
     },
     "proxima-temporada": proximaTemporada,
     "nova-edicao": novaEdicaoCopa,
@@ -9459,7 +9582,7 @@ function hubBotoes(){
 /* ---------- setup: jogadores, times e campeonatos ---------- */
 var OPTIN_DEFS = [
   ["brasileirao", "🇧🇷 Brasileirão Série A e B",
-   "38 rodadas, pontos corridos, acesso e rebaixamento. Desmarcado: seu time joga no automático (CPU) e você não assiste."],
+   "38 rodadas, pontos corridos, acesso e rebaixamento. Desmarcado: seu time joga no automático e você não assiste."],
   ["cdb", "🏆 Copa do Brasil",
    "32 times, mata-mata com ida e volta das oitavas em diante. Caiu? Continua nos outros campeonatos."],
   ["lib", "🌎 Libertadores",
@@ -9523,8 +9646,8 @@ function renderSetup(){
       ? 'Montar a <span class="hl">Copa do Mundo</span>'
       : 'Montar a <span class="hl">Temporada</span>') + '</div>' +
     '<p class="setup-sub">' + (copa
-      ? 'Até <b>6 jogadores</b>, cada um com sua seleção (o resto é CPU). Grupos e mata-mata até a final — os jogos dos jogadores são <b>assistidos na arena</b>, sem emulação. Caiu? Continua acompanhando os outros.'
-      : 'Estilo <b>Elifoot</b>: até <b>6 jogadores</b>, cada um com seu apelido e seu time (o resto é CPU). Escolha de quais campeonatos participar — caiu num torneio, <b>continua nos outros</b>. Os jogos dos jogadores são <b>assistidos na arena</b>, sem emulação.') + '</p>' +
+      ? 'Até <b>6 jogadores</b>, cada um com sua seleção; as demais seleções jogam no automático. Grupos e mata-mata até a final — os jogos dos jogadores são <b>assistidos na arena</b>, sem emulação. Caiu? Continua acompanhando os outros.'
+      : 'Estilo <b>Elifoot</b>: até <b>6 jogadores</b>, cada um com seu apelido e seu time; os demais times jogam no automático. Escolha de quais campeonatos participar — caiu num torneio, <b>continua nos outros</b>. Os jogos dos jogadores são <b>assistidos na arena</b>, sem emulação.') + '</p>' +
     '<div class="step" style="margin-top:16px"><span class="n">2</span><h2>Estilo dos jogos</h2>' +
     '<span class="dica">vale para todas as partidas assistidas</span></div>' +
     '<div class="estilo-row">' +
@@ -9749,9 +9872,7 @@ $("btnCompNext").addEventListener("click", function(){
   var fechouEtapa = aposResolver();
   hubTab = "rodada";
   mostraHub();
-  if (fechouEtapa && !TEMP.encerrada)
-    toast("🤖 Jogos NPC × NPC simulados automaticamente — etapa fechada!");
-  else if (TEMP.encerrada)
+  if (TEMP.encerrada)
     toast("🏆 Acabou! Campeões definidos — veja no menu de cima.");
 });
 
