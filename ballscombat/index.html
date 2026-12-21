@@ -2,7 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
-<!-- v45: LAYOUT PROFISSIONAL dos mockups aprovados (Claude) — só a
+<!-- v47: LOADING CINEMATOGRÁFICO — arena com holofotes, 8
+     bolinhas de times (FLA×FLU no centro) presas por fios,
+     choque com faíscas, onda de impacto, fio arrebentando e
+     item dourado; só transform/opacity, porcentagem honesta e
+     login leve da v44 intactos.
+     v45: LAYOUT PROFISSIONAL dos mockups aprovados (Claude) — só a
      cara do jogo: sistema visual enxuto (um dourado por tela, abas
      sem dourado, dock padrão, letra miúda), loading de abertura com
      porcentagem e bolinha animada, cronômetro maior sem piscar,
@@ -1275,44 +1280,195 @@
   body{ background:var(--bg); font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
   button{ min-height:44px; }
 
-  /* ---------- loading de abertura ---------- */
+  /* ---------- loading de abertura: cena cinematográfica (v47) ----------
+     Arena, holofotes, 8 bolinhas de times presos por fios, choque
+     com faíscas, onda, fio arrebentando e item dourado. Só
+     transform/opacity animados (loop de 2s, choques em 20% e 70%):
+     nada de blur/filter/canvas, a digitação segue leve (v44) e a
+     porcentagem continua sendo a dos marcos reais. */
   #bootLoading{
-    position:fixed; inset:0; z-index:200; background:var(--bg); color:var(--txt);
+    position:fixed; inset:0; z-index:200; color:var(--txt);
+    background:
+      radial-gradient(720px 420px at 50% -8%, rgba(46,120,255,.20), transparent 62%),
+      radial-gradient(640px 380px at 88% 108%, rgba(255,46,77,.14), transparent 62%),
+      var(--bg);
     display:flex; flex-direction:column; align-items:center;
-    padding:calc(48px + env(safe-area-inset-top,0px)) 16px
-            calc(32px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    padding:calc(40px + env(safe-area-inset-top,0px)) 16px
+            calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transition:opacity .25s ease, visibility 0s linear .25s;
   }
   #bootLoading.done{ opacity:0; visibility:hidden; pointer-events:none; }
-  .boot-title{ margin:0; width:min(400px,100%); font-size:clamp(28px,9vw,40px); line-height:1;
+  .boot-title{ margin:0; width:min(460px,100%); text-align:center;
+    font-size:clamp(30px,9vw,42px); line-height:1;
     font-weight:800; letter-spacing:.02em; text-transform:uppercase; }
-  .boot-centro{ margin:auto 0; display:flex; flex-direction:column; align-items:center; }
-  .boot-ball{
-    width:88px; height:88px; border-radius:50%; position:relative; flex:none;
-    background:repeating-linear-gradient(180deg,#e01a2b 0 15px,#111 15px 30px);
-    border:2px solid rgba(255,255,255,.85);
-    box-shadow:0 0 0 6px rgba(255,201,51,.10), 0 14px 34px rgba(0,0,0,.6),
-               inset 0 -12px 18px rgba(0,0,0,.35), inset 0 10px 14px rgba(255,255,255,.18);
-    display:flex; align-items:center; justify-content:center;
-    animation:bootQuica .7s ease-in-out infinite;
-    will-change:transform;
+  .boot-tag{ margin:8px 0 0; text-align:center; font-size:13.5px;
+    font-weight:700; color:var(--mut); }
+  .boot-centro{ margin:auto 0; display:flex; flex-direction:column; align-items:center; width:100%; }
+
+  .boot-arena{ position:relative; width:min(460px,94vw); aspect-ratio:460/264;
+    overflow:hidden; border-radius:18px;
+    border:1px solid rgba(255,255,255,.10);
+    background:radial-gradient(125% 95% at 50% 0%, #1c2442 0%, #0d1120 55%, #07090f 100%);
+    box-shadow:0 18px 44px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.35); }
+  /* arquibancada: pontinhos estáticos, pintados uma vez só */
+  .boot-arena::before{ content:""; position:absolute; left:0; right:0; top:0; height:30%;
+    background-image:radial-gradient(circle, rgba(255,255,255,.20) 1px, transparent 1.7px);
+    background-size:13px 11px; opacity:.45; }
+  .boot-luz{ position:absolute; top:-12%; width:36%; height:82%;
+    background:linear-gradient(180deg, rgba(255,240,200,.16), rgba(255,240,200,0) 72%);
+    clip-path:polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+    animation:bootLuz 2s ease-in-out infinite; }
+  .boot-luz-e{ left:2%; transform:rotate(13deg); transform-origin:50% 0; }
+  .boot-luz-d{ right:2%; transform:rotate(-13deg); transform-origin:50% 0; }
+  @keyframes bootLuz{ 0%,100%{ opacity:.55; } 20%,70%{ opacity:1; } 45%{ opacity:.7; } }
+  .boot-anel{ position:absolute; left:3%; right:3%; top:9%; bottom:7%;
+    border:2px solid rgba(255,201,51,.38); border-radius:50%;
+    background:radial-gradient(60% 60% at 50% 52%, rgba(255,201,51,.10), transparent 70%); }
+  .boot-anel::before{ content:""; position:absolute; left:50%; top:6%; bottom:6%;
+    width:2px; margin-left:-1px; background:rgba(255,255,255,.13); }
+  .boot-anel::after{ content:""; position:absolute; left:50%; top:50%;
+    width:24%; aspect-ratio:1.7; border:2px solid rgba(255,255,255,.16);
+    border-radius:50%; transform:translate(-50%,-50%); }
+
+  /* fios luminosos até a borda da arena, tremendo na tensão */
+  .boot-fio{ position:absolute; left:var(--x); top:var(--y); width:var(--w); height:2px;
+    border-radius:2px; background:var(--c); opacity:.7;
+    transform:rotate(var(--r)); transform-origin:0 50%;
+    box-shadow:0 0 6px var(--c);
+    animation:bootFio 2s ease-in-out infinite; }
+  @keyframes bootFio{
+    0%,100%{ transform:rotate(var(--r)); opacity:.62; }
+    18%,68%{ opacity:.95; }
+    20%,70%{ transform:rotate(calc(var(--r) + 1.4deg)); opacity:1; }
+    25%,75%{ transform:rotate(calc(var(--r) - .9deg)); opacity:.8; }
+    45%{ transform:rotate(var(--r)); opacity:.68; }
   }
-  .boot-ball span{ background:rgba(0,0,0,.62); color:#fff; font-weight:800;
-    font-size:17px; letter-spacing:.04em; padding:3px 12px; border-radius:999px; }
-  .boot-sombra{ width:72px; height:12px; border-radius:50%; margin-top:14px;
-    background:rgba(0,0,0,.65); animation:bootSombra .7s ease-in-out infinite;
-    will-change:transform,opacity; }
-  @keyframes bootQuica{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-14px); } }
-  @keyframes bootSombra{ 0%,100%{ transform:scale(1); opacity:.85; } 50%{ transform:scale(.7); opacity:.5; } }
-  .boot-barra{ width:200px; height:4px; border-radius:999px; background:var(--panel2);
-    margin-top:32px; overflow:hidden; }
+
+  .boot-sombra-bola{ position:absolute; top:67%; width:15%; height:12px;
+    border-radius:50%; background:rgba(0,0,0,.6);
+    transform:translateX(-50%); animation:bootSombraBola 2s ease-in-out infinite; }
+  @keyframes bootSombraBola{
+    0%,100%{ transform:translateX(-50%) scale(1); opacity:.8; }
+    20%,70%{ transform:translateX(-50%) scale(1.18); opacity:.95; }
+    45%{ transform:translateX(-50%) scale(.92); opacity:.65; }
+  }
+
+  /* bolinhas dos times: cores/listras/sigla dos presets, sem escudo */
+  .boot-bola{ position:absolute; left:var(--x); top:var(--y);
+    width:clamp(44px,13vw,56px); aspect-ratio:1; border-radius:50%;
+    border:2px solid rgba(255,255,255,.85);
+    box-shadow:0 10px 22px rgba(0,0,0,.55),
+               inset 0 -9px 14px rgba(0,0,0,.32), inset 0 8px 12px rgba(255,255,255,.20);
+    display:flex; align-items:center; justify-content:center;
+    transform:translate(-50%,-50%);
+    animation:bootLado 2s ease-in-out infinite; }
+  .boot-bola.hero{ width:clamp(62px,19vw,82px);
+    animation-name:bootHero; }
+  .boot-bola span{ background:rgba(0,0,0,.62); color:#fff; font-weight:800;
+    font-size:11px; letter-spacing:.04em; padding:2px 8px; border-radius:999px; }
+  .boot-bola.hero span{ font-size:15px; padding:3px 12px; }
+  .b-fla{ background:repeating-linear-gradient(180deg,#e01a2b 0 13px,#141414 13px 26px); }
+  .b-flu{ background:repeating-linear-gradient(90deg,#7a1226 0 12px,#f2f2f2 12px 24px,#0a7a3d 24px 36px); }
+  .b-cor{ background:linear-gradient(180deg,#141414 0 26%,#f7f7f7 26%); }
+  .b-pal{ background:radial-gradient(circle at 35% 30%,#14b364,#0a7a3d 62%,#065c33); }
+  .b-gre{ background:repeating-linear-gradient(90deg,#2e9be6 0 10px,#141414 10px 20px,#f2f2f2 20px 30px); }
+  .b-int{ background:radial-gradient(circle at 35% 30%,#f02a44,#c8102e 62%,#8f0a20); }
+  .b-cam{ background:repeating-linear-gradient(90deg,#141414 0 11px,#f2f2f2 11px 22px); }
+  .b-cru{ background:radial-gradient(circle at 35% 30%,#2e7bff,#1450c8 62%,#0d3790); }
+  /* heróis: recua, avança e choca no centro (20% e 70%), recua de novo */
+  @keyframes bootHero{
+    0%,100%{ transform:translate(-50%,-50%) scale(1); }
+    12%,62%{ transform:translate(calc(-50% + var(--rx)),-50%) scale(.97); }
+    20%,70%{ transform:translate(calc(-50% + var(--dx)),-50%) scale(1.07,.94); }
+    28%,78%{ transform:translate(calc(-50% + var(--rx)),calc(-50% - 4px)) scale(1); }
+    45%{ transform:translate(-50%,calc(-50% - 5px)) scale(1.02); }
+  }
+  @keyframes bootLado{
+    0%,100%{ transform:translate(-50%,-50%) scale(1); }
+    20%,70%{ transform:translate(calc(-50% + var(--dx)),-50%) scale(1.05); }
+    30%,80%{ transform:translate(calc(-50% + var(--rx)),calc(-50% - 3px)) scale(1); }
+    45%{ transform:translate(-50%,calc(-50% + var(--dy,4px))) scale(1.01); }
+  }
+
+  /* item dourado flutuando sobre o centro da arena */
+  .boot-item{ position:absolute; left:50%; top:16%; width:34px; height:34px;
+    margin:-17px 0 0 -17px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc933 55%,#e6a900);
+    box-shadow:0 0 18px rgba(255,201,51,.55), inset 0 -5px 9px rgba(0,0,0,.25);
+    display:flex; align-items:center; justify-content:center;
+    animation:bootItem 2s ease-in-out infinite; }
+  .boot-item svg{ width:18px; height:18px; fill:#221a00; }
+  @keyframes bootItem{
+    0%,100%{ transform:translateY(0) scale(1); }
+    20%,70%{ transform:translateY(-3px) scale(1.18); }
+    45%{ transform:translateY(-8px) scale(1.04); }
+  }
+  .boot-item-anel{ position:absolute; left:50%; top:16%; width:34px; height:34px;
+    margin:-17px 0 0 -17px; border-radius:50%;
+    border:2px solid rgba(255,201,51,.75); opacity:0;
+    animation:bootItemAnel 2s ease-out infinite; }
+  @keyframes bootItemAnel{
+    0%{ transform:scale(1); opacity:.8; }
+    45%,100%{ transform:scale(2.1); opacity:0; }
+  }
+
+  /* onda de impacto do choque */
+  .boot-onda{ position:absolute; left:50%; top:52%; width:52%; aspect-ratio:1.7;
+    border:3px solid rgba(255,201,51,.85); border-radius:50%; opacity:0;
+    transform:translate(-50%,-50%) scale(.22);
+    animation:bootOnda 2s ease-out infinite; }
+  .boot-onda2{ border-color:rgba(255,255,255,.55); animation-delay:.14s; }
+  @keyframes bootOnda{
+    0%,17%{ transform:translate(-50%,-50%) scale(.22); opacity:0; }
+    20%{ opacity:.95; }
+    38%,67%{ transform:translate(-50%,-50%) scale(1.45); opacity:0; }
+    68%{ transform:translate(-50%,-50%) scale(.22); opacity:0; }
+    70%{ opacity:.95; }
+    88%,100%{ transform:translate(-50%,-50%) scale(1.45); opacity:0; }
+  }
+
+  /* faíscas do choque */
+  .boot-faisca{ position:absolute; left:50%; top:52%; width:13px; height:3px;
+    margin:-1.5px 0 0 -6px; border-radius:2px; opacity:0;
+    background:linear-gradient(90deg,#ffffff,#ffc933);
+    animation:bootFaisca 2s linear infinite; }
+  @keyframes bootFaisca{
+    0%,17%{ transform:rotate(var(--a)) translateX(12px) scaleX(.4); opacity:0; }
+    20%{ opacity:1; }
+    32%,67%{ transform:rotate(var(--a)) translateX(var(--dist,52px)) scaleX(1); opacity:0; }
+    68%{ transform:rotate(var(--a)) translateX(12px) scaleX(.4); opacity:0; }
+    70%{ opacity:1; }
+    82%,100%{ transform:rotate(var(--a)) translateX(var(--dist,52px)) scaleX(1); opacity:0; }
+  }
+
+  /* fio arrebentando no choque: duas pontas se separando e caindo */
+  .boot-rompe{ position:absolute; left:50%; top:43%; width:34px; height:2.5px;
+    border-radius:2px; background:#12c95c; opacity:0;
+    box-shadow:0 0 6px rgba(18,201,92,.8);
+    animation:bootRompe 2s ease-out infinite; }
+  .boot-rompe-e{ margin-left:-34px; transform-origin:100% 50%; }
+  .boot-rompe-d{ transform-origin:0 50%; }
+  @keyframes bootRompe{
+    0%,17%{ transform:translate(calc(var(--s) * 2px),0) rotate(calc(var(--s) * -22deg)); opacity:0; }
+    20%{ opacity:1; }
+    36%,67%{ transform:translate(calc(var(--s) * 30px),16px) rotate(calc(var(--s) * -72deg)); opacity:0; }
+    68%{ transform:translate(calc(var(--s) * 2px),0) rotate(calc(var(--s) * -22deg)); opacity:0; }
+    70%{ opacity:1; }
+    86%,100%{ transform:translate(calc(var(--s) * 30px),16px) rotate(calc(var(--s) * -72deg)); opacity:0; }
+  }
+
+  .boot-barra{ width:min(260px,70vw); height:5px; border-radius:999px;
+    background:var(--panel2); margin-top:24px; overflow:hidden; }
   .boot-barra i{ display:block; width:100%; height:100%; border-radius:999px;
-    background:var(--acc); transform:scaleX(0); transform-origin:left center; }
-  .boot-pct{ margin-top:12px; font-size:14px; font-weight:700; color:var(--mut);
+    background:linear-gradient(90deg,var(--acc2),var(--acc));
+    transform:scaleX(0); transform-origin:left center; }
+  .boot-pct{ margin-top:12px; font-size:16px; font-weight:800; color:var(--txt);
     font-variant-numeric:tabular-nums; }
-  .boot-etapa{ margin-top:4px; font-size:12px; font-weight:500; color:var(--mut2); }
-  .boot-versao{ width:min(400px,100%); font-size:12px; font-weight:500; color:var(--mut2); }
+  .boot-etapa{ margin-top:4px; font-size:12.5px; font-weight:600; color:var(--mut); }
+  .boot-versao{ width:min(460px,100%); text-align:center;
+    font-size:12px; font-weight:500; color:var(--mut2); }
   @media (prefers-reduced-motion: reduce){
-    .boot-ball, .boot-sombra{ animation:none; }
+    .boot-arena *{ animation:none !important; }
     #bootLoading{ transition:none; }
   }
 
@@ -1911,17 +2067,55 @@
 </head>
 <body class="in-menu">
 
-<!-- ============ LOADING DE ABERTURA (v45) ============ -->
+<!-- ============ LOADING DE ABERTURA (v47) ============ -->
 <div id="bootLoading" role="status" aria-label="Carregando o jogo">
   <h1 class="boot-title">Balls Combate</h1>
+  <p class="boot-tag">Encostou no fio, arrebentou. Quem sobrevive?</p>
   <div class="boot-centro">
-    <div class="boot-ball" aria-hidden="true"><span>FLA</span></div>
-    <div class="boot-sombra" aria-hidden="true"></div>
+    <div class="boot-arena" aria-hidden="true">
+      <div class="boot-luz boot-luz-e"></div>
+      <div class="boot-luz boot-luz-d"></div>
+      <div class="boot-anel"></div>
+      <span class="boot-fio" style="--x:36%;--y:52%;--w:33%;--r:-165.8deg;--c:#ff2e4d"></span>
+      <span class="boot-fio" style="--x:64%;--y:52%;--w:33%;--r:-14.2deg;--c:#12c95c"></span>
+      <span class="boot-fio" style="--x:16%;--y:30%;--w:16.6%;--r:-141.3deg;--c:#f2f2f2"></span>
+      <span class="boot-fio" style="--x:84%;--y:30%;--w:16.6%;--r:-38.7deg;--c:#2ee66b"></span>
+      <span class="boot-fio" style="--x:14%;--y:68%;--w:16%;--r:133.4deg;--c:#5cc8ff"></span>
+      <span class="boot-fio" style="--x:86%;--y:68%;--w:16%;--r:46.6deg;--c:#ff2e4d"></span>
+      <span class="boot-fio" style="--x:30%;--y:82%;--w:13.2%;--r:139deg;--c:#e8e8e8"></span>
+      <span class="boot-fio" style="--x:70%;--y:82%;--w:13.2%;--r:41deg;--c:#2ea8ff"></span>
+      <div class="boot-sombra-bola" style="left:36%"></div>
+      <div class="boot-sombra-bola" style="left:64%"></div>
+      <div class="boot-bola b-cor" style="--x:16%;--y:30%;--dx:7px;--rx:-5px;--dy:-4px"><span>COR</span></div>
+      <div class="boot-bola b-pal" style="--x:84%;--y:30%;--dx:-7px;--rx:5px;--dy:-4px"><span>PAL</span></div>
+      <div class="boot-bola b-gre" style="--x:14%;--y:68%;--dx:7px;--rx:-5px;--dy:4px"><span>GRE</span></div>
+      <div class="boot-bola b-int" style="--x:86%;--y:68%;--dx:-7px;--rx:5px;--dy:4px"><span>INT</span></div>
+      <div class="boot-bola b-cam" style="--x:30%;--y:82%;--dx:6px;--rx:-4px;--dy:3px"><span>CAM</span></div>
+      <div class="boot-bola b-cru" style="--x:70%;--y:82%;--dx:-6px;--rx:4px;--dy:3px"><span>CRU</span></div>
+      <div class="boot-bola hero b-fla" style="--x:36%;--y:52%;--dx:clamp(15px,4.2vw,25px);--rx:calc(-1 * clamp(8px,2.2vw,13px))"><span>FLA</span></div>
+      <div class="boot-bola hero b-flu" style="--x:64%;--y:52%;--dx:calc(-1 * clamp(15px,4.2vw,25px));--rx:clamp(8px,2.2vw,13px)"><span>FLU</span></div>
+      <div class="boot-item-anel"></div>
+      <div class="boot-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H10L8.8 22 19 10h-5.6L13 2z"/></svg></div>
+      <div class="boot-onda"></div>
+      <div class="boot-onda boot-onda2"></div>
+      <span class="boot-rompe boot-rompe-e" style="--s:-1"></span>
+      <span class="boot-rompe boot-rompe-d" style="--s:1"></span>
+      <span class="boot-faisca" style="--a:-160deg;--dist:58px"></span>
+      <span class="boot-faisca" style="--a:-118deg;--dist:48px"></span>
+      <span class="boot-faisca" style="--a:-78deg;--dist:62px"></span>
+      <span class="boot-faisca" style="--a:-38deg;--dist:50px"></span>
+      <span class="boot-faisca" style="--a:-14deg;--dist:64px"></span>
+      <span class="boot-faisca" style="--a:16deg;--dist:60px"></span>
+      <span class="boot-faisca" style="--a:42deg;--dist:50px"></span>
+      <span class="boot-faisca" style="--a:82deg;--dist:56px"></span>
+      <span class="boot-faisca" style="--a:122deg;--dist:48px"></span>
+      <span class="boot-faisca" style="--a:162deg;--dist:60px"></span>
+    </div>
     <div class="boot-barra" aria-hidden="true"><i id="bootFill"></i></div>
     <div class="boot-pct" id="bootPct">0%</div>
     <div class="boot-etapa" id="bootEtapa">Preparando a arena</div>
   </div>
-  <div class="boot-versao">v46</div>
+  <div class="boot-versao">v47</div>
 </div>
 
 <!-- ============ APELIDO + SENHA (save do jogador) ============ -->
@@ -2034,7 +2228,7 @@
   function tick(){
     var decorrido = Date.now() - inicio;
     var alvo = Math.min(99, Math.round(8 + (feitos/total)*91));
-    if (feitos >= total && decorrido >= 700) alvo = 100;
+    if (feitos >= total && decorrido >= 1050) alvo = 100;
     if (decorrido >= 3500) alvo = 100; /* conexão ruim não trava a entrada */
     atual += Math.max(1, Math.ceil((alvo - atual)*0.18));
     if (atual > alvo) atual = alvo;
@@ -2047,7 +2241,7 @@
     if (atual >= 100){
       clearInterval(iv);
       box.classList.add("done");
-      setTimeout(function(){ if (box.parentNode) box.parentNode.removeChild(box); }, 60);
+      setTimeout(function(){ if (box.parentNode) box.parentNode.removeChild(box); }, 280);
     }
   }
   tick();
@@ -2399,7 +2593,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
-    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v46</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v47</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -3536,6 +3730,7 @@
 <script src="audio/vocal-clone-ball.js"></script>
 <script src="audio/vocal-mega-shoot-ball.js"></script>
 <script src="audio/vocal-sudden-death.js"></script>
+
 <script>
 "use strict";
 /* ================================================================
@@ -4483,7 +4678,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v46";
+window.__BALLS_VERSAO = "v47";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -14486,7 +14681,7 @@ function _dbgDesenhaHud(){
   ctx.font = "800 " + fs + "px Archivo, system-ui, Arial, sans-serif";
   ctx.textAlign = "left"; ctx.textBaseline = "top";
   var offs = Object.keys(DBG.off).join(",") || "-";
-  ctx.fillText("dbg v46  " + _dbgFps.toFixed(0) + " fps  tela " +
+  ctx.fillText("dbg v47  " + _dbgFps.toFixed(0) + " fps  tela " +
                (1000/_vsyncPeriod).toFixed(0) + "Hz  n=" + _lastVsyncs,
                x0 + pad, y0 + pad);
   ctx.fillText("JS p50 " + _dbgP50.toFixed(1) + "ms  p95 " +
