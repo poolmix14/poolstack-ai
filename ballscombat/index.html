@@ -272,7 +272,8 @@
   .overlay .botoes{ display:flex; gap:9px; flex-wrap:wrap; justify-content:center; }
   .overlay .btn{ min-height:52px; padding:12px 20px; font-size:16px; border-radius:14px;
     background:rgba(25,28,43,.92); }
-  .overlay .btn-play{ flex:none; }
+  .overlay .btn-play{ flex:none; opacity:1;
+    background:linear-gradient(180deg,#ffe14d,#ffb800); border-color:#ffe98a; color:#221a00; }
   .overlay .sub{ color:rgba(255,255,255,.82); font-size:14px; font-weight:700;
     text-shadow:0 2px 10px rgba(0,0,0,.9); }
   #tapHint{
@@ -1202,7 +1203,7 @@
   </div>
   <div class="overlay" id="endOverlay">
     <div class="botoes">
-      <button type="button" class="btn btn-play" id="btnCompNext" style="display:none">📊 Voltar para a temporada</button>
+      <button type="button" class="btn btn-play" id="btnCompNext" style="display:none">Voltar para a temporada</button>
       <button type="button" class="btn btn-play" id="btnRematch">🔁 Revanche</button>
       <button type="button" class="btn" id="btnReset">🎲 Nova arena</button>
       <button type="button" class="btn" id="btnMenu2">← Trocar times</button>
@@ -2930,19 +2931,58 @@ var VOZ_FRASES = ["ball-destroyed","battery-shield","break-them-all","champion",
   "unstoppable","you-win","perfect-victory","the-only-survivor","giga-ball","clone-ball","mega-shoot-ball","sudden-death"];
 var vozCache = {}, vozAtual = null, vozOcupadaAte = 0, vozPanLado = 1;
 var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida */
-function loadVoz(nome){
-  if (!AC) return Promise.reject(new Error("sem audio"));
+/* Ritmo dos vocais: 1,32x com preservesPitch — acelera a fala SEM afinar
+   o tom (BufferSource.playbackRate afinava, voz de Tico e Teco). Por isso
+   cada frase toca num <audio> próprio, roteado pro voiceBus (ganho, pan,
+   reverb e gravação seguem valendo). */
+var VOZ_RATE = 1.32;
+function vozAjustaRitmo(el){
+  el.preservesPitch = true;
+  el.mozPreservesPitch = true;
+  el.webkitPreservesPitch = true;
+  el.defaultPlaybackRate = VOZ_RATE;
+  el.playbackRate = VOZ_RATE;
+}
+function vozElemento(nome){
   if (vozCache[nome]) return vozCache[nome];
   var url = (typeof AUDIO_FILES !== "undefined") ? AUDIO_FILES["vocal-" + nome] : null;
-  if (!url) return Promise.reject(new Error("sem arquivo " + nome));
-  var pr = decodeUrl(url);
-  vozCache[nome] = pr;
-  pr.catch(function(){ delete vozCache[nome]; });
-  return pr;
+  if (!url) return null;
+  var el = new Audio();
+  el.preload = "auto";
+  el.src = url;
+  vozAjustaRitmo(el);
+  var item = { el:el, gain:null, pan:null, routed:false };
+  vozCache[nome] = item;
+  return item;
+}
+function vozRoteia(item){
+  if (item.routed || !AC || !voiceBus) return;
+  try {
+    var src = AC.createMediaElementSource(item.el);
+    var g = AC.createGain();
+    g.gain.value = 1.5;   /* frases gravadas baixinhas: levanta pro palco */
+    src.connect(g);
+    var destino = voiceBus;
+    if (AC.createStereoPanner){
+      var pan = AC.createStereoPanner();
+      g.connect(pan); destino = pan; item.pan = pan;
+    } else {
+      g.connect(voiceBus);
+    }
+    if (destino !== voiceBus) destino.connect(voiceBus);
+    if (voiceVerb){
+      var send = AC.createGain(); send.gain.value = 0.16;
+      g.connect(send); send.connect(voiceVerb);
+    }
+    item.gain = g; item.routed = true;
+  } catch(e){ item.routed = false; }
 }
 function preloadVozes(){
   if (!AC || !cfg.vozes) return;
-  VOZ_FRASES.forEach(function(n){ loadVoz(n).catch(function(){}); });
+  VOZ_FRASES.forEach(function(n){
+    var item = vozElemento(n);
+    if (item){ try { item.el.load(); } catch(e){} }
+  });
 }
 /* escolhe a próxima frase do grupo sem repetir a anterior */
 function vozEscolhe(grupo, lista){
@@ -2971,40 +3011,42 @@ function playVoz(nome, opts){
     try { vozAtual.stop(); } catch(e){}
     vozAtual = null;
   }
-  loadVoz(nome).then(function(buf){
-    if (!AC || !cfg.som || !cfg.vozes || !voiceBus) return;
-    var t = AC.currentTime + (opts.delay || 0);
-    if (prioridade < 2 && t < vozOcupadaAte - 0.15 && !opts.delay) return;
-    var src = AC.createBufferSource();
-    src.buffer = buf;
-    /* todos os vocais acelerados (1,25x — um pouco mais rápido a pedido do Pool) */
-    var vozRate = 1.25;
-    src.playbackRate.value = vozRate;
-    var vozDur = buf.duration / vozRate;
-    var g = AC.createGain();
-    g.gain.value = opts.vol || 1.5;   /* frases gravadas baixinhas: levanta pro palco */
-    src.connect(g);
-    var destino = voiceBus;
-    if (AC.createStereoPanner){
-      var pan = AC.createStereoPanner();
+  var item = vozElemento(nome);
+  if (!item) return;
+  vozRoteia(item);
+  var delay = opts.delay || 0;
+  var t = AC.currentTime + delay;
+  if (prioridade < 2 && t < vozOcupadaAte - 0.15 && !delay) return;
+  var vozDur = (item.el.duration && isFinite(item.el.duration))
+    ? item.el.duration / VOZ_RATE : 1.6;
+  vozOcupadaAte = Math.max(vozOcupadaAte, t + vozDur);
+  musicDuckEvent(0.38, delay + vozDur + 0.25);
+  var handle = {
+    el: item.el, timer: null,
+    stop: function(){
+      if (handle.timer) clearTimeout(handle.timer);
+      try { item.el.pause(); item.el.currentTime = 0; } catch(e){}
+    }
+  };
+  vozAtual = handle;
+  item.el.onended = function(){ if (vozAtual === handle) vozAtual = null; };
+  function start(){
+    if (!cfg.som || !cfg.vozes) return;
+    if (AC && AC.state === "suspended") AC.resume();
+    vozAjustaRitmo(item.el);   /* alguns navegadores resetam ao carregar/buscar */
+    if (item.gain) item.gain.gain.value = opts.vol || 1.5;
+    else item.el.volume = Math.min(1, (opts.vol || 1.5) / 1.5);
+    if (item.pan){
       vozPanLado = -vozPanLado;
-      pan.pan.value = opts.pan !== undefined ? opts.pan : vozPanLado * 0.18;
-      g.connect(pan); destino = pan;
-    } else {
-      g.connect(voiceBus);
+      item.pan.pan.value = opts.pan !== undefined ? opts.pan : vozPanLado * 0.18;
     }
-    if (destino !== voiceBus) destino.connect(voiceBus);
-    if (voiceVerb){
-      var send = AC.createGain(); send.gain.value = 0.16;
-      g.connect(send); send.connect(voiceVerb);
-    }
-    src.start(t);
-    if (opts.impacto) vozImpacto(opts.impacto, opts.delay || 0);
-    musicDuckEvent(0.38, vozDur + 0.25);
-    vozAtual = src;
-    vozOcupadaAte = Math.max(vozOcupadaAte, t + vozDur);
-    src.onended = function(){ if (vozAtual === src) vozAtual = null; };
-  }).catch(function(){});
+    try { item.el.currentTime = 0; } catch(e){}
+    var p = item.el.play();
+    if (p && p.catch) p.catch(function(){});
+    if (opts.impacto) vozImpacto(opts.impacto, 0);
+  }
+  if (delay > 0) handle.timer = setTimeout(start, delay * 1000);
+  else start();
 }
 function vozGrupo(grupo, lista, opts){
   playVoz(vozEscolhe(grupo, lista), opts);
@@ -7455,10 +7497,12 @@ function launchMatch(){
   /* partida de campeonato: no fim, o botão volta para o hub */
   $("btnCompNext").style.display = compMatch ? "" : "none";
   $("btnCompNext").textContent = TEMP && TEMP.tipo === "copa"
-    ? "📊 Voltar para a Copa" : "📊 Voltar para a temporada";
+    ? "Voltar para a Copa" : "Voltar para a temporada";
   $("btnRematch").style.display = compMatch ? "none" : "";
   $("btnReset").style.display = compMatch ? "none" : "";
-  $("btnMenu2").textContent = compMatch ? "← Sair da partida" : "← Trocar times";
+  /* partida de campeonato: sem botão de sair — só avançar de volta ao hub */
+  $("btnMenu2").style.display = compMatch ? "none" : "";
+  $("btnMenu2").textContent = "← Trocar times";
   if (window.__coverStop) window.__coverStop();
   enterFullscreen();
   window.scrollTo(0, 0);
