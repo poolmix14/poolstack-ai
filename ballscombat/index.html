@@ -2,11 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
-<!-- v47: LOADING CINEMATOGRÁFICO — arena com holofotes, 8
-     bolinhas de times (FLA×FLU no centro) presas por fios,
-     choque com faíscas, onda de impacto, fio arrebentando e
-     item dourado; só transform/opacity, porcentagem honesta e
-     login leve da v44 intactos.
+<!-- v48: LOADING DA BOLINHA QUICANDO — fundo preto, bolinha
+     grande quicando numa base de chão com efeito elástico
+     (amassa ao bater, estica ao subir/descer), raios e faíscas
+     saindo no impacto, onda na base e 4 times menores quicando
+     ao lado; só transform/opacity, porcentagem honesta e login
+     leve da v44 intactos.
      v45: LAYOUT PROFISSIONAL dos mockups aprovados (Claude) — só a
      cara do jogo: sistema visual enxuto (um dourado por tela, abas
      sem dourado, dock padrão, letra miúda), loading de abertura com
@@ -1280,18 +1281,16 @@
   body{ background:var(--bg); font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
   button{ min-height:44px; }
 
-  /* ---------- loading de abertura: cena cinematográfica (v47) ----------
-     Arena, holofotes, 8 bolinhas de times presos por fios, choque
-     com faíscas, onda, fio arrebentando e item dourado. Só
-     transform/opacity animados (loop de 2s, choques em 20% e 70%):
-     nada de blur/filter/canvas, a digitação segue leve (v44) e a
-     porcentagem continua sendo a dos marcos reais. */
+  /* ---------- loading de abertura: bolinha quicando (v48) ----------
+     Fundo preto, bolinha grande quicando numa base de chão com
+     efeito elástico (amassa ao bater, estica ao subir/descer) e
+     raios/faíscas saindo no impacto; 4 times menores quicando ao
+     lado. Só transform/opacity animados (loop de .9s, impacto em
+     0%/100%): nada de blur/filter/canvas, a digitação segue leve
+     (v44) e a porcentagem continua sendo a dos marcos reais. */
   #bootLoading{
     position:fixed; inset:0; z-index:200; color:var(--txt);
-    background:
-      radial-gradient(720px 420px at 50% -8%, rgba(46,120,255,.20), transparent 62%),
-      radial-gradient(640px 380px at 88% 108%, rgba(255,46,77,.14), transparent 62%),
-      var(--bg);
+    background:#000;
     display:flex; flex-direction:column; align-items:center;
     padding:calc(40px + env(safe-area-inset-top,0px)) 16px
             calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -1305,170 +1304,168 @@
     font-weight:700; color:var(--mut); }
   .boot-centro{ margin:auto 0; display:flex; flex-direction:column; align-items:center; width:100%; }
 
-  .boot-arena{ position:relative; width:min(460px,94vw); aspect-ratio:460/264;
-    overflow:hidden; border-radius:18px;
-    border:1px solid rgba(255,255,255,.10);
-    background:radial-gradient(125% 95% at 50% 0%, #1c2442 0%, #0d1120 55%, #07090f 100%);
-    box-shadow:0 18px 44px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.35); }
-  /* arquibancada: pontinhos estáticos, pintados uma vez só */
-  .boot-arena::before{ content:""; position:absolute; left:0; right:0; top:0; height:30%;
-    background-image:radial-gradient(circle, rgba(255,255,255,.20) 1px, transparent 1.7px);
-    background-size:13px 11px; opacity:.45; }
-  .boot-luz{ position:absolute; top:-12%; width:36%; height:82%;
-    background:linear-gradient(180deg, rgba(255,240,200,.16), rgba(255,240,200,0) 72%);
-    clip-path:polygon(42% 0, 58% 0, 100% 100%, 0 100%);
-    animation:bootLuz 2s ease-in-out infinite; }
-  .boot-luz-e{ left:2%; transform:rotate(13deg); transform-origin:50% 0; }
-  .boot-luz-d{ right:2%; transform:rotate(-13deg); transform-origin:50% 0; }
-  @keyframes bootLuz{ 0%,100%{ opacity:.55; } 20%,70%{ opacity:1; } 45%{ opacity:.7; } }
-  .boot-anel{ position:absolute; left:3%; right:3%; top:9%; bottom:7%;
-    border:2px solid rgba(255,201,51,.38); border-radius:50%;
-    background:radial-gradient(60% 60% at 50% 52%, rgba(255,201,51,.10), transparent 70%); }
-  .boot-anel::before{ content:""; position:absolute; left:50%; top:6%; bottom:6%;
-    width:2px; margin-left:-1px; background:rgba(255,255,255,.13); }
-  .boot-anel::after{ content:""; position:absolute; left:50%; top:50%;
-    width:24%; aspect-ratio:1.7; border:2px solid rgba(255,255,255,.16);
-    border-radius:50%; transform:translate(-50%,-50%); }
-
-  /* fios luminosos até a borda da arena, tremendo na tensão */
-  .boot-fio{ position:absolute; left:var(--x); top:var(--y); width:var(--w); height:2px;
-    border-radius:2px; background:var(--c); opacity:.7;
-    transform:rotate(var(--r)); transform-origin:0 50%;
-    box-shadow:0 0 6px var(--c);
-    animation:bootFio 2s ease-in-out infinite; }
-  @keyframes bootFio{
-    0%,100%{ transform:rotate(var(--r)); opacity:.62; }
-    18%,68%{ opacity:.95; }
-    20%,70%{ transform:rotate(calc(var(--r) + 1.4deg)); opacity:1; }
-    25%,75%{ transform:rotate(calc(var(--r) - .9deg)); opacity:.8; }
-    45%{ transform:rotate(var(--r)); opacity:.68; }
+  .boot-palco{ position:relative; width:min(460px,94vw);
+    height:clamp(300px,84vw,342px);
+    --chao:64px; --pulo:clamp(118px,34vw,152px); }
+  /* cone de holofote sobre a base, acende no impacto */
+  .boot-holofote{ position:absolute; left:50%; top:0; width:72%;
+    height:calc(100% - 34px); transform:translateX(-50%);
+    background:linear-gradient(180deg, rgba(255,244,205,.13), rgba(255,244,205,0) 78%);
+    clip-path:polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+    animation:bootHolofote .9s linear infinite; }
+  @keyframes bootHolofote{
+    0%,100%{ opacity:1; } 16%{ opacity:.5; } 52%{ opacity:.65; } 90%{ opacity:.5; }
   }
 
-  .boot-sombra-bola{ position:absolute; top:67%; width:15%; height:12px;
-    border-radius:50%; background:rgba(0,0,0,.6);
-    transform:translateX(-50%); animation:bootSombraBola 2s ease-in-out infinite; }
-  @keyframes bootSombraBola{
-    0%,100%{ transform:translateX(-50%) scale(1); opacity:.8; }
-    20%,70%{ transform:translateX(-50%) scale(1.18); opacity:.95; }
-    45%{ transform:translateX(-50%) scale(.92); opacity:.65; }
+  /* base de chão: disco da arena visto de frente, em perspectiva */
+  .boot-base{ position:absolute; left:50%; bottom:36px; width:84%; height:56px;
+    transform:translateX(-50%); border-radius:50%;
+    border:2px solid rgba(255,201,51,.55);
+    background:radial-gradient(50% 50% at 50% 50%,
+      rgba(255,201,51,.17), rgba(255,201,51,.04) 56%, rgba(0,0,0,0) 74%);
+    box-shadow:0 14px 28px rgba(0,0,0,.8), inset 0 0 22px rgba(255,201,51,.10); }
+  .boot-base::before{ content:""; position:absolute; inset:8px 24px;
+    border:1.5px solid rgba(255,255,255,.14); border-radius:50%; }
+  .boot-base::after{ content:""; position:absolute; left:50%; top:7px; bottom:7px;
+    width:2px; margin-left:-1px; background:rgba(255,255,255,.10); }
+  /* clarão da base quando a bolinha bate */
+  .boot-base-brilho{ position:absolute; left:50%; bottom:36px; width:84%; height:56px;
+    transform:translateX(-50%); border-radius:50%; opacity:0;
+    background:radial-gradient(50% 50% at 50% 50%,
+      rgba(255,230,140,.55), rgba(255,201,51,.18) 55%, rgba(0,0,0,0) 75%);
+    animation:bootClarao .9s linear infinite; }
+  @keyframes bootClarao{
+    0%,100%{ opacity:1; } 18%,96%{ opacity:0; }
+  }
+
+  /* sombra no chão: cresce e escurece conforme a bolinha desce */
+  .boot-sombra{ position:absolute; left:50%; bottom:calc(var(--chao) - 9px);
+    width:124px; height:18px; margin-left:-62px; border-radius:50%;
+    background:radial-gradient(50% 50% at 50% 50%,
+      rgba(0,0,0,.85), rgba(0,0,0,0) 70%);
+    animation:bootSombra .9s linear infinite; }
+  @keyframes bootSombra{
+    0%,100%{ transform:scale(1.28); opacity:1; }
+    18%{ transform:scale(.82); opacity:.6; }
+    44%,54%{ transform:scale(.52); opacity:.32; }
+    80%{ transform:scale(.8); opacity:.58; }
+    96%{ transform:scale(1.12); opacity:.92; }
   }
 
   /* bolinhas dos times: cores/listras/sigla dos presets, sem escudo */
-  .boot-bola{ position:absolute; left:var(--x); top:var(--y);
-    width:clamp(44px,13vw,56px); aspect-ratio:1; border-radius:50%;
-    border:2px solid rgba(255,255,255,.85);
-    box-shadow:0 10px 22px rgba(0,0,0,.55),
-               inset 0 -9px 14px rgba(0,0,0,.32), inset 0 8px 12px rgba(255,255,255,.20);
-    display:flex; align-items:center; justify-content:center;
-    transform:translate(-50%,-50%);
-    animation:bootLado 2s ease-in-out infinite; }
-  .boot-bola.hero{ width:clamp(62px,19vw,82px);
-    animation-name:bootHero; }
+  .boot-bola{ border-radius:50%; border:2px solid rgba(255,255,255,.85);
+    box-shadow:0 12px 24px rgba(0,0,0,.65),
+               inset 0 -10px 16px rgba(0,0,0,.34), inset 0 9px 14px rgba(255,255,255,.22);
+    display:flex; align-items:center; justify-content:center; }
   .boot-bola span{ background:rgba(0,0,0,.62); color:#fff; font-weight:800;
-    font-size:11px; letter-spacing:.04em; padding:2px 8px; border-radius:999px; }
-  .boot-bola.hero span{ font-size:15px; padding:3px 12px; }
-  .b-fla{ background:repeating-linear-gradient(180deg,#e01a2b 0 13px,#141414 13px 26px); }
-  .b-flu{ background:repeating-linear-gradient(90deg,#7a1226 0 12px,#f2f2f2 12px 24px,#0a7a3d 24px 36px); }
+    letter-spacing:.04em; padding:2px 8px; border-radius:999px; }
+  .b-fla{ background:repeating-linear-gradient(180deg,#e01a2b 0 15px,#141414 15px 30px); }
   .b-cor{ background:linear-gradient(180deg,#141414 0 26%,#f7f7f7 26%); }
   .b-pal{ background:radial-gradient(circle at 35% 30%,#14b364,#0a7a3d 62%,#065c33); }
-  .b-gre{ background:repeating-linear-gradient(90deg,#2e9be6 0 10px,#141414 10px 20px,#f2f2f2 20px 30px); }
+  .b-gre{ background:repeating-linear-gradient(90deg,#2e9be6 0 9px,#141414 9px 18px,#f2f2f2 18px 27px); }
   .b-int{ background:radial-gradient(circle at 35% 30%,#f02a44,#c8102e 62%,#8f0a20); }
-  .b-cam{ background:repeating-linear-gradient(90deg,#141414 0 11px,#f2f2f2 11px 22px); }
-  .b-cru{ background:radial-gradient(circle at 35% 30%,#2e7bff,#1450c8 62%,#0d3790); }
-  /* heróis: recua, avança e choca no centro (20% e 70%), recua de novo */
-  @keyframes bootHero{
-    0%,100%{ transform:translate(-50%,-50%) scale(1); }
-    12%,62%{ transform:translate(calc(-50% + var(--rx)),-50%) scale(.97); }
-    20%,70%{ transform:translate(calc(-50% + var(--dx)),-50%) scale(1.07,.94); }
-    28%,78%{ transform:translate(calc(-50% + var(--rx)),calc(-50% - 4px)) scale(1); }
-    45%{ transform:translate(-50%,calc(-50% - 5px)) scale(1.02); }
-  }
-  @keyframes bootLado{
-    0%,100%{ transform:translate(-50%,-50%) scale(1); }
-    20%,70%{ transform:translate(calc(-50% + var(--dx)),-50%) scale(1.05); }
-    30%,80%{ transform:translate(calc(-50% + var(--rx)),calc(-50% - 3px)) scale(1); }
-    45%{ transform:translate(-50%,calc(-50% + var(--dy,4px))) scale(1.01); }
+
+  /* a bolinha principal: quique elástico, impacto em 0%/100% */
+  .boot-heroi{ position:absolute; left:50%; bottom:var(--chao);
+    --tam:clamp(94px,27vw,114px);
+    width:var(--tam); height:var(--tam); margin-left:calc(var(--tam) / -2);
+    transform-origin:50% 100%; will-change:transform;
+    animation:bootQuique .9s linear infinite; }
+  .boot-heroi .boot-bola{ width:100%; height:100%; }
+  .boot-heroi span{ font-size:16px; padding:3px 13px; }
+  @keyframes bootQuique{
+    0%,100%{ transform:translateY(0) scale(1.3,.64); }
+    7%{ transform:translateY(calc(var(--pulo) * -.15)) scale(.87,1.17); }
+    18%{ transform:translateY(calc(var(--pulo) * -.53)) scale(.94,1.07); }
+    32%{ transform:translateY(calc(var(--pulo) * -.87)) scale(.99,1.01); }
+    44%{ transform:translateY(calc(var(--pulo) * -1)) scale(1.02,.98); }
+    54%{ transform:translateY(calc(var(--pulo) * -.97)) scale(1,1); }
+    66%{ transform:translateY(calc(var(--pulo) * -.78)) scale(.94,1.08); }
+    80%{ transform:translateY(calc(var(--pulo) * -.42)) scale(.88,1.15); }
+    90%{ transform:translateY(calc(var(--pulo) * -.13)) scale(.86,1.18); }
+    96%{ transform:translateY(0) scale(1.16,.8); }
   }
 
-  /* item dourado flutuando sobre o centro da arena */
-  .boot-item{ position:absolute; left:50%; top:16%; width:34px; height:34px;
-    margin:-17px 0 0 -17px; border-radius:50%;
-    background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc933 55%,#e6a900);
-    box-shadow:0 0 18px rgba(255,201,51,.55), inset 0 -5px 9px rgba(0,0,0,.25);
-    display:flex; align-items:center; justify-content:center;
-    animation:bootItem 2s ease-in-out infinite; }
-  .boot-item svg{ width:18px; height:18px; fill:#221a00; }
-  @keyframes bootItem{
-    0%,100%{ transform:translateY(0) scale(1); }
-    20%,70%{ transform:translateY(-3px) scale(1.18); }
-    45%{ transform:translateY(-8px) scale(1.04); }
+  /* times menores quicando ao lado, fora de fase */
+  .boot-mini{ position:absolute; left:var(--x); bottom:var(--chao);
+    width:var(--tam); height:var(--tam); margin-left:calc(var(--tam) / -2);
+    transform-origin:50% 100%; will-change:transform;
+    animation:bootQuiqueMini var(--dur) linear infinite;
+    animation-delay:var(--atraso); }
+  .boot-mini .boot-bola{ width:100%; height:100%; border-width:1.5px; }
+  .boot-mini span{ font-size:9px; padding:1px 6px; }
+  @keyframes bootQuiqueMini{
+    0%,100%{ transform:translateY(0) scale(1.22,.74); }
+    10%{ transform:translateY(calc(var(--amp) * -.3)) scale(.9,1.12); }
+    30%{ transform:translateY(calc(var(--amp) * -.85)) scale(.98,1.02); }
+    46%{ transform:translateY(calc(var(--amp) * -1)) scale(1.01,.99); }
+    64%{ transform:translateY(calc(var(--amp) * -.72)) scale(.94,1.07); }
+    84%{ transform:translateY(calc(var(--amp) * -.24)) scale(.89,1.13); }
+    95%{ transform:translateY(0) scale(1.12,.84); }
   }
-  .boot-item-anel{ position:absolute; left:50%; top:16%; width:34px; height:34px;
-    margin:-17px 0 0 -17px; border-radius:50%;
-    border:2px solid rgba(255,201,51,.75); opacity:0;
-    animation:bootItemAnel 2s ease-out infinite; }
-  @keyframes bootItemAnel{
-    0%{ transform:scale(1); opacity:.8; }
-    45%,100%{ transform:scale(2.1); opacity:0; }
+  .boot-mini-sombra{ position:absolute; left:var(--x);
+    bottom:calc(var(--chao) - 6px); width:var(--tam); height:12px;
+    margin-left:calc(var(--tam) / -2); border-radius:50%;
+    background:radial-gradient(50% 50% at 50% 50%,
+      rgba(0,0,0,.8), rgba(0,0,0,0) 70%);
+    animation:bootSombraMini var(--dur) linear infinite;
+    animation-delay:var(--atraso); }
+  @keyframes bootSombraMini{
+    0%,100%{ transform:scale(1.2); opacity:.95; }
+    46%{ transform:scale(.6); opacity:.4; }
+    95%{ transform:scale(1.08); opacity:.88; }
   }
 
-  /* onda de impacto do choque */
-  .boot-onda{ position:absolute; left:50%; top:52%; width:52%; aspect-ratio:1.7;
-    border:3px solid rgba(255,201,51,.85); border-radius:50%; opacity:0;
-    transform:translate(-50%,-50%) scale(.22);
-    animation:bootOnda 2s ease-out infinite; }
-  .boot-onda2{ border-color:rgba(255,255,255,.55); animation-delay:.14s; }
+  /* onda de impacto varrendo a base */
+  .boot-onda{ position:absolute; left:50%; bottom:calc(var(--chao) - 32px);
+    width:52%; height:64px; margin-left:-26%; border-radius:50%;
+    border:3px solid rgba(255,220,90,.9); opacity:0;
+    animation:bootOnda .9s linear infinite; }
   @keyframes bootOnda{
-    0%,17%{ transform:translate(-50%,-50%) scale(.22); opacity:0; }
-    20%{ opacity:.95; }
-    38%,67%{ transform:translate(-50%,-50%) scale(1.45); opacity:0; }
-    68%{ transform:translate(-50%,-50%) scale(.22); opacity:0; }
-    70%{ opacity:.95; }
-    88%,100%{ transform:translate(-50%,-50%) scale(1.45); opacity:0; }
+    0%{ transform:scale(.32); opacity:.95; }
+    26%,92%{ transform:scale(1.35); opacity:0; }
+    96%{ transform:scale(.32); opacity:0; }
+    100%{ transform:scale(.32); opacity:.95; }
   }
 
-  /* faíscas do choque */
-  .boot-faisca{ position:absolute; left:50%; top:52%; width:13px; height:3px;
-    margin:-1.5px 0 0 -6px; border-radius:2px; opacity:0;
+  /* raios saindo do ponto de impacto, piscando e sumindo */
+  .boot-raio{ position:absolute; left:50%; bottom:var(--chao);
+    width:var(--w); height:var(--h); margin-left:calc(var(--w) / -2);
+    transform-origin:50% 100%; opacity:0; will-change:transform,opacity;
+    animation:bootRaio .9s linear infinite; animation-delay:var(--atraso,0s); }
+  .boot-raio svg{ width:100%; height:100%; display:block;
+    fill:#ffd83d; stroke:#fffbe8; stroke-width:1.4;
+    filter:drop-shadow(0 0 7px rgba(255,201,51,.95)); }
+  @keyframes bootRaio{
+    0%,100%{ transform:rotate(var(--rot)) scale(.72,1.02); opacity:1; }
+    4%{ transform:rotate(var(--rot)) scale(.98,.88); opacity:.3; }
+    8%{ transform:rotate(var(--rot)) scale(1,1.14); opacity:1; }
+    15%,97%{ transform:rotate(var(--rot)) scale(1.06,1.2); opacity:0; }
+  }
+
+  /* faíscas voando rente ao chão a partir do impacto */
+  .boot-fagulha{ position:absolute; left:50%; bottom:var(--chao);
+    width:17px; height:3px; margin:-1.5px 0 0 0; border-radius:2px; opacity:0;
     background:linear-gradient(90deg,#ffffff,#ffc933);
-    animation:bootFaisca 2s linear infinite; }
-  @keyframes bootFaisca{
-    0%,17%{ transform:rotate(var(--a)) translateX(12px) scaleX(.4); opacity:0; }
-    20%{ opacity:1; }
-    32%,67%{ transform:rotate(var(--a)) translateX(var(--dist,52px)) scaleX(1); opacity:0; }
-    68%{ transform:rotate(var(--a)) translateX(12px) scaleX(.4); opacity:0; }
-    70%{ opacity:1; }
-    82%,100%{ transform:rotate(var(--a)) translateX(var(--dist,52px)) scaleX(1); opacity:0; }
+    transform-origin:0 50%;
+    animation:bootFagulha .9s linear infinite; animation-delay:var(--atraso,0s); }
+  @keyframes bootFagulha{
+    0%,100%{ transform:rotate(var(--a)) translateX(14px) scaleX(.5); opacity:1; }
+    22%,97%{ transform:rotate(var(--a)) translateX(var(--dist,72px)) scaleX(1); opacity:0; }
   }
 
-  /* fio arrebentando no choque: duas pontas se separando e caindo */
-  .boot-rompe{ position:absolute; left:50%; top:43%; width:34px; height:2.5px;
-    border-radius:2px; background:#12c95c; opacity:0;
-    box-shadow:0 0 6px rgba(18,201,92,.8);
-    animation:bootRompe 2s ease-out infinite; }
-  .boot-rompe-e{ margin-left:-34px; transform-origin:100% 50%; }
-  .boot-rompe-d{ transform-origin:0 50%; }
-  @keyframes bootRompe{
-    0%,17%{ transform:translate(calc(var(--s) * 2px),0) rotate(calc(var(--s) * -22deg)); opacity:0; }
-    20%{ opacity:1; }
-    36%,67%{ transform:translate(calc(var(--s) * 30px),16px) rotate(calc(var(--s) * -72deg)); opacity:0; }
-    68%{ transform:translate(calc(var(--s) * 2px),0) rotate(calc(var(--s) * -22deg)); opacity:0; }
-    70%{ opacity:1; }
-    86%,100%{ transform:translate(calc(var(--s) * 30px),16px) rotate(calc(var(--s) * -72deg)); opacity:0; }
-  }
-
-  .boot-barra{ width:min(260px,70vw); height:5px; border-radius:999px;
-    background:var(--panel2); margin-top:24px; overflow:hidden; }
+  .boot-barra{ width:min(300px,76vw); height:6px; border-radius:999px;
+    background:#1c2231; margin-top:20px; overflow:hidden; }
   .boot-barra i{ display:block; width:100%; height:100%; border-radius:999px;
     background:linear-gradient(90deg,var(--acc2),var(--acc));
     transform:scaleX(0); transform-origin:left center; }
-  .boot-pct{ margin-top:12px; font-size:16px; font-weight:800; color:var(--txt);
+  .boot-pct{ margin-top:12px; font-size:20px; font-weight:800; color:var(--txt);
     font-variant-numeric:tabular-nums; }
   .boot-etapa{ margin-top:4px; font-size:12.5px; font-weight:600; color:var(--mut); }
   .boot-versao{ width:min(460px,100%); text-align:center;
     font-size:12px; font-weight:500; color:var(--mut2); }
   @media (prefers-reduced-motion: reduce){
-    .boot-arena *{ animation:none !important; }
+    .boot-palco *{ animation:none !important; }
     #bootLoading{ transition:none; }
   }
 
@@ -2067,55 +2064,45 @@
 </head>
 <body class="in-menu">
 
-<!-- ============ LOADING DE ABERTURA (v47) ============ -->
+<!-- ============ LOADING DE ABERTURA (v48) ============ -->
 <div id="bootLoading" role="status" aria-label="Carregando o jogo">
   <h1 class="boot-title">Balls Combate</h1>
   <p class="boot-tag">Encostou no fio, arrebentou. Quem sobrevive?</p>
   <div class="boot-centro">
-    <div class="boot-arena" aria-hidden="true">
-      <div class="boot-luz boot-luz-e"></div>
-      <div class="boot-luz boot-luz-d"></div>
-      <div class="boot-anel"></div>
-      <span class="boot-fio" style="--x:36%;--y:52%;--w:33%;--r:-165.8deg;--c:#ff2e4d"></span>
-      <span class="boot-fio" style="--x:64%;--y:52%;--w:33%;--r:-14.2deg;--c:#12c95c"></span>
-      <span class="boot-fio" style="--x:16%;--y:30%;--w:16.6%;--r:-141.3deg;--c:#f2f2f2"></span>
-      <span class="boot-fio" style="--x:84%;--y:30%;--w:16.6%;--r:-38.7deg;--c:#2ee66b"></span>
-      <span class="boot-fio" style="--x:14%;--y:68%;--w:16%;--r:133.4deg;--c:#5cc8ff"></span>
-      <span class="boot-fio" style="--x:86%;--y:68%;--w:16%;--r:46.6deg;--c:#ff2e4d"></span>
-      <span class="boot-fio" style="--x:30%;--y:82%;--w:13.2%;--r:139deg;--c:#e8e8e8"></span>
-      <span class="boot-fio" style="--x:70%;--y:82%;--w:13.2%;--r:41deg;--c:#2ea8ff"></span>
-      <div class="boot-sombra-bola" style="left:36%"></div>
-      <div class="boot-sombra-bola" style="left:64%"></div>
-      <div class="boot-bola b-cor" style="--x:16%;--y:30%;--dx:7px;--rx:-5px;--dy:-4px"><span>COR</span></div>
-      <div class="boot-bola b-pal" style="--x:84%;--y:30%;--dx:-7px;--rx:5px;--dy:-4px"><span>PAL</span></div>
-      <div class="boot-bola b-gre" style="--x:14%;--y:68%;--dx:7px;--rx:-5px;--dy:4px"><span>GRE</span></div>
-      <div class="boot-bola b-int" style="--x:86%;--y:68%;--dx:-7px;--rx:5px;--dy:4px"><span>INT</span></div>
-      <div class="boot-bola b-cam" style="--x:30%;--y:82%;--dx:6px;--rx:-4px;--dy:3px"><span>CAM</span></div>
-      <div class="boot-bola b-cru" style="--x:70%;--y:82%;--dx:-6px;--rx:4px;--dy:3px"><span>CRU</span></div>
-      <div class="boot-bola hero b-fla" style="--x:36%;--y:52%;--dx:clamp(15px,4.2vw,25px);--rx:calc(-1 * clamp(8px,2.2vw,13px))"><span>FLA</span></div>
-      <div class="boot-bola hero b-flu" style="--x:64%;--y:52%;--dx:calc(-1 * clamp(15px,4.2vw,25px));--rx:clamp(8px,2.2vw,13px)"><span>FLU</span></div>
-      <div class="boot-item-anel"></div>
-      <div class="boot-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H10L8.8 22 19 10h-5.6L13 2z"/></svg></div>
+    <div class="boot-palco" aria-hidden="true">
+      <div class="boot-holofote"></div>
+      <div class="boot-base"></div>
+      <div class="boot-base-brilho"></div>
+      <div class="boot-mini-sombra" style="--x:13%;--tam:40px;--dur:.78s;--atraso:-.2s"></div>
+      <div class="boot-mini-sombra" style="--x:27.5%;--tam:47px;--dur:.84s;--atraso:-.55s"></div>
+      <div class="boot-mini-sombra" style="--x:72.5%;--tam:47px;--dur:.84s;--atraso:-.35s"></div>
+      <div class="boot-mini-sombra" style="--x:87%;--tam:40px;--dur:.78s;--atraso:-.68s"></div>
+      <div class="boot-sombra"></div>
+      <div class="boot-mini" style="--x:13%;--tam:40px;--amp:34px;--dur:.78s;--atraso:-.2s"><div class="boot-bola b-cor"><span>COR</span></div></div>
+      <div class="boot-mini" style="--x:27.5%;--tam:47px;--amp:50px;--dur:.84s;--atraso:-.55s"><div class="boot-bola b-pal"><span>PAL</span></div></div>
+      <div class="boot-mini" style="--x:72.5%;--tam:47px;--amp:50px;--dur:.84s;--atraso:-.35s"><div class="boot-bola b-gre"><span>GRE</span></div></div>
+      <div class="boot-mini" style="--x:87%;--tam:40px;--amp:34px;--dur:.78s;--atraso:-.68s"><div class="boot-bola b-int"><span>INT</span></div></div>
       <div class="boot-onda"></div>
-      <div class="boot-onda boot-onda2"></div>
-      <span class="boot-rompe boot-rompe-e" style="--s:-1"></span>
-      <span class="boot-rompe boot-rompe-d" style="--s:1"></span>
-      <span class="boot-faisca" style="--a:-160deg;--dist:58px"></span>
-      <span class="boot-faisca" style="--a:-118deg;--dist:48px"></span>
-      <span class="boot-faisca" style="--a:-78deg;--dist:62px"></span>
-      <span class="boot-faisca" style="--a:-38deg;--dist:50px"></span>
-      <span class="boot-faisca" style="--a:-14deg;--dist:64px"></span>
-      <span class="boot-faisca" style="--a:16deg;--dist:60px"></span>
-      <span class="boot-faisca" style="--a:42deg;--dist:50px"></span>
-      <span class="boot-faisca" style="--a:82deg;--dist:56px"></span>
-      <span class="boot-faisca" style="--a:122deg;--dist:48px"></span>
-      <span class="boot-faisca" style="--a:162deg;--dist:60px"></span>
+      <div class="boot-heroi"><div class="boot-bola b-fla"><span>FLA</span></div></div>
+      <span class="boot-raio" style="--rot:-44deg;--w:34px;--h:74px;--atraso:.05s"><svg viewBox="0 0 40 90" aria-hidden="true"><path d="M23 0 7 40h11L6 90 35 42H23L34 0z"/></svg></span>
+      <span class="boot-raio" style="--rot:42deg;--w:36px;--h:78px;--atraso:.05s"><svg viewBox="0 0 40 90" aria-hidden="true"><path d="M23 0 7 40h11L6 90 35 42H23L34 0z"/></svg></span>
+      <span class="boot-raio" style="--rot:-19deg;--w:46px;--h:106px"><svg viewBox="0 0 40 90" aria-hidden="true"><path d="M23 0 7 40h11L6 90 35 42H23L34 0z"/></svg></span>
+      <span class="boot-raio" style="--rot:17deg;--w:44px;--h:98px;--atraso:.025s"><svg viewBox="0 0 40 90" aria-hidden="true"><path d="M23 0 7 40h11L6 90 35 42H23L34 0z"/></svg></span>
+      <span class="boot-raio" style="--rot:-3deg;--w:30px;--h:62px;--atraso:.04s"><svg viewBox="0 0 40 90" aria-hidden="true"><path d="M23 0 7 40h11L6 90 35 42H23L34 0z"/></svg></span>
+      <span class="boot-fagulha" style="--a:-172deg;--dist:84px"></span>
+      <span class="boot-fagulha" style="--a:-148deg;--dist:70px;--atraso:.02s"></span>
+      <span class="boot-fagulha" style="--a:-124deg;--dist:58px;--atraso:.04s"></span>
+      <span class="boot-fagulha" style="--a:-56deg;--dist:58px;--atraso:.04s"></span>
+      <span class="boot-fagulha" style="--a:-32deg;--dist:70px;--atraso:.02s"></span>
+      <span class="boot-fagulha" style="--a:-8deg;--dist:84px"></span>
+      <span class="boot-fagulha" style="--a:14deg;--dist:66px;--atraso:.03s"></span>
+      <span class="boot-fagulha" style="--a:166deg;--dist:66px;--atraso:.03s"></span>
     </div>
     <div class="boot-barra" aria-hidden="true"><i id="bootFill"></i></div>
     <div class="boot-pct" id="bootPct">0%</div>
     <div class="boot-etapa" id="bootEtapa">Preparando a arena</div>
   </div>
-  <div class="boot-versao">v47</div>
+  <div class="boot-versao">v48</div>
 </div>
 
 <!-- ============ APELIDO + SENHA (save do jogador) ============ -->
@@ -2593,7 +2580,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
-    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v47</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v48</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -3731,6 +3718,7 @@
 <script src="audio/vocal-mega-shoot-ball.js"></script>
 <script src="audio/vocal-sudden-death.js"></script>
 
+
 <script>
 "use strict";
 /* ================================================================
@@ -4678,7 +4666,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v47";
+window.__BALLS_VERSAO = "v48";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -14681,7 +14669,7 @@ function _dbgDesenhaHud(){
   ctx.font = "800 " + fs + "px Archivo, system-ui, Arial, sans-serif";
   ctx.textAlign = "left"; ctx.textBaseline = "top";
   var offs = Object.keys(DBG.off).join(",") || "-";
-  ctx.fillText("dbg v47  " + _dbgFps.toFixed(0) + " fps  tela " +
+  ctx.fillText("dbg v48  " + _dbgFps.toFixed(0) + " fps  tela " +
                (1000/_vsyncPeriod).toFixed(0) + "Hz  n=" + _lastVsyncs,
                x0 + pad, y0 + pad);
   ctx.fillText("JS p50 " + _dbgP50.toFixed(1) + "ms  p95 " +
