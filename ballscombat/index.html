@@ -2977,8 +2977,8 @@ function playVoz(nome, opts){
     if (prioridade < 2 && t < vozOcupadaAte - 0.15 && !opts.delay) return;
     var src = AC.createBufferSource();
     src.buffer = buf;
-    /* todos os vocais um pouco mais acelerados (1,15x) */
-    var vozRate = 1.15;
+    /* todos os vocais acelerados (1,25x — um pouco mais rápido a pedido do Pool) */
+    var vozRate = 1.25;
     src.playbackRate.value = vozRate;
     var vozDur = buf.duration / vozRate;
     var g = AC.createGain();
