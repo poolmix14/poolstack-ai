@@ -1870,6 +1870,43 @@
     font:800 10px Archivo,system-ui,sans-serif; letter-spacing:.06em;
     background:#1c2231; color:#a9b1c2; vertical-align:middle; }
   .tag-plano.full{ background:#ffc933; color:#171106; }
+
+  /* ---------- chave mata-mata: quem ganhou, óbvio ---------- */
+  .grupo-titulo.chave-fase .sub{ color:var(--mut2); font-weight:600;
+    letter-spacing:0; text-transform:none; }
+  .grupo-titulo.chave-fase.atual{ color:var(--acc); font-size:13px; }
+  .confronto-chave{ border:1px solid var(--line); border-radius:16px;
+    background:var(--panel); padding:10px 12px; display:grid; gap:5px; }
+  .confronto-chave.meu{ border-color:var(--acc); box-shadow:0 0 0 1px var(--acc); }
+  .chave-linha{ display:flex; align-items:center; gap:9px; padding:7px 9px;
+    border-radius:11px; min-width:0; }
+  .chave-linha .nome{ font-weight:700; font-size:14.5px; min-width:0;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .chave-linha.venceu{ background:rgba(61,220,132,.13); }
+  .chave-linha.venceu .nome{ color:#7bf0ae; font-weight:900; }
+  .chave-linha.perdeu{ opacity:.42; }
+  .chave-linha.perdeu .mini-ball{ filter:grayscale(1); }
+  .chave-linha .selo{ flex:none; font-size:10.5px; font-weight:900;
+    letter-spacing:.05em; border-radius:999px; padding:3px 9px; }
+  .chave-linha .selo.avancou{ background:var(--ok,#3ddc84); color:#06280f; }
+  .chave-linha .selo.eliminado{ background:var(--panel3,#232a3d);
+    color:var(--mut2,#8a93a6); }
+  .pts-chave{ margin-left:auto; flex:none; color:var(--mut); font-size:12px;
+    font-weight:700; }
+  .pts-chave b{ font-size:17px; color:var(--txt); }
+  .chave-linha.venceu .pts-chave b{ color:#7bf0ae; }
+  .chave-jogo{ font-size:12.5px; color:var(--mut); padding:0 9px; }
+  .chave-jogo .rot{ font-weight:900; color:var(--mut2); text-transform:uppercase;
+    font-size:10.5px; letter-spacing:.06em; }
+  .chave-jogo b{ color:var(--txt); }
+  .chave-jogo .nums{ color:var(--mut2); }
+  .chave-frase{ font-size:13.5px; font-weight:800; color:var(--txt);
+    padding:3px 9px 0; }
+  .chave-tally{ font-size:12px; color:var(--mut2); padding:0 9px 2px; }
+  .chave-tally b{ color:var(--mut); }
+  .confronto .lado.perdeu{ opacity:.42; }
+  .confronto .lado.venceu .nome{ color:#7bf0ae; }
+  .confronto .check{ color:var(--ok,#3ddc84); font-weight:900; flex:none; }
 </style>
 </head>
 <body class="in-menu">
@@ -1884,7 +1921,7 @@
     <div class="boot-pct" id="bootPct">0%</div>
     <div class="boot-etapa" id="bootEtapa">Preparando a arena</div>
   </div>
-  <div class="boot-versao">v45</div>
+  <div class="boot-versao">v46</div>
 </div>
 
 <!-- ============ APELIDO + SENHA (save do jogador) ============ -->
@@ -2311,13 +2348,13 @@
         <p>O ano inteiro de futebol, no estilo do velho <b>Elifoot</b>: calendário, rodadas e tabelas. Você <b>escolhe de quais campeonatos participar</b> ao montar a temporada:</p>
         <ul>
           <li><b>🇧🇷 Brasileirão Série A e B</b> — 38 rodadas, pontos corridos (vitória 3 pts, empate 1), com <b>acesso e rebaixamento</b>. Desmarcado, seu time joga no automático e você não assiste.</li>
-          <li><b>🏆 Copa do Brasil</b> — 32 times, mata-mata com ida e volta das oitavas em diante.</li>
-          <li><b>🌎 Libertadores</b> — formato oficial: <b>32 times em 8 grupos de 4</b>, ida e volta. O 1º e o 2º de cada grupo vão às oitavas; o <b>3º cai para a repescagem da Sul-Americana</b>. Time da Série B não entra: joga a Sul-Americana.</li>
-          <li><b>🥈 Sul-Americana</b> — formato oficial: <b>32 times em 8 grupos de 4</b>. O 1º de cada grupo vai direto às oitavas; o 2º disputa a <b>repescagem contra o 3º da Libertadores</b> — quem vence pega o 1º nas oitavas.</li>
+          <li><b>🏆 Copa do Brasil</b> — 32 times, mata-mata <b>ida e volta (casa e fora)</b> da 1ª fase até a final.</li>
+          <li><b>🌎 Libertadores</b> — <b>32 times em 8 grupos de 4</b>, ida e volta. O 1º e o 2º de cada grupo vão às oitavas; o <b>3º cai para a repescagem da Sul-Americana</b>. Mata-mata <b>ida e volta (casa e fora)</b>, final também. Time da Série B não entra: joga a Sul-Americana.</li>
+          <li><b>🥈 Sul-Americana</b> — <b>32 times em 8 grupos de 4</b>. O 1º de cada grupo vai direto às oitavas; o 2º disputa a <b>repescagem contra o 3º da Libertadores</b> — quem vence pega o 1º nas oitavas. Mata-mata <b>ida e volta (casa e fora)</b>, final também.</li>
           <li><b>🌐 Mundial de Clubes</b> — todo ano, no fim da temporada, com os campeões do ano.</li>
           <li><b>👑 Super Mundial</b> — só a cada <b>4 temporadas</b>, e <b>só entra quem ganhou 1 Libertadores</b> nesse ciclo.</li>
         </ul>
-        <p><b>Caiu num torneio? Continua nos outros.</b> Ser eliminado da Copa do Brasil, por exemplo, não tira você do Brasileirão nem da Libertadores. No mata-mata de ida e volta, avança quem somar <b>mais fios economizados</b> nos dois jogos; empate nos fios decide nos <b>itens pegos</b> e, se persistir, nos <b>pênaltis</b>. Na tabela, o desempate é <b>fios economizados</b>, depois <b>itens pegos</b>.</p>
+        <p><b>Caiu num torneio? Continua nos outros.</b> Ser eliminado da Copa do Brasil, por exemplo, não tira você do Brasileirão nem da Libertadores. No mata-mata de ida e volta, avança quem fizer <b>mais pontos</b> nos dois jogos (vitória 3, empate 1) — a mesma pontuação do Brasileirão. Empatou nos pontos, decide nos <b>fios economizados</b>, depois nos <b>itens pegos</b> e, se persistir, nos <b>pênaltis</b>. Na chave, quem avançou fica verde com os pontos do confronto e quem caiu aparece apagado. Na tabela, o desempate é <b>fios economizados</b>, depois <b>itens pegos</b>.</p>
       </section>
 
       <section class="regras-sec">
@@ -2362,7 +2399,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
-    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v45</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v46</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -3499,7 +3536,6 @@
 <script src="audio/vocal-clone-ball.js"></script>
 <script src="audio/vocal-mega-shoot-ball.js"></script>
 <script src="audio/vocal-sudden-death.js"></script>
-
 <script>
 "use strict";
 /* ================================================================
@@ -4447,7 +4483,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v45";
+window.__BALLS_VERSAO = "v46";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -6178,9 +6214,10 @@ function finishMatch(){
         } else if (etF.leg >= 1){
           /* final ida e volta (Copa do Brasil): o jogo de ida ainda
              não coroa ninguém; na volta, é CAMPEÃO quem leva o
-             confronto no agregado de fios/itens, tenha vencido,
-             empatado ou perdido a volta — empate total vai aos
-             pênaltis no hub, sem troféu aqui */
+             confronto na pontuação do Brasileirão (pontos → fios
+             economizados → itens), tenha vencido, empatado ou
+             perdido a volta — empate total vai aos pênaltis no
+             hub, sem troféu aqui */
           var idaF = null;
           for (var eF = compMatch.etapa - 1; eF >= 0; eF--){
             var antF = TEMP.calendario[eF];
@@ -6189,21 +6226,32 @@ function finishMatch(){
           }
           var jogoIda = idaF && idaF.jogos ? idaF.jogos[compMatch.jogo] : null;
           if (jogoIda && jogoIda.res){
-            var fiosAgg = {}, itensAgg = {};
-            [[jogoIda.a, jogoIda.res.fios[0], jogoIda.res.itens[0]],
-             [jogoIda.b, jogoIda.res.fios[1], jogoIda.res.itens[1]],
-             [compMatch.a, compMatch.resultado.fios[0], compMatch.resultado.itens[0]],
-             [compMatch.b, compMatch.resultado.fios[1], compMatch.resultado.itens[1]]
-            ].forEach(function(linha){
-              fiosAgg[linha[0]] = (fiosAgg[linha[0]] || 0) + linha[1];
-              itensAgg[linha[0]] = (itensAgg[linha[0]] || 0) + linha[2];
-            });
-            if (fiosAgg[compMatch.a] !== fiosAgg[compMatch.b])
-              coroaCampeao(fiosAgg[compMatch.a] > fiosAgg[compMatch.b]
-                ? compMatch.a : compMatch.b, "CAMPEÃO");
-            else if (itensAgg[compMatch.a] !== itensAgg[compMatch.b])
-              coroaCampeao(itensAgg[compMatch.a] > itensAgg[compMatch.b]
-                ? compMatch.a : compMatch.b, "CAMPEÃO");
+            var aggF = {};
+            function somaAggF(chave, venceu, empatou, f, it){
+              var s = aggF[chave] || (aggF[chave] = { pts:0, fios:0, itens:0 });
+              s.pts += venceu ? 3 : empatou ? 1 : 0;
+              s.fios += f; s.itens += it;
+            }
+            somaAggF(jogoIda.a, jogoIda.res.vencedor === 0,
+                     jogoIda.res.vencedor < 0,
+                     jogoIda.res.fios[0], jogoIda.res.itens[0]);
+            somaAggF(jogoIda.b, jogoIda.res.vencedor === 1,
+                     jogoIda.res.vencedor < 0,
+                     jogoIda.res.fios[1], jogoIda.res.itens[1]);
+            somaAggF(compMatch.a, vencedorIdx === 0, vencedorIdx < 0,
+                     compMatch.resultado.fios[0], compMatch.resultado.itens[0]);
+            somaAggF(compMatch.b, vencedorIdx === 1, vencedorIdx < 0,
+                     compMatch.resultado.fios[1], compMatch.resultado.itens[1]);
+            var aggA = aggF[compMatch.a], aggB = aggF[compMatch.b];
+            if (aggA.pts !== aggB.pts)
+              coroaCampeao(aggA.pts > aggB.pts ? compMatch.a : compMatch.b,
+                           "CAMPEÃO");
+            else if (aggA.fios !== aggB.fios)
+              coroaCampeao(aggA.fios > aggB.fios ? compMatch.a : compMatch.b,
+                           "CAMPEÃO");
+            else if (aggA.itens !== aggB.itens)
+              coroaCampeao(aggA.itens > aggB.itens ? compMatch.a : compMatch.b,
+                           "CAMPEÃO");
           }
         }
       } else if (etF && compF && etF.kind === "rodada" && compF.tipo === "pontos" &&
@@ -6241,7 +6289,10 @@ function finishMatch(){
           var jaEraCampeao = compF.campeao === campeaoDepois ||
             campeaoMatematicoPontos(compF, ptsAntes, restantesAntes) === campeaoDepois;
           if (ultimaRodada) coroaCampeao(campeaoDepois, "CAMPEÃO");
-          else if (!jaEraCampeao) coroaCampeao(campeaoDepois, "CAMPEÃO ANTECIPADO");
+          else if (!jaEraCampeao)
+            coroaCampeao(campeaoDepois, compF.id === "brB"
+              ? "CAMPEÃO DO BRASILEIRÃO SÉRIE B ANTECIPADO"
+              : "CAMPEÃO DO BRASILEIRÃO ANTECIPADO");
           /* já era campeão antecipado de rodada anterior: esta
              partida comum volta a mostrar só o vencedor dela */
         }
@@ -9971,21 +10022,26 @@ var FASES_16_IDA_VOLTA = [
   { nome:"Quartas de final", legs:2 }, { nome:"Semifinal", legs:2 },
   { nome:"Final", legs:1 }
 ];
-/* Libertadores oficial: 32 times, 8 grupos de 4 (ida e volta);
-   1º e 2º às oitavas, 3º cai p/ a repescagem da Sul-Americana */
+/* Libertadores: 32 times, 8 grupos de 4 (ida e volta);
+   1º e 2º às oitavas, 3º cai p/ a repescagem da Sul-Americana.
+   Mata-mata inteiro ida e volta, casa e fora — final também
+   (regra do Pool, 2026-12-21) */
 var FASES_LIB = [
   { nome:"Oitavas de final", legs:2 }, { nome:"Quartas de final", legs:2 },
-  { nome:"Semifinal", legs:2 }, { nome:"Final", legs:1 }
+  { nome:"Semifinal", legs:2 }, { nome:"Final", legs:2 }
 ];
-/* Sul-Americana oficial: 32 times, 8 grupos de 4; 1º direto às
-   oitavas, 2º disputa a repescagem contra o 3º da Libertadores */
+/* Sul-Americana: 32 times, 8 grupos de 4; 1º direto às
+   oitavas, 2º disputa a repescagem contra o 3º da Libertadores.
+   Mata-mata inteiro ida e volta, casa e fora — final também */
 var FASES_SULA = [
   { nome:"Repescagem das oitavas", legs:2 }, { nome:"Oitavas de final", legs:2 },
   { nome:"Quartas de final", legs:2 }, { nome:"Semifinal", legs:2 },
-  { nome:"Final", legs:1 }
+  { nome:"Final", legs:2 }
 ];
+/* Copa do Brasil: mata-mata inteiro ida e volta, casa e fora,
+   desde a 1ª fase até a final */
 var FASES_CDB = [
-  { nome:"1ª fase (16 avos)", legs:1 }, { nome:"Oitavas de final", legs:2 },
+  { nome:"1ª fase (16 avos)", legs:2 }, { nome:"Oitavas de final", legs:2 },
   { nome:"Quartas de final", legs:2 }, { nome:"Semifinal", legs:2 },
   { nome:"Final", legs:2 }
 ];
@@ -10122,7 +10178,8 @@ function calendarioTemporada(temp){
   var insercoes = {
     4:[["cdb","mata",0,0]],
     5:[["lib","grupos",0]], 6:[["sula","grupos",0]],
-    7:[["lib","grupos",1]], 8:[["cdb","mata",1,0], ["sula","grupos",1]],
+    7:[["cdb","mata",0,1], ["lib","grupos",1]],
+    8:[["cdb","mata",1,0], ["sula","grupos",1]],
     9:[["lib","grupos",2]], 10:[["cdb","mata",1,1], ["sula","grupos",2]],
     11:[["lib","grupos",3]], 12:[["sula","grupos",3]],
     13:[["lib","grupos",4]], 14:[["cdb","mata",2,0], ["sula","grupos",4]],
@@ -10138,7 +10195,9 @@ function calendarioTemporada(temp){
     28:[["cdb","mata",4,0]], 30:[["cdb","mata",4,1]],
     32:[["lib","mata",2,0]], 33:[["sula","mata",3,0]],
     34:[["lib","mata",2,1], ["sula","mata",3,1]],
-    36:[["lib","mata",3,0], ["sula","mata",4,0]]
+    36:[["lib","mata",3,0], ["sula","mata",4,0]],
+    37:[["lib","mata",3,1]],
+    38:[["sula","mata",4,1]]
   };
   for (var r=0;r<38;r++){
     add("brA", "rodada", r);
@@ -10451,30 +10510,75 @@ function tabelaOrdenadaComp(comp, ids){
 function posicaoComp(comp, key, ids){
   return tabelaOrdenadaComp(comp, ids).indexOf(key) + 1;
 }
-/* vencedor de um confronto mata-mata (1 ou 2 jogos):
-   agregado de fios economizados → itens → pênaltis (sorteio) */
+/* vencedor de um confronto mata-mata (1 ou 2 jogos): mesma
+   pontuação do Brasileirão — pontos (vitória 3, empate 1) →
+   fios economizados → itens pegos → pênaltis (sorteio).
+   Devolve também as somas do confronto (na ordem do par) para
+   a chave mostrar quem venceu os dois jogos, quem venceu um
+   e qual critério decidiu. */
 function vencedorDoConfronto(par, resultados){
-  var fios = {}, itens = {};
-  fios[par[0]] = 0; fios[par[1]] = 0; itens[par[0]] = 0; itens[par[1]] = 0;
+  var pontos = {}, fios = {}, itens = {}, vitorias = {}, empates = 0;
+  par.forEach(function(k){
+    pontos[k] = 0; fios[k] = 0; itens[k] = 0; vitorias[k] = 0;
+  });
   resultados.forEach(function(j){
     fios[j.a] += j.res.fios[0]; fios[j.b] += j.res.fios[1];
     itens[j.a] += j.res.itens[0]; itens[j.b] += j.res.itens[1];
+    if (j.res.vencedor === 0){ pontos[j.a] += 3; vitorias[j.a]++; }
+    else if (j.res.vencedor === 1){ pontos[j.b] += 3; vitorias[j.b]++; }
+    else { pontos[j.a]++; pontos[j.b]++; empates++; }
   });
-  if (resultados.length === 1 && resultados[0].res.vencedor >= 0)
-    return { vencedor: resultados[0].res.vencedor === 0 ? resultados[0].a : resultados[0].b,
-             detalhe:"" };
-  if (fios[par[0]] !== fios[par[1]])
-    return { vencedor: fios[par[0]] > fios[par[1]] ? par[0] : par[1],
-             detalhe:"no agregado de fios (" + fios[par[0]] + " × " + fios[par[1]] + ")" };
-  if (itens[par[0]] !== itens[par[1]])
-    return { vencedor: itens[par[0]] > itens[par[1]] ? par[0] : par[1],
-             detalhe:"nos itens pegos (" + itens[par[0]] + " × " + itens[par[1]] + ")" };
-  return { vencedor: Math.random() < 0.5 ? par[0] : par[1], detalhe:"nos pênaltis" };
+  var p0 = par[0], p1 = par[1], vencedor, criterio, detalhe;
+  var prefixo = (vitorias[p0] === 1 && vitorias[p1] === 1)
+      ? "cada um venceu um jogo — "
+    : empates === 2 ? "dois empates — "
+    : (resultados.length === 1 && empates === 1) ? "empate no jogo único — "
+    : "";
+  if (pontos[p0] !== pontos[p1]){
+    vencedor = pontos[p0] > pontos[p1] ? p0 : p1;
+    criterio = "pontos";
+    detalhe = vitorias[vencedor] === 2 ? "venceu os dois jogos"
+      : resultados.length === 1 ? ""
+      : "venceu um jogo e empatou o outro";
+  } else if (fios[p0] !== fios[p1]){
+    vencedor = fios[p0] > fios[p1] ? p0 : p1;
+    criterio = "fios";
+    detalhe = prefixo + "decidiu nos fios economizados";
+  } else if (itens[p0] !== itens[p1]){
+    vencedor = itens[p0] > itens[p1] ? p0 : p1;
+    criterio = "itens";
+    detalhe = prefixo + "decidiu nos itens pegos";
+  } else {
+    vencedor = Math.random() < 0.5 ? p0 : p1;
+    criterio = "penaltis";
+    detalhe = "empatou em pontos, fios e itens — decidiu nos pênaltis";
+  }
+  return { vencedor:vencedor, detalhe:detalhe, criterio:criterio,
+           pontos:[pontos[p0], pontos[p1]], fios:[fios[p0], fios[p1]],
+           itens:[itens[p0], itens[p1]],
+           vitorias:[vitorias[p0], vitorias[p1]], empates:empates };
+}
+/* notificação de campeão (regra do Pool): saiu campeão de
+   qualquer competição, aparece na tela "Time tal foi campeão";
+   no Brasileirão antecipado, "foi campeão antecipado". Fila
+   porque avançar várias etapas pode decidir mais de um título
+   de uma vez — mostra um de cada vez no hub. */
+var filaAvisosCampeao = [], avisoCampeaoAtivo = false;
+function avisaCampeao(msg){ filaAvisosCampeao.push(msg); }
+function mostraAvisosCampeao(){
+  if (avisoCampeaoAtivo || !filaAvisosCampeao.length) return;
+  avisoCampeaoAtivo = true;
+  toast(filaAvisosCampeao.shift());
+  setTimeout(function(){
+    avisoCampeaoAtivo = false;
+    mostraAvisosCampeao();
+  }, 3400);
 }
 function finalizarEtapa(){
   var et = etapaAtual();
   if (!et) return;
   var comp = TEMP.comps[et.comp];
+  var campeaoAntes = comp.campeao;
   var jogos = preparaEtapa(et);
   jogos.forEach(function(j){ aplicaStats(comp, j); });
 
@@ -10553,7 +10657,7 @@ function finalizarEtapa(){
               ant.fase === et.fase && ant.leg === 0){ ida = ant; break; }
         }
       }
-      var vencedores = [], perdedores = [];
+      var vencedores = [], perdedores = [], confrontos = [];
       (comp.pares || []).forEach(function(par, tie){
         var resultados = [];
         if (ida) resultados.push(ida.jogos[tie]);
@@ -10562,11 +10666,18 @@ function finalizarEtapa(){
         vencedores.push(v.vencedor);
         perdedores.push(v.vencedor === par[0] ? par[1] : par[0]);
         if (v.detalhe) jogos[tie].res.detalhe = v.detalhe;
+        /* a chave guarda o confronto inteiro (ida + volta, pontos,
+           fios, itens e quem avançou) — antes só ficava a volta e
+           não dava para entender quem tinha vencido */
+        confrontos.push({ a:par[0], b:par[1], vencedor:v.vencedor,
+          criterio:v.criterio, pontos:v.pontos, fios:v.fios,
+          itens:v.itens, vitorias:v.vitorias, empates:v.empates,
+          jogos:resultados.map(function(j){
+            return { a:j.a, b:j.b, res:j.res };
+          }) });
       });
-      comp.historicoFases.push({ fase:fase.nome,
-        resultados:jogos.map(function(j){
-          return { a:j.a, b:j.b, res:j.res };
-        }) });
+      comp.historicoFases.push({ fase:fase.nome, legs:fase.legs,
+        resultados:confrontos });
       perdedores.forEach(function(k){ comp.eliminacao[k] = fase.nome; });
       if (comp.temTerceiro && et.fase === comp.fasesMata.length - 2)
         comp.terceiroPares = [[perdedores[0], perdedores[1]]];
@@ -10587,6 +10698,20 @@ function finalizarEtapa(){
         comp.faseAtual = et.fase + 1;
       }
     }
+  }
+  if (comp.campeao && comp.campeao !== campeaoAntes){
+    var nomeCampeao = entryOfKey(comp.campeao).name;
+    var donoCampeao = donoDoTime(comp.campeao);
+    var antecipado = et.kind === "rodada" && comp.fixtures &&
+                     et.rodada < comp.fixtures.length - 1;
+    var artigo = { cdb:"da", lib:"da", sula:"da", copa:"da",
+                   mundial:"do", super:"do", brA:"do", brB:"do"
+                 }[comp.id] || "de";
+    avisaCampeao(nomeCampeao + (antecipado
+        ? " foi campeão antecipado do " +
+          (comp.id === "brB" ? "Brasileirão Série B" : "Brasileirão")
+        : " foi campeão " + artigo + " " + comp.nome) +
+      (donoCampeao ? " — título de " + donoCampeao.apelido : "") + "!");
   }
   TEMP.ultimos = { etapaIdx:TEMP.etapa, comp:et.comp, titulo:tituloEtapa(et),
                    jogos:jogos.map(function(j){
@@ -10891,9 +11016,17 @@ function confrontoHtml(jogo, comp, comAcoes, etapaIdx, jogoIdx){
   var donoA = donoDoTime(jogo.a), donoB = donoDoTime(jogo.b);
   var dePlayer = comp ? ehJogoDePlayer(comp, jogo) : !!(donoA || donoB);
   var centro, detalhe = "";
+  var venceuA = !!(jogo.res && jogo.res.vencedor === 0);
+  var venceuB = !!(jogo.res && jogo.res.vencedor === 1);
+  var empate = !!(jogo.res && !venceuA && !venceuB);
   if (jogo.res){
-    centro = jogo.res.vencedor === 2 ? "EMPATE" : "VENCEU";
-    detalhe = "Fios " + jogo.res.fios[0] + " × " + jogo.res.fios[1] +
+    /* placar = fios economizados; quem venceu fica verde com ✓
+       e quem perdeu apaga — antes só dizia "VENCEU", sem dizer quem */
+    centro = empate ? "EMPATE"
+                     : jogo.res.fios[0] + " × " + jogo.res.fios[1];
+    detalhe = (empate
+                ? "Fios " + jogo.res.fios[0] + " × " + jogo.res.fios[1]
+                : "fios economizados") +
               "<br>Itens " + jogo.res.itens[0] + " × " + jogo.res.itens[1] +
               (jogo.res.detalhe ? "<br>" + escHtml(jogo.res.detalhe) : "") +
               (jogo.res.assistido ? "<br>assistido" : "");
@@ -10906,13 +11039,17 @@ function confrontoHtml(jogo, comp, comAcoes, etapaIdx, jogoIdx){
       '<button type="button" class="assistir" data-assistir="' + jogoIdx + '">Assistir na arena</button></span>';
   }
   return '<div class="confronto' + (dePlayer ? " meu" : "") + (jogo.res ? " jogado" : "") + '">' +
-    '<span class="lado">' + miniBallHtml(jogo.a) +
+    '<span class="lado' + (venceuA ? " venceu" : venceuB ? " perdeu" : "") + '">' +
+      miniBallHtml(jogo.a) +
       '<span class="nome">' + escHtml(A.name) + '</span>' +
+      (venceuA ? '<span class="check">✓</span>' : '') +
       (donoA ? '<span class="player-tag">' + escHtml(donoA.apelido) + '</span>' : '') + '</span>' +
     '<span class="placar">' + centro + '</span>' +
     (detalhe ? '<span class="detalhe">' + detalhe + '</span>' : '') +
-    '<span class="lado dir">' + miniBallHtml(jogo.b) +
+    '<span class="lado dir' + (venceuB ? " venceu" : venceuA ? " perdeu" : "") + '">' +
+      miniBallHtml(jogo.b) +
       '<span class="nome">' + escHtml(B.name) + '</span>' +
+      (venceuB ? '<span class="check">✓</span>' : '') +
       (donoB ? '<span class="player-tag">' + escHtml(donoB.apelido) + '</span>' : '') + '</span>' +
     acoes + '</div>';
 }
@@ -11000,8 +11137,13 @@ function compViewHtml(comp){
       '<div class="rotulo">' +
         (comp.tipo === "pontos" && comp.fixtures && comp.stats[comp.campeao] &&
          comp.stats[comp.campeao].j < comp.fixtures.length
-           ? "Campeão antecipado — " : "Campeão — ") +
-        comp.nome + '</div>' + miniBallHtml(comp.campeao) +
+           ? (comp.id === "brB"
+               ? "Campeão do Brasileirão Série B antecipado"
+               : comp.id === "brA"
+                 ? "Campeão do Brasileirão antecipado"
+                 : "Campeão antecipado — " + comp.nome)
+           : "Campeão — " + comp.nome) +
+        '</div>' + miniBallHtml(comp.campeao) +
       '<div class="quem">' + escHtml(entryOfKey(comp.campeao).name) + '</div>' +
       (donoDoTime(comp.campeao)
         ? '<div class="resumo">Título de <b>' + escHtml(donoDoTime(comp.campeao).apelido) + '</b>!</div>' : '') +
@@ -11027,22 +11169,183 @@ function compViewHtml(comp){
     }).join("") + '</div>';
   return html;
 }
+/* ---------- chave mata-mata: quem ganhou, óbvio ----------
+   Cada confronto vira um card com os dois times em linhas:
+   quem avançou verde com selo e os pontos do confronto, quem
+   caiu apagado como eliminado, ida e volta linha a linha e a
+   frase do critério (venceu os dois jogos / venceu um / decidiu
+   nos fios...). Vale para Copa do Brasil, Libertadores,
+   Sul-Americana, Mundial, Super Mundial e Copa do Mundo. */
+function nomeChave(k){ return escHtml(entryOfKey(k).name); }
+function linhaJogoChave(rotulo, par, jogo){
+  /* números sempre na ordem do par, mesmo na volta (a/b trocados) */
+  var i0 = jogo.a === par[0] ? 0 : 1;
+  var venc = jogo.res.vencedor === 0 ? jogo.a
+           : jogo.res.vencedor === 1 ? jogo.b : null;
+  return '<div class="chave-jogo"><span class="rot">' + rotulo + '</span> ' +
+    (venc ? '<b>' + nomeChave(venc) + '</b> venceu' : 'empate') +
+    ' <span class="nums">• fios ' + jogo.res.fios[i0] + ' × ' +
+    jogo.res.fios[1 - i0] + ' • itens ' + jogo.res.itens[i0] + ' × ' +
+    jogo.res.itens[1 - i0] + '</span></div>';
+}
+function fraseAvanco(par, dados){
+  var nome = '<b>' + nomeChave(dados.vencedor) + '</b>';
+  var vi = dados.vencedor === par[0] ? 0 : 1;
+  if (dados.legs === 1){
+    if (dados.criterio === "pontos") return nome + ' venceu o jogo único';
+    if (dados.criterio === "fios")
+      return 'Empate no jogo único — ' + nome + ' avançou nos fios economizados';
+    if (dados.criterio === "itens")
+      return 'Empate no jogo único — ' + nome + ' avançou nos itens pegos';
+    return 'Empatou em tudo — ' + nome + ' avançou nos pênaltis';
+  }
+  if (dados.vitorias[vi] === 2) return nome + ' venceu os dois jogos';
+  if (dados.criterio === "pontos")
+    return nome + ' venceu um jogo e empatou o outro';
+  var base = (dados.vitorias[0] === 1 && dados.vitorias[1] === 1)
+      ? 'Cada um venceu um jogo'
+    : dados.empates === 2 ? 'Dois empates' : 'Empatou nos pontos';
+  if (dados.criterio === "fios")
+    return base + ' — ' + nome + ' avançou nos fios economizados';
+  if (dados.criterio === "itens")
+    return base + ' — ' + nome + ' avançou nos itens pegos';
+  return base + ' e empatou em tudo — ' + nome + ' avançou nos pênaltis';
+}
+function confrontoChaveHtml(comp, par, dados){
+  var dePlayer = par.some(function(k){ return !!donoDoTime(k); });
+  var linhas = par.map(function(k, i){
+    var venceu = dados.vencedor === k;
+    var perdeu = !!dados.vencedor && !venceu;
+    var dono = donoDoTime(k);
+    var selo = venceu
+        ? '<span class="selo avancou">' +
+          (dados.final ? '🏆 CAMPEÃO' : '✓ AVANÇOU') + '</span>'
+      : perdeu ? '<span class="selo eliminado">eliminado</span>' : '';
+    return '<div class="chave-linha' +
+      (venceu ? ' venceu' : perdeu ? ' perdeu' : '') + '">' +
+      miniBallHtml(k) + '<span class="nome">' + nomeChave(k) + '</span>' +
+      (dono ? '<span class="player-tag">' + escHtml(dono.apelido) + '</span>' : '') +
+      selo +
+      (dados.pontos
+        ? '<span class="pts-chave"><b>' + dados.pontos[i] + '</b> pts</span>'
+        : '') +
+      '</div>';
+  }).join("");
+  var jogos = (dados.jogos || []).map(function(j){
+    return linhaJogoChave(j.rotulo, par, j.jogo);
+  }).join("");
+  var resumo = "";
+  if (dados.frase)
+    resumo += '<div class="chave-frase">' + dados.frase + '</div>';
+  if (dados.pontos && dados.fios && dados.itens)
+    resumo += '<div class="chave-tally">Pontos <b>' + dados.pontos[0] +
+      ' × ' + dados.pontos[1] + '</b> • Fios economizados <b>' +
+      dados.fios[0] + ' × ' + dados.fios[1] + '</b> • Itens <b>' +
+      dados.itens[0] + ' × ' + dados.itens[1] + '</b></div>';
+  return '<div class="confronto-chave' + (dePlayer ? ' meu' : '') + '">' +
+    linhas + jogos + resumo + '</div>';
+}
+/* save antigo: a fase guardava só o último jogo (a volta, com
+   a/b trocados). Quem avançou sai do registro de eliminação —
+   o eliminado da fase é quem caiu nela. */
+function vencedorAntigo(comp, h, r, par){
+  var elim0 = comp.eliminacao[par[0]] === h.fase;
+  var elim1 = comp.eliminacao[par[1]] === h.fase;
+  if (elim0 !== elim1) return elim0 ? par[1] : par[0];
+  var m = /\((\d+) × (\d+)\)/.exec(r.res.detalhe || "");
+  if (m && m[1] !== m[2]) return (+m[1] > +m[2]) ? par[0] : par[1];
+  if (r.res.vencedor === 0) return r.a;
+  if (r.res.vencedor === 1) return r.b;
+  return null;
+}
 function chaveHtml(comp){
   var html = "";
+  var ultimaFase = comp.fasesMata.length
+    ? comp.fasesMata[comp.fasesMata.length - 1].nome : "";
   comp.historicoFases.forEach(function(h){
-    html += '<div class="grupo-titulo">' + escHtml(h.fase) + '</div>' +
-      '<div class="confrontos">' + h.resultados.map(function(j){
-        return confrontoHtml(j, comp, false, -1, -1);
+    var faseDef = comp.fasesMata.filter(function(f){
+      return f.nome === h.fase;
+    })[0];
+    var legs = h.legs || (faseDef ? faseDef.legs : 1);
+    html += '<div class="grupo-titulo chave-fase">' + escHtml(h.fase) +
+      ' <span class="sub">' +
+      (legs === 2 ? 'ida e volta' : 'jogo único') + '</span></div>' +
+      '<div class="confrontos">' + h.resultados.map(function(r){
+        if (r.vencedor && r.jogos){
+          var par = [r.a, r.b];
+          return confrontoChaveHtml(comp, par, {
+            vencedor:r.vencedor, pontos:r.pontos, fios:r.fios,
+            itens:r.itens, legs:legs,
+            final:h.fase === ultimaFase && comp.campeao === r.vencedor,
+            jogos:r.jogos.map(function(j, ji){
+              return { rotulo:legs === 2 ? (ji === 0 ? "Ida" : "Volta")
+                                          : "Jogo",
+                       jogo:j };
+            }),
+            frase:fraseAvanco(par, { vencedor:r.vencedor,
+              criterio:r.criterio, vitorias:r.vitorias,
+              empates:r.empates, legs:legs })
+          });
+        }
+        var parAntigo = legs === 2 ? [r.b, r.a] : [r.a, r.b];
+        var vencedor = vencedorAntigo(comp, h, r, parAntigo);
+        return confrontoChaveHtml(comp, parAntigo, {
+          vencedor:vencedor, legs:legs,
+          final:h.fase === ultimaFase && comp.campeao === vencedor,
+          jogos:[{ rotulo:legs === 2 ? "Volta" : "Jogo", jogo:r }],
+          frase:vencedor
+            ? '<b>' + nomeChave(vencedor) + '</b> avançou' +
+              (r.res.detalhe ? ' — ' + escHtml(r.res.detalhe) : '')
+            : ''
+        });
       }).join("") + '</div>';
   });
   if (!comp.campeao && comp.pares && comp.pares.length){
     var faseAtual = comp.fasesMata[comp.faseAtual];
-    html += '<div class="grupo-titulo">' + escHtml(faseAtual ? faseAtual.nome : "Mata-mata") +
-      (faseAtual && faseAtual.legs === 2 ? " (ida e volta)" : "") + '</div>' +
-      '<div class="confrontos">' + comp.pares.map(function(par){
-        return confrontoHtml({ a:par[0], b:par[1], res:null }, comp, false, -1, -1);
+    var legsAtual = faseAtual ? faseAtual.legs : 1;
+    var etAgora = etapaAtual();
+    var ehAgora = !!(etAgora && etAgora.comp === comp.id &&
+                     etAgora.kind === "mata" &&
+                     etAgora.fase === comp.faseAtual);
+    /* ida já jogada e volta por jogar: mostra o parcial */
+    var idaEtapa = null;
+    for (var e = TEMP.etapa - 1; e >= 0; e--){
+      var ant = TEMP.calendario[e];
+      if (ant.comp === comp.id && ant.kind === "mata" &&
+          ant.fase === comp.faseAtual && ant.leg === 0 && ant.jogos){
+        idaEtapa = ant; break;
+      }
+    }
+    html += '<div class="grupo-titulo chave-fase' +
+      (ehAgora ? ' atual' : '') + '">' +
+      (ehAgora ? '▶ ' : '') +
+      escHtml(faseAtual ? faseAtual.nome : "Mata-mata") +
+      ' <span class="sub">' +
+      (ehAgora ? 'fase atual' : 'próxima fase') +
+      (legsAtual === 2
+        ? (idaEtapa ? ' — volta por jogar' : ' — ida e volta')
+        : ' — jogo único') + '</span></div>' +
+      '<div class="confrontos">' + comp.pares.map(function(par, tie){
+        var dados = { vencedor:null, legs:legsAtual, jogos:[] };
+        var idaJogo = idaEtapa ? idaEtapa.jogos[tie] : null;
+        if (idaJogo && idaJogo.res){
+          var parcial = vencedorDoConfronto(par, [idaJogo]);
+          dados.pontos = parcial.pontos;
+          dados.fios = parcial.fios;
+          dados.itens = parcial.itens;
+          dados.jogos = [{ rotulo:"Ida", jogo:idaJogo }];
+          dados.frase = 'Parcial: pontos ' + parcial.pontos[0] + ' × ' +
+            parcial.pontos[1] + ' — a volta decide quem avança';
+        } else {
+          dados.frase = legsAtual === 2
+            ? 'A jogar — ida e volta' : 'A jogar — jogo único';
+        }
+        return confrontoChaveHtml(comp, par, dados);
       }).join("") + '</div>' +
-      '<div class="liga-legenda"><span>Ida e volta: avança quem somar mais fios economizados nos dois jogos; empate nos fios decide nos itens e, se persistir, nos pênaltis.</span></div>';
+      '<div class="liga-legenda"><span>' + (legsAtual === 2
+        ? 'Ida e volta: avança quem fizer mais <b>pontos</b> nos dois jogos (vitória 3, empate 1) — igual ao Brasileirão. Empatou nos pontos, decide nos <b>fios economizados</b>, depois nos <b>itens pegos</b> e, se persistir, nos <b>pênaltis</b>.'
+        : 'Jogo único: empatou, decide nos <b>fios economizados</b>, depois nos <b>itens pegos</b> e, se persistir, nos <b>pênaltis</b>.') +
+      '</span></div>';
   }
   if (comp.terceiro)
     html += '<div class="liga-legenda" style="margin-top:12px"><span>3º lugar: <b>' +
@@ -11129,6 +11432,7 @@ function renderHub(){
 
   wrap.innerHTML = html;
   hubBotoes();
+  mostraAvisosCampeao();
 }
 function hubRodadaHtml(){
   var html = "";
@@ -11348,11 +11652,11 @@ var OPTIN_DEFS = [
   ["brasileirao", "Brasileirão Série A e B",
    "38 rodadas, pontos corridos, acesso e rebaixamento. Desmarcado: seu time joga no automático e você não assiste."],
   ["cdb", "Copa do Brasil",
-   "32 times, mata-mata com ida e volta das oitavas em diante. Caiu? Continua nos outros campeonatos."],
+   "32 times, mata-mata ida e volta (casa e fora) da 1ª fase até a final. Caiu? Continua nos outros campeonatos."],
   ["lib", "Libertadores",
-   "32 times em 8 grupos de 4, ida e volta. 1º e 2º às oitavas; 3º cai para a repescagem da Sul-Americana. Série B não entra."],
+   "32 times em 8 grupos de 4, ida e volta. 1º e 2º às oitavas; 3º cai para a repescagem da Sul-Americana. Mata-mata ida e volta, final também. Série B não entra."],
   ["sula", "Sul-Americana",
-   "32 times em 8 grupos de 4. 1º direto às oitavas; 2º na repescagem contra o 3º da Libertadores."],
+   "32 times em 8 grupos de 4. 1º direto às oitavas; 2º na repescagem contra o 3º da Libertadores. Mata-mata ida e volta, final também."],
   ["mundial", "Mundial de Clubes",
    "Todo ano, no fim da temporada: campeões do ano + seu time convidado."],
   ["super", "Super Mundial",
@@ -14182,7 +14486,7 @@ function _dbgDesenhaHud(){
   ctx.font = "800 " + fs + "px Archivo, system-ui, Arial, sans-serif";
   ctx.textAlign = "left"; ctx.textBaseline = "top";
   var offs = Object.keys(DBG.off).join(",") || "-";
-  ctx.fillText("dbg v45  " + _dbgFps.toFixed(0) + " fps  tela " +
+  ctx.fillText("dbg v46  " + _dbgFps.toFixed(0) + " fps  tela " +
                (1000/_vsyncPeriod).toFixed(0) + "Hz  n=" + _lastVsyncs,
                x0 + pad, y0 + pad);
   ctx.fillText("JS p50 " + _dbgP50.toFixed(1) + "ms  p95 " +
