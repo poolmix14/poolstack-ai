@@ -836,7 +836,6 @@
   <div class="login-box">
     <span class="login-kicker">⚔️ Batalha de Bolinhas</span>
     <h1 class="login-title"><span class="metal">Balls</span><br><span class="hl">Combate</span></h1>
-    <p class="login-tag">Antes de entrar na arena, escolha seu <strong>apelido</strong> e uma <strong>senha básica</strong>. É nesse apelido que fica o seu save: partidas, vitórias, time favorito, a <strong>Temporada</strong> e a <strong>Copa do Mundo</strong>. ☁️ O save vive <strong>na nuvem</strong>: o mesmo apelido e senha abrem o mesmo progresso no <strong>celular e no desktop</strong>. 📧 No cadastro, deixe um <strong>e-mail de recuperação</strong> — se esquecer a senha, o código para criar outra chega nele.</p>
     <form class="login-card" id="loginForm" novalidate>
       <div class="login-tabs" role="tablist" aria-label="Entrar ou criar conta">
         <button type="button" class="login-tab active" id="tabEntrar" aria-pressed="true">Entrar</button>
@@ -903,7 +902,6 @@
         <button type="button" class="btn-link" id="btnReenviarCodigo" style="display:none">📧 Reenviar código</button>
         <button type="button" class="btn-link" id="btnVoltarLogin" style="display:none">← Voltar para entrar</button>
       </div>
-      <p class="login-aviso">☁️ <b>Save na nuvem:</b> o progresso fica ligado ao seu apelido. Entre com o <b>mesmo apelido e senha</b> no celular e no desktop para continuar de onde parou. Sem internet, você joga com a cópia deste aparelho e ela <b>sincroniza quando a conexão voltar</b>. 📧 Esqueceu a senha? Toque em <b>Esqueci a senha</b>: o código de recuperação vai para o e-mail cadastrado. A senha é básica de propósito — não use uma senha importante nela.</p>
       <div class="login-apelidos" id="loginApelidos">
         <div class="rotulo">Apelidos usados neste aparelho — toque para trocar</div>
         <div class="login-chips" id="loginChips"></div>
@@ -2380,6 +2378,9 @@ function collectItem(ball, item){
   var st = ITEM_STYLE[item.type];
   matchItems[ball.team] = (matchItems[ball.team] || 0) + 1;
   itemCredits[ball.team] = (itemCredits[ball.team] || 0) + 1;
+  /* vocal do item: só fala quando a bolinha pega — nunca quando
+     o item surge na arena, e sem escrita do item na tela */
+  if (VOICE[item.type]) VOICE[item.type]();
   if (cfg.cenaItem && state === "playing" && !cutscene){
     /* MINI-CENA: congela tudo, zoom na bolinha, magia, volta com efeito */
     cutscene = { ball: ball, type: item.type, t: 0, dur: (item.type==="supreme"||item.type==="giga") ? 1.85 : ((item.type==="tron"||item.type==="clone"||item.type==="shoot") ? 1.7 : (item.type==="battery" ? 1.65 : 1.55)), voiced:false };
@@ -2467,25 +2468,21 @@ function spawnMine(pos){
   if (!pos) return false;
   registerItemSpawn("mine");
   mines.push({ x:pos.x, y:pos.y, r:0.078, born:matchTime, armAt:matchTime+1.0, ttl:9 });
-  banner("💣 MINA NA ARENA!", "#ff2e4d");
-  ANNOUNCE("DANGER!");
+  /* sem vocal nem escrita no surgimento: a mina só fala ao explodir */
   SFX.mineBeep(false);
   rings.push({ x:pos.x, y:pos.y, r:0.04, vr:1.4, life:0.6, maxLife:0.6, color:"#ff2e4d", width:0.012 });
   return true;
 }
 function explodeMine(ball, mine){
   mines = mines.filter(function(m){ return m !== mine; });
-  var nome = (activeTeams[ball.team].name || "Time").toUpperCase();
   var shielded = batteryOwner(ball);
   if (shielded){
     /* 🔋 o escudo segura a explosão, mas a bateria descarrega na hora */
     batteryFx = null;
-    banner("🔋 ESCUDO QUEBROU! " + nome + " SOBREVIVEU!", "#8aff2e");
     sfxPan(mine.x); ANNOUNCE(annPhrase("shield", ["CRUSHED!", "BATTERY SHIELD!"]));
     SFX.shieldBreak();
     SFX.explode();
   } else {
-    banner("💣 " + nome + " PISOU NA MINA!", "#ff2e4d");
     sfxPan(mine.x); ANNOUNCE("MINE BOOM!", true);
   }
   if (cfg.efeitos){
@@ -2992,6 +2989,10 @@ function playVoz(nome, opts){
     if (prioridade < 2 && t < vozOcupadaAte - 0.15 && !opts.delay) return;
     var src = AC.createBufferSource();
     src.buffer = buf;
+    /* todos os vocais um pouco mais acelerados (1,15x) */
+    var vozRate = 1.15;
+    src.playbackRate.value = vozRate;
+    var vozDur = buf.duration / vozRate;
     var g = AC.createGain();
     g.gain.value = opts.vol || 1.5;   /* frases gravadas baixinhas: levanta pro palco */
     src.connect(g);
@@ -3011,9 +3012,9 @@ function playVoz(nome, opts){
     }
     src.start(t);
     if (opts.impacto) vozImpacto(opts.impacto, opts.delay || 0);
-    musicDuckEvent(0.38, buf.duration + 0.25);
+    musicDuckEvent(0.38, vozDur + 0.25);
     vozAtual = src;
-    vozOcupadaAte = Math.max(vozOcupadaAte, t + buf.duration);
+    vozOcupadaAte = Math.max(vozOcupadaAte, t + vozDur);
     src.onended = function(){ if (vozAtual === src) vozAtual = null; };
   }).catch(function(){});
 }
@@ -3071,10 +3072,6 @@ var VOICE = {
   },
   sudden: function(){  /* morte súbita aos 2 minutos: SUDDEN DEATH ON! */
     playVoz("sudden-death", { prioridade:2, impacto:1, pan:0, vol:1.7 });
-  },
-  supremeSpawn: function(){  /* item supremo surgiu na arena */
-    if (!voiceGate("supremeSpawn", 2500)) return;
-    playVoz("dark-power", { impacto:0.6 });
   },
   combo: function(n){  /* várias linhas arrebentando juntas */
     if (!voiceGate("combo", 1600)) return;
@@ -4535,10 +4532,6 @@ function breakThread(victim, threadIdx, hitX, hitY, attacker){
   if (immune){
     if (remaining === 0){
       SFX.shieldSave(); VOICE.batterySave();
-      if (matchTime - lastShieldBannerAt > 2.2){
-        lastShieldBannerAt = matchTime;
-        banner("🔋 " + (activeTeams[victim.team].name||"Time").toUpperCase() + ": ESCUDO SEGUROU!", "#8aff2e");
-      }
     } else { SFX.snap(remaining, cfg.teto); SFX.zap(); }
   }
   else if (remaining === 0){ SFX.lastLine(); VOICE.fall(); }
@@ -4746,29 +4739,23 @@ function spawnItem(forceType, pos){
                born:matchTime, ttl:(type==="supreme"||type==="tron"||type==="battery"||type==="giga"||type==="clone"||type==="shoot")?9:7 });
   rings.push({ x:pos.x, y:pos.y, r:0.03, vr:0.85, life:0.45, maxLife:0.45, color:ITEM_STYLE[type].color, width:0.009 });
   burst(pos.x, pos.y, ITEM_STYLE[type].color, 10, 0.45, 0.45, 0.009);
+  /* surgimento silencioso de vocal e de escrita: só o efeito visual
+     e o som de aparição — o vocal do item fala na coleta */
   if (type === "supreme"){
-    banner("👑 ITEM SUPREMO!", "#ffd60a");
     SFX.sceneStart(true);
-    VOICE.supremeSpawn();
     rings.push({ x:pos.x, y:pos.y, r:0.05, vr:2.6, life:0.8, maxLife:0.8, color:"#ffd60a", width:0.014 });
   } else if (type === "tron"){
-    banner("👁️ VISÃO TRON!", "#19e3d2");
     SFX.sceneStart(false);
-    VOICE.tron();
   } else if (type === "giga"){
-    banner("🟠 GIGA BALL NA ARENA!", "#ff8a1e");
     SFX.sceneStart(true);
     rings.push({ x:pos.x, y:pos.y, r:0.05, vr:2.6, life:0.8, maxLife:0.8, color:"#ff8a1e", width:0.014 });
   } else if (type === "clone"){
-    banner("🧬 CLONE BALL — REFORÇO!", "#ff5fd2");
     SFX.batterySpawn();
     rings.push({ x:pos.x, y:pos.y, r:0.04, vr:1.9, life:0.6, maxLife:0.6, color:"#ff5fd2", width:0.011 });
   } else if (type === "shoot"){
-    banner("⚽ MEGA SHOOT BALL NA ARENA!", "#ff3860");
     SFX.sceneStart(true);
     rings.push({ x:pos.x, y:pos.y, r:0.05, vr:2.6, life:0.8, maxLife:0.8, color:"#ff3860", width:0.014 });
   } else if (type === "battery"){
-    banner("🔋 BATERIA NA ARENA!", "#8aff2e");
     SFX.batterySpawn();
     rings.push({ x:pos.x, y:pos.y, r:0.04, vr:1.9, life:0.6, maxLife:0.6, color:"#ffd60a", width:0.011 });
   }
@@ -4805,43 +4792,36 @@ function spawnClone(origem, k){
    quicando por 5 segundos e cortando as linhas dos oponentes que
    tocarem (sem mira: é chute pra dentro da arena e ricochete) */
 function applyItemEffect(ball, type){
+  /* sem escrita na tela: quem anuncia o item é só o vocal da coleta */
   var st = ITEM_STYLE[type];
-  var nome = (activeTeams[ball.team].name || "Time").toUpperCase();
   if (type === "supreme"){
     balls.forEach(function(b){ b.boostType = null; b.boostLeft = 0; });
     supremeFx = { ownerId: ball.id, left: cfg.itemDur, total: cfg.itemDur };
-    banner("👑 " + nome + " PAROU O TEMPO!", "#ffd60a");
     rings.push({ x:ball.x, y:ball.y, r:0.06, vr:3.4, life:0.9, maxLife:0.9, color:"#b26bff", width:0.016 });
     rings.push({ x:ball.x, y:ball.y, r:0.03, vr:2.2, life:1.1, maxLife:1.1, color:"#ffd60a", width:0.010 });
   } else if (type === "tron"){
     tronFx = { ballId: ball.id, left: cfg.itemDur, total: cfg.itemDur,
                heading: Math.atan2(ball.vy, ball.vx), transIn: 0.55,
                focusId:-1, focusUntil:0, focalK:0.92, cutFlash:0 };
-    banner("👁️ VISÃO TRON: " + nome + "!", "#19e3d2");
   } else if (type === "battery"){
     batteryFx = { ballId: ball.id, left: cfg.itemDur, total: cfg.itemDur };
-    banner("🔋 " + nome + " IMUNE POR " + cfg.itemDur + "s!", "#8aff2e");
     rings.push({ x:ball.x, y:ball.y, r:ball.r*1.5, vr:2.4, life:0.7, maxLife:0.7, color:"#8aff2e", width:0.014 });
     rings.push({ x:ball.x, y:ball.y, r:ball.r, vr:1.6, life:0.9, maxLife:0.9, color:"#ffd60a", width:0.009 });
   } else if (type === "giga"){
     var baseRG = ball.baseR || ball.r;
     gigaFx = { ballId: ball.id, left: cfg.itemDur, total: cfg.itemDur,
                baseR: baseRG, targetR: baseRG * 3.2 };
-    banner("🟠 " + nome + " VIROU GIGA BALL!", "#ff8a1e");
     rings.push({ x:ball.x, y:ball.y, r:ball.r*2, vr:3.2, life:0.8, maxLife:0.8, color:"#ff8a1e", width:0.018 });
     if (cfg.efeitos){ shake = Math.min(1.15, shake + 0.55); zoomPunch = Math.min(1, zoomPunch + 0.6); }
   } else if (type === "clone"){
-    banner("🧬 CLONE BALL: +2 " + nome + "!", "#ff5fd2");
     for (var ci2=0; ci2<2; ci2++) spawnClone(ball, ci2);
     rings.push({ x:ball.x, y:ball.y, r:0.06, vr:2.6, life:0.8, maxLife:0.8, color:"#ff5fd2", width:0.015 });
   } else if (type === "shoot"){
-    banner("⚽ MEGA SHOOT BALL: " + nome + "!", "#ff3860");
     launchMegaShoot(ball);
   } else {
     ball.boostType = type;               /* oposto troca; mesmo tipo renova */
     ball.boostLeft = cfg.itemDur;
     ball.boostTotal = cfg.itemDur;
-    banner(type === "fast" ? "⚡ " + nome + " SUPER VELOZ!" : "🐢 " + nome + " LENTA!", st.color);
   }
   burst(ball.x, ball.y, st.color, 34, 0.95, 0.7, 0.013);
   rings.push({ x:ball.x, y:ball.y, r:0.05, vr:1.7, life:0.5, maxLife:0.5, color:st.color, width:0.012 });
@@ -5212,7 +5192,6 @@ function update(dt){
         tronFx = null;
         lastSpecialEndAt = matchTime;
         SFX.timeUnlock();
-        banner("👁️ Visão normal de volta", "#19e3d2");
       }
     }
   }
@@ -5224,7 +5203,6 @@ function update(dt){
       supremeFx = null;
       lastSpecialEndAt = matchTime;
       SFX.timeUnlock();
-      banner("👑 O tempo voltou ao normal", "#b26bff");
     }
   }
   /* 🔋 bateria: cronômetro do escudo, faíscas e descarga no fim */
@@ -5247,7 +5225,6 @@ function update(dt){
       if (batteryFx.left <= 0){
         batteryFx = null;
         SFX.batteryOff();
-        banner("🔋 " + (activeTeams[bb.team].name||"Time") + ": bateria descarregou!", "#9aa3c0");
         rings.push({ x:bb.x, y:bb.y, r:bb.r*1.5, vr:1.1, life:0.55, maxLife:0.55, color:"#8aff2e", width:0.010 });
         burst(bb.x, bb.y, "#8aff2e", 18, 0.7, 0.55, 0.011);
       }
@@ -5278,7 +5255,6 @@ function update(dt){
       if (gigaFx.left <= 0){
         gb2.r = gigaFx.baseR;
         gigaFx = null;
-        banner("🟠 " + (activeTeams[gb2.team].name||"Time") + " voltou ao tamanho normal", "#9aa3c0");
         rings.push({ x:gb2.x, y:gb2.y, r:gb2.r*2.2, vr:1.6, life:0.6, maxLife:0.6, color:"#ff5a1e", width:0.012 });
         burst(gb2.x, gb2.y, "#ff5a1e", 22, 0.8, 0.6, 0.012);
         SFX.batteryOff();
@@ -5291,7 +5267,6 @@ function update(dt){
     if (matchTime - mine.born >= mine.ttl){
       SFX.mineDisarm();
       burst(mine.x, mine.y, "#9aa3c0", 12, 0.35, 0.7, 0.012);
-      banner("💣 Mina desarmada… ufa!", "#9aa3c0");
       return false;
     }
     return true;
@@ -6847,7 +6822,7 @@ function draw(){
   else { var _rIn = Math.max(4, R - 12*(L.arenaR/490)); ctx.beginPath(); ctx.ellipse(L.cx, L.cy, _rIn, _rIn*ARENA_Y, 0, 0, 6.2832); ctx.stroke(); }
 
   /* ---- bolinhas ---- */
-  var showNames = balls.filter(function(b){return b.alive;}).length <= 14;
+  /* sem nome embaixo da bolinha: a sigla e as cores no meio dela já identificam o time */
   balls.forEach(function(b){
     if (!b.alive) return;
     var team = activeTeams[b.team];
@@ -6986,22 +6961,6 @@ function draw(){
       ctx.fillStyle = "#ffffff";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(label, px2, py2 + fs*0.04);
-    }
-    /* nome embaixo, sem crop: encosta na borda, o nome desliza
-       para dentro; perto do fundo, ele sobe para cima da bolinha */
-    if (showNames && team.name){
-      var nfs = clamp(br*0.44, 17, 34);
-      ctx.font = "800 " + nfs + "px system-ui, Arial, sans-serif";
-      ctx.textAlign = "center";
-      ctx.lineWidth = 5; ctx.strokeStyle = "rgba(0,0,0,0.85)";
-      var ntw = ctx.measureText(team.name).width;
-      var nx = clamp(bx, ntw/2 + 8, W - ntw/2 - 8);
-      var ny = by + br + 5;
-      if (ny + nfs > H - 6){ ctx.textBaseline = "bottom"; ny = by - br - 5; }
-      else ctx.textBaseline = "top";
-      ctx.strokeText(team.name, nx, ny);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillText(team.name, nx, ny);
     }
   });
 
@@ -7245,26 +7204,7 @@ function draw(){
         ctx.globalAlpha = ma;
       }
       ctx.restore();
-      /* texto da cena */
-      var cNome = (activeTeams[cutscene.ball.team].name || "Time").toUpperCase();
-      var cTxt = cutscene.type === "fast" ? "⚡ " + cNome + " SUPER VELOZ! " + cfg.itemDur + "s"
-        : cutscene.type === "slow" ? "🐢 " + cNome + " AMALDIÇOADO: LENTO! " + cfg.itemDur + "s"
-        : cutscene.type === "tron" ? "👁️ " + cNome + ": VISÃO TRON! " + cfg.itemDur + "s"
-        : cutscene.type === "battery" ? "🔋 " + cNome + " IMUNE POR " + cfg.itemDur + "s!"
-        : cutscene.type === "giga" ? "🟠 " + cNome + " VIROU GIGA BALL! " + cfg.itemDur + "s"
-        : cutscene.type === "clone" ? "👥 " + cNome + " CLONE BALL: +2 BOLINHAS!"
-        : "👑 " + cNome + " PAROU O TEMPO!";
-      var cfs3 = fitFont(cTxt, W*0.92, (L.vertical? W*0.066 : Math.min(W,H)*0.066), "900");
-      ctx.save();
-      ctx.globalAlpha = ma;
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.font = "900 " + cfs3 + "px system-ui, Arial, sans-serif";
-      ctx.lineWidth = cfs3*0.17; ctx.strokeStyle = "rgba(0,0,0,0.92)";
-      var cty = L.cy + L.arenaR*0.80;
-      ctx.strokeText(cTxt, W/2, cty);
-      ctx.fillStyle = epic ? "#ffd60a" : cst.color;
-      ctx.fillText(cTxt, W/2, cty);
-      ctx.restore();
+      /* sem escrita na mini-cena: só o vocal do item na coleta */
     }
   }
   /* contador de combo de linhas */
