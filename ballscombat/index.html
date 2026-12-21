@@ -2617,7 +2617,10 @@ var _isTouch = !!(window.matchMedia &&
    (0 = tudo · 1 = sem halo largo dos fios, menos partículas ·
    2 = fios em 2 camadas, brilho só no perigo/boost) */
 var _effScale = 1;
-var _fxTier = 0;
+/* celular já começa um nível abaixo (sem o halo largo dos fios):
+   é a passada mais cara e a diferença visual é mínima; se o
+   aparelho sustentar 60fps limpos, o vigia sobe de volta sozinho */
+var _fxTier = _isTouch ? 1 : 0;
 
 /* ================================================================
    DESEMPENHO — sprites e cenários em cache.
@@ -4916,7 +4919,9 @@ function eliminate(ball, cause){
     if (!other.alive || other === ball) return;
     var dx = other.x-ball.x, dy = other.y-ball.y;
     var d = Math.hypot(dx,dy) || 0.001;
-    var push = clamp(0.055/d, 0.012, 0.075) * fx;
+    /* teto contido: empurrão só visual — grande demais, a bolinha
+       desenhada atravessava fio sem a física registrar toque */
+    var push = clamp(0.055/d, 0.012, 0.035) * fx;
     other.pushX += dx/d*push; other.pushY += dy/d*push;
   });
   if (fx > 0){
@@ -5265,8 +5270,12 @@ function checkThreadCuts(){
     /* coleta TODAS as linhas tocadas neste instante */
     var touched = _touched; touched.length = 0;
     /* rejeição rápida: atacante longe demais da vítima não alcança
-       nenhum fio dela (o fio mais longo vai até a borda) */
-    var maxReach = Math.max(ARENA_X, ARENA_Y)*arenaScale + 0.1;
+       nenhum fio dela. O fio mais longo NÃO é o maior lado da arena:
+       vítima num canto e âncora no canto oposto = diagonal inteira
+       (no celular ~4,3 unidades, o dobro do maior lado). Com o limite
+       antigo (maior lado), quem tocava a metade distante do fio nem
+       era conferido e atravessava sem arrebentar — o bug do vídeo. */
+    var maxReach = 2*Math.hypot(ARENA_X, ARENA_Y)*arenaScale + 0.1;
     var nearAtk = _nearAtk; nearAtk.length = 0;
     for (var ai0=0; ai0<balls.length; ai0++){
       var atk0 = balls[ai0];
@@ -5285,9 +5294,9 @@ function checkThreadCuts(){
       var minY = Math.min(victim.y, victim.py, ay), maxY = Math.max(victim.y, victim.py, ay);
       for (var ai=0; ai<nearAtk.length; ai++){
         var atk = nearAtk[ai];
-        /* raio + anel visual da bolinha e halo do fio: encostou na
-           imagem, arrebenta (mesma margem da bola do Mega Shoot) */
-        var reach = atk.r + 0.010;
+        /* raio + anel visual da bolinha (anel/halo passam do raio
+           lógico) e largura do fio: encostou na imagem, arrebenta */
+        var reach = atk.r + 0.016;
         /* rejeição rápida por caixa envolvente (caminho do atacante) */
         if (Math.max(atk.x, atk.px) < minX-reach || Math.min(atk.x, atk.px) > maxX+reach) continue;
         if (Math.max(atk.y, atk.py) < minY-reach || Math.min(atk.y, atk.py) > maxY+reach) continue;
@@ -7456,14 +7465,45 @@ function vinhetaSprite(L){
   _vinhetaCache = { key:key, cv:cv };
   return cv;
 }
+/* CENÁRIO FUNDIDO: fundo + halo da arena + gramado + vinheta num
+   sprite só, com 24px de margem em volta (a tremida de impacto
+   desloca o sprite sem revelar borda preta). Antes eram 4 passadas
+   de tela cheia em 1080x~2340 por frame — overdraw que o Safari do
+   iPhone não sustenta a 60fps e virava picote. Agora é 1 drawImage,
+   na mesma resolução Full HD e com o mesmo visual (a vinheta fica
+   sob as bolinhas; o reforço de perigo continua por cima).
+   Na morte súbita (campo encolhendo) volta o caminho separado. */
+var _cenarioCache = { key:"", cv:null };
+var CEN_MARGEM = 24;
+function cenarioSprite(L, meta){
+  var key = L.W + "x" + L.H + "|" + meta.fill + "|" + meta.color + "|" +
+            Math.round(L.cx) + "," + Math.round(L.cy) + "|" +
+            Math.round(L.arenaR) + "|" + ARENA_X.toFixed(3) + "x" + ARENA_Y.toFixed(3);
+  if (_cenarioCache.key === key) return _cenarioCache.cv;
+  var M = CEN_MARGEM;
+  var cv = _mkCanvas(L.W + M*2, L.H + M*2), c = cv.getContext("2d");
+  c.drawImage(fundoSprite(L, meta), M, M, L.W, L.H);
+  /* halo ao redor do campo (mesmo brilho de antes, assado) */
+  var rx = ARENA_X*L.arenaR*1.06, ry = ARENA_Y*L.arenaR*1.06;
+  c.globalAlpha = 0.20;
+  c.drawImage(glowSprite("#78aaff"), L.cx+M-rx, L.cy+M-ry, rx*2, ry*2);
+  c.globalAlpha = 1;
+  var fx0 = L.cx-ARENA_X*L.arenaR, fy0 = L.cy-ARENA_Y*L.arenaR;
+  c.drawImage(campoSprite(L, meta), fx0+M, fy0+M, ARENA_X*L.arenaR*2, ARENA_Y*L.arenaR*2);
+  c.drawImage(vinhetaSprite(L), M, M, L.W, L.H);
+  _cenarioCache = { key:key, cv:cv };
+  return cv;
+}
 function draw(){
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
   var L = layout(), W = L.W, H = L.H;
-  /* piso da arena cobrindo a tela inteira (sprite em cache:
-     gradientes e refletores assados, um drawImage por frame) */
+  /* piso da arena cobrindo a tela inteira: cenário fundido num
+     sprite só (fundo+halo+gramado+vinheta, ver cenarioSprite);
+     caminho separado só na morte súbita, com o campo encolhendo */
   var _metaBg = ARENAS[effectiveArena()];
-  ctx.drawImage(fundoSprite(L, _metaBg), 0, 0, W, H);
+  var useCenario = !(tronFx && state === "playing") && arenaScale >= 0.995;
+  if (!useCenario) ctx.drawImage(fundoSprite(L, _metaBg), 0, 0, W, H);
 
   if (tronFx && state === "playing"){
     drawTron(L);
@@ -7491,11 +7531,15 @@ function draw(){
   function X(x){ return L.cx + x*L.arenaR; }
   function Y(y){ return L.cy + y*L.arenaR; }
 
-  /* halo ao redor do campo (sprite de brilho esticado): área contida
-     — é uma mistura alfa do tamanho da arena, cara no celular */
-  drawGlowEllipse(L.cx, L.cy, ARENA_X*R*1.06, ARENA_Y*R*1.06,
-                  sudden ? "#ff2e4d" : "#78aaff",
-                  (sudden ? 0.26 : 0.20) * (_fxTier >= 2 ? 0.7 : 1));
+  /* cenário fundido (fundo+halo+gramado+vinheta) numa passada só,
+     já sob a tremida/zoom; na morte súbita, halo vermelho ao vivo */
+  if (useCenario){
+    ctx.drawImage(cenarioSprite(L, _metaBg), -CEN_MARGEM, -CEN_MARGEM);
+  } else {
+    drawGlowEllipse(L.cx, L.cy, ARENA_X*R*1.06, ARENA_Y*R*1.06,
+                    sudden ? "#ff2e4d" : "#78aaff",
+                    (sudden ? 0.26 : 0.20) * (_fxTier >= 2 ? 0.7 : 1));
+  }
 
   var _poly = arenaPoly();
   var _arenaMeta = ARENAS[effectiveArena()];
@@ -7518,11 +7562,11 @@ function draw(){
     ctx.setLineDash([]);
     ctx.restore();
   }
-  /* gramado + marcações: sprite em cache, escalado junto com o
-     campo quando a morte súbita encolhe a arena */
+  /* gramado + marcações: já vem no cenário fundido; separado só
+     na morte súbita, escalado junto com o campo que encolhe */
   var fx0 = L.cx-ARENA_X*R, fy0 = L.cy-ARENA_Y*R;
   var fw = ARENA_X*R*2, fh = ARENA_Y*R*2;
-  ctx.drawImage(campoSprite(L, _arenaMeta), fx0, fy0, fw, fh);
+  if (!useCenario) ctx.drawImage(campoSprite(L, _arenaMeta), fx0, fy0, fw, fh);
 
   ctx.save();
   polyPath(1); ctx.clip();
@@ -8329,10 +8373,11 @@ function draw(){
       ctx.restore();
     }
   }
-  /* vinheta cinematográfica + reforço de perigo (sprite em cache;
-     o perigo entra como segunda passada com alfa proporcional) */
+  /* vinheta cinematográfica: já assada no cenário fundido — aqui
+     só o reforço de perigo, com alfa proporcional (e a vinheta
+     inteira nos caminhos sem cenário: Tron e morte súbita) */
   var vig = Math.max(dangerVignette, lastLineFx);
-  ctx.drawImage(vinhetaSprite(L), 0, 0, W, H);
+  if (!useCenario) ctx.drawImage(vinhetaSprite(L), 0, 0, W, H);
   if (vig > 0.02){
     ctx.globalAlpha = clamp(vig*1.1, 0, 1);
     ctx.drawImage(vinhetaSprite(L), 0, 0, W, H);
@@ -12421,11 +12466,13 @@ function frame(ts){
   if (!lastTs) lastTs = ts;
   var frameMs = ts - lastTs;
   lastTs = ts;
-  /* dt quantizado em múltiplos de 1/240 (o passo da física): cada
-     substep tem sempre a mesma duração, sem judder de passo variável;
-     teto de 1/30s: frame lento desacelera um instante em vez de
-     simular tempo demais e atrasar o próximo (espiral de travada) */
-  var dt = Math.min(1/30, Math.round(frameMs/1000*240)/240);
+  /* dt = tempo real do frame, sem quantizar: quantizar em 1/240
+     fazia a velocidade oscilar ±25% num frame quando o vsync do
+     Safari variava 1ms (picote visível mesmo a 60fps). A física já
+     subdivide em substeps de ~1/240 por dentro. Teto de 1/30s:
+     frame lento desacelera um instante em vez de simular tempo
+     demais e atrasar o próximo (espiral de travada) */
+  var dt = Math.min(1/30, Math.max(1/480, frameMs/1000));
   /* fora da arena (login, menu, hub) não desenha o jogo escondido */
   if (!_gameScreenEl) _gameScreenEl = $("gameScreen");
   if (!_gameScreenEl.classList.contains("on")) return;
@@ -12440,36 +12487,37 @@ function frame(ts){
     draw();
     if (state === "paused") _pausedDrawn = true;
   }
-  /* vigia de fluidez: a resolução é Full HD fixa e NUNCA baixa.
-     Só travada REAL e SUSTENTADA cede nos efeitos (_fxTier): janela
-     de 60 frames com média acima de 20,5ms em 2 janelas seguidas
-     (~2s abaixo de ~49fps) desce 1 nível de efeitos; 5 janelas
-     folgadas seguidas (média < 14,5ms) sobem de volta. Um pico
-     isolado (decode de áudio, retorno de outro app) não muda nada. */
+  /* vigia de fluidez: a resolução é Full HD fixa e NUNCA baixa;
+     quem cede é só o nível de efeitos (_fxTier). Picote é ritmo
+     quebrado, não média baixa: alternar 8ms/25ms dá média boa e
+     imagem tremendo. Então o vigia conta FRAMES PERDIDOS (>20ms,
+     perdeu o vsync de 60Hz): janela de 30 frames com 6+ perdidos
+     desce 1 nível na hora (~0,5s de picote, não 2s); subir de
+     volta exige 6 janelas limpas seguidas (~3s), sem gangorra.
+     Um pico isolado (decode de áudio, retorno de app) não muda nada. */
   var medindo = state === "countdown" ||
                 (state === "playing" && matchTime > 0.5);
   if (medindo && frameMs > 0 && frameMs < 100){
     if (_perfWarmup > 0){ _perfWarmup--; }
     else {
       _perfFrames++; _perfTime += frameMs;
-      if (_perfFrames >= 60){
+      if (frameMs > 20) _perfBadStreak++;   /* frames perdidos na janela */
+      if (_perfFrames >= 30){
         var avgMs = _perfTime / _perfFrames;
-        _perfFrames = 0; _perfTime = 0;
-        if (avgMs > 20.5){
+        var perdidos = _perfBadStreak;
+        _perfFrames = 0; _perfTime = 0; _perfBadStreak = 0;
+        if (perdidos >= 6 || avgMs > 20.5){
           _perfGoodStreak = 0;
-          if (++_perfBadStreak >= 2 && _fxTier < 2){
-            _fxTier++; _perfBadStreak = 0;
-          }
-        } else if (avgMs < 14.5){
-          _perfBadStreak = 0;
-          if (++_perfGoodStreak >= 5 && _fxTier > 0){
+          if (_fxTier < 2) _fxTier++;
+        } else if (perdidos <= 1 && avgMs < 14.5){
+          if (++_perfGoodStreak >= 6 && _fxTier > 0){
             _fxTier--; _perfGoodStreak = 0;
           }
-        } else { _perfBadStreak = 0; _perfGoodStreak = 0; }
+        } else _perfGoodStreak = 0;
       }
     }
   } else if (frameMs >= 100){
-    _perfFrames = 0; _perfTime = 0;   /* aba dormiu: zera a janela */
+    _perfFrames = 0; _perfTime = 0; _perfBadStreak = 0;   /* aba dormiu: zera a janela */
   }
 }
 
