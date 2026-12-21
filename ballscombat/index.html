@@ -2,9 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
-<!-- v41: HTML sempre revalidado — Safari com HTML velho em cache
-     apontava para os vocais antigos (Mega Shoot afinado). Os arquivos
-     de voz também ganharam nomes novos (vocal-*-v41.mp3). -->
+<!-- v42: revisão externa (Claude) aplicada — dt alinhado ao período
+     real da tela (mediana, n vsyncs, sem pular quadro em 60Hz),
+     halo/feixe em sprite, ruído de SFX pré-gerado e HUD ?dbg=1.
+     HTML sempre revalidado (cache velho apontava p/ vocais antigos);
+     vozes seguem nos arquivos v41, buffer a 1x. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
@@ -73,12 +75,15 @@
 
   /* aviso flutuante: sempre no centro superior da tela, nunca embaixo */
   .toast{
-    position:fixed; left:50%; top:calc(18px + env(safe-area-inset-top,0px));
-    transform:translateX(-50%) translateY(-20px); background:#fff; color:#111; font-weight:800;
+    /* sem transform: camada DOM deslocada sobre o canvas animado
+       força recomposição no Safari a cada frame da partida */
+    position:fixed; left:0; right:0; margin:0 auto; width:max-content;
+    top:calc(18px + env(safe-area-inset-top,0px));
+    background:#fff; color:#111; font-weight:800;
     padding:12px 18px; border-radius:13px; opacity:0; pointer-events:none; transition:.25s; z-index:50;
     max-width:92vw; text-align:center; font-size:15px; box-shadow:0 12px 34px rgba(0,0,0,.5);
   }
-  .toast.on{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast.on{ opacity:1; }
 
   /* ---------- capa ---------- */
   #coverCanvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
@@ -290,8 +295,9 @@
   .overlay .sub{ color:rgba(255,255,255,.82); font-size:14px; font-weight:700;
     text-shadow:0 2px 10px rgba(0,0,0,.9); }
   #tapHint{
-    position:absolute; left:50%; bottom:calc(72px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-    transform:translateX(-50%); z-index:4; pointer-events:none;
+    position:absolute; left:0; right:0; margin:0 auto; width:max-content;
+    bottom:calc(72px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    z-index:4; pointer-events:none;
     color:rgba(255,255,255,.75); font-size:12.5px; font-weight:800;
     background:rgba(2,3,10,.45); border-radius:999px; padding:6px 14px;
     opacity:0; transition:opacity .5s; white-space:normal;
@@ -1586,7 +1592,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
-    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v41</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v42</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -2618,6 +2624,26 @@ var canvas = $("game"),
     ctx = canvas.getContext("2d", { alpha:false, desynchronized:true });
 var _isTouch = !!(window.matchMedia &&
   window.matchMedia("(pointer:coarse)").matches);
+/* Diagnóstico opcional por URL (v42, revisão externa): só liga com
+   ?dbg=1. Ex.: ?dbg=1&off=halo,particulas&escala=0.5 — off desliga
+   uma camada por vez p/ isolar o custo dela no aparelho; escala<1
+   baixa a resolução SÓ neste modo (no jogo normal é Full HD fixo).
+   Sem dbg, nada disto roda nem aparece. */
+var DBG = { on:false, off:{}, escala:1 };
+try {
+  var _qs = new URLSearchParams(window.location.search);
+  if (_qs.get("dbg") === "1"){
+    DBG.on = true;
+    (_qs.get("off") || "").split(",").forEach(function(nome){
+      nome = nome.trim().toLowerCase();
+      if (nome === "particula" || nome === "particles") nome = "particulas";
+      if (nome === "glow") nome = "halo";
+      if (nome) DBG.off[nome] = true;
+    });
+    var _esc = parseFloat(_qs.get("escala"));
+    if (_esc > 0) DBG.escala = Math.min(1, Math.max(0.25, _esc));
+  }
+} catch(e){}
 /* escala efetiva de renderização vs. base 1080 (fitCanvas atualiza).
    A resolução é Full HD fixa (1080 no lado menor) e NUNCA baixa:
    quem cede sob travada sustentada é só o nível de efeitos _fxTier
@@ -2664,18 +2690,46 @@ function glowSprite(color){
   return spr;
 }
 function drawGlow(x, y, r, color, alpha){
-  if (alpha <= 0.003 || r <= 0) return;
+  if (DBG.off.halo || alpha <= 0.003 || r <= 0) return;
   var prev = ctx.globalAlpha;
   ctx.globalAlpha = prev * Math.min(1, alpha);
   ctx.drawImage(glowSprite(color), x-r, y-r, r*2, r*2);
   ctx.globalAlpha = prev;
 }
 function drawGlowEllipse(x, y, rx, ry, color, alpha){
-  if (alpha <= 0.003) return;
+  if (DBG.off.halo || alpha <= 0.003) return;
   var prev = ctx.globalAlpha;
   ctx.globalAlpha = prev * Math.min(1, alpha);
   ctx.drawImage(glowSprite(color), x-rx, y-ry, rx*2, ry*2);
   ctx.globalAlpha = prev;
+}
+/* feixe de luz do item especial: sprite pré-renderizado por cor
+   (gradiente vertical + queda nas bordas assados uma vez) — antes
+   era um createLinearGradient novo a cada frame com item na tela */
+var _beamSprites = {};
+function beamSprite(color){
+  var spr = _beamSprites[color];
+  if (spr) return spr;
+  spr = _mkCanvas(96, 256);
+  var g = spr.getContext("2d");
+  var vert = g.createLinearGradient(0, 0, 0, 256);
+  vert.addColorStop(0, rgba(color, 0));
+  vert.addColorStop(1, rgba(color, 0.40));
+  g.fillStyle = vert;
+  g.fillRect(0, 0, 96, 256);
+  g.globalCompositeOperation = "destination-in";
+  var horiz = g.createLinearGradient(0, 0, 96, 0);
+  horiz.addColorStop(0, "rgba(0,0,0,0)");
+  horiz.addColorStop(0.5, "rgba(0,0,0,1)");
+  horiz.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = horiz;
+  g.fillRect(0, 0, 96, 256);
+  _beamSprites[color] = spr;
+  return spr;
+}
+function drawBeam(ix, iy, ir, color){
+  if (DBG.off.halo) return;
+  ctx.drawImage(beamSprite(color), ix-ir*0.55, iy-ir*4.6, ir*1.1, ir*4.6);
 }
 /* corpo + rosto da bolinha (gradiente, listras, sigla, vidro)
    assados num sprite por time; o anel e a deformação vão ao vivo */
@@ -3240,7 +3294,10 @@ function ensureAudio(){
   musicGain.gain.value = (cfg.som && cfg.musica) ? cfg.musicaVol * 0.85 : 0;
   musicGain.connect(duckGain);   /* reverb de sala já vem gravado nos stems */
   try { recDest = AC.createMediaStreamDestination(); compNode.connect(recDest); } catch(e){ recDest = null; }
-  noiseBuf = AC.createBuffer(1, AC.sampleRate*1, AC.sampleRate);
+  /* ruído de SFX pré-gerado UMA vez (2s) e reutilizado com offset
+     rotativo a cada impacto — nenhum buffer é alocado no meio da
+     partida (alocação + GC = micro travada) */
+  noiseBuf = AC.createBuffer(1, AC.sampleRate*2, AC.sampleRate);
   var d = noiseBuf.getChannelData(0);
   for (var i=0;i<d.length;i++) d[i] = Math.random()*2-1;
   /* vozes decodificadas desde já (menu/login), nunca durante a
@@ -3281,6 +3338,7 @@ function tone(type, f0, f1, dur, vol, delay){
   voices++; o.onended = function(){ voices--; };
   o.start(t); o.stop(t+dur+0.02);
 }
+var _noiseCursor = 0;
 function noise(dur, vol, filterType, f0, f1, delay){
   if (!AC || !noiseBuf) return;
   var t = AC.currentTime + (delay||0);
@@ -3295,7 +3353,8 @@ function noise(dur, vol, filterType, f0, f1, delay){
   src.connect(fl); fl.connect(g); connectPan(g);
   sfxVerbSend(g, 0.10);
   voices++; src.onended = function(){ voices--; };
-  src.start(t, rand(0,0.5)); src.stop(t+dur+0.02);
+  _noiseCursor = (_noiseCursor + dur + 0.371) % 1.5;
+  src.start(t, _noiseCursor); src.stop(t+dur+0.02);
 }
 var SFX = {
   wall: function(strength){
@@ -3493,7 +3552,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v41";
+window.__BALLS_VERSAO = "v42";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -4987,15 +5046,18 @@ function segIntersect(ax,ay,bx,by,cx,cy,dx,dy){
 function particleGet(){
   var p = _particlePool.pop() || {};
   p.smoke = false; p.confetti = false;
+  p.ox = undefined; p.oy = undefined; p._rx = undefined;
   return p;
 }
 function ringPush(x, y, r, vr, life, color, width){
   var g = _ringPool.pop() || {};
   g.x = x; g.y = y; g.r = r; g.vr = vr;
   g.life = life; g.maxLife = life; g.color = color; g.width = width;
+  g.or = undefined; g._rr = undefined;
   rings.push(g);
 }
 function burst(x, y, color, n, power, life, size){
+  if (DBG.off.particulas) return;   /* diagnóstico: isola o custo */
   if (!cfg.efeitos && n > 10) n = 10;
   /* aparelho sofrendo (travada sustentada): menos partículas por
      explosão e teto menor — o efeito continua, a resolução não cai */
@@ -5017,6 +5079,7 @@ function burst(x, y, color, n, power, life, size){
   }
 }
 function confettiBurst(){
+  if (DBG.off.particulas) return;
   var colors = PALETTE.concat(["#ffffff"]);
   for (var i=0;i<46;i++){
     var pt = particleGet();
@@ -7117,12 +7180,8 @@ function drawTron(L){
     ctx.fillRect(wx2, wy2, 3.2, 2.2);
   }
   ctx.globalAlpha = 1;
-  /* brilho do horizonte */
-  var hGlow = ctx.createLinearGradient(0,horizon-H*0.07,0,horizon+H*0.05);
-  hGlow.addColorStop(0,"rgba(25,227,210,0)");
-  hGlow.addColorStop(0.62,"rgba(25,227,210,0.34)");
-  hGlow.addColorStop(1,"rgba(25,227,210,0)");
-  ctx.fillStyle = hGlow; ctx.fillRect(0,horizon-H*0.07,W,H*0.12);
+  /* brilho do horizonte (sprite em cache, sem gradiente por frame) */
+  drawGlowEllipse(W/2, horizon, W*0.55, H*0.07, "#19e3d2", 0.34);
   /* ----- chão reflexivo (já no sprite; grade neon por cima) ----- */
   /* grade neon */
   ctx.lineCap = "round";
@@ -7159,14 +7218,7 @@ function drawTron(L){
     var q = proj(b.x, b.y, 0);
     if (!q) return;
     var rw = clamp(b.r*1.7/q.z*focal, 4, 300);
-    var rg = ctx.createRadialGradient(q.x,q.y,1,q.x,q.y,rw);
-    rg.addColorStop(0, rgba(lineCol(activeTeams[b.team]), 0.4));
-    rg.addColorStop(1, rgba(lineCol(activeTeams[b.team]), 0));
-    ctx.save();
-    ctx.translate(q.x,q.y); ctx.scale(1,0.32); ctx.translate(-q.x,-q.y);
-    ctx.fillStyle = rg;
-    ctx.beginPath(); ctx.arc(q.x,q.y,rw,0,6.2832); ctx.fill();
-    ctx.restore();
+    drawGlowEllipse(q.x, q.y, rw, rw*0.32, lineCol(activeTeams[b.team]), 0.4);
   });
   /* ----- muro de luz da arena ----- */
   var wallCol = sudden ? "#ff2e4d" : "#19e3d2";
@@ -7230,11 +7282,10 @@ function drawTron(L){
     });
     ctx.stroke();
   });
-  /* névoa de profundidade sobre o fundo da arena */
-  var fogG = ctx.createLinearGradient(0,horizon-H*0.02,0,H*0.72);
-  fogG.addColorStop(0,"rgba(6,48,70,0.42)");
-  fogG.addColorStop(1,"rgba(6,48,70,0)");
-  ctx.fillStyle = fogG; ctx.fillRect(0,horizon-H*0.02,W,H*0.3);
+  /* névoa de profundidade (faixas sólidas, sem gradiente por frame) */
+  ctx.fillStyle = "rgba(6,48,70,0.30)"; ctx.fillRect(0,horizon-H*0.02,W,H*0.10);
+  ctx.fillStyle = "rgba(6,48,70,0.16)"; ctx.fillRect(0,horizon+H*0.08,W,H*0.12);
+  ctx.fillStyle = "rgba(6,48,70,0.07)"; ctx.fillRect(0,horizon+H*0.20,W,H*0.10);
   /* ----- linhas = feixes LED ----- */
   var pulseT = 0.92 + 0.13*Math.sin(idleTime*5.2);
   balls.forEach(function(b){
@@ -7264,12 +7315,8 @@ function drawTron(L){
     var hq = proj(sn.hx, sn.hy, 0.10);
     if (hq){
       var fr = clamp(0.16/hq.z*focal, 12, 260)*a2;
-      var fg2 = ctx.createRadialGradient(hq.x,hq.y,1,hq.x,hq.y,fr);
-      fg2.addColorStop(0,"rgba(255,255,255,"+(0.85*a2)+")");
-      fg2.addColorStop(0.35, rgba(sn.color, 0.55*a2));
-      fg2.addColorStop(1, rgba(sn.color, 0));
-      ctx.fillStyle = fg2;
-      ctx.beginPath(); ctx.arc(hq.x,hq.y,fr,0,6.2832); ctx.fill();
+      drawGlow(hq.x, hq.y, fr, sn.color, 0.55*a2);
+      drawGlow(hq.x, hq.y, fr*0.45, "#ffffff", 0.85*a2);
       ctx.strokeStyle = rgba(sn.color, a2); ctx.lineWidth = 3; ctx.lineCap="round";
       for (var sh=0; sh<9; sh++){
         var sa = sh/9*6.2832 + sn.hx*20;
@@ -7287,10 +7334,7 @@ function drawTron(L){
     if (!q) return;
     var st = ITEM_STYLE[item.type];
     var sz = clamp(0.11/q.z*focal, 18, 190);
-    var glow = ctx.createRadialGradient(q.x,q.y,2,q.x,q.y,sz*1.7);
-    glow.addColorStop(0, rgba(st.color,0.65)); glow.addColorStop(1, rgba(st.color,0));
-    ctx.fillStyle = glow;
-    ctx.beginPath(); ctx.arc(q.x,q.y,sz*1.7,0,6.2832); ctx.fill();
+    drawGlow(q.x, q.y, sz*1.7, st.color, 0.65);
     ctx.strokeStyle = st.color; ctx.lineWidth = Math.max(3,sz*0.09);
     ctx.beginPath(); ctx.arc(q.x,q.y,sz*0.72,0,6.2832); ctx.stroke();
     ctx.font = sz + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
@@ -7301,10 +7345,7 @@ function drawTron(L){
     var q = proj(mine.x, mine.y, 0.10);
     if (!q) return;
     var sz = clamp(0.12/q.z*focal, 20, 220);
-    var glow = ctx.createRadialGradient(q.x,q.y,2,q.x,q.y,sz*1.9);
-    glow.addColorStop(0,"rgba(255,46,77,0.75)"); glow.addColorStop(1,"rgba(255,46,77,0)");
-    ctx.fillStyle = glow;
-    ctx.beginPath(); ctx.arc(q.x,q.y,sz*1.9,0,6.2832); ctx.fill();
+    drawGlow(q.x, q.y, sz*1.9, "#ff2e4d", 0.75);
     ctx.strokeStyle = "#ff2e4d"; ctx.lineWidth = Math.max(3,sz*0.08);
     ctx.setLineDash([sz*0.22,sz*0.16]);
     ctx.beginPath(); ctx.arc(q.x,q.y,sz*0.95,0,6.2832); ctx.stroke();
@@ -7325,13 +7366,15 @@ function drawTron(L){
     /* rastro estilo light cycle */
     var tq = proj(b.x-b.vx*0.34, b.y-b.vy*0.34, 0.10);
     if (tq){
-      var tg = ctx.createLinearGradient(tq.x,tq.y,q.x,q.y);
-      tg.addColorStop(0, rgba(tm.color,0));
-      tg.addColorStop(1, rgba(tm.color,0.75));
-      ctx.strokeStyle = tg;
+      /* rastro em dois trechos sólidos (sem gradiente por frame) */
       ctx.lineWidth = Math.max(2, br*0.34);
       ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(tq.x,tq.y); ctx.lineTo(q.x,q.y); ctx.stroke();
+      ctx.strokeStyle = rgba(tm.color, 0.22);
+      ctx.beginPath(); ctx.moveTo(tq.x,tq.y);
+      ctx.lineTo((tq.x+q.x)/2, (tq.y+q.y)/2); ctx.stroke();
+      ctx.strokeStyle = rgba(tm.color, 0.62);
+      ctx.beginPath(); ctx.moveTo((tq.x+q.x)/2, (tq.y+q.y)/2);
+      ctx.lineTo(q.x,q.y); ctx.stroke();
     }
     drawGlow(q.x, q.y, br*2.1, tm.color, 0.55);
     drawBallSprite(tm, q.x, q.y, br);
@@ -7659,8 +7702,9 @@ function draw(){
      sprite só (fundo+halo+gramado+vinheta, ver cenarioSprite);
      caminho separado só na morte súbita, com o campo encolhendo */
   var _metaBg = ARENAS[effectiveArena()];
-  var useCenario = !(tronFx && state === "playing") && arenaScale >= 0.995;
-  if (!useCenario) ctx.drawImage(fundoSprite(L, _metaBg), 0, 0, W, H);
+  var useCenario = !DBG.off.cenario && !(tronFx && state === "playing") && arenaScale >= 0.995;
+  if (DBG.off.cenario){ ctx.fillStyle = "#05060b"; ctx.fillRect(0, 0, W, H); }
+  else if (!useCenario) ctx.drawImage(fundoSprite(L, _metaBg), 0, 0, W, H);
 
   if (tronFx && state === "playing"){
     drawTron(L);
@@ -7723,7 +7767,7 @@ function draw(){
      na morte súbita, escalado junto com o campo que encolhe */
   var fx0 = L.cx-ARENA_X*R, fy0 = L.cy-ARENA_Y*R;
   var fw = ARENA_X*R*2, fh = ARENA_Y*R*2;
-  if (!useCenario) ctx.drawImage(campoSprite(L, _arenaMeta), fx0, fy0, fw, fh);
+  if (!useCenario && !DBG.off.cenario) ctx.drawImage(campoSprite(L, _arenaMeta), fx0, fy0, fw, fh);
 
   ctx.save();
   polyPath(1); ctx.clip();
@@ -7738,7 +7782,7 @@ function draw(){
      deixa misturar), halo colorido, cor viva do time e núcleo claro.
      Fio único (perigo) mantém a cor do time, só pulsa mais forte —
      nada de todo mundo virar vermelho e se confundir. */
-  if (cfg.rastro > 0){
+  if (cfg.rastro > 0 && !DBG.off.fios){
     var crowd = 0, bi2;
     for (bi2=0; bi2<balls.length; bi2++) if (balls[bi2].alive) crowd++;
     var crowdScale = crowd > 35 ? 0.42 : (crowd > 20 ? 0.58 : (crowd > 12 ? 0.8 : 1));
@@ -7762,7 +7806,12 @@ function draw(){
     /* passadas conforme o nível de efeitos: normal 4 camadas;
        sofrendo 3 (sem o halo largo, o mais caro); no limite 2
        (cor + núcleo). Resolução Full HD não muda em nenhum nível. */
-    var passes = _fxTier === 0 ? [0,1,2,3]
+    /* halo dos fios = passada 1 (traço largo translúcido em LOTE,
+       um stroke por time — o equivalente barato do sprite: sem
+       lighter, sem filter, sem gradiente por frame). off=halo no
+       diagnóstico remove só ela p/ medir o custo no aparelho. */
+    var passes = DBG.off.halo ? (_fxTier >= 2 ? [2,3] : [0,2,3])
+               : _fxTier === 0 ? [0,1,2,3]
                : _fxTier === 1 ? [0,2,3] : [2,3];
     /* fios em LOTE por time+estado: um stroke por grupo em vez de um
        por bolinha (5x5: ~30 strokes/frame viram ~6, com o mesmo
@@ -7956,15 +8005,8 @@ function draw(){
     ctx.save();
     ctx.globalAlpha = alpha;
     if (item.type === "supreme" || item.type === "tron" || item.type === "giga" || item.type === "clone" || item.type === "shoot"){
-      /* feixe de luz marcando o item especial */
-      var beam = ctx.createLinearGradient(ix, iy-ir*4.6, ix, iy);
-      beam.addColorStop(0, rgba(st.color, 0));
-      beam.addColorStop(1, rgba(st.color, 0.40));
-      ctx.fillStyle = beam;
-      ctx.beginPath();
-      ctx.moveTo(ix-ir*0.55, iy); ctx.lineTo(ix-ir*0.16, iy-ir*4.6);
-      ctx.lineTo(ix+ir*0.16, iy-ir*4.6); ctx.lineTo(ix+ir*0.55, iy);
-      ctx.closePath(); ctx.fill();
+      /* feixe de luz marcando o item especial (sprite em cache) */
+      drawBeam(ix, iy, ir, st.color);
     }
     /* brilho pulsante (sprite em cache) */
     drawGlow(ix, iy, ir*2.3, st.color, 0.55);
@@ -8000,11 +8042,14 @@ function draw(){
       ctx.strokeStyle = "#8aff2e"; ctx.lineWidth = Math.max(3, ir*0.10);
       roundRect(-bw/2, -bh/2, bw, bh, ir*0.16); ctx.fill(); ctx.stroke();
       var charge = 0.72 + Math.sin(idleTime*6.5 + item.x*9)*0.24;
-      var grad = ctx.createLinearGradient(0, bh/2, 0, -bh/2);
-      grad.addColorStop(0, "#2ee66b"); grad.addColorStop(1, "#ffd60a");
-      ctx.fillStyle = grad;
+      /* carga em dois tons sólidos (sem gradiente por frame) */
       var fillH = bh*0.86*charge;
+      ctx.fillStyle = "#2ee66b";
       roundRect(-bw/2 + ir*0.09, bh/2 - ir*0.07 - fillH, bw - ir*0.18, fillH, ir*0.10);
+      ctx.fill();
+      ctx.fillStyle = "#ffd60a";
+      roundRect(-bw/2 + ir*0.09, bh/2 - ir*0.07 - fillH, bw - ir*0.18,
+                Math.min(fillH, bh*0.30), ir*0.10);
       ctx.fill();
       ctx.font = (ir*0.95) + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
       ctx.fillText("⚡", 0, ir*0.04);
@@ -8075,6 +8120,7 @@ function draw(){
     ctx.beginPath(); ctx.arc(X(r.x), Y(r.y), r.r*L.arenaR, 0, 6.2832); ctx.stroke();
   });
 
+  if (!DBG.off.particulas){
   /* partículas em lote por cor+alfa: um fill por grupo em vez de
      save/translate/rotate/fill por partícula (centenas no pico);
      grupos reutilizados entre frames — zero alocação aqui */
@@ -8122,6 +8168,7 @@ function draw(){
     _grp.list.length = 0;   /* grupo volta vazio para o próximo frame */
   }
   ctx.globalAlpha = 1;
+  } /* fim das partículas (off=particulas pula) */
   ctx.restore(); /* fim do clip da arena */
 
   /* borda da arena */
@@ -8274,7 +8321,7 @@ function draw(){
   });
 
   /* confetes por cima de tudo (vitória) */
-  if (state === "finished"){
+  if (state === "finished" && !DBG.off.particulas){
     particles.forEach(function(pt){
       if (!pt.confetti) return;
       ctx.globalAlpha = clamp(pt.life/pt.maxLife,0,1);
@@ -8298,7 +8345,7 @@ function draw(){
   }
 
   /* ---- placarzinho no topo (arena em tela cheia atrás dele) ---- */
-  if (state !== "finished") drawMiniScore(L);
+  if (state !== "finished" && !DBG.off.placar) drawMiniScore(L);
 
   /* crédito da trilha na abertura, tipo filme */
   if (trackCredit && cfg.musica && cfg.som &&
@@ -8732,7 +8779,8 @@ function fitCanvas(){
   var vw = (box && box.clientWidth) || window.innerWidth || 390;
   var vh = (box && box.clientHeight) || window.innerHeight || 780;
   var oldX = ARENA_X, oldY = ARENA_Y;
-  var base = 1080;   /* Full HD: lado menor sempre 1080 */
+  var base = DBG.on ? Math.round(1080 * DBG.escala) : 1080;
+  /* Full HD: lado menor sempre 1080 (escala<1 só no ?dbg=1) */
   var novoW, novoH;
   if (vh >= vw){
     novoW = base;
@@ -12643,12 +12691,85 @@ var _gameScreenEl = null;
 var _perfFrames = 0, _perfTime = 0, _perfBadStreak = 0;
 var _accMs = 0;
 var _STEP_MS = 1000/60;
-/* posições do passo anterior, para interpolar o desenho */
+
+/* ================================================================
+   RELÓGIO ALINHADO AO VSYNC (v42, revisão externa do Claude)
+   O teto antigo de 60fps pulava quadros também em tela de 60Hz, e
+   o dt cru do rAF treme 1-2ms de um frame pro outro — cada frame a
+   bolinha andava um tanto diferente: picote mesmo com fps alto.
+   Agora o período REAL da tela é medido (mediana dos intervalos
+   recentes, encaixada nas taxas conhecidas) e cada dt é alinhado a
+   n períodos inteiros: em 60Hz, quadro normal é sempre n=1 (nunca
+   pula); quadro perdido vira n=2 e é compensado no acumulador, em
+   vez de virar salto. Um erro residual de fase corrige a deriva
+   para o relógio do jogo nunca andar mais rápido/devagar que o
+   real. Convive com o passo fixo + interpolação da v41: a
+   simulação segue em passos de 1/60s e o desenho interpola.
+   iPhone 17 (ProMotion adaptativo até 120Hz): a mediana acompanha
+   a taxa que a tela estiver entregando. */
+var _vsyncSamples = new Float32Array(90);
+var _vsyncScratch = new Float32Array(90);
+var _vsyncCount = 0, _vsyncHead = 0, _vsyncSinceCalc = 0;
+var _vsyncPeriod = 1000/60;   /* até medir, assume 60Hz */
+var _vsyncCalibrado = false;  /* sem alinhar antes da 1ª mediana */
+var _clockErr = 0;            /* deriva acumulada (ms) a corrigir */
+var _lastVsyncs = 1;
+var _TAXAS = [1000/120, 1000/90, 1000/80, 1000/60, 1000/48, 1000/30];
+function _medePeriodo(rawMs){
+  if (!(rawMs >= 4 && rawMs <= 40)) return;  /* fora disso é pausa/aba */
+  _vsyncSamples[_vsyncHead] = rawMs;
+  _vsyncHead = (_vsyncHead + 1) % _vsyncSamples.length;
+  if (_vsyncCount < _vsyncSamples.length) _vsyncCount++;
+  if (++_vsyncSinceCalc < 20 || _vsyncCount < 24) return;
+  _vsyncSinceCalc = 0;
+  /* mediana (robusta a quadro perdido, que é o dobro do período) */
+  var n = _vsyncCount, i;
+  for (i=0;i<n;i++) _vsyncScratch[i] = _vsyncSamples[i];
+  var ordenado = _vsyncScratch.subarray(0, n).sort();
+  var mediana = ordenado[n >> 1];
+  /* encaixa na taxa conhecida se estiver perto (<=2,5%): período
+     exato evita deriva; longe de todas, usa a mediana medida */
+  var periodo = mediana;
+  for (i=0;i<_TAXAS.length;i++){
+    if (Math.abs(mediana - _TAXAS[i]) <= _TAXAS[i] * 0.025){
+      periodo = _TAXAS[i]; break;
+    }
+  }
+  _vsyncPeriod = periodo;
+  _vsyncCalibrado = true;
+}
+function _dtAlinhado(rawMs){
+  if (!(rawMs > 0) || rawMs > 100){ _clockErr = 0; _lastVsyncs = 0; return 0; }
+  if (!_vsyncCalibrado){ _lastVsyncs = 1; return rawMs; }
+  var n = Math.round(rawMs / _vsyncPeriod);
+  if (n < 1) n = 1;                 /* nunca pula quadro entregue */
+  if (n > 6) n = 6;
+  var alinhado = n * _vsyncPeriod;
+  /* correção de fase: o que o alinhamento tirou/pôs a mais volta
+     aos poucos, um período por vez — sem tremor e sem deriva */
+  _clockErr += rawMs - alinhado;
+  if (_clockErr > _vsyncPeriod) _clockErr = _vsyncPeriod;
+  else if (_clockErr < -_vsyncPeriod) _clockErr = -_vsyncPeriod;
+  if (_clockErr > _vsyncPeriod * 0.5){ alinhado += _vsyncPeriod; n++; _clockErr -= _vsyncPeriod; }
+  else if (_clockErr < -_vsyncPeriod * 0.5 && n > 1){
+    alinhado -= _vsyncPeriod; n--; _clockErr += _vsyncPeriod;
+  }
+  _lastVsyncs = n;
+  return alinhado;
+}
+
+/* posições/estados do passo anterior, para interpolar o desenho */
 function _salvaPrev(){
   var i, b;
-  for (i=0;i<balls.length;i++){ b = balls[i]; b.ox = b.x; b.oy = b.y; }
+  for (i=0;i<balls.length;i++){ b = balls[i];
+    b.ox = b.x; b.oy = b.y;
+    b._oPushX = b.pushX; b._oPushY = b.pushY; b._oSquash = b.squash; }
   for (i=0;i<projectiles.length;i++){ b = projectiles[i]; b.ox = b.x; b.oy = b.y; }
   for (i=0;i<particles.length;i++){ b = particles[i]; b.ox = b.x; b.oy = b.y; }
+  for (i=0;i<rings.length;i++){ rings[i].or = rings[i].r; }
+  for (i=0;i<snaps.length;i++){ snaps[i].ot = snaps[i].t; }
+  for (i=0;i<banners.length;i++){ banners[i].ot = banners[i].t; }
+  for (i=0;i<regenFx.length;i++){ regenFx[i].ot = regenFx[i].t; }
 }
 function _interpola(alpha){
   var i, b, dx, dy;
@@ -12660,16 +12781,115 @@ function _interpola(alpha){
     o.x = o.ox + dx*alpha;
     o.y = o.oy + dy*alpha;
   }
-  for (i=0;i<balls.length;i++) um(balls[i]);
+  for (i=0;i<balls.length;i++){ b = balls[i]; um(b);
+    b._rPushX = b.pushX; b._rPushY = b.pushY; b._rSquash = b.squash;
+    if (alpha < 1 && b._oPushX !== undefined){
+      b.pushX = b._oPushX + (b.pushX - b._oPushX) * alpha;
+      b.pushY = b._oPushY + (b.pushY - b._oPushY) * alpha;
+      b.squash = b._oSquash + (b.squash - b._oSquash) * alpha;
+    } }
   for (i=0;i<projectiles.length;i++) um(projectiles[i]);
   for (i=0;i<particles.length;i++) um(particles[i]);
+  /* anéis, fios arrebentando, banners e renascimento também
+     interpolam — em 120Hz eles andavam em degraus de 60Hz */
+  for (i=0;i<rings.length;i++){ b = rings[i]; b._rr = b.r;
+    if (alpha < 1 && b.or !== undefined) b.r = b.or + (b.r - b.or) * alpha; }
+  function tempo(lista){
+    for (var j=0;j<lista.length;j++){ var o = lista[j]; o._rt = o.t;
+      if (alpha < 1 && o.ot !== undefined) o.t = o.ot + (o.t - o.ot) * alpha; }
+  }
+  tempo(snaps); tempo(banners); tempo(regenFx);
 }
 function _restauraPos(){
   var i, b;
-  for (i=0;i<balls.length;i++){ b = balls[i]; if (b._rx !== undefined){ b.x = b._rx; b.y = b._ry; } }
+  for (i=0;i<balls.length;i++){ b = balls[i];
+    if (b._rx !== undefined){ b.x = b._rx; b.y = b._ry; }
+    if (b._rPushX !== undefined){
+      b.pushX = b._rPushX; b.pushY = b._rPushY; b.squash = b._rSquash; } }
   for (i=0;i<projectiles.length;i++){ b = projectiles[i]; if (b._rx !== undefined){ b.x = b._rx; b.y = b._ry; } }
   for (i=0;i<particles.length;i++){ b = particles[i]; if (b._rx !== undefined){ b.x = b._rx; b.y = b._ry; } }
+  for (i=0;i<rings.length;i++){ b = rings[i]; if (b._rr !== undefined) b.r = b._rr; }
+  function tempo(lista){
+    for (var j=0;j<lista.length;j++){ var o = lista[j];
+      if (o._rt !== undefined) o.t = o._rt; }
+  }
+  tempo(snaps); tempo(banners); tempo(regenFx);
 }
+
+/* ---------- HUD de diagnóstico (?dbg=1) ----------
+   Desenhado no próprio canvas (DOM sobre o canvas custaria o que
+   ele mede): histograma dos intervalos entre frames + tempo de JS
+   (update+draw) p50/p95, taxa medida da tela, nível de efeitos e
+   resolução. Só existe com dbg=1; no jogo normal, custo zero. */
+var _dbgFrameMs = new Float32Array(240), _dbgJsMs = new Float32Array(240);
+var _dbgScratch = new Float32Array(240);
+var _dbgCount = 0, _dbgHead = 0, _dbgSinceCalc = 0;
+var _dbgP50 = 0, _dbgP95 = 0, _dbgFps = 0;
+var _dbgBins = [0,0,0,0,0,0,0,0];
+var _DBG_BIN_TETOS = [8.4, 12.5, 16.7, 20, 25, 33.4, 50, Infinity];
+var _DBG_BIN_ROTULOS = ["8","12","17","20","25","33","50","+"];
+function _dbgRegistra(frameMs, jsMs){
+  _dbgFrameMs[_dbgHead] = frameMs;
+  _dbgJsMs[_dbgHead] = jsMs;
+  _dbgHead = (_dbgHead + 1) % 240;
+  if (_dbgCount < 240) _dbgCount++;
+  if (++_dbgSinceCalc < 15) return;
+  _dbgSinceCalc = 0;
+  var i, soma = 0;
+  for (i=0;i<8;i++) _dbgBins[i] = 0;
+  for (i=0;i<_dbgCount;i++){
+    var f = _dbgFrameMs[i]; soma += f;
+    for (var bIdx=0;bIdx<8;bIdx++) if (f <= _DBG_BIN_TETOS[bIdx]){ _dbgBins[bIdx]++; break; }
+    _dbgScratch[i] = _dbgJsMs[i];
+  }
+  _dbgFps = soma > 0 ? 1000 / (soma / _dbgCount) : 0;
+  var ord = _dbgScratch.subarray(0, _dbgCount).sort();
+  _dbgP50 = ord[Math.floor(_dbgCount * 0.50)] || 0;
+  _dbgP95 = ord[Math.min(_dbgCount-1, Math.floor(_dbgCount * 0.95))] || 0;
+}
+function _dbgDesenhaHud(){
+  var W = canvas.width;
+  var fs = Math.max(20, Math.round(W * 0.026));
+  var pad = Math.round(fs * 0.7);
+  var larg = Math.round(W * 0.62), alt = fs * 7 + pad * 2;
+  var x0 = pad, y0 = pad;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "rgba(2,4,12,0.82)";
+  ctx.fillRect(x0, y0, larg, alt);
+  ctx.strokeStyle = "rgba(255,214,10,0.7)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x0, y0, larg, alt);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 " + fs + "px Archivo, system-ui, Arial, sans-serif";
+  ctx.textAlign = "left"; ctx.textBaseline = "top";
+  var offs = Object.keys(DBG.off).join(",") || "-";
+  ctx.fillText("dbg v42  " + _dbgFps.toFixed(0) + " fps  tela " +
+               (1000/_vsyncPeriod).toFixed(0) + "Hz  n=" + _lastVsyncs,
+               x0 + pad, y0 + pad);
+  ctx.fillText("JS p50 " + _dbgP50.toFixed(1) + "ms  p95 " +
+               _dbgP95.toFixed(1) + "ms  fxTier " + _fxTier,
+               x0 + pad, y0 + pad + fs * 1.25);
+  ctx.fillText(canvas.width + "x" + canvas.height +
+               "  escala " + DBG.escala + "  off=" + offs,
+               x0 + pad, y0 + pad + fs * 2.5);
+  /* histograma: barras dos intervalos (ms) dos últimos 240 frames */
+  var hx = x0 + pad, hy = y0 + pad + fs * 4.1;
+  var hw = larg - pad * 2, hh = fs * 2.2;
+  var maxBin = 1, i;
+  for (i=0;i<8;i++) if (_dbgBins[i] > maxBin) maxBin = _dbgBins[i];
+  var bw = hw / 8;
+  ctx.font = "700 " + Math.round(fs * 0.72) + "px Archivo, system-ui, Arial, sans-serif";
+  for (i=0;i<8;i++){
+    var bh = hh * (_dbgBins[i] / maxBin);
+    ctx.fillStyle = i <= 2 ? "#2ee66b" : (i <= 4 ? "#ffd60a" : "#ff2e4d");
+    ctx.fillRect(hx + i*bw + 2, hy + hh - bh, bw - 4, bh);
+    ctx.fillStyle = "#c9d2ee";
+    ctx.fillText(_DBG_BIN_ROTULOS[i], hx + i*bw + 4, hy + hh + 4);
+    if (_dbgBins[i]) ctx.fillText(String(_dbgBins[i]), hx + i*bw + 4, hy + hh - bh - fs * 0.8);
+  }
+}
+
 function frame(ts){
   requestAnimationFrame(frame);
   if (tableScreen && tableScreen.until && performance.now() >= tableScreen.until){
@@ -12681,37 +12901,36 @@ function frame(ts){
   var rawMs = ts - lastTs;
   lastTs = ts;
   var frameMs = rawMs;
+  _medePeriodo(rawMs);   /* mede também no menu: entra na partida já calibrado */
   /* fora da arena (login, menu, hub) não desenha o jogo escondido */
   if (!_gameScreenEl) _gameScreenEl = $("gameScreen");
-  if (!_gameScreenEl.classList.contains("on")){ _accMs = 0; return; }
-  /* PASSO FIXO + INTERPOLAÇÃO (v41, o fim das micro travadas):
-     antes o dt era o tempo real de cada rAF e o desenho acontecia
-     no ritmo que o Safari entregasse — em tela de taxa variável
-     (LTPO 60/80/90/120Hz) e até em 60Hz com vsync tremendo 1-2ms,
-     cada frame a bolinha andava um tanto diferente do anterior:
-     fps alto no papel, movimento picotando na tela, mesmo em 1x1
-     com a cena leve. Agora a simulação anda em passos fixos de
-     1/60s (acumulador) e o desenho interpola as posições entre o
-     passo anterior e o atual conforme o instante real do vsync:
-     o movimento avança o mesmo tanto por milissegundo em qualquer
-     taxa de tela. Resolução segue Full HD fixa; quem cede sob
-     travada sustentada continua sendo só o nível de efeitos. */
+  if (!_gameScreenEl.classList.contains("on")){ _accMs = 0; _clockErr = 0; return; }
+  var jsInicio = DBG.on ? performance.now() : 0;
+  /* PASSO FIXO + INTERPOLAÇÃO (v41) com dt ALINHADO AO VSYNC (v42):
+     a simulação anda em passos fixos de 1/60s (acumulador) e o
+     desenho interpola entre o passo anterior e o atual. O tempo
+     que entra no acumulador não é o dt cru do rAF (que treme), e
+     sim n períodos inteiros da tela medida: quadro normal em 60Hz
+     é sempre 1 período (nunca pulado), quadro perdido é compensado
+     com n=2 em vez de salto, e em 120Hz cada vsync avança meio
+     passo com interpolação suave. Resolução Full HD fixa; quem
+     cede sob travada sustentada é só o nível de efeitos. */
   if (state !== "paused"){
     _pausedDrawn = false;
-    _accMs += Math.min(Math.max(rawMs, 0), 100);
+    _accMs += _dtAlinhado(rawMs);
     var steps = 0;
-    while (_accMs >= _STEP_MS && steps < 3){
+    while (_accMs >= _STEP_MS && steps < 6){
       _salvaPrev();
       update(_STEP_MS/1000);
       _accMs -= _STEP_MS;
       steps++;
       if (state === "paused"){ _accMs = 0; break; }
     }
-    /* aparelho não acompanhou nem 3 passos: descarta o atraso e
-       desacelera um instante, em vez de espiral de travada */
-    if (steps === 3 && _accMs >= _STEP_MS) _accMs = 0;
+    /* aparelho não acompanhou nem 6 passos (100ms): descarta o
+       atraso e desacelera um instante, sem espiral de travada */
+    if (steps === 6 && _accMs >= _STEP_MS) _accMs = 0;
   } else {
-    _accMs = 0;
+    _accMs = 0; _clockErr = 0;
   }
   try { musicTick(); } catch(e){}   /* trilha nunca derruba o jogo */
   /* pausado: desenha uma vez e congela — nada de redesenhar a cena
@@ -12719,9 +12938,18 @@ function frame(ts){
   if (state !== "paused" || !_pausedDrawn){
     var alpha = state === "paused" ? 1 : Math.min(1, Math.max(0, _accMs/_STEP_MS));
     _interpola(alpha);
+    /* relógio visual interpolado: pulsos/rotação dos itens e anéis
+       acompanham o vsync em 120Hz, sem degrau de 60Hz */
+    var idleReal = idleTime;
+    if (alpha < 1) idleTime = idleReal - (1 - alpha) * (_STEP_MS/1000);
     draw();
+    idleTime = idleReal;
     _restauraPos();
     if (state === "paused") _pausedDrawn = true;
+  }
+  if (DBG.on){
+    _dbgRegistra(frameMs, performance.now() - jsInicio);
+    _dbgDesenhaHud();
   }
   /* vigia de fluidez: a resolução é Full HD fixa e NUNCA baixa;
      quem cede é só o nível de efeitos (_fxTier). Picote é ritmo
