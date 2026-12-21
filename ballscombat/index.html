@@ -2,11 +2,13 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
-<!-- v42: revisão externa (Claude) aplicada — dt alinhado ao período
-     real da tela (mediana, n vsyncs, sem pular quadro em 60Hz),
-     halo/feixe em sprite, ruído de SFX pré-gerado e HUD ?dbg=1.
-     HTML sempre revalidado (cache velho apontava p/ vocais antigos);
-     vozes seguem nos arquivos v41, buffer a 1x. -->
+<!-- v43: abertura/login leves em qualquer navegador (Brave privado
+     travava a digitação): sem backdrop-blur sobre o banner animado,
+     banner pausa enquanto digita e cede fps/resolução interna se o
+     aparelho não acompanhar, sprites das cenas preparados em fatias
+     e preload das vozes só depois do login. Jogo segue v42: dt
+     alinhado ao vsync, Full HD fixo, vozes v41 a 1x.
+     HTML sempre revalidado (cache velho apontava p/ vocais antigos). -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
@@ -416,8 +418,10 @@
   .login-tag{ margin:14px 0 0; font-size:16px; line-height:1.5; font-weight:700; color:#e6ebff;
     text-shadow:0 2px 16px rgba(0,0,0,.95), 0 1px 3px rgba(0,0,0,.9); }
   .login-tag strong{ color:var(--acc); }
+  /* sem backdrop-filter: blur sobre o banner animado em tela cheia
+     força re-blur a cada frame e travava a digitação no Brave iOS;
+     o fundo do cartão já é quase opaco, o visual não muda */
   .login-card{ margin-top:22px; border:1.5px solid rgba(255,214,10,.34); background:rgba(10,12,22,.82);
-    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
     border-radius:22px; padding:20px 18px 18px;
     box-shadow:0 24px 60px rgba(0,0,0,.68), inset 0 1px 0 rgba(255,255,255,.08); }
   .login-tabs{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px; }
@@ -952,7 +956,7 @@
   .btn-regras{
     margin-top:18px; min-height:46px; padding:10px 20px; border-radius:999px;
     border:1.5px solid rgba(255,255,255,.35); color:#fff; font-size:15.5px;
-    background:rgba(8,10,20,.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    background:rgba(8,10,20,.74); /* sem blur sobre o banner animado (v43) */
     box-shadow:0 12px 30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.18);
     transition:transform .12s var(--ease), border-color .15s;
   }
@@ -1592,7 +1596,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
-    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v42</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v43</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -1722,16 +1726,53 @@
         DEMOS.forEach(function(d){ if (d.cena && !d.rodando) d.desenha(); });
       };
       img.src = src;
+      /* decodifica fora do caminho do desenho: sem isso o primeiro
+         drawImage do pôster pode decodificar 1600x900 na main thread
+         bem no frame da troca de cena (engasgo ao digitar) */
+      if (img.decode) img.decode().catch(function(){});
       POSTERS[src] = img;
     }
     return POSTERS[src];
   }
+  /* preparação em fatias (v43): fundo + sprites de uma cena são
+     criados 2 por frame, nunca todos de uma vez no frame da troca
+     (eram até 11 canvases com gradientes num frame só). O desenho
+     só usa o que já está pronto; o resto entra nos frames seguintes,
+     mascarado pelo crossfade. A primeira cena cria na hora. */
+  var FILA_PREP = [], PREP_NA_FILA = {}, bannerAquecido = false;
+  function enfileiraPrep(chave, fn){
+    if (PREP_NA_FILA[chave]) return;
+    PREP_NA_FILA[chave] = true;
+    FILA_PREP.push({ chave:chave, fn:fn });
+  }
+  function processaPrep(){
+    var n = 0;
+    while (FILA_PREP.length && n < 2){
+      var tarefa = FILA_PREP.shift();
+      delete PREP_NA_FILA[tarefa.chave];
+      try { tarefa.fn(); } catch(e){}
+      n++;
+    }
+  }
+  function preparaCena(cena){
+    if (!cena) return;
+    poster(cena.img);
+    enfileiraPrep("fundo:" + cena.img, function(){ fundo(cena, true); });
+    cena.bolas.forEach(function(_, idx){
+      enfileiraPrep("sprite:" + cena.img + "#" + idx,
+        function(){ spriteBola(cena, idx, true); });
+    });
+  }
   /* estádio ao fundo: pôster em baixa resolução = desfoque de cinema,
      as bolinhas originais somem e só as animadas aparecem nítidas */
-  function fundo(cena){
+  function fundo(cena, criar){
     if (FUNDOS[cena.img]) return FUNDOS[cena.img];
     var img = poster(cena.img);
     if (!img.complete || !img.naturalWidth) return null;
+    if (!criar){
+      enfileiraPrep("fundo:" + cena.img, function(){ fundo(cena, true); });
+      return null;
+    }
     var cv = document.createElement("canvas"); cv.width = 440; cv.height = 248;
     var fc = cv.getContext("2d");
     fc.drawImage(img,0,0,440,248);
@@ -1758,11 +1799,15 @@
     return cv;
   }
   /* bolinha recortada da arte, com borda suave e brilho 3D */
-  function spriteBola(cena, idx){
+  function spriteBola(cena, idx, criar){
     var chave = cena.img+"#"+idx;
     if (SPRITES[chave]) return SPRITES[chave];
     var img = poster(cena.img);
     if (!img.complete || !img.naturalWidth) return null;
+    if (!criar){
+      enfileiraPrep("sprite:" + chave, function(){ spriteBola(cena, idx, true); });
+      return null;
+    }
     var b = cena.bolas[idx], iw = img.naturalWidth, ih = img.naturalHeight;
     var lado = 2*b[2]*ih;
     var cv = document.createElement("canvas"); cv.width = cv.height = 512;
@@ -1802,6 +1847,13 @@
     this.burstT = 1.7; this.pressaoT = 0; this.impactosFeitos = {};
     this.shake = 0; this.flash = 0; this.slow = 0; this.punch = 0;
     this.rodando = false; this.ultimoFrame = 0; this.reduzido = false;
+    /* freio adaptativo (v43): se desenhar o banner custa caro neste
+       navegador (Brave iOS desenha canvas bem mais devagar que o
+       Safari), ele cede em degraus — 30fps, depois resolução interna
+       menor (é fundo atrás de véu escuro, ninguém percebe). O canvas
+       do JOGO não muda: Full HD fixo como sempre. */
+    this.escala = 1; this.pularFrame = false; this._alt = false;
+    this._nivel = 0; this._custoEma = 0; this._framesLentos = 0;
     DEMOS.push(this);
   }
   Demo.prototype.resize = function(){
@@ -1810,10 +1862,15 @@
     var w = this.cv.clientWidth || (box ? box.clientWidth : window.innerWidth);
     var h = this.cv.clientHeight || (box ? box.clientHeight : window.innerHeight);
     if (!w || !h) return;
-    var dpr = 1; /* banner é fundo: DPR 1 mantém 60fps no Edge desktop */
+    var dpr = this.escala; /* banner é fundo: DPR 1 (ou menos, se o freio atuou) */
+    var bw = Math.round(w*dpr), bh = Math.round(h*dpr);
+    /* mesmo tamanho: não realoca o canvas (realocar apaga o frame
+       pintado — era o que acontecia ao abrir o teclado) */
+    if (this.W === w && this.H === h &&
+        this.cv.width === bw && this.cv.height === bh) return;
     this.W = w; this.H = h;
-    this.cv.width = Math.round(w*dpr);
-    this.cv.height = Math.round(h*dpr);
+    this.cv.width = bw;
+    this.cv.height = bh;
     this.ctx.setTransform(dpr,0,0,dpr,0,0);
   };
   /* câmera de filme: dolly-in de verdade + pan para o choque */
@@ -1846,7 +1903,9 @@
     this.impactosFeitos = {};
     this.punch = 0.05;
     poster(this.cena.img);
-    poster(CENAS[(this.cenaIdx+1) % CENAS.length].img); /* próxima já baixando */
+    /* próxima cena já baixando E preparando fundo/sprites em fatias,
+       para o crossfade não criar tudo num frame só */
+    preparaCena(CENAS[(this.cenaIdx+1) % CENAS.length]);
     this.fios = [];
     for (var i=0;i<9;i++){
       this.fios.push({
@@ -1977,7 +2036,7 @@
     var r = this.capaRect(cena, clamp(t/DUR_CENA,0,1));
     c.save();
     c.globalAlpha = alfa;
-    var fd = fundo(cena);
+    var fd = fundo(cena, !bannerAquecido);
     if (fd){
       c.drawImage(fd, r.dx, r.dy, r.dw, r.dh);
     } else {
@@ -1987,7 +2046,7 @@
     }
     c.fillStyle = "rgba(2,4,10,0.30)";
     c.fillRect(0,0,W,H);
-    this.desenhaFeixes(cena, r);
+    if (this._nivel < 3) this.desenhaFeixes(cena, r); /* freio máximo: sem feixes */
 
     var posicoes = [];
     for (var i=0;i<cena.bolas.length;i++) posicoes.push(this.posBola(cena, i, t, r));
@@ -2042,7 +2101,7 @@
     var emCarga = Math.abs(trilha(t,TRILHA_SEP) - trilha(Math.max(0,t-0.09),TRILHA_SEP)) > 0.035;
     for (var o=0;o<ordem.length;o++){
       var idx = ordem[o], p = posicoes[idx];
-      var sprite = spriteBola(cena, idx);
+      var sprite = spriteBola(cena, idx, !bannerAquecido);
       if (emCarga && cena.bolas[idx][2] >= 0.085 && sprite){
         [0.075, 0.15].forEach(function(atraso, gi){
           var g = this.posBola(cena, idx, Math.max(0,t-atraso), r);
@@ -2234,6 +2293,7 @@
     if (this.shake>0)
       c.translate((Math.random()-0.5)*this.shake,(Math.random()-0.5)*this.shake);
     var r = this.desenhaCena(this.cena, this.cenaT, 1);
+    bannerAquecido = true; /* daqui em diante, sprite novo só em fatias */
     /* crossfade: próximo confronto já entra com as bolinhas afastadas */
     if (this.cenaT > DUR_CENA - FADE_CENA){
       var prox = CENAS[(this.cenaIdx+1) % CENAS.length];
@@ -2308,11 +2368,28 @@
     var dt = real;
     if (this.slow > 0){ this.slow -= real; dt *= 0.30; }
     this.punch = Math.max(0, this.punch - real*0.10);
+    var t0 = performance.now();
     try { this.passo(dt); this.desenha(); }
     catch(e){
       if (!this.erroAvisado){ this.erroAvisado = true;
         if (window.console && console.warn) console.warn("banner:", e); }
     }
+    processaPrep(); /* fundo/sprites da próxima cena, 2 por frame */
+    /* freio adaptativo: custo de desenho sustentado acima de ~11ms
+       (orçamento de 16,7ms a 60Hz, sobrando composição+teclado)
+       desce um degrau; aparelho rápido nunca sai do nível 0 */
+    var custo = performance.now() - t0;
+    this._custoEma = this._custoEma ? this._custoEma*0.85 + custo*0.15 : custo;
+    if (this._nivel < 3 && this._custoEma > 11){
+      if (++this._framesLentos >= 24){
+        this._framesLentos = 0;
+        this._custoEma = 0;
+        this._nivel++;
+        if (this._nivel === 1) this.pularFrame = true;       /* 30fps */
+        else if (this._nivel === 2){ this.escala = 0.72; this.resize(); }
+        else { this.escala = 0.55; this.resize(); }
+      }
+    } else this._framesLentos = 0;
   };
   Demo.prototype.visivel = function(){
     return !!(this.cv && this.cv.clientWidth > 0 && this.cv.clientHeight > 0);
@@ -2337,6 +2414,11 @@
     function frame(ts){
       if (!self.rodando) return;
       self.raf = requestAnimationFrame(frame); /* agenda ANTES de desenhar */
+      /* digitando (teclado aberto): banner congelado no último frame,
+         CPU inteira para o teclado; relógio acompanhado p/ não saltar */
+      if (digitando){ self.last = ts; return; }
+      /* freio nível 1+: desenha em vsync alternado (30fps) */
+      if (self.pularFrame && (self._alt = !self._alt)) return;
       self.avanca(ts);
     }
     this.raf = requestAnimationFrame(frame);
@@ -2349,11 +2431,31 @@
 
   var heroDemo = new Demo(document.getElementById("coverCanvas"), {});
   var loginDemo = new Demo(document.getElementById("loginCanvas"), { centro:true });
+  /* digitando = algum campo focado (login, nomes no setup): o banner
+     congela no frame atual e devolve a CPU ao teclado (v43 — no
+     Brave privado era impossível digitar apelido/senha). Ao sair do
+     campo, o vigia religa a animação de onde parou. */
+  var digitando = false;
+  function ehCampo(el){
+    return !!(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" ||
+                     el.tagName === "SELECT"));
+  }
+  document.addEventListener("focusin", function(e){
+    if (ehCampo(e.target)) digitando = true;
+  });
+  document.addEventListener("focusout", function(){
+    setTimeout(function(){
+      if (!ehCampo(document.activeElement)){
+        digitando = false;
+        vigiaBanner();
+      }
+    }, 60);
+  });
   /* vigia do banner: garante animação contínua na tela que está aberta.
      Cobre start antes do layout, aba que dormiu, rAF estrangulado pelo
      modo de eficiência do Edge e volta de aba oculta. */
   function vigiaBanner(){
-    if (document.hidden) return;
+    if (document.hidden || digitando) return;
     /* partida rolando: banner parado e nada de ler layout (clientWidth)
        a cada 200ms disputando com o frame do jogo no celular */
     var gs = document.getElementById("gameScreen");
@@ -2373,8 +2475,8 @@
       if (aberta && d.visivel()){
         if (!d.rodando) d.start();
         else {
-          if (d.cv.width !== Math.round(d.cv.clientWidth) ||
-              d.cv.height !== Math.round(d.cv.clientHeight)) d.resize();
+          if (d.cv.width !== Math.round(d.cv.clientWidth * d.escala) ||
+              d.cv.height !== Math.round(d.cv.clientHeight * d.escala)) d.resize();
           if (now - d.ultimoFrame > 260) d.avanca(now); /* rAF parado: empurra */
         }
       } else if (!aberta && d.rodando) d.stop();
@@ -2401,7 +2503,8 @@
   window.__loginBgStop = function(){ loginDemo.stop(); };
   window.__bannerEstado = function(){
     function estado(d){ return { rodando:d.rodando, cena:d.cenaIdx,
-      cenaT:+d.cenaT.toFixed(2), ultimoFrame:d.ultimoFrame, reduzido:d.reduzido }; }
+      cenaT:+d.cenaT.toFixed(2), ultimoFrame:d.ultimoFrame, reduzido:d.reduzido,
+      nivel:d._nivel, escala:d.escala, digitando:digitando }; }
     return { hero:estado(heroDemo), login:estado(loginDemo) };
   };
   /* a abertura é o login: o banner cinematográfico já nasce rodando, mudo */
@@ -2607,6 +2710,7 @@
 <script src="audio/vocal-clone-ball.js"></script>
 <script src="audio/vocal-mega-shoot-ball.js"></script>
 <script src="audio/vocal-sudden-death.js"></script>
+
 
 <script>
 "use strict";
@@ -3300,8 +3404,8 @@ function ensureAudio(){
   noiseBuf = AC.createBuffer(1, AC.sampleRate*2, AC.sampleRate);
   var d = noiseBuf.getChannelData(0);
   for (var i=0;i<d.length;i++) d[i] = Math.random()*2-1;
-  /* vozes decodificadas desde já (menu/login), nunca durante a
-     partida: na coleta do item é só disparar o buffer */
+  /* vozes decodificadas desde já no menu (nunca no login, v43, e
+     nunca durante a partida): na coleta é só disparar o buffer */
   if (typeof preloadVozes === "function") preloadVozes();
 }
 function applyVolume(){
@@ -3552,7 +3656,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v42";
+window.__BALLS_VERSAO = "v43";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -3615,13 +3719,20 @@ function vozRoteia(item){
     item.gain = g; item.routed = true;
   } catch(e){ item.routed = false; }
 }
-var _vozPreloadFila = null;
+var _vozPreloadFila = null, _vozPreloadFeito = false;
 function preloadVozes(){
-  if (!AC || !cfg.vozes || _vozPreloadFila) return;
-  /* escalonado e CEDO (desde o primeiro toque no menu/login, via
-     ensureAudio): baixar+decodificar as 33 frases durante a contagem
-     disputava rede/CPU com os primeiros frames da partida. Uma a
-     cada 70ms, itens primeiro (são as que falam na coleta). */
+  if (!AC || !cfg.vozes || _vozPreloadFila || _vozPreloadFeito) return;
+  /* v43: NUNCA na tela de login — o primeiro toque era no campo de
+     apelido e disparava download+decode das 33 frases (sem cache no
+     Brave privado) bem enquanto a pessoa digitava. O entrarComo
+     chama de novo ao abrir o menu; ensureAudio também chama, e aí
+     o login já fechou. */
+  var login = document.getElementById("loginScreen");
+  if (login && login.classList.contains("on")) return;
+  /* escalonado e CEDO no menu (via ensureAudio/entrarComo):
+     baixar+decodificar as 33 frases durante a contagem disputava
+     rede/CPU com os primeiros frames da partida. Uma a cada 70ms,
+     itens primeiro (são as que falam na coleta). */
   var prioridade = ["mega-shoot-ball","clone-ball","giga-ball","super-speed",
     "slow-down","time-stop","tron-vision","battery-shield","mine-boom",
     "sudden-death","dark-power","no-escape","danger","break-them-all"];
@@ -3629,7 +3740,14 @@ function preloadVozes(){
     return prioridade.indexOf(n) < 0;
   }));
   (function proxima(){
-    if (!_vozPreloadFila || !_vozPreloadFila.length){ _vozPreloadFila = null; return; }
+    if (!_vozPreloadFila || !_vozPreloadFila.length){
+      _vozPreloadFila = null; _vozPreloadFeito = true; return;
+    }
+    /* campo focado (ex.: nome do jogador no setup): espera digitar */
+    var ae = document.activeElement;
+    if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")){
+      setTimeout(proxima, 500); return;
+    }
     vozCarrega(_vozPreloadFila.shift()).catch(function(){});
     setTimeout(proxima, 70);
   })();
@@ -10746,8 +10864,9 @@ document.addEventListener("visibilitychange", function(){
 });
 window.addEventListener("pageshow", reviveAudio);
 window.addEventListener("focus", reviveAudio);
-/* primeiro toque em qualquer tela (login/menu): cria o áudio e já
-   baixa+decodifica as vozes com calma, fora da partida */
+/* primeiro toque em qualquer tela: cria/destrava o áudio. As vozes
+   NÃO baixam aqui se o toque foi no login (v43) — preloadVozes só
+   roda com o menu aberto, nunca durante a digitação */
 document.addEventListener("pointerdown", function primeiroToque(){
   document.removeEventListener("pointerdown", primeiroToque, true);
   if (cfg.som){ ensureAudio(); preloadVozes(); }
@@ -12103,6 +12222,9 @@ function entrarComo(chave, apelido, contaNova, opcoes){
   if (!ehAdmin) fecharAdmin();
   iniciarHeartbeat();
   if (window.__coverStart) window.__coverStart();
+  /* vozes só agora, com o menu aberto (v43): nada de baixar/decodificar
+     durante a digitação do login */
+  if (typeof preloadVozes === "function") setTimeout(preloadVozes, 350);
   window.scrollTo(0, 0);
   toast(opcoes.mensagem || (contaNova
     ? "✨ Conta criada, " + apelido + "! Bora jogar."
@@ -12864,7 +12986,7 @@ function _dbgDesenhaHud(){
   ctx.font = "800 " + fs + "px Archivo, system-ui, Arial, sans-serif";
   ctx.textAlign = "left"; ctx.textBaseline = "top";
   var offs = Object.keys(DBG.off).join(",") || "-";
-  ctx.fillText("dbg v42  " + _dbgFps.toFixed(0) + " fps  tela " +
+  ctx.fillText("dbg v43  " + _dbgFps.toFixed(0) + " fps  tela " +
                (1000/_vsyncPeriod).toFixed(0) + "Hz  n=" + _lastVsyncs,
                x0 + pad, y0 + pad);
   ctx.fillText("JS p50 " + _dbgP50.toFixed(1) + "ms  p95 " +
