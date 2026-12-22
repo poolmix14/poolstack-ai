@@ -1699,14 +1699,28 @@
   .mgr-jogador{ border:1px solid var(--line); background:var(--panel2);
     font-size:13px; font-weight:700; padding:5px 12px 5px 6px; }
   .mgr-jogador .pos{ color:var(--mut); font-weight:700; }
+  /* v59: menu na mesma linha do pill do jogador, logo a direita dele */
+  .mgr-linha{ display:flex; align-items:center; gap:10px; margin-top:12px; }
+  .mgr-linha .mgr-jogadores{ margin-top:0; flex:0 1 auto; min-width:0; }
   .mgr-barra{
-    top:calc(8px + env(safe-area-inset-top,0px)); flex-wrap:nowrap; overflow-x:auto;
-    gap:8px; padding:8px; margin-top:12px;
-    border:1px solid var(--line); border-radius:16px; background:rgba(20,25,37,.98);
+    position:static; flex:1 1 auto; min-width:0; display:flex; flex-wrap:wrap;
+    overflow:visible; gap:6px; padding:0; margin:0;
+    border:none; border-radius:0; background:transparent;
     box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none;
-    scrollbar-width:none; -webkit-overflow-scrolling:touch;
+    justify-content:flex-end; align-items:center;
   }
-  .mgr-barra::-webkit-scrollbar{ display:none; }
+  .mgr-barra .espaco{ display:none; }
+  @media (max-width:620px){
+    .mgr-linha{ align-items:flex-start; gap:8px; }
+    .mgr-linha .mgr-jogadores{ flex:1 1 40%; }
+    .mgr-jogador{ font-size:12px; padding:5px 9px 5px 5px; gap:6px;
+      border-radius:16px; line-height:1.25; }
+    .mgr-barra{ flex:1 1 56%; display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+    .mgr-barra .mgr-tab{ min-height:40px; padding:7px 5px; font-size:12px;
+      line-height:1.15; white-space:normal; text-align:center;
+      border:1px solid var(--line); background:var(--panel2); }
+  }
   .mgr-tab{ flex:none; min-height:44px; padding:8px 14px; border-radius:999px;
     border:1px solid transparent; background:transparent; color:var(--mut);
     font-size:14px; font-weight:700; }
@@ -4733,7 +4747,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v58";
+window.__BALLS_VERSAO = "v59";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -12302,7 +12316,7 @@ function renderHub(){
   var html = '<div class="mgr-topo"><div class="mgr-topo-in">' +
     '<div class="mgr-titulo">' + titulo + '</div>' +
     '<div class="mgr-sub">' + sub + '</div>' +
-    '<div class="mgr-jogadores">' + jogadoresHtml + '</div></div></div>' +
+    '<div class="mgr-linha"><div class="mgr-jogadores">' + jogadoresHtml + '</div>' +
     '<nav class="mgr-barra" aria-label="Andamento da disputa">' +
     tabs.map(function(tb){
       var badge = (tb[0] === "rodada" && pendentesPlayer)
@@ -12312,7 +12326,7 @@ function renderHub(){
     }).join("") +
     '<span class="espaco"></span>' +
     '<button type="button" class="mgr-tab" data-acao="menu">Menu</button>' +
-    '</nav>';
+    '</nav></div></div></div>';
 
   if (hubTab === "rodada") html += hubRodadaHtml();
   else if (hubTab === "calendario") html += hubCalendarioHtml();
