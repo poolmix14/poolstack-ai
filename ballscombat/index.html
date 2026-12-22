@@ -4754,7 +4754,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v60";
+window.__BALLS_VERSAO = "v61";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -13128,6 +13128,22 @@ function lerUsuarios(){
 function gravarUsuarios(db){
   try { localStorage.setItem(USUARIOS_KEY, JSON.stringify(db)); } catch(e){}
 }
+/* apaga SÓ a cópia deste aparelho daquele apelido (conta, último
+   acesso e Temporada/Copa locais). Usado quando o servidor confirma
+   que a conta não existe mais (excluída no master) ou quando o
+   master exclui neste mesmo aparelho: excluído sai do registro e
+   o mesmo apelido/e-mail pode cadastrar de novo do zero. */
+function limparRegistroLocal(chave){
+  var db = lerUsuarios();
+  var tinha = !!db.usuarios[chave];
+  delete db.usuarios[chave];
+  if (db.ultimo === chave) db.ultimo = null;
+  gravarUsuarios(db);
+  ["temporada", "copa"].forEach(function(tipo){
+    try { localStorage.removeItem(saveKeyCompChave(tipo, chave)); } catch(e){}
+  });
+  return tinha;
+}
 function chaveApelido(apelido){
   return apelido.trim().replace(/\s+/g, " ").toLowerCase()
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -14351,6 +14367,7 @@ function excluirUsuarioAdmin(alvo){
       if (resp.ok && resp.dados && resp.dados.deleted){
         var d = resp.dados;
         var apelido = apelidoMinusculo(d.nickname || alvo);
+        limparRegistroLocal(chaveApelido(apelido));
         adminUsuarios = adminUsuarios.filter(function(u){
           return apelidoMinusculo(u.nickname) !== apelido;
         });
@@ -14372,8 +14389,10 @@ function excluirUsuarioAdmin(alvo){
         carregarAdminUsuarios(false);
         return;
       }
-      if (resp.status === 404)
-        msgAdmin("Apelido " + alvo + " não encontrado — pode já ter sido excluído. Atualize a lista.", "erro");
+      if (resp.status === 404){
+        limparRegistroLocal(chaveApelido(alvo));
+        msgAdmin("Apelido " + alvo + " não encontrado — pode já ter sido excluído. A cópia deste aparelho foi limpa; atualize a lista.", "erro");
+      }
       else if (resp.status === 400)
         msgAdmin("A conta master não pode ser excluída.", "erro");
       else if (resp.status === 401 || resp.status === 403)
@@ -15095,11 +15114,11 @@ function entrarLocalOffline(chave, existente, senha){
    registrado no servidor (é ele que amarra código e recuperação),
    então avisa e a pessoa tenta de novo. */
 function criarContaGratisNuvem(chave, apelido, senha, confirma, email, telefone){
-  var db = lerUsuarios();
-  if (db.usuarios[chave]){
-    erroLogin("Esse apelido já está neste aparelho. Toque na aba Entrar e use a senha dele.");
-    return Promise.resolve();
-  }
+  /* cópia velha neste aparelho NÃO bloqueia: quem decide é o
+     servidor. Conta excluída no master não existe mais lá, então
+     o cadastro com mesmo apelido/e-mail passa e a cópia local é
+     zerada; se a conta existe de verdade, o servidor responde
+     409 e aí sim orientamos a aba Entrar. */
   if (confirma !== senha){
     erroLogin("A confirmação não bate com a senha. Digite a mesma senha de 4 a 10 dígitos nos dois campos.");
     $("loginConfirma").focus();
@@ -15130,6 +15149,7 @@ function criarContaGratisNuvem(chave, apelido, senha, confirma, email, telefone)
         return;
       }
       var rev = revisaoDe(resp.dados);
+      limparRegistroLocal(chave);
       var db2 = lerUsuarios();
       db2.usuarios[chave] = {
         apelido:apelido, senhaHash:hashSenha(chave, senha),
@@ -15166,11 +15186,8 @@ function criarContaGratisNuvem(chave, apelido, senha, confirma, email, telefone)
    o e-mail bate). Sem conexão NÃO cria nada: código precisa ser
    conferido no servidor, então avisa e a pessoa tenta de novo. */
 function ativarConviteNuvem(chave, apelido, senha, confirma, email, telefone, codigo){
-  var db = lerUsuarios();
-  if (db.usuarios[chave]){
-    erroLogin("Esse apelido já está neste aparelho. Toque em Voltar para entrar e use a senha dele — o código você ativa depois, num modo com selo COMPLETO.");
-    return Promise.resolve();
-  }
+  /* idem cadastro grátis: cópia local velha não bloqueia; o
+     servidor decide (excluído cadastra de novo, existente dá 409) */
   if (confirma !== senha){
     erroLogin("A confirmação não bate com a senha. Digite a mesma senha de 4 a 10 dígitos nos dois campos.");
     $("loginConfirma").focus();
@@ -15179,6 +15196,7 @@ function ativarConviteNuvem(chave, apelido, senha, confirma, email, telefone, co
   var bundle = { versao:1, perfil:savePadrao(), temporada:null, copa:null,
                  atualizadoEm:Date.now() };
   function criarLocal(revision, pendente){
+    limparRegistroLocal(chave);
     var db2 = lerUsuarios();
     db2.usuarios[chave] = {
       apelido:apelido, senhaHash:hashSenha(chave, senha),
