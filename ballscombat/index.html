@@ -2057,7 +2057,7 @@
       <div class="boot-barra" aria-hidden="true"><i id="bootFill"></i></div>
     </div>
   </div>
-  <div class="boot-versao">v57</div>
+  <div class="boot-versao">v58</div>
 </div>
 
 <!-- ============ APELIDO + SENHA (save do jogador) ============ -->
@@ -2682,7 +2682,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
-    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v57</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v58</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -4295,6 +4295,18 @@ var matchTime = 0, speedMult = 1, arenaScale = 1, sudden = false, suddenAnnounce
 var suddenStep = 0, suddenTextT = 0;   /* degraus de encolhimento / texto gigante */
 var countdownT = 0, countdownLast = 4, goFlash = 0;
 var countdownEndsAt = 0, countdownWatchdog = null; /* v57: largada por parede */
+var countdownHiddenAt = 0, _lastFrameDrawnAt = 0; /* v58: watchdog/aba oculta */
+var countdownInterval = null, countdownStartedAt = 0, _diagErro = "";
+var _logOnceVisto = {};
+function _logOnce(chave, e){
+  if (!_diagErro) _diagErro = chave;   /* codigo curto visivel na foto */
+  if (_logOnceVisto[chave]) return;
+  _logOnceVisto[chave] = 1;
+  try { console.warn("[balls]", chave, e && e.message ? e.message : e); } catch(_e){}
+}
+try { window.addEventListener("error", function(ev){
+  if (!_diagErro) _diagErro = "js";
+}); } catch(e){}
 var shake = 0, zoomPunch = 0, hitStop = 0, flashA = 0, flashColor = "#ffffff";
 var dangerVignette = 0, lastLineFx = 0, comboFx = null, recentBreaks = [];
 var lastComboFxAt = -9, lastImportantFxAt = -9, musicDuckUntil = 0;
@@ -4352,6 +4364,9 @@ function connectPan(g){
   } else g.connect(master);
 }
 function ANNOUNCE(frase, prioridade){
+  try { _announce(frase, prioridade); } catch(e){ _logOnce("announce", e); }
+}
+function _announce(frase, prioridade){
   var mapa = {
     "BREAK THEM ALL!":"break-them-all", "NO MERCY!":"no-mercy",
     "NO ESCAPE!":"no-escape", "DANGER!":"danger", "UNSTOPPABLE!":"unstoppable",
@@ -4407,6 +4422,13 @@ function ensureAudio(){
   var Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return;
   AC = new Ctx();
+  /* v58: iOS deixa "interrupted" ao voltar de outro app/ligacao;
+     retoma sem bloquear ninguem (resume nunca e aguardado) */
+  try { AC.onstatechange = function(){
+    if (AC && AC.state === "interrupted" && !document.hidden){
+      try { var _pi = AC.resume(); if (_pi && _pi.catch) _pi.catch(function(){}); } catch(e){}
+    }
+  }; } catch(e){}
   /* Chrome Android: contexto nasce suspenso fora de gesto; o toque/
      clique que inicia destrava aqui, com buffer silencioso classico */
   try {
@@ -4711,7 +4733,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v57";
+window.__BALLS_VERSAO = "v58";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -4776,6 +4798,20 @@ function vozRoteia(item){
   } catch(e){ item.routed = false; }
 }
 var _vozPreloadFila = null, _vozPreloadFeito = false, _vozPreloadTentativas = 0;
+/* v58: frases da contagem/largada decodificam ANTES das demais e
+   mesmo durante a contagem (sao pequenas); o resto espera a largada
+   e vai uma por vez, sem rajada de decode disputando com o desenho */
+var VOZ_CONTAGEM = ["break-them-all","no-mercy","no-escape","dark-power","danger","unstoppable"];
+function preloadVozesContagem(){
+  if (!AC || !cfg.vozes) return;
+  var fila = VOZ_CONTAGEM.filter(function(n){ return !vozBuffers[n]; });
+  (function proxima(){
+    if (!fila.length) return;
+    vozCarrega(fila.shift()).catch(function(){}).then(function(){
+      setTimeout(proxima, 30);
+    });
+  })();
+}
 function preloadVozes(){
   if (!AC || !cfg.vozes || _vozPreloadFila || _vozPreloadFeito) return;
   /* v43: NUNCA na tela de login — o primeiro toque era no campo de
@@ -4789,9 +4825,9 @@ function preloadVozes(){
      baixar+decodificar as 33 frases durante a contagem disputava
      rede/CPU com os primeiros frames da partida. Uma a cada 70ms,
      itens primeiro (são as que falam na coleta). */
-  var prioridade = ["mega-shoot-ball","clone-ball","giga-ball","super-speed",
+  var prioridade = VOZ_CONTAGEM.concat(["mega-shoot-ball","clone-ball","giga-ball","super-speed",
     "slow-down","time-stop","tron-vision","battery-shield","mine-boom",
-    "sudden-death","dark-power","no-escape","danger","break-them-all"];
+    "sudden-death"]);
   /* so baixa o que ainda falta: nova tentativa nao refaz o que ja veio */
   _vozPreloadFila = prioridade.concat(VOZ_FRASES.filter(function(n){
     return prioridade.indexOf(n) < 0;
@@ -4813,16 +4849,20 @@ function preloadVozes(){
        Campo escondido nao trava nada — no desktop o foco fica no
        campo de senha do login ja fechado e a fila esperava para
        sempre, sem baixar frase nenhuma. */
-    if (typeof state !== "undefined" && state === "countdown"){
-      setTimeout(proxima, 400); return;   /* v57: decode nao disputa com a largada */
+    if (typeof state !== "undefined" && state === "countdown" &&
+        VOZ_CONTAGEM.indexOf(_vozPreloadFila[0]) < 0){
+      setTimeout(proxima, 400); return;   /* v58: so a contagem decodifica agora */
     }
     var ae = document.activeElement;
     if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA") &&
         ae.offsetParent !== null){
       setTimeout(proxima, 500); return;
     }
-    vozCarrega(_vozPreloadFila.shift()).catch(function(){});
-    setTimeout(proxima, _isTouch ? 140 : 70);
+    /* v58: uma decodificacao por vez (antes disparava a cada 70/140ms
+       sem esperar: varias em paralelo no celular) */
+    vozCarrega(_vozPreloadFila.shift()).catch(function(){}).then(function(){
+      setTimeout(proxima, _isTouch ? 60 : 30);
+    });
   })();
 }
 /* escolhe a próxima frase do grupo sem repetir a anterior */
@@ -4843,6 +4883,9 @@ function vozImpacto(forca, delay){
   noise(0.28, 0.22*forca, "lowpass", 2400, 120, d);
 }
 function playVoz(nome, opts){
+  try { _playVoz(nome, opts); } catch(e){ _logOnce("playVoz", e); }
+}
+function _playVoz(nome, opts){
   opts = opts || {};
   if (!AC || !cfg.som || !cfg.vozes || !voiceBus) return;
   var prioridade = opts.prioridade || 1;   /* 1 normal · 2 item/final (corta a atual) */
@@ -5202,15 +5245,29 @@ function audioUrlTocavel(url){
   });
 }
 function decodeUrl(url){
-  return fetchAudioBuffer(url).then(function(ab){ return AC.decodeAudioData(ab); });
+  /* v58: decodeAudioData DETACHA o ArrayBuffer; entrega uma copia
+     para nunca reutilizar buffer detachado (Safari/Android) */
+  return fetchAudioBuffer(url).then(function(ab){
+    return AC.decodeAudioData(ab.slice(0));
+  });
 }
 function loadStems(idx){
   if (!AC) return Promise.reject(new Error("sem audio"));
   if (stemCache[idx]) return stemCache[idx];
-  var p = Promise.all([decodeUrl(trackFile(idx, "a")),
-                       decodeUrl(trackFile(idx, "b")),
-                       decodeUrl(trackFile(idx, "c"))])
-  .then(function(buffers){
+  /* v58: memoria — 3 stems PCM longos por trilha (~20MB+) e o cache
+     guardava TODAS as trilhas ja tocadas. Agora decodifica em
+     sequencia (um pico por vez) e o cache guarda so a trilha atual;
+     quem esta tocando mantem os buffers vivos pelas sources. */
+  Object.keys(stemCache).forEach(function(k){
+    if (+k !== idx) delete stemCache[k];
+  });
+  var p = decodeUrl(trackFile(idx, "a")).then(function(a){
+    return decodeUrl(trackFile(idx, "b")).then(function(b){
+      return decodeUrl(trackFile(idx, "c")).then(function(c){
+        return [a, b, c];
+      });
+    });
+  }).then(function(buffers){
     /* o AAC tem uns milissegundos de silêncio no começo (priming do
        codificador): acha o primeiro ataque na camada de percussão e
        usa o mesmo deslocamento nas 3 camadas — loop sample-exato,
@@ -6394,64 +6451,110 @@ function resetMatch(idle){
    sempre. Agora o prazo e de parede, conferido a cada frame e por
    watchdog de timer: audio/decodificacao/frame lento NUNCA seguram
    a largada. Aba oculta empurra o prazo (nao larga escondido). */
+function _paraCountdownTimer(){
+  if (countdownInterval){ clearInterval(countdownInterval); countdownInterval = null; }
+  if (countdownWatchdog){ clearTimeout(countdownWatchdog); countdownWatchdog = null; }
+}
 function _largada(){
-  if (state !== "countdown") return;
+  if (state !== "countdown") return;   /* largada unica */
   state = "playing";
   countdownEndsAt = 0;
-  if (countdownWatchdog){ clearTimeout(countdownWatchdog); countdownWatchdog = null; }
+  _paraCountdownTimer();
   goFlash = 1;
-  try { SFX.count(true); } catch(e){}
-  try { ANNOUNCE(annPhrase("go", ["BREAK THEM ALL!", "NO MERCY!", "NO ESCAPE!"]), true); } catch(e){}
-  if (cfg.efeitos){ shake = Math.min(1, shake+0.3); flashA = Math.max(flashA, 0.22); flashColor = "#ffffff"; }
-  updatePlayBtn();
+  try { SFX.count(true); } catch(e){ _logOnce("count", e); }
+  try { ANNOUNCE(annPhrase("go", ["BREAK THEM ALL!", "NO MERCY!", "NO ESCAPE!"]), true); }
+  catch(e){ _logOnce("announce", e); }
+  try {
+    if (cfg.efeitos){ shake = Math.min(1, shake+0.3); flashA = Math.max(flashA, 0.22); flashColor = "#ffffff"; }
+    updatePlayBtn();
+  } catch(e){ _logOnce("largada", e); }
 }
-function _countdownWall(){
-  if (state !== "countdown" || !countdownEndsAt) return;
-  if (document.hidden){
-    countdownEndsAt = performance.now() + Math.max(300, (countdownT - 0.4) * 1000);
-    return;
+/* v58 A PROVA DE TRAVAMENTO (reteste real no Chrome Android travou
+   no 3 mesmo com o watchdog da v57): a contagem anda por setInterval
+   de 100ms INDEPENDENTE do rAF, armado antes de qualquer audio/
+   reset, e o tick tambem e a primeira coisa do frame. Nada aqui
+   pode segurar a largada: excecao vira codigo de diagnostico na
+   tela e, vencido o prazo, larga do mesmo jeito. Aba oculta de
+   verdade (sem quadros desenhando) desconta o tempo escondido com
+   teto de 15s; flag hidden com quadros desenhando e ignorada. */
+function _countdownTick(){
+  try {
+    if (state !== "countdown"){ _paraCountdownTimer(); return; }
+    var now = performance.now();
+    if (!countdownEndsAt) countdownEndsAt = now + 3000;  /* auto-reparo */
+    var desenhando = _lastFrameDrawnAt && (now - _lastFrameDrawnAt < 700);
+    if (document.hidden && !desenhando){
+      if (!countdownHiddenAt) countdownHiddenAt = now;
+      if (now - countdownHiddenAt < 15000) return;
+      countdownHiddenAt = 0;
+      _largada();
+      if (state === "playing"){ state = "paused"; try { updatePlayBtn(); } catch(e){} }
+      return;
+    }
+    if (countdownHiddenAt){
+      countdownEndsAt += now - countdownHiddenAt;
+      countdownHiddenAt = 0;
+    }
+    var rest = (countdownEndsAt - now) / 1000;
+    countdownT = 0.4 + Math.max(0, rest);
+    var n = Math.ceil(countdownT - 0.4);
+    if (n !== countdownLast && n >= 1 && n <= 3){
+      countdownLast = n;
+      try { SFX.count(false); } catch(e){ _logOnce("count", e); }
+      try { if (cfg.efeitos) zoomPunch = Math.min(1, zoomPunch + 0.35); } catch(e){}
+    }
+    if (rest <= 0) _largada();
+  } catch(e){
+    _logOnce("countdown", e);
+    if (state === "countdown" && countdownStartedAt &&
+        performance.now() - countdownStartedAt > 6000){
+      state = "playing"; countdownEndsAt = 0; _paraCountdownTimer();
+    }
   }
-  var rest = (countdownEndsAt - performance.now()) / 1000;
-  countdownT = 0.4 + Math.max(0, rest);
-  var n = Math.ceil(countdownT - 0.4);
-  if (n !== countdownLast && n >= 1 && n <= 3){
-    countdownLast = n;
-    try { SFX.count(false); } catch(e){}
-    if (cfg.efeitos) zoomPunch = Math.min(1, zoomPunch + 0.35);
-  }
-  if (rest <= 0) _largada();
 }
+function _countdownWall(){ _countdownTick(); }
 function _armaCountdownWatchdog(){
-  if (countdownWatchdog) clearTimeout(countdownWatchdog);
-  countdownWatchdog = setTimeout(function(){
-    countdownWatchdog = null;
-    if (state !== "countdown") return;
-    _countdownWall();
-    if (state === "countdown") _armaCountdownWatchdog();
-  }, 200);
+  _paraCountdownTimer();
+  countdownInterval = setInterval(_countdownTick, 100);
+  /* reserva: mesmo se o interval for estrangulado, um timeout
+     unico depois do prazo chama o tick de novo */
+  countdownWatchdog = setTimeout(_countdownTick, 3400);
 }
 function startCountdown(){
-  ensureAudio(); applyVolume(); preloadVozes();
-  var sorteouArena = false;
-  if (cfg.arena === "aleatoria" && !(champMatch && champ && champ.arenaMode !== "fixa")){
-    arenaAtual = ARENA_KEYS[(Math.random()*ARENA_KEYS.length)|0];
-    sorteouArena = true;
-  }
-  resetMatch(false);
-  if (sorteouArena || (champMatch && champ && champ.arenaMode !== "fixa"))
-    banner("🏟️ ARENA: " + ARENAS[effectiveArena()].name + "!", ARENAS[effectiveArena()].color);
-  /* trilha da partida: sorteio, fixa ou rodízio do campeonato */
-  if (!MUS.pickedForMatch) pickTrackForMatch();
-  MUS.pickedForMatch = false;
-  if (trackCredit) trackCredit.until = performance.now() + 4600;
-  if (MUS.mode === "preview"){ MUS.mode = "off"; MUS.previewIdx = -1; }
-  if (MUS.mode === "victory" || MUS.mode === "draw") MUS.mode = "off";
-  MUS.intensity = 1;
-  state = "countdown";
+  /* 1) contagem armada PRIMEIRO: nenhum erro de audio/reset/trilha
+     abaixo pode deixar a partida sem timer de largada */
+  var agora = performance.now();
+  countdownStartedAt = agora;
+  countdownEndsAt = agora + 3000;
   countdownT = 3.4; countdownLast = 4;
-  countdownEndsAt = performance.now() + 3000;
+  countdownHiddenAt = 0;
+  _lastFrameDrawnAt = agora;
+  state = "countdown";
   _armaCountdownWatchdog();
-  updatePlayBtn();
+  /* 2) resto isolado, cada passo com seu try/catch */
+  try { ensureAudio(); applyVolume(); } catch(e){ _logOnce("audio", e); }
+  try { preloadVozes(); preloadVozesContagem(); } catch(e){ _logOnce("vozes", e); }
+  var sorteouArena = false;
+  try {
+    if (cfg.arena === "aleatoria" && !(champMatch && champ && champ.arenaMode !== "fixa")){
+      arenaAtual = ARENA_KEYS[(Math.random()*ARENA_KEYS.length)|0];
+      sorteouArena = true;
+    }
+    resetMatch(false);
+    if (sorteouArena || (champMatch && champ && champ.arenaMode !== "fixa"))
+      banner("🏟️ ARENA: " + ARENAS[effectiveArena()].name + "!", ARENAS[effectiveArena()].color);
+  } catch(e){ _logOnce("reset", e); }
+  try {
+    if (!MUS.pickedForMatch) pickTrackForMatch();
+    MUS.pickedForMatch = false;
+    if (trackCredit) trackCredit.until = performance.now() + 4600;
+    if (MUS.mode === "preview"){ MUS.mode = "off"; MUS.previewIdx = -1; }
+    if (MUS.mode === "victory" || MUS.mode === "draw") MUS.mode = "off";
+    MUS.intensity = 1;
+  } catch(e){ _logOnce("trilha", e); }
+  /* resetMatch nao muda state com idle=false, mas garante: */
+  if (state !== "countdown" && state !== "playing") state = "countdown";
+  try { updatePlayBtn(); } catch(e){ _logOnce("playbtn", e); }
 }
 /* pause: um toque na tela pausa, outro toque volta ao jogo */
 
@@ -9937,6 +10040,18 @@ function draw(){
       ctx.restore();
     }
   }
+  /* v58: versao discreta na contagem + codigo curto se algo errou
+     (a foto do aparelho mostra exatamente onde travou) */
+  if (state === "countdown" || _diagErro){
+    ctx.save();
+    ctx.font = "700 " + Math.max(22, W*0.028) + "px Archivo, system-ui, Arial, sans-serif";
+    ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    ctx.globalAlpha = 0.75;
+    ctx.fillStyle = _diagErro ? "#ff8a1e" : "#ffffff";
+    ctx.fillText((window.__BALLS_VERSAO || "") +
+      (_diagErro ? " · E:" + _diagErro : ""), 14, H - 12);
+    ctx.restore();
+  }
   if (goFlash > 0){
     ctx.save();
     ctx.globalAlpha = clamp(goFlash,0,1);
@@ -12865,6 +12980,9 @@ $("pauseOverlay").addEventListener("click", function(e){
 });
 document.addEventListener("visibilitychange", function(){
   if (document.hidden && state === "playing"){ state = "paused"; updatePlayBtn(); }
+  /* v58: quem desconta o tempo oculto e o tick da contagem */
+  if (state === "countdown" && document.hidden && !countdownHiddenAt)
+    countdownHiddenAt = performance.now();
 });
 /* VOLTOU DE OUTRO APP: o sistema deixa o AudioContext "interrupted"
    (iOS) ou "suspended" e pausa os <audio> de voz/música própria.
@@ -15784,7 +15902,17 @@ function _dtAlinhado(rawMs){
   /* v57: frame lento sustentado (Android fraco) devolvia 0 e o jogo
      congelava; agora entra o teto de 100ms (camera lenta honesta) */
   if (rawMs > 100){ _clockErr = 0; _lastVsyncs = 6; return 100; }
-  if (!_vsyncCalibrado){ _lastVsyncs = 1; return rawMs; }
+  /* v58: alinhar a periodos inteiros so faz sentido perto de 60Hz.
+     Em tela 90/120Hz (periodo 11,1/8,3ms), se a calibracao ficar
+     presa em 16,7ms o alinhamento devolvia 16,7ms por quadro de
+     8,3ms = jogo a 2x (e a correcao de fase nao descia com n=1).
+     Fora da faixa de 60Hz entra o dt cru no acumulador, sem
+     arredondar para 1/60 e nunca zerando quadro entregue. */
+  if (!_vsyncCalibrado || _vsyncPeriod < 14 || _vsyncPeriod > 20 ||
+      rawMs < _vsyncPeriod * 0.75){
+    /* rawMs << periodo: tela 90/120Hz com calibracao presa em 60Hz */
+    _clockErr = 0; _lastVsyncs = 1; return rawMs;
+  }
   var n = Math.round(rawMs / _vsyncPeriod);
   if (n < 1) n = 1;                 /* nunca pula quadro entregue */
   if (n > 6) n = 6;
@@ -15936,10 +16064,11 @@ function _dbgDesenhaHud(){
 
 function frame(ts){
   requestAnimationFrame(frame);
+  _countdownTick();   /* v58: contagem antes de qualquer outra coisa */
   if (tableScreen && tableScreen.until && performance.now() >= tableScreen.until){
     var then = tableScreen.then;
     tableScreen = null;
-    if (then) then();
+    if (then){ try { then(); } catch(e){ _logOnce("tableScreen", e); } }
   }
   if (!lastTs) lastTs = ts;
   var rawMs = ts - lastTs;
@@ -15964,12 +16093,18 @@ function frame(ts){
     _pausedDrawn = false;
     _accMs += _dtAlinhado(rawMs);
     var steps = 0;
-    while (_accMs >= _STEP_MS && steps < 6){
-      _salvaPrev();
-      update(_STEP_MS/1000);
-      _accMs -= _STEP_MS;
-      steps++;
-      if (state === "paused"){ _accMs = 0; break; }
+    try {
+      while (_accMs >= _STEP_MS && steps < 6){
+        _salvaPrev();
+        update(_STEP_MS/1000);
+        _accMs -= _STEP_MS;
+        steps++;
+        if (state === "paused"){ _accMs = 0; break; }
+      }
+    } catch(e){
+      /* v58: excecao na simulacao nao congela o loop (rAF ja foi
+         re-registrado); descarta o atraso e segue no proximo quadro */
+      _logOnce("update", e); _accMs = 0;
     }
     /* aparelho não acompanhou nem 6 passos (100ms): descarta o
        atraso e desacelera um instante, sem espiral de travada */
@@ -15987,9 +16122,10 @@ function frame(ts){
        acompanham o vsync em 120Hz, sem degrau de 60Hz */
     var idleReal = idleTime;
     if (alpha < 1) idleTime = idleReal - (1 - alpha) * (_STEP_MS/1000);
-    draw();
+    try { draw(); } catch(e){ _logOnce("draw", e); }
     idleTime = idleReal;
-    _restauraPos();
+    try { _restauraPos(); } catch(e){ _logOnce("restauraPos", e); }
+    _lastFrameDrawnAt = performance.now();   /* v58: watchdog da largada */
     if (state === "paused") _pausedDrawn = true;
   }
   if (DBG.on){
