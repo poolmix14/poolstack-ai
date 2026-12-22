@@ -2071,7 +2071,7 @@
       <div class="boot-barra" aria-hidden="true"><i id="bootFill"></i></div>
     </div>
   </div>
-  <div class="boot-versao">v63</div>
+  <div class="boot-versao">v64</div>
 </div>
 
 <!-- ============ APELIDO + SENHA (save do jogador) ============ -->
@@ -2703,7 +2703,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
-    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v63</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v64</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -4754,7 +4754,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v63";
+window.__BALLS_VERSAO = "v64";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -9104,43 +9104,64 @@ function drawTron(L){
   roundRect(barX, barY, barW, barH, barH/2); ctx.fill();
   ctx.fillStyle = "#19e3d2";
   roundRect(barX, barY, barW*clamp(tronFx.left/Math.max(0.1,tronFx.total),0,1), barH, barH/2); ctx.fill();
-  /* mini-mapa circular com cone de visão */
-  var mmR = W*0.115, mmX = W-mmR-W*0.045, mmY = H*0.215;
+  /* mini-mapa RETANGULAR na proporção do campo, com cone de visão.
+     Antes era circular e cortava quem estava perto das pontas do
+     campo (y vai até ARENA_Y, bem além do raio): a bolinha sumia.
+     Agora o retângulo abraça o campo inteiro e ninguém sai dele. */
+  var mmMaxW = W*0.24, mmMaxH = H*0.26;
+  var mmEsc = Math.min(mmMaxW/(ARENA_X*2), mmMaxH/(ARENA_Y*2));
+  var mmW = ARENA_X*2*mmEsc, mmH = ARENA_Y*2*mmEsc;
+  var mmX0 = W - mmW - W*0.04, mmY0 = H*0.085;
+  var mmCx = mmX0 + mmW/2, mmCy = mmY0 + mmH/2;
+  var mmPad = Math.max(5, mmEsc*0.09);
+  function mmPx(x){ return mmCx + clamp(x/ARENA_X,-1,1)*(mmW/2-mmPad); }
+  function mmPy(y){ return mmCy + clamp(y/ARENA_Y,-1,1)*(mmH/2-mmPad); }
+  var mmDot = clamp(mmEsc*0.075, 3.5, 9);
   ctx.save();
   ctx.fillStyle = "rgba(2,10,18,0.78)";
-  ctx.beginPath(); ctx.arc(mmX,mmY,mmR,0,6.2832); ctx.fill();
-  ctx.strokeStyle = "rgba(25,227,210,0.85)"; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.arc(mmX,mmY,mmR,0,6.2832); ctx.stroke();
-  ctx.beginPath(); ctx.arc(mmX,mmY,mmR,0,6.2832); ctx.clip();
-  /* cone do olhar */
+  roundRect(mmX0, mmY0, mmW, mmH, 10); ctx.fill();
+  /* linha do meio e círculo central, como no campo */
+  ctx.strokeStyle = "rgba(25,227,210,0.35)"; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  if (ARENA_X >= ARENA_Y){ ctx.moveTo(mmCx, mmY0+4); ctx.lineTo(mmCx, mmY0+mmH-4); }
+  else { ctx.moveTo(mmX0+4, mmCy); ctx.lineTo(mmX0+mmW-4, mmCy); }
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(mmCx, mmCy, Math.min(mmW,mmH)*0.16, 0, 6.2832); ctx.stroke();
+  /* cone do olhar (recortado só pelo retângulo, nunca some bolinha) */
+  ctx.save();
+  roundRect(mmX0, mmY0, mmW, mmH, 10); ctx.clip();
   ctx.fillStyle = "rgba(25,227,210,0.20)";
   ctx.beginPath();
-  ctx.moveTo(mmX+me.x*mmR*0.92, mmY+me.y*mmR*0.92);
-  ctx.arc(mmX+me.x*mmR*0.92, mmY+me.y*mmR*0.92, mmR*0.85, heading-0.62, heading+0.62);
+  ctx.moveTo(mmPx(me.x), mmPy(me.y));
+  ctx.arc(mmPx(me.x), mmPy(me.y), Math.max(mmW,mmH)*0.55, heading-0.62, heading+0.62);
   ctx.closePath(); ctx.fill();
+  ctx.restore();
   balls.forEach(function(b){
     if (!b.alive) return;
     ctx.fillStyle = activeTeams[b.team].color;
     ctx.beginPath();
-    ctx.arc(mmX+b.x*mmR*0.92, mmY+b.y*mmR*0.92, b.id===me.id?mmR*0.13:mmR*0.09, 0, 6.2832);
+    ctx.arc(mmPx(b.x), mmPy(b.y), b.id===me.id?mmDot*1.35:mmDot, 0, 6.2832);
     ctx.fill();
     if (b.id===me.id){
       ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(mmX+b.x*mmR*0.92, mmY+b.y*mmR*0.92, mmR*0.2, 0, 6.2832); ctx.stroke();
+      ctx.beginPath(); ctx.arc(mmPx(b.x), mmPy(b.y), mmDot*2, 0, 6.2832); ctx.stroke();
     }
     if (b.id===tronFx.focusId){
       ctx.strokeStyle = "#19e3d2"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(mmX+b.x*mmR*0.92, mmY+b.y*mmR*0.92, mmR*0.17, 0, 6.2832); ctx.stroke();
+      ctx.beginPath(); ctx.arc(mmPx(b.x), mmPy(b.y), mmDot*1.8, 0, 6.2832); ctx.stroke();
     }
   });
   items.forEach(function(item){
     ctx.fillStyle = ITEM_STYLE[item.type].color;
-    ctx.beginPath(); ctx.arc(mmX+item.x*mmR*0.92, mmY+item.y*mmR*0.92, mmR*0.07, 0, 6.2832); ctx.fill();
+    ctx.beginPath(); ctx.arc(mmPx(item.x), mmPy(item.y), mmDot*0.8, 0, 6.2832); ctx.fill();
   });
   mines.forEach(function(mine){
     ctx.fillStyle = "#ff2e4d";
-    ctx.beginPath(); ctx.arc(mmX+mine.x*mmR*0.92, mmY+mine.y*mmR*0.92, mmR*0.09, 0, 6.2832); ctx.fill();
+    ctx.beginPath(); ctx.arc(mmPx(mine.x), mmPy(mine.y), mmDot, 0, 6.2832); ctx.fill();
   });
+  ctx.strokeStyle = "rgba(25,227,210,0.85)"; ctx.lineWidth = 3;
+  roundRect(mmX0, mmY0, mmW, mmH, 10); ctx.stroke();
   ctx.restore();
   /* 🔋 campo elétrico ao redor da câmera se quem vê está imune */
   if (batteryOwner(me)){
