@@ -2,7 +2,14 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
-<!-- CADASTRO GRATIS 1x1 + COMPRAR R$ 29: a abertura tem Entrar e
+<!-- v57: CONTAGEM NUNCA TRAVA (Chrome Android) + VOCAIS NO SITE.
+     Contagem por relogio de parede com watchdog: frame lento
+     (>100ms) nao congela mais a largada no 3. Audio: os arquivos
+     audio/*.js sao wrappers com data URI base64; o fetch+decode
+     agora extrai o base64 (antes decodificava o texto do wrapper
+     e toda voz/trilha falhava muda no site). Caminho audio/
+     resolvido tambem sem barra final na URL.
+     CADASTRO GRATIS 1x1 + COMPRAR R$ 29: a abertura tem Entrar e
      Criar conta gratis (apelido, e-mail, celular, senha). A conta
      gratis nasce no servidor (POST /api/register sem codigo, plano
      free) e libera so o 1x1; 5x5, 8 bolinhas, Temporada e Copa do
@@ -2050,7 +2057,7 @@
       <div class="boot-barra" aria-hidden="true"><i id="bootFill"></i></div>
     </div>
   </div>
-  <div class="boot-versao">v56</div>
+  <div class="boot-versao">v57</div>
 </div>
 
 <!-- ============ APELIDO + SENHA (save do jogador) ============ -->
@@ -2675,7 +2682,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
-    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v56</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v57</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -4287,6 +4294,7 @@ var trackCredit = null;
 var matchTime = 0, speedMult = 1, arenaScale = 1, sudden = false, suddenAnnounced = false;
 var suddenStep = 0, suddenTextT = 0;   /* degraus de encolhimento / texto gigante */
 var countdownT = 0, countdownLast = 4, goFlash = 0;
+var countdownEndsAt = 0, countdownWatchdog = null; /* v57: largada por parede */
 var shake = 0, zoomPunch = 0, hitStop = 0, flashA = 0, flashColor = "#ffffff";
 var dangerVignette = 0, lastLineFx = 0, comboFx = null, recentBreaks = [];
 var lastComboFxAt = -9, lastImportantFxAt = -9, musicDuckUntil = 0;
@@ -4399,6 +4407,14 @@ function ensureAudio(){
   var Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return;
   AC = new Ctx();
+  /* Chrome Android: contexto nasce suspenso fora de gesto; o toque/
+     clique que inicia destrava aqui, com buffer silencioso classico */
+  try {
+    var _pr = AC.resume(); if (_pr && _pr.catch) _pr.catch(function(){});
+    var _sb = AC.createBuffer(1, 1, 22050);
+    var _ss = AC.createBufferSource(); _ss.buffer = _sb;
+    _ss.connect(AC.destination); _ss.start(0);
+  } catch(e){}
   compNode = AC.createDynamicsCompressor();
   compNode.threshold.value = -14; compNode.knee.value = 22;
   compNode.ratio.value = 12; compNode.attack.value = 0.003; compNode.release.value = 0.18;
@@ -4695,7 +4711,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v56";
+window.__BALLS_VERSAO = "v57";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -4730,9 +4746,10 @@ function vozElemento(nome){
   if (!url) return null;
   var el = new Audio();
   el.preload = "auto";
-  el.src = url;
   vozAjustaRitmo(el);
-  var item = { el:el, gain:null, pan:null, routed:false };
+  var item = { el:el, gain:null, pan:null, routed:false, url:url };
+  /* v57: src do wrapper .js nao toca; resolve pro blob do audio real */
+  audioUrlTocavel(url).then(function(u){ if (!el.src) el.src = u; }).catch(function(){});
   vozCache[nome] = item;
   return item;
 }
@@ -4796,13 +4813,16 @@ function preloadVozes(){
        Campo escondido nao trava nada — no desktop o foco fica no
        campo de senha do login ja fechado e a fila esperava para
        sempre, sem baixar frase nenhuma. */
+    if (typeof state !== "undefined" && state === "countdown"){
+      setTimeout(proxima, 400); return;   /* v57: decode nao disputa com a largada */
+    }
     var ae = document.activeElement;
     if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA") &&
         ae.offsetParent !== null){
       setTimeout(proxima, 500); return;
     }
     vozCarrega(_vozPreloadFila.shift()).catch(function(){});
-    setTimeout(proxima, 70);
+    setTimeout(proxima, _isTouch ? 140 : 70);
   })();
 }
 /* escolhe a próxima frase do grupo sem repetir a anterior */
@@ -4874,13 +4894,17 @@ function playVoz(nome, opts){
     var url = (typeof AUDIO_FILES !== "undefined") ? AUDIO_FILES["vocal-" + nome] : null;
     if (!url || !cfg.som || !cfg.vozes || handle.parado) return;
     var el = new Audio();
-    el.preload = "auto"; el.src = url;
+    el.preload = "auto";
     vozAjustaRitmo(el);
     el.volume = Math.min(1, (opts.vol || 1.5) / 1.5);
     handle.el = el;
     el.onended = function(){ if (vozAtual === handle) vozAtual = null; };
-    var pd = el.play();
-    if (pd && pd.catch) pd.catch(function(){});
+    audioUrlTocavel(url).then(function(u){
+      if (handle.parado) return;
+      el.src = u;
+      var pd = el.play();
+      if (pd && pd.catch) pd.catch(function(){});
+    }).catch(function(){});
     if (opts.impacto && AC && AC.state === "running") vozImpacto(opts.impacto, 0);
   }
   function start(){
@@ -4941,9 +4965,17 @@ function playVoz(nome, opts){
       vozPanLado = -vozPanLado;
       item.pan.pan.value = opts.pan !== undefined ? opts.pan : vozPanLado * 0.18;
     }
-    try { item.el.currentTime = 0; } catch(e){}
-    var p = item.el.play();
-    if (p && p.catch) p.catch(function(){ falaDireto(); });
+    function tocaItem(){
+      if (handle.parado) return;
+      try { item.el.currentTime = 0; } catch(e){}
+      var p = item.el.play();
+      if (p && p.catch) p.catch(function(){ falaDireto(); });
+    }
+    if (item.el.src) tocaItem();
+    else audioUrlTocavel(item.url).then(function(u){
+      if (!item.el.src) item.el.src = u;
+      tocaItem();
+    }).catch(function(){ falaDireto(); });
     if (opts.impacto) vozImpacto(opts.impacto, 0);
   }
   if (delay > 0) handle.timer = setTimeout(start, delay * 1000);
@@ -5126,17 +5158,51 @@ try {
 Array.prototype.forEach.call(document.querySelectorAll("audio[data-audio-file]"), function(el){
   var src = el.getAttribute("src") || "";
   AUDIO_FILES[el.getAttribute("data-audio-file")] =
-    (_audioBase && src.indexOf("assets/") === 0) ? _audioBase + src : src;
+    (_audioBase && (src.indexOf("assets/") === 0 || src.indexOf("audio/") === 0)) ? _audioBase + src : src;
 });
 function trackFile(idx, stem){
   var n = idx + 1;
   return AUDIO_FILES["t" + (n < 10 ? "0" : "") + n + "-" + stem];
 }
-function decodeUrl(url){
+/* v57: os arquivos audio/*.js publicados sao wrappers de uma linha
+   que atribuem um data URI base64 ao <audio> correspondente. O
+   fetch+decode antigo passava o TEXTO do wrapper pro decodeAudioData:
+   toda voz e toda trilha falhavam mudas no site. Agora o base64 e
+   extraido e decodificado de verdade; URL de audio normal segue
+   pelo caminho de sempre. */
+function _base64ParaBuffer(b64){
+  var bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+function fetchAudioBuffer(url){
   return fetch(url).then(function(r){
     if (!r.ok) throw new Error("http " + r.status);
+    if (/\.js(\?|$)/.test(url)){
+      return r.text().then(function(t){
+        var m = t.match(/base64,([A-Za-z0-9+/=]+)/);
+        if (!m) throw new Error("wrapper sem audio");
+        return _base64ParaBuffer(m[1]);
+      });
+    }
     return r.arrayBuffer();
-  }).then(function(ab){ return AC.decodeAudioData(ab); });
+  });
+}
+var _audioBlobUrls = {};
+function audioUrlTocavel(url){
+  if (!url || !/\.js(\?|$)/.test(url)) return Promise.resolve(url);
+  if (_audioBlobUrls[url]) return Promise.resolve(_audioBlobUrls[url]);
+  return fetchAudioBuffer(url).then(function(ab){
+    var b = new Uint8Array(ab.slice(0, 12));
+    var ftyp = b.length > 8 && b[4]===0x66 && b[5]===0x74 && b[6]===0x79 && b[7]===0x70;
+    var blob = new Blob([ab], { type: ftyp ? "audio/mp4" : "audio/mpeg" });
+    var u = URL.createObjectURL(blob);
+    _audioBlobUrls[url] = u;
+    return u;
+  });
+}
+function decodeUrl(url){
+  return fetchAudioBuffer(url).then(function(ab){ return AC.decodeAudioData(ab); });
 }
 function loadStems(idx){
   if (!AC) return Promise.reject(new Error("sem audio"));
@@ -5278,9 +5344,7 @@ function setMatchTrack(idx){
   lastTrackIdx = MUS.track;
   trackCredit = { text:"🎬 Trilha: «" + TRACKS[MUS.track].n + "»",
                   until:performance.now() + 4600 };
-  if (AC){ loadStems(MUS.track).catch(function(){});   /* baixa só a trilha da partida */
-           loadTheme("victory").catch(function(){});
-           loadTheme("draw").catch(function(){}); }
+  if (AC){ loadStems(MUS.track).catch(function(){}); }  /* v57: tema so no fim, fora da largada */
 }
 function pickTrackForMatch(){
   MUS.pickedForMatch = true;
@@ -6324,6 +6388,48 @@ function resetMatch(idle){
   updatePlayBtn();
 }
 
+/* v57 — LARGADA POR RELOGIO DE PAREDE (bug Chrome Android):
+   a contagem andava so pelo acumulador de fisica; num aparelho
+   lento, frame acima de 100ms devolvia dt=0 e o 3 congelava para
+   sempre. Agora o prazo e de parede, conferido a cada frame e por
+   watchdog de timer: audio/decodificacao/frame lento NUNCA seguram
+   a largada. Aba oculta empurra o prazo (nao larga escondido). */
+function _largada(){
+  if (state !== "countdown") return;
+  state = "playing";
+  countdownEndsAt = 0;
+  if (countdownWatchdog){ clearTimeout(countdownWatchdog); countdownWatchdog = null; }
+  goFlash = 1;
+  try { SFX.count(true); } catch(e){}
+  try { ANNOUNCE(annPhrase("go", ["BREAK THEM ALL!", "NO MERCY!", "NO ESCAPE!"]), true); } catch(e){}
+  if (cfg.efeitos){ shake = Math.min(1, shake+0.3); flashA = Math.max(flashA, 0.22); flashColor = "#ffffff"; }
+  updatePlayBtn();
+}
+function _countdownWall(){
+  if (state !== "countdown" || !countdownEndsAt) return;
+  if (document.hidden){
+    countdownEndsAt = performance.now() + Math.max(300, (countdownT - 0.4) * 1000);
+    return;
+  }
+  var rest = (countdownEndsAt - performance.now()) / 1000;
+  countdownT = 0.4 + Math.max(0, rest);
+  var n = Math.ceil(countdownT - 0.4);
+  if (n !== countdownLast && n >= 1 && n <= 3){
+    countdownLast = n;
+    try { SFX.count(false); } catch(e){}
+    if (cfg.efeitos) zoomPunch = Math.min(1, zoomPunch + 0.35);
+  }
+  if (rest <= 0) _largada();
+}
+function _armaCountdownWatchdog(){
+  if (countdownWatchdog) clearTimeout(countdownWatchdog);
+  countdownWatchdog = setTimeout(function(){
+    countdownWatchdog = null;
+    if (state !== "countdown") return;
+    _countdownWall();
+    if (state === "countdown") _armaCountdownWatchdog();
+  }, 200);
+}
 function startCountdown(){
   ensureAudio(); applyVolume(); preloadVozes();
   var sorteouArena = false;
@@ -6343,6 +6449,8 @@ function startCountdown(){
   MUS.intensity = 1;
   state = "countdown";
   countdownT = 3.4; countdownLast = 4;
+  countdownEndsAt = performance.now() + 3000;
+  _armaCountdownWatchdog();
   updatePlayBtn();
 }
 /* pause: um toque na tela pausa, outro toque volta ao jogo */
@@ -7465,21 +7573,7 @@ function update(dt){
     return;
   }
   if (state === "countdown"){
-    countdownT -= dt;
-    var n = Math.ceil(countdownT - 0.4);
-    if (n !== countdownLast && n >= 1 && n <= 3){
-      countdownLast = n;
-      SFX.count(false);
-      if (cfg.efeitos) zoomPunch = Math.min(1, zoomPunch + 0.35);
-    }
-    if (countdownT <= 0.4){
-      state = "playing";
-      goFlash = 1;
-      SFX.count(true);
-      ANNOUNCE(annPhrase("go", ["BREAK THEM ALL!", "NO MERCY!", "NO ESCAPE!"]), true);
-      if (cfg.efeitos){ shake = Math.min(1, shake+0.3); flashA = Math.max(flashA, 0.22); flashColor = "#ffffff"; }
-      updatePlayBtn();
-    }
+    _countdownWall();   /* v57: parede, nunca o dt da fisica/audio */
     return;
   }
   if (state === "finished"){
@@ -15686,7 +15780,10 @@ function _medePeriodo(rawMs){
   _vsyncCalibrado = true;
 }
 function _dtAlinhado(rawMs){
-  if (!(rawMs > 0) || rawMs > 100){ _clockErr = 0; _lastVsyncs = 0; return 0; }
+  if (!(rawMs > 0)){ _clockErr = 0; _lastVsyncs = 0; return 0; }
+  /* v57: frame lento sustentado (Android fraco) devolvia 0 e o jogo
+     congelava; agora entra o teto de 100ms (camera lenta honesta) */
+  if (rawMs > 100){ _clockErr = 0; _lastVsyncs = 6; return 100; }
   if (!_vsyncCalibrado){ _lastVsyncs = 1; return rawMs; }
   var n = Math.round(rawMs / _vsyncPeriod);
   if (n < 1) n = 1;                 /* nunca pula quadro entregue */
@@ -15862,6 +15959,7 @@ function frame(ts){
      com n=2 em vez de salto, e em 120Hz cada vsync avança meio
      passo com interpolação suave. Resolução Full HD fixa; quem
      cede sob travada sustentada é só o nível de efeitos. */
+  _countdownWall();   /* v57: mesmo com dt=0, a largada anda */
   if (state !== "paused"){
     _pausedDrawn = false;
     _accMs += _dtAlinhado(rawMs);
