@@ -2107,7 +2107,7 @@
       <div class="boot-barra" aria-hidden="true"><i id="bootFill"></i></div>
     </div>
   </div>
-  <div class="boot-versao">v65</div>
+  <div class="boot-versao">v66</div>
 </div>
 
 <!-- ============ APELIDO + SENHA (save do jogador) ============ -->
@@ -2771,7 +2771,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
-    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v65</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v66</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -4822,7 +4822,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v65";
+window.__BALLS_VERSAO = "v66";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -13003,12 +13003,19 @@ document.querySelectorAll("#modeRow .mode").forEach(function(b){
 });
 document.querySelectorAll("#catRow .cat").forEach(function(b){
   b.addEventListener("click", function(){
+    var mudou = b.dataset.cat !== uiCat;
     uiCat = b.dataset.cat;
     document.querySelectorAll("#catRow .cat").forEach(function(x){
       x.classList.toggle("active", x === b);
       x.setAttribute("aria-pressed", x === b ? "true" : "false");
     });
-    renderTeams();
+    if (mudou && uiSel.length){
+      /* trocou de categoria = desmarca os times da anterior, pronto
+         p/ escolher outro(s) sem voltar p/ desmarcar (v66, Pool) */
+      uiSel = [];
+      toast("🔄 Categoria nova — escolha os times de novo");
+    }
+    renderTeams(); renderPickBar();
   });
 });
 $("btnShuffle").addEventListener("click", function(){
