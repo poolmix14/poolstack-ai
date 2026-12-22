@@ -533,27 +533,23 @@
   .recupera-sub b{ color:var(--txt); }
   #loginCodigo{ text-align:center; font-size:26px; letter-spacing:.42em; padding-left:.42em;
     font-family:"Anton","Archivo",system-ui,sans-serif; font-weight:400; }
-  /* caixa do e-mail de recuperação no menu */
-  .email-rec{ margin-top:12px; border:1.5px solid rgba(255,201,51,.45);
-    background:rgba(255,201,51,.07); border-radius:18px; padding:15px 16px;
-    display:none; }
-  .email-rec.on{ display:block; }
-  .email-rec .t{ font-weight:900; font-size:16px; line-height:1.3; }
-  .email-rec .s{ color:var(--mut); font-size:11px; font-weight:600; line-height:1.45; margin-top:3px; }
-  .email-rec .s b{ color:var(--txt); }
-  .email-rec form{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
-  .email-rec input{ flex:1 1 220px; min-width:0; min-height:44px; border:1.5px solid var(--line);
-    background:#0a0c16; color:var(--txt); border-radius:12px; padding:9px 12px;
-    font-size:16px; font-weight:800; outline:none; }
-  .email-rec input:focus{ border-color:var(--acc); box-shadow:0 0 0 1px var(--acc); }
-  .email-rec .btn-salvar{ flex:none; min-height:44px; border:1px solid #ffe98a; border-radius:12px;
-    padding:9px 16px; background:linear-gradient(180deg,#ffe14d,#e6a900); color:#221a00;
+  /* painel Perfil (apelido, celular, e-mail, senha) */
+  .perfil-painel{ width:min(560px,100%); }
+  .perfil-apelido{ display:flex; align-items:center; gap:13px; padding:4px 0 2px; }
+  .perfil-apelido .valor{ font-weight:900; font-size:20px; line-height:1.2; word-break:break-all; }
+  .perfil-apelido .nota{ color:var(--mut); font-size:12.5px; font-weight:700; line-height:1.45; margin-top:2px; }
+  .perfil-sec .btn-start, .perfil-sec .btn-perfil-acao{ width:100%; min-height:48px; }
+  .btn-perfil-acao{ border:1.5px solid var(--line); border-radius:13px; padding:11px 16px;
+    background:linear-gradient(180deg,var(--panel3),var(--panel2)); color:var(--txt);
     font-weight:900; font-size:15px; }
-  .email-rec .btn-salvar:disabled{ opacity:.6; }
-  .email-rec .msg{ display:none; margin-top:11px; font-weight:800; font-size:14px; line-height:1.45; }
-  .email-rec .msg.on{ display:block; }
-  .email-rec .msg.ok{ color:#8affc1; }
-  .email-rec .msg.erro{ color:#ffb3c0; }
+  .btn-perfil-acao:active{ border-color:var(--acc); color:var(--acc); }
+  .btn-perfil-acao:disabled{ opacity:.55; }
+  .perfil-msg{ display:none; margin-top:11px; font-weight:800; font-size:14px; line-height:1.45; }
+  .perfil-msg.on{ display:block; }
+  .perfil-msg.ok{ color:#8affc1; }
+  .perfil-msg.erro{ color:#ffb3c0; }
+  #perfilCodigo{ text-align:center; font-size:26px; letter-spacing:.42em; padding-left:.42em;
+    font-family:"Anton","Archivo",system-ui,sans-serif; font-weight:400; }
   /* barra do jogador no menu */
   .perfil-bar{ margin-top:20px; border:1.5px solid var(--line); background:var(--panel);
     border-radius:18px; padding:14px 16px; display:flex; align-items:center; gap:13px; flex-wrap:wrap; }
@@ -817,7 +813,6 @@
   /* adm aberto = aba só de administrar usuários: some capa, e-mail de
      recuperação, escolha de modo/categoria/times e a barra de iniciar */
   #menuScreen.admin-aberto #hero,
-  #menuScreen.admin-aberto .email-rec,
   #menuScreen.admin-aberto .step,
   #menuScreen.admin-aberto .modes,
   #menuScreen.admin-aberto .liga-resume,
@@ -944,7 +939,7 @@
   .btn:disabled{ opacity:.45; box-shadow:none; }
   /* ação principal: dourada, com "borda física" de jogo */
   .btn-start, .btn-login, .overlay .btn-play, .confronto .acoes button.assistir,
-  .email-rec .btn-salvar, .btn-admin-master{
+  .btn-admin-master{
     background:linear-gradient(180deg,#ffe95c 0%,var(--acc) 45%,var(--acc2) 100%) !important;
     border:1.5px solid #fff3b0 !important; color:var(--acc-ink) !important;
     box-shadow:0 5px 0 #a86e00, 0 16px 34px rgba(230,169,0,.30),
@@ -953,7 +948,7 @@
   }
   .btn-start:not(:disabled):active, .btn-login:not(:disabled):active,
   .overlay .btn-play:active, .confronto .acoes button.assistir:active,
-  .email-rec .btn-salvar:not(:disabled):active, .btn-admin-master:active{
+  .btn-admin-master:active{
     transform:translateY(3px) !important;
     box-shadow:0 2px 0 #a86e00, 0 8px 20px rgba(230,169,0,.28),
                inset 0 1px 0 rgba(255,255,255,.65) !important;
@@ -987,16 +982,16 @@
   .login-tab.active{ background:linear-gradient(180deg,#ffe95c,var(--acc2)); color:var(--acc-ink);
     box-shadow:0 6px 18px rgba(230,169,0,.32), inset 0 1px 0 rgba(255,255,255,.6); }
   .campo label{ font-size:12.5px; letter-spacing:.1em; color:var(--mut); margin-bottom:8px; }
-  .campo input, .email-rec input, .jogador-row input,
+  .campo input, .jogador-row input,
   .admin-ferramentas input[type="search"], .admin-ferramentas select{
     border:1.5px solid var(--line); background:rgba(5,7,13,.85); border-radius:14px;
     transition:border-color .15s, box-shadow .15s;
   }
-  .campo input:focus, .email-rec input:focus, .jogador-row input:focus,
+  .campo input:focus, .jogador-row input:focus,
   .admin-ferramentas input:focus, .admin-ferramentas select:focus{
     border-color:var(--acc); box-shadow:0 0 0 3px rgba(255,201,51,.22); outline:none;
   }
-  .campo input::placeholder, .email-rec input::placeholder{ color:#5d6785; }
+  .campo input::placeholder{ color:#5d6785; }
   .btn-olho{ width:auto; min-width:72px; padding:0 11px; font-size:13.5px; font-weight:900;
     color:var(--mut); border:1.5px solid var(--line); border-radius:14px;
     background:linear-gradient(180deg,var(--panel3),var(--panel2)); }
@@ -1049,9 +1044,6 @@
   .perfil-info .nome{ font-size:18px; }
   .perfil-acoes .btn{ border-radius:999px; min-height:44px; font-size:13.5px; padding:8px 16px; }
   #btnSair{ color:#ff9db0; border-color:rgba(255,46,77,.4); }
-  .email-rec{ border-radius:var(--r-lg); border-color:rgba(255,201,51,.4);
-    background:linear-gradient(180deg,rgba(255,201,51,.09),rgba(255,201,51,.04));
-    box-shadow:var(--shadow-card); padding:17px 18px; }
 
   /* modos: cada um com sua cor de identidade */
   .modes{ gap:12px; }
@@ -1388,7 +1380,7 @@
   .btn:active{ transform:translateY(1px); }
   .btn:disabled{ opacity:1; background:var(--disabled-bg); color:var(--disabled-txt); }
   .btn-start, .btn-login, .overlay .btn-play,
-  .confronto .acoes button.assistir, .email-rec .btn-salvar{
+  .confronto .acoes button.assistir{
     background:var(--acc) !important; border:1px solid var(--acc) !important;
     color:var(--acc-ink) !important; border-radius:12px;
     font-family:"Archivo",system-ui,sans-serif; font-size:16px; font-weight:800;
@@ -1396,8 +1388,7 @@
     box-shadow:0 2px 0 var(--acc2) !important;
   }
   .btn-start:not(:disabled):active, .btn-login:not(:disabled):active,
-  .overlay .btn-play:active, .confronto .acoes button.assistir:active,
-  .email-rec .btn-salvar:not(:disabled):active{
+  .overlay .btn-play:active, .confronto .acoes button.assistir:active{
     transform:translateY(1px) !important; box-shadow:0 1px 0 var(--acc2) !important;
   }
   .btn-start:disabled, .btn-login:disabled{
@@ -1453,12 +1444,12 @@
   .campo{ margin-bottom:16px; }
   .campo label{ font-size:11px; font-weight:700; letter-spacing:.08em;
     text-transform:uppercase; color:var(--mut); margin-bottom:8px; }
-  .campo input, .email-rec input, .jogador-row input,
+  .campo input, .jogador-row input,
   .admin-ferramentas input[type="search"], .admin-ferramentas select{
     min-height:48px; border:1px solid var(--line); border-radius:12px;
     background:var(--panel2); color:var(--txt); font-size:16px; font-weight:600;
   }
-  .campo input:focus, .email-rec input:focus, .jogador-row input:focus,
+  .campo input:focus, .jogador-row input:focus,
   .admin-ferramentas input:focus, .admin-ferramentas select:focus{
     border-color:var(--acc); box-shadow:0 0 0 1px var(--acc); outline:none;
   }
@@ -1552,11 +1543,6 @@
     .perfil-acoes{ flex-basis:100%; }
     .perfil-acoes .btn{ flex:1; }
   }
-  .email-rec{ border:1px solid var(--line); border-radius:16px; background:var(--panel);
-    box-shadow:none; padding:16px; }
-  .email-rec .t{ font-size:16px; font-weight:700; }
-  .email-rec .s{ font-size:12px; font-weight:500; color:var(--mut2); }
-  .email-rec .s b{ color:var(--mut); }
 
   .modes{ gap:12px; }
   .mode{
@@ -2043,7 +2029,7 @@
       <div class="boot-barra" aria-hidden="true"><i id="bootFill"></i></div>
     </div>
   </div>
-  <div class="boot-versao">v53</div>
+  <div class="boot-versao">v54</div>
 </div>
 
 <!-- ============ APELIDO + SENHA (save do jogador) ============ -->
@@ -2286,23 +2272,10 @@
       <div class="perfil-acoes">
         <button type="button" class="btn btn-admin-master" id="btnAdminMaster" style="display:none" aria-expanded="false" aria-controls="adminPanel">Administrador Master</button>
         <button type="button" class="btn" id="btnRestaurarCopia" style="display:none">Restaurar cópia local</button>
+        <button type="button" class="btn" id="btnPerfil" aria-haspopup="dialog" aria-controls="perfilOverlay">Perfil</button>
         <button type="button" class="btn" id="btnSair">Sair</button>
       </div>
     </div>
-    <div class="email-rec" id="emailRecBox">
-      <div class="t" id="emailRecTitulo">Cadastre um e-mail para recuperar a senha</div>
-      <div class="s" id="emailRecSub">Deixe um e-mail aqui: se esquecer a senha, o <b>código de 6 dígitos</b> para criar outra chega nele (vale por <b>15 minutos</b>).</div>
-      <form id="emailRecForm" novalidate>
-        <input id="emailRecInput" type="email" maxlength="254" autocomplete="email"
-               inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false"
-               placeholder="voce@email.com" aria-label="E-mail de recuperação" />
-        <input id="emailRecTelefone" type="tel" maxlength="20" autocomplete="tel"
-               inputmode="tel" placeholder="Telefone com DDD" aria-label="Telefone" />
-        <button type="submit" class="btn-salvar" id="btnSalvarEmail">Salvar e-mail</button>
-      </form>
-      <div class="msg" id="emailRecMsg" role="status" aria-live="polite"></div>
-    </div>
-
     <!-- ============ ADMINISTRADOR MASTER (só aparece para isAdmin) ============ -->
     <section class="admin-panel" id="adminPanel" aria-label="Administrador Master">
       <div class="admin-topo">
@@ -2444,6 +2417,103 @@
   </form>
 </div>
 
+<!-- ============ PERFIL DO USUÁRIO ============ -->
+<div class="regras-overlay" id="perfilOverlay" role="dialog" aria-modal="true"
+     aria-labelledby="perfilTitulo" aria-hidden="true">
+  <div class="regras-painel perfil-painel" id="perfilPainel">
+    <div class="regras-topo">
+      <div class="tit">
+        <h2 id="perfilTitulo">Meu <span class="hl">perfil</span></h2>
+        <div class="sub">Seus dados de acesso: apelido, celular, e-mail e senha.</div>
+      </div>
+      <button type="button" class="regras-fechar" id="btnPerfilFechar" aria-label="Fechar o perfil">Fechar</button>
+    </div>
+    <div class="regras-corpo">
+
+      <section class="regras-sec perfil-sec">
+        <h3>Apelido</h3>
+        <div class="perfil-apelido">
+          <div class="perfil-ball" id="perfilPainelBall" aria-hidden="true">?</div>
+          <div>
+            <div class="valor" id="perfilApelidoValor">jogador</div>
+            <div class="nota">É o seu login, sempre em minúsculo. O apelido não muda.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="regras-sec perfil-sec">
+        <h3>Celular e e-mail</h3>
+        <p>Se esquecer a senha, o <b>código de recuperação</b> chega nesse e-mail.</p>
+        <form id="perfilContatoForm" novalidate>
+          <div class="campo">
+            <label for="perfilCelular">Celular</label>
+            <input id="perfilCelular" type="tel" maxlength="20" autocomplete="tel"
+                   inputmode="tel" placeholder="(21) 99999-9999" />
+          </div>
+          <div class="campo">
+            <label for="perfilEmail">E-mail</label>
+            <input id="perfilEmail" type="email" maxlength="254" autocomplete="email"
+                   inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false"
+                   placeholder="voce@email.com" />
+          </div>
+          <button type="submit" class="btn-start" id="btnPerfilSalvarContato">Salvar celular e e-mail</button>
+          <div class="perfil-msg" id="perfilContatoMsg" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section class="regras-sec perfil-sec">
+        <h3>Trocar senha</h3>
+        <p>Digite a <b>senha atual</b> e a nova. Só números, de 4 a 10 dígitos.</p>
+        <form id="perfilSenhaForm" novalidate>
+          <div class="campo">
+            <label for="perfilSenhaAtual">Senha atual</label>
+            <input id="perfilSenhaAtual" type="password" maxlength="10" autocomplete="current-password"
+                   inputmode="numeric" placeholder="4 a 10 dígitos" />
+          </div>
+          <div class="campo">
+            <label for="perfilSenhaNova">Nova senha</label>
+            <input id="perfilSenhaNova" type="password" maxlength="10" autocomplete="new-password"
+                   inputmode="numeric" placeholder="4 a 10 dígitos" />
+          </div>
+          <div class="campo">
+            <label for="perfilSenhaConfirma">Repita a nova senha</label>
+            <input id="perfilSenhaConfirma" type="password" maxlength="10" autocomplete="new-password"
+                   inputmode="numeric" placeholder="Mesma senha de novo" />
+          </div>
+          <button type="submit" class="btn-start" id="btnPerfilTrocarSenha">Trocar senha</button>
+          <div class="perfil-msg" id="perfilSenhaMsg" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section class="regras-sec perfil-sec">
+        <h3>Recuperar senha</h3>
+        <p>Não lembra a senha atual? A gente manda um <b>código de 6 dígitos</b> para o seu e-mail cadastrado (vale por <b>15 minutos</b>) e você cria outra aqui.</p>
+        <button type="button" class="btn-perfil-acao" id="btnPerfilPedirCodigo">Enviar código para meu e-mail</button>
+        <form id="perfilRecuperaForm" novalidate style="display:none;margin-top:14px">
+          <div class="campo">
+            <label for="perfilCodigo">Código do e-mail</label>
+            <input id="perfilCodigo" type="text" maxlength="6" autocomplete="one-time-code"
+                   inputmode="numeric" placeholder="000000" />
+          </div>
+          <div class="campo">
+            <label for="perfilRecuperaNova">Nova senha</label>
+            <input id="perfilRecuperaNova" type="password" maxlength="10" autocomplete="new-password"
+                   inputmode="numeric" placeholder="4 a 10 dígitos" />
+          </div>
+          <div class="campo">
+            <label for="perfilRecuperaConfirma">Repita a nova senha</label>
+            <input id="perfilRecuperaConfirma" type="password" maxlength="10" autocomplete="new-password"
+                   inputmode="numeric" placeholder="Mesma senha de novo" />
+          </div>
+          <button type="submit" class="btn-start" id="btnPerfilRecuperar">Criar nova senha com o código</button>
+        </form>
+        <div class="perfil-msg" id="perfilRecuperaMsg" role="status" aria-live="polite"></div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
 <!-- ============ REGRAS DO JOGO ============ -->
 <div class="regras-overlay" id="regrasOverlay" role="dialog" aria-modal="true"
      aria-labelledby="regrasTitulo" aria-hidden="true">
@@ -2572,7 +2642,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
-    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v53</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v54</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -4592,7 +4662,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v53";
+window.__BALLS_VERSAO = "v54";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -5023,7 +5093,7 @@ try {
 Array.prototype.forEach.call(document.querySelectorAll("audio[data-audio-file]"), function(el){
   var src = el.getAttribute("src") || "";
   AUDIO_FILES[el.getAttribute("data-audio-file")] =
-    (_audioBase && (src.indexOf("assets/") === 0 || src.indexOf("audio/") === 0)) ? _audioBase + src : src;
+    (_audioBase && src.indexOf("assets/") === 0) ? _audioBase + src : src;
 });
 function trackFile(idx, stem){
   var n = idx + 1;
@@ -12950,7 +13020,8 @@ function registrarPartidaNoSave(){
             POST /api/load     {nickname,password} -> {save,revision}
             POST /api/save     {nickname,password,save,baseRevision}
                                (409 = conflito, devolve o save atual)
-            POST /api/set-email {nickname,password,email}
+            POST /api/set-email {nickname,password,email,phone}
+   POST /api/change-password {nickname,password,newPassword}
             POST /api/forgot   {nickname} (resposta sempre genérica)
             POST /api/reset    {nickname,code,newPassword}
             POST /api/heartbeat {nickname,password} (presença online)
@@ -13315,7 +13386,6 @@ function reconciliarNuvem(forcar){
                                 senhaAtual:senha, jaLogado:true });
         }
         registrarEmailDaNuvem(chave, resp.dados);
-        atualizarCaixaEmail();
         var bundle = bundleValido(resp.dados && resp.dados.save);
         var rev = revisaoDe(resp.dados);
         var r = usuarioLocal(chave);
@@ -14170,7 +14240,6 @@ function atualizarBarraPerfil(){
       " • <b>" + save.vitorias + "</b> " + (save.vitorias === 1 ? "vitória" : "vitórias") +
       (save.empates ? " • " + save.empates + (save.empates === 1 ? " empate" : " empates") : "") +
       fav + ligaTxt;
-  atualizarCaixaEmail();
   atualizarStatusSync();
 }
 function erroLogin(msg){
@@ -14224,89 +14293,305 @@ function alternarModoLogin(modo){
   }
   erroLogin("");
 }
-/* caixa do menu: conta antiga sem e-mail cadastra aqui;
-   quem já tem vê o e-mail (mascarado) e pode trocar */
-function msgCaixaEmail(texto, tipo){
-  var msg = $("emailRecMsg");
+/* ---------- Perfil do usuário ----------
+   Apelido (só leitura), celular + e-mail salvos no servidor
+   (/api/set-email), trocar senha com a senha atual
+   (/api/change-password) e recuperar senha pelo código que
+   chega no e-mail (/api/forgot + /api/reset). Os campos já vêm
+   preenchidos com os dados da conta logada (sincronizados do
+   servidor no login) — nunca dados de outro jogador. */
+var perfilUltimoFoco = null;
+function msgPerfil(id, texto, tipo){
+  var msg = $(id);
+  if (!msg) return;
   msg.textContent = texto || "";
-  msg.className = "msg" + (texto ? " on " + (tipo || "") : "");
+  msg.className = "perfil-msg" + (texto ? " on " + (tipo || "") : "");
 }
-function atualizarCaixaEmail(){
-  var box = $("emailRecBox");
-  if (!box) return;
-  if (!usuarioAtual){ box.classList.remove("on"); return; }
+function formatarCelular(t){
+  var d = telefoneDigitos(t || "");
+  if (d.length === 11) return "(" + d.slice(0,2) + ") " + d.slice(2,7) + "-" + d.slice(7);
+  if (d.length === 10) return "(" + d.slice(0,2) + ") " + d.slice(2,6) + "-" + d.slice(6);
+  return d;
+}
+function abrirPerfil(){
+  if (!usuarioAtual) return;
+  perfilUltimoFoco = document.activeElement;
   var r = usuarioLocal(usuarioAtual.chave);
   var u = r.u || {};
-  var tem = u.temEmailRecuperacao === true || !!u.emailRecuperacao;
-  box.classList.add("on");
-  if (tem){
-    $("emailRecTitulo").textContent = "E-mail de recuperação cadastrado";
-    $("emailRecSub").innerHTML = (u.emailRecuperacao
-      ? "Se esquecer a senha, o código chega em <b>" + escHtml(mascararEmail(u.emailRecuperacao)) + "</b>. "
-      : "Se esquecer a senha, o código chega no e-mail cadastrado. ") +
-      "Quer usar outro e-mail? Digite aqui embaixo e salve.";
-    $("btnSalvarEmail").textContent = "Trocar e-mail";
-  } else {
-    $("emailRecTitulo").textContent = "Cadastre um e-mail para recuperar a senha";
-    $("emailRecSub").innerHTML = "Deixe um e-mail aqui: se esquecer a senha, o <b>código de 6 dígitos</b> para criar outra chega nele (vale por <b>15 minutos</b>).";
-    $("btnSalvarEmail").textContent = "Salvar e-mail";
-  }
+  $("perfilApelidoValor").textContent = apelidoMinusculo(usuarioAtual.apelido);
+  $("perfilPainelBall").textContent = iniciaisApelido(usuarioAtual.apelido);
+  /* já preenchido com os dados atuais do jogador logado */
+  $("perfilCelular").value = u.telefone ? formatarCelular(u.telefone) : "";
+  $("perfilEmail").value = u.emailRecuperacao || "";
+  $("perfilEmail").placeholder = (!u.emailRecuperacao && u.temEmailRecuperacao)
+    ? "e-mail já cadastrado — digite para trocar" : "voce@email.com";
+  ["perfilSenhaAtual","perfilSenhaNova","perfilSenhaConfirma",
+   "perfilCodigo","perfilRecuperaNova","perfilRecuperaConfirma"].forEach(function(id){
+    $(id).value = "";
+  });
+  $("perfilRecuperaForm").style.display = "none";
+  $("btnPerfilPedirCodigo").disabled = false;
+  $("btnPerfilPedirCodigo").textContent = "Enviar código para meu e-mail";
+  msgPerfil("perfilContatoMsg", "");
+  msgPerfil("perfilSenhaMsg", "");
+  msgPerfil("perfilRecuperaMsg", "");
+  var ov = $("perfilOverlay");
+  ov.classList.add("on");
+  ov.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  $("perfilPainel").scrollTop = 0;
+  $("btnPerfilFechar").focus();
 }
-function salvarEmailRecuperacao(e){
+function fecharPerfil(){
+  var ov = $("perfilOverlay");
+  if (!ov || !ov.classList.contains("on")) return;
+  ov.classList.remove("on");
+  ov.setAttribute("aria-hidden", "true");
+  if (!$("regrasOverlay").classList.contains("on"))
+    document.body.style.overflow = "";
+  if (perfilUltimoFoco && perfilUltimoFoco.focus) perfilUltimoFoco.focus();
+}
+function atualizarSenhaLocal(chave, novaSenha){
+  var r = usuarioLocal(chave);
+  if (r.u){
+    r.u.senhaHash = hashSenha(chave, novaSenha);
+    metaNuvem(r.u).bloqueada = false;
+    gravarUsuarios(r.db);
+  }
+  if (usuarioAtual && usuarioAtual.chave === chave)
+    usuarioAtual.senha = novaSenha;
+}
+function senhaPerfilValida(senha){
+  return /^\d{4,10}$/.test(senha);
+}
+function salvarPerfilContato(e){
   e.preventDefault();
-  if (!usuarioAtual || !usuarioAtual.senha) return;
-  var email = $("emailRecInput").value.trim().toLowerCase();
-  var telefoneRec = telefoneDigitos($("emailRecTelefone").value);
-  if (telefoneRec && !telefoneValido(telefoneRec)){
-    msgCaixaEmail("Confira o telefone: precisa ter DDD e 10 ou 11 dígitos.", "erro");
-    $("emailRecTelefone").focus();
+  if (!usuarioAtual || !usuarioAtual.senha){
+    msgPerfil("perfilContatoMsg", "Entre de novo na sua conta para salvar celular e e-mail.", "erro");
+    return;
+  }
+  var email = $("perfilEmail").value.trim().toLowerCase();
+  var celular = telefoneDigitos($("perfilCelular").value);
+  if (celular && !telefoneValido(celular)){
+    msgPerfil("perfilContatoMsg", "Confira o celular: precisa ter DDD e 10 ou 11 dígitos.", "erro");
+    $("perfilCelular").focus();
     return;
   }
   if (!emailValido(email)){
-    msgCaixaEmail("Confira o e-mail: precisa ser um endereço válido, ex.: voce@email.com.", "erro");
-    $("emailRecInput").focus();
+    msgPerfil("perfilContatoMsg", "Confira o e-mail: precisa ser um endereço válido, ex.: voce@email.com.", "erro");
+    $("perfilEmail").focus();
     return;
   }
-  var btn = $("btnSalvarEmail");
+  var btn = $("btnPerfilSalvarContato");
   var chave = usuarioAtual.chave, senha = usuarioAtual.senha;
   btn.disabled = true;
   btn.textContent = "Salvando…";
-  msgCaixaEmail("");
-  nuvemPost("/api/set-email", { nickname:chave, password:senha, email:email, phone:telefoneRec || undefined }, 12000)
+  msgPerfil("perfilContatoMsg", "");
+  nuvemPost("/api/set-email", { nickname:chave, password:senha, email:email, phone:celular || undefined }, 12000)
     .then(function(resp){
       btn.disabled = false;
+      btn.textContent = "Salvar celular e e-mail";
       if (resp.ok){
         guardarEmailLocal(chave, email);
-        if (telefoneRec){
+        if (celular){
           var rTel = usuarioLocal(chave);
-          if (rTel.u){ rTel.u.telefone = telefoneRec; gravarUsuarios(rTel.db); }
-          $("emailRecTelefone").value = "";
+          if (rTel.u){ rTel.u.telefone = celular; gravarUsuarios(rTel.db); }
+          $("perfilCelular").value = formatarCelular(celular);
         }
-        $("emailRecInput").value = "";
-        atualizarCaixaEmail();
-        msgCaixaEmail("✅ Pronto! E-mail de recuperação salvo: " + mascararEmail(email) +
-          ". Se esquecer a senha, o código chega nele.", "ok");
-        toast("📧 E-mail de recuperação salvo!");
+        $("perfilEmail").value = email;
+        msgPerfil("perfilContatoMsg", "✅ Pronto! Celular e e-mail salvos. Se esquecer a senha, o código de recuperação chega em " + mascararEmail(email) + ".", "ok");
+        toast("📧 Perfil atualizado!");
         return;
       }
-      atualizarCaixaEmail();
       if (resp.status === 401 || resp.status === 403)
-        msgCaixaEmail("Não aceito: esse apelido está com outra senha. Entre com a senha certa para cadastrar o e-mail.", "erro");
+        msgPerfil("perfilContatoMsg", "Não aceito: a senha desta sessão não confere. Saia e entre de novo para salvar.", "erro");
       else if (resp.status === 404)
-        msgCaixaEmail("Sua conta ainda não foi localizada. Jogue um pouco com internet e tente de novo.", "erro");
+        msgPerfil("perfilContatoMsg", "Sua conta ainda não foi localizada no servidor. Jogue um pouco com internet e tente de novo.", "erro");
       else if (resp.status === 400)
-        msgCaixaEmail("E-mail recusado. Confira se digitou certinho e tente de novo.", "erro");
+        msgPerfil("perfilContatoMsg", "Dados recusados. Confira celular e e-mail e tente de novo.", "erro");
       else if (resp.status === 429)
-        msgCaixaEmail("Muitas tentativas seguidas. Aguarde um pouquinho e tente de novo.", "erro");
+        msgPerfil("perfilContatoMsg", "Muitas tentativas seguidas. Aguarde um pouquinho e tente de novo.", "erro");
       else
-        msgCaixaEmail("Não deu para salvar agora. Verifique a internet e tente de novo.", "erro");
+        msgPerfil("perfilContatoMsg", "Não deu para salvar agora. Verifique a internet e tente de novo.", "erro");
     })
     .catch(function(){
       btn.disabled = false;
-      atualizarCaixaEmail();
-      msgCaixaEmail("Sem conexão agora. Verifique a internet e tente de novo — o e-mail só vale depois de salvar.", "erro");
+      btn.textContent = "Salvar celular e e-mail";
+      msgPerfil("perfilContatoMsg", "Sem conexão agora. Verifique a internet e tente de novo — só vale depois de salvar.", "erro");
     });
 }
+function trocarSenhaPerfil(e){
+  e.preventDefault();
+  if (!usuarioAtual){
+    msgPerfil("perfilSenhaMsg", "Entre de novo na sua conta para trocar a senha.", "erro");
+    return;
+  }
+  var atual = $("perfilSenhaAtual").value;
+  var nova = $("perfilSenhaNova").value;
+  var confirma = $("perfilSenhaConfirma").value;
+  if (!senhaPerfilValida(atual)){
+    msgPerfil("perfilSenhaMsg", "Digite sua senha atual (só números, de 4 a 10 dígitos).", "erro");
+    $("perfilSenhaAtual").focus();
+    return;
+  }
+  if (!senhaPerfilValida(nova)){
+    msgPerfil("perfilSenhaMsg", "A nova senha precisa ter de 4 a 10 dígitos, só números. Ex.: 1234.", "erro");
+    $("perfilSenhaNova").focus();
+    return;
+  }
+  if (nova !== confirma){
+    msgPerfil("perfilSenhaMsg", "A nova senha e a repetição não são iguais. Confira e tente de novo.", "erro");
+    $("perfilSenhaConfirma").focus();
+    return;
+  }
+  if (nova === atual){
+    msgPerfil("perfilSenhaMsg", "A nova senha é igual à atual. Escolha outra.", "erro");
+    $("perfilSenhaNova").focus();
+    return;
+  }
+  var btn = $("btnPerfilTrocarSenha");
+  var chave = usuarioAtual.chave;
+  btn.disabled = true;
+  btn.textContent = "Trocando…";
+  msgPerfil("perfilSenhaMsg", "");
+  nuvemPost("/api/change-password", { nickname:chave, password:atual, newPassword:nova }, 12000)
+    .then(function(resp){
+      btn.disabled = false;
+      btn.textContent = "Trocar senha";
+      if (resp.ok){
+        atualizarSenhaLocal(chave, nova);
+        $("perfilSenhaAtual").value = "";
+        $("perfilSenhaNova").value = "";
+        $("perfilSenhaConfirma").value = "";
+        msgPerfil("perfilSenhaMsg", "✅ Senha trocada! Da próxima vez, entre com a nova senha.", "ok");
+        toast("🔐 Senha trocada!");
+        return;
+      }
+      if (resp.status === 401 || resp.status === 403){
+        msgPerfil("perfilSenhaMsg", "Senha atual não confere. Confira e tente de novo — ou use Recuperar senha aqui embaixo.", "erro");
+        $("perfilSenhaAtual").select();
+      }
+      else if (resp.status === 400)
+        msgPerfil("perfilSenhaMsg", "Nova senha recusada. Use de 4 a 10 dígitos, só números, e tente de novo.", "erro");
+      else if (resp.status === 404)
+        msgPerfil("perfilSenhaMsg", "A troca de senha ainda não foi liberada no servidor. Use Recuperar senha aqui embaixo: o código chega no seu e-mail.", "erro");
+      else if (resp.status === 429)
+        msgPerfil("perfilSenhaMsg", "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.", "erro");
+      else
+        msgPerfil("perfilSenhaMsg", "Não deu para trocar agora. Verifique a internet e tente de novo.", "erro");
+    })
+    .catch(function(){
+      btn.disabled = false;
+      btn.textContent = "Trocar senha";
+      msgPerfil("perfilSenhaMsg", "Sem conexão agora. Verifique a internet e tente de novo — a senha atual continua valendo.", "erro");
+    });
+}
+function pedirCodigoPerfil(){
+  if (!usuarioAtual) return;
+  var btn = $("btnPerfilPedirCodigo");
+  var chave = usuarioAtual.chave, apelido = usuarioAtual.apelido;
+  btn.disabled = true;
+  btn.textContent = "Enviando código…";
+  msgPerfil("perfilRecuperaMsg", "");
+  nuvemPost("/api/forgot", { nickname:chave }, 12000)
+    .then(function(resp){
+      btn.disabled = false;
+      if (resp.ok || resp.status === 404){
+        btn.textContent = "Reenviar código para meu e-mail";
+        $("perfilRecuperaForm").style.display = "";
+        msgPerfil("perfilRecuperaMsg", "📧 Código pedido! Se a conta " + apelido + " tiver e-mail cadastrado, o código de 6 dígitos chega lá em instantes e vale por 15 minutos. Confira a caixa de entrada e o spam.", "ok");
+        $("perfilCodigo").focus();
+        return;
+      }
+      btn.textContent = "Enviar código para meu e-mail";
+      if (resp.status === 429)
+        msgPerfil("perfilRecuperaMsg", "Muitos pedidos de código seguidos. Aguarde alguns minutos e tente de novo — o último código enviado continua valendo por 15 minutos.", "erro");
+      else
+        msgPerfil("perfilRecuperaMsg", "Não deu para pedir o código agora. Verifique a internet e tente de novo.", "erro");
+    })
+    .catch(function(){
+      btn.disabled = false;
+      btn.textContent = "Enviar código para meu e-mail";
+      msgPerfil("perfilRecuperaMsg", "Sem conexão agora. Verifique a internet e tente pedir o código de novo.", "erro");
+    });
+}
+function recuperarSenhaPerfil(e){
+  e.preventDefault();
+  if (!usuarioAtual) return;
+  var codigo = $("perfilCodigo").value.replace(/\D/g, "");
+  var nova = $("perfilRecuperaNova").value;
+  var confirma = $("perfilRecuperaConfirma").value;
+  if (!/^\d{6}$/.test(codigo)){
+    msgPerfil("perfilRecuperaMsg", "Digite o código de 6 dígitos que chegou no seu e-mail.", "erro");
+    $("perfilCodigo").focus();
+    return;
+  }
+  if (!senhaPerfilValida(nova)){
+    msgPerfil("perfilRecuperaMsg", "A nova senha precisa ter de 4 a 10 dígitos, só números. Ex.: 1234.", "erro");
+    $("perfilRecuperaNova").focus();
+    return;
+  }
+  if (nova !== confirma){
+    msgPerfil("perfilRecuperaMsg", "A nova senha e a repetição não são iguais. Confira e tente de novo.", "erro");
+    $("perfilRecuperaConfirma").focus();
+    return;
+  }
+  var btn = $("btnPerfilRecuperar");
+  var chave = usuarioAtual.chave;
+  btn.disabled = true;
+  btn.textContent = "Criando nova senha…";
+  msgPerfil("perfilRecuperaMsg", "");
+  nuvemPost("/api/reset", { nickname:chave, code:codigo, newPassword:nova }, 12000)
+    .then(function(resp){
+      btn.disabled = false;
+      btn.textContent = "Criar nova senha com o código";
+      if (resp.ok){
+        atualizarSenhaLocal(chave, nova);
+        var r = usuarioLocal(chave);
+        if (r.u){ r.u.temEmailRecuperacao = true; gravarUsuarios(r.db); }
+        $("perfilCodigo").value = "";
+        $("perfilRecuperaNova").value = "";
+        $("perfilRecuperaConfirma").value = "";
+        $("perfilRecuperaForm").style.display = "none";
+        $("btnPerfilPedirCodigo").textContent = "Enviar código para meu e-mail";
+        msgPerfil("perfilRecuperaMsg", "✅ Senha nova criada! Da próxima vez, entre com ela.", "ok");
+        toast("🔐 Senha nova criada!");
+        return;
+      }
+      if (resp.status === 429)
+        msgPerfil("perfilRecuperaMsg", "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.", "erro");
+      else if (resp.status === 400 || resp.status === 401 || resp.status === 403 ||
+               resp.status === 404 || resp.status === 410){
+        msgPerfil("perfilRecuperaMsg", "Código inválido ou expirado. Confira os 6 dígitos do e-mail mais recente — ele vale por 15 minutos. Se já passou, toque em Reenviar código.", "erro");
+        $("perfilCodigo").select();
+      }
+      else
+        msgPerfil("perfilRecuperaMsg", "Não deu para concluir agora. Verifique a internet e tente de novo — o código continua valendo por 15 minutos.", "erro");
+    })
+    .catch(function(){
+      btn.disabled = false;
+      btn.textContent = "Criar nova senha com o código";
+      msgPerfil("perfilRecuperaMsg", "Sem conexão agora. Verifique a internet e tente de novo — o código continua valendo por 15 minutos.", "erro");
+    });
+}
+$("btnPerfil").addEventListener("click", abrirPerfil);
+$("btnPerfilFechar").addEventListener("click", fecharPerfil);
+$("perfilOverlay").addEventListener("click", function(e){
+  if (e.target === this) fecharPerfil();
+});
+$("perfilContatoForm").addEventListener("submit", salvarPerfilContato);
+$("perfilSenhaForm").addEventListener("submit", trocarSenhaPerfil);
+$("btnPerfilPedirCodigo").addEventListener("click", pedirCodigoPerfil);
+$("perfilRecuperaForm").addEventListener("submit", recuperarSenhaPerfil);
+["perfilSenhaAtual","perfilSenhaNova","perfilSenhaConfirma",
+ "perfilRecuperaNova","perfilRecuperaConfirma"].forEach(function(id){
+  $(id).addEventListener("input", function(){
+    this.value = this.value.replace(/\D/g, "").slice(0, 10);
+  });
+});
+$("perfilCodigo").addEventListener("input", function(){
+  this.value = this.value.replace(/\D/g, "").slice(0, 6);
+});
 function montarLogin(limparApelido){
   var db = lerUsuarios();
   var chaves = Object.keys(db.usuarios);
@@ -14338,6 +14623,7 @@ function montarLogin(limparApelido){
 }
 function mostrarLogin(limparApelido){
   pararHeartbeat();
+  fecharPerfil();
   fecharAdmin();
   fecharAtivacaoMaster();
   adminUsuarios = []; adminTotais = null;
@@ -14958,7 +15244,6 @@ $("btnReenviarCodigo").addEventListener("click", function(){
       travarBotaoLogin(false);
     });
 });
-$("emailRecForm").addEventListener("submit", salvarEmailRecuperacao);
 ["loginSenha","loginConfirma","loginNovaSenha","loginNovaConfirma"].forEach(function(id){
   $(id).addEventListener("input", function(){
     this.value = this.value.replace(/\D/g, "").slice(0, 10);
@@ -15083,7 +15368,7 @@ $("regrasOverlay").addEventListener("click", function(e){
   if (e.target === this) fecharRegras();
 });
 document.addEventListener("keydown", function(e){
-  if (e.key === "Escape"){ fecharRegras(); fecharAtivacaoMaster(); }
+  if (e.key === "Escape"){ fecharRegras(); fecharPerfil(); fecharAtivacaoMaster(); }
 });
 $("btnRestaurarCopia").addEventListener("click", restaurarCopiaLocal);
 $("btnSair").addEventListener("click", function(){
