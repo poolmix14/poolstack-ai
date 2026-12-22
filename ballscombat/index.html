@@ -2,7 +2,16 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
-<!-- v51: LOADING REFEITO de verdade (video do Brave privado: bolinhas
+<!-- v52: LOADING COM O BANNER CINEMATOGRAFICO — as cenas que rolam
+     de fundo na abertura (confrontos tipo GRE x INT) sao tambem o
+     fundo do loading inicial; a animacao da bolinha quicando saiu.
+     O canvas do banner vive so dentro do loading: ao chegar a 100%
+     o loop para e o overlay sai do DOM, entao o login continua no
+     poster estatico da v44 e a digitacao nao disputa com canvas
+     nenhum (Brave/Safari). Porcentagem so sobe, um texto de etapa
+     por vez. Titulo BALLS COMBATE, subtitulo e menu centrados no
+     mesmo eixo (max-width 1120px, padding lateral 16px).
+     v51: LOADING REFEITO de verdade (video do Brave privado: bolinhas
      paradas, porcentagem voltando, textos um sobre o outro). O quique
      nao e mais animacao CSS: e JS (requestAnimationFrame, so
      transform/opacity), roda mesmo com animacao reduzida/desligada no
@@ -1294,141 +1303,68 @@
   body{ background:var(--bg); font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
   button{ min-height:44px; }
 
-  /* ---------- loading de abertura: bolinha quicando (v51) ----------
-     Refeito depois do vídeo do Brave privado (bolinhas paradas no
-     chão, porcentagem voltando, textos trocando um sobre o outro e
-     título cortado fora da tela). O movimento NÃO é animação CSS:
-     quem quica é o JS (requestAnimationFrame, só transform/opacity),
-     então roda mesmo com animação CSS reduzida/desligada no
-     navegador ou no sistema — e sem blur/filter/canvas, leve.
-     Fundo preto, bolinha grande elástica (amassa na base, estica
-     subindo/descendo), raios e faíscas no impacto, 6 times menores
-     quicando fora de fase. Layout centrado que cabe em tela baixa. */
+  /* ---------- loading de abertura: banner cinematográfico (v52) ----------
+     O fundo do loading é o mesmo banner de confrontos que rola na
+     abertura do menu (GRE × INT, FLA × FLU...), desenhado no canvas
+     #bootCanvas pelo script do banner — a animação da bolinha
+     quicando foi removida a pedido. O canvas só vive durante o
+     loading: ao chegar a 100% o loop para e o overlay sai do DOM,
+     então o login abre no pôster estático da v44 e nenhum canvas
+     animado fica atrás da digitação (Brave/Safari leves).
+     Título, subtítulo e progresso no mesmo eixo central do menu:
+     max-width 1120px, padding lateral 16px, tudo centrado. O
+     progresso fica acima do carimbo do confronto que o banner
+     desenha embaixo, sem cobrir a cena. */
   #bootLoading{
     position:fixed; inset:0; z-index:200; color:var(--txt);
-    background:#000; overflow:hidden;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding:calc(16px + env(safe-area-inset-top,0px)) 16px
-            calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:#02040a; overflow:hidden;
     transition:opacity .25s ease, visibility 0s linear .25s;
     /* saída de segurança: mesmo se o JS travar, o loading some
-       sozinho e nunca tampa o login/clique (o fim normal é em
-       ~1,4s pela porcentagem; isto só age se algo der errado) */
+       sozinho e nunca tampa o login/clique (o fim normal é pela
+       porcentagem; isto só age se algo der errado) */
     animation:bootSome .3s ease 6s forwards;
   }
   @keyframes bootSome{ to{ opacity:0; visibility:hidden; pointer-events:none; } }
   #bootLoading.done{ opacity:0; visibility:hidden; pointer-events:none; }
-  .boot-title{ margin:0; text-align:center; flex:none;
-    font-size:clamp(30px,8vw,44px); line-height:1;
-    font-weight:800; letter-spacing:.02em; text-transform:uppercase; }
-  .boot-tag{ margin:7px 0 0; text-align:center; flex:none;
-    font-size:13.5px; font-weight:700; color:var(--mut); }
-
-  .boot-palco{ position:relative; flex:none; margin-top:4px;
-    width:min(560px,96vw); height:clamp(238px,40dvh,336px);
-    --chao:56px; }
-  /* cone de holofote sobre a base; o JS acende no impacto */
-  .boot-holofote{ position:absolute; left:50%; top:0; width:72%;
-    height:calc(100% - 30px); transform:translateX(-50%); opacity:.5;
-    background:linear-gradient(180deg, rgba(255,244,205,.16), rgba(255,244,205,0) 78%);
-    clip-path:polygon(40% 0, 60% 0, 100% 100%, 0 100%); }
-
-  /* base de chão: disco da arena visto de frente, em perspectiva */
-  .boot-base{ position:absolute; left:50%; bottom:26px; width:88%; height:52px;
-    transform:translateX(-50%); border-radius:50%;
-    border:2px solid rgba(255,201,51,.55);
-    background:radial-gradient(50% 50% at 50% 50%,
-      rgba(255,201,51,.17), rgba(255,201,51,.04) 56%, rgba(0,0,0,0) 74%); }
-  .boot-base::before{ content:""; position:absolute; inset:8px 24px;
-    border:1.5px solid rgba(255,255,255,.14); border-radius:50%; }
-  .boot-base::after{ content:""; position:absolute; left:50%; top:7px; bottom:7px;
-    width:2px; margin-left:-1px; background:rgba(255,255,255,.10); }
-  /* clarão da base quando a bolinha bate (JS) */
-  .boot-base-brilho{ position:absolute; left:50%; bottom:26px; width:88%; height:52px;
-    transform:translateX(-50%); border-radius:50%; opacity:0;
-    background:radial-gradient(50% 50% at 50% 50%,
-      rgba(255,230,140,.6), rgba(255,201,51,.2) 55%, rgba(0,0,0,0) 75%); }
-
-  /* sombra no chão: o JS cresce/escurece conforme a bolinha desce */
-  .boot-sombra{ position:absolute; left:50%; bottom:calc(var(--chao) - 8px);
-    width:124px; height:18px; margin-left:-62px; border-radius:50%; opacity:.5;
-    background:radial-gradient(50% 50% at 50% 50%,
-      rgba(0,0,0,.9), rgba(0,0,0,0) 70%); }
-  .boot-mini-sombra{ position:absolute; left:var(--x);
-    bottom:calc(var(--chao) - 6px); width:var(--tam); height:12px;
-    margin-left:calc(var(--tam) / -2); border-radius:50%; opacity:.5;
-    background:radial-gradient(50% 50% at 50% 50%,
-      rgba(0,0,0,.85), rgba(0,0,0,0) 70%); }
-
-  /* bolinhas dos times: cores/listras/sigla dos presets, sem escudo */
-  .boot-bola{ border-radius:50%; border:2px solid rgba(255,255,255,.85);
-    box-shadow:inset 0 -10px 16px rgba(0,0,0,.34), inset 0 9px 14px rgba(255,255,255,.22);
-    display:flex; align-items:center; justify-content:center; }
-  .boot-bola span{ background:rgba(0,0,0,.62); color:#fff; font-weight:800;
-    letter-spacing:.04em; padding:2px 8px; border-radius:999px; }
-  .b-fla{ background:repeating-linear-gradient(180deg,#e01a2b 0 15px,#141414 15px 30px); }
-  .b-cor{ background:linear-gradient(180deg,#141414 0 26%,#f7f7f7 26%); }
-  .b-pal{ background:radial-gradient(circle at 35% 30%,#14b364,#0a7a3d 62%,#065c33); }
-  .b-flu{ background:repeating-linear-gradient(90deg,#7a1226 0 9px,#f2f2f2 9px 18px,#0a7a3d 18px 27px); }
-  .b-cam{ background:repeating-linear-gradient(90deg,#141414 0 8px,#f7f7f7 8px 16px); }
-  .b-gre{ background:repeating-linear-gradient(90deg,#2e9be6 0 9px,#141414 9px 18px,#f2f2f2 18px 27px); }
-  .b-int{ background:radial-gradient(circle at 35% 30%,#f02a44,#c8102e 62%,#8f0a20); }
-
-  /* bolinha principal e times menores: transform inicial já no ar,
-     para nem a primeira pintura ser uma bolinha parada no chão;
-     o JS assume no primeiro frame e quica sem parar */
-  .boot-heroi{ position:absolute; left:50%; bottom:var(--chao);
-    --tam:clamp(90px,24vw,114px);
-    width:var(--tam); height:var(--tam); margin-left:calc(var(--tam) / -2);
-    transform-origin:50% 100%; will-change:transform;
-    transform:translateY(-68px) scale(.94,1.08); }
-  .boot-heroi .boot-bola{ width:100%; height:100%; }
-  .boot-heroi span{ font-size:16px; padding:3px 13px; }
-  .boot-mini{ position:absolute; left:var(--x); bottom:var(--chao);
-    width:var(--tam); height:var(--tam); margin-left:calc(var(--tam) / -2);
-    transform-origin:50% 100%; will-change:transform;
-    transform:translateY(-24px) scale(.95,1.06); }
-  .boot-mini .boot-bola{ width:100%; height:100%; border-width:1.5px; }
-  .boot-mini span{ font-size:9px; padding:1px 6px; }
-
-  /* onda de impacto varrendo a base (JS) */
-  .boot-onda{ position:absolute; left:50%; bottom:calc(var(--chao) - 30px);
-    width:52%; height:60px; margin-left:-26%; border-radius:50%;
-    border:3px solid rgba(255,220,90,.9); opacity:0; will-change:transform,opacity; }
-
-  /* raios saindo do ponto de impacto (JS, sem filter: leve) */
-  .boot-raio{ position:absolute; left:50%; bottom:var(--chao);
-    width:var(--w); height:var(--h); margin-left:calc(var(--w) / -2);
-    transform-origin:50% 100%; opacity:0; will-change:transform,opacity; }
-  .boot-raio svg{ width:100%; height:100%; display:block;
-    fill:#ffd83d; stroke:#fffbe8; stroke-width:1.4; }
-
-  /* faíscas voando rente ao chão a partir do impacto (JS) */
-  .boot-fagulha{ position:absolute; left:50%; bottom:var(--chao);
-    width:17px; height:3px; margin:-1.5px 0 0 0; border-radius:2px; opacity:0;
-    background:linear-gradient(90deg,#ffffff,#ffc933);
-    transform-origin:0 50%; will-change:transform,opacity; }
-
-  .boot-barra{ flex:none; width:min(300px,76vw); height:6px; border-radius:999px;
-    background:#1c2231; margin-top:14px; overflow:hidden; }
+  #bootCanvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .boot-shade{ position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(760px 460px at 50% 16%, rgba(10,13,19,.78), rgba(10,13,19,0) 72%),
+      linear-gradient(180deg, rgba(10,13,19,.82) 0%, rgba(10,13,19,.18) 34%,
+                      rgba(10,13,19,.16) 58%, rgba(10,13,19,.92) 100%); }
+  .boot-conteudo{ position:relative; z-index:2; height:100%;
+    max-width:1120px; margin:0 auto;
+    padding:calc(40px + env(safe-area-inset-top,0px)) 16px
+            calc(128px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .boot-title{ margin:0; text-align:center; white-space:nowrap;
+    font-size:clamp(28px,9vw,40px); line-height:1; font-weight:800;
+    letter-spacing:.02em; text-transform:uppercase;
+    text-shadow:0 2px 18px rgba(0,0,0,.9); }
+  @media (min-width:921px){ .boot-title{ font-size:56px; } }
+  .boot-tag{ margin:8px auto 0; text-align:center; font-size:14px;
+    line-height:1.45; font-weight:500; color:#c9d2ee;
+    text-shadow:0 1px 10px rgba(0,0,0,.9); }
+  .boot-progresso{ margin-top:auto; width:min(460px,100%); }
+  .boot-linha{ display:flex; align-items:baseline; justify-content:center; gap:12px; }
+  .boot-pct{ font-size:30px; line-height:34px; height:34px; font-weight:800;
+    font-variant-numeric:tabular-nums; text-shadow:0 2px 14px rgba(0,0,0,.9); }
+  /* um texto de etapa por vez, em faixa de altura fixa: troca sem
+     empurrar o layout e sem nunca sobrepor o anterior */
+  .boot-etapa{ height:18px; line-height:18px; font-size:13px; font-weight:600;
+    color:var(--mut); white-space:nowrap; text-shadow:0 1px 10px rgba(0,0,0,.9); }
+  .boot-barra{ width:100%; height:6px; border-radius:999px;
+    background:rgba(255,255,255,.16); margin-top:10px; overflow:hidden; }
   .boot-barra i{ display:block; width:100%; height:100%; border-radius:999px;
     background:linear-gradient(90deg,var(--acc2),var(--acc));
     transform:scaleX(0); transform-origin:left center; }
-  .boot-pct{ flex:none; margin-top:10px; font-size:20px; line-height:24px;
-    height:24px; font-weight:800; color:var(--txt);
-    font-variant-numeric:tabular-nums; }
-  /* um texto de etapa por vez, em faixa de altura fixa: troca sem
-     empurrar o layout e sem nunca sobrepor o anterior */
-  .boot-etapa{ flex:none; margin-top:3px; height:18px; line-height:18px;
-    font-size:12.5px; font-weight:600; color:var(--mut); white-space:nowrap; }
-  .boot-versao{ position:absolute; left:0; right:0; text-align:center;
-    bottom:calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  .boot-versao{ position:absolute; z-index:2; left:16px;
+    bottom:calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     font-size:12px; font-weight:500; color:var(--mut2); }
-  @media (max-height:620px){
-    .boot-palco{ height:212px; }
-    .boot-title{ font-size:30px; }
-    .boot-tag{ margin-top:4px; font-size:12px; }
-    .boot-barra{ margin-top:8px; }
+  @media (max-height:560px){
+    .boot-conteudo{
+      padding-top:calc(22px + env(safe-area-inset-top,0px));
+      padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
   }
 
   /* ---------- sistema de botões: um dourado por tela ---------- */
@@ -1534,19 +1470,29 @@
   .recupera-sub b{ color:var(--txt); }
   .login-erro, .login-ok{ border-radius:12px; font-size:14px; font-weight:600; }
 
-  /* ---------- capa do menu: título, chamada de 1 linha, Regras ---------- */
+  /* ---------- capa do menu: título, chamada de 1 linha, Regras ----------
+     Título, subtítulo, botão e menu no MESMO eixo central: a capa
+     usa a mesma largura e o mesmo padding lateral do menu
+     (max-width 1120px, 16px) e centra tudo — nada torto/desalinhado. */
   #hero .cover-inner{
+    max-width:1120px; margin:0 auto; justify-items:center; text-align:center;
     padding:calc(40px + env(safe-area-inset-top,0px)) 16px 24px;
   }
   @media (min-width:921px){
-    #hero .cover-inner{ padding:48px clamp(18px,4vw,52px) 32px; }
+    #hero .cover-inner{ padding:48px 16px 32px; }
   }
+  .cover-copy{ width:100%; display:flex; flex-direction:column;
+    align-items:center; text-align:center; }
+  .cover-title, .login-title{ text-align:center; }
   .cover-shade{
-    background:linear-gradient(180deg, rgba(10,13,19,.78) 0%, rgba(10,13,19,.34) 42%,
-                               rgba(10,13,19,.30) 62%, rgba(10,13,19,.94) 100%);
+    background:
+      radial-gradient(760px 460px at 50% 38%, rgba(10,13,19,.72), rgba(10,13,19,0) 72%),
+      linear-gradient(180deg, rgba(10,13,19,.78) 0%, rgba(10,13,19,.34) 42%,
+                      rgba(10,13,19,.30) 62%, rgba(10,13,19,.94) 100%);
   }
-  .cover-tag{ margin-top:8px; font-size:14px; line-height:1.45; font-weight:500;
-    color:var(--mut); text-shadow:0 1px 10px rgba(0,0,0,.9); max-width:56ch; }
+  .cover-tag{ margin:8px auto 0; text-align:center; font-size:14px; line-height:1.45;
+    font-weight:500; color:var(--mut); text-shadow:0 1px 10px rgba(0,0,0,.9);
+    max-width:56ch; }
   .cover-tag strong{ color:var(--mut); font-weight:500; }
   .btn-regras{
     margin-top:16px; min-height:44px; padding:8px 16px; border-radius:12px;
@@ -2070,47 +2016,22 @@
 </head>
 <body class="in-menu">
 
-<!-- ============ LOADING DE ABERTURA (v51) ============ -->
+<!-- ============ LOADING DE ABERTURA (v52): banner cinematográfico ============ -->
 <div id="bootLoading" role="status" aria-label="Carregando o jogo">
-  <h1 class="boot-title">Balls Combate</h1>
-  <p class="boot-tag">Encostou no fio, arrebentou. Quem sobrevive?</p>
-  <div class="boot-palco" id="bootPalco" aria-hidden="true">
-    <div class="boot-holofote" id="bootHolofote"></div>
-    <div class="boot-base"></div>
-    <div class="boot-base-brilho" id="bootBrilho"></div>
-    <div class="boot-mini-sombra" style="--x:7%;--tam:36px"></div>
-    <div class="boot-mini-sombra" style="--x:18%;--tam:45px"></div>
-    <div class="boot-mini-sombra" style="--x:29.5%;--tam:40px"></div>
-    <div class="boot-mini-sombra" style="--x:70.5%;--tam:40px"></div>
-    <div class="boot-mini-sombra" style="--x:82%;--tam:45px"></div>
-    <div class="boot-mini-sombra" style="--x:93%;--tam:36px"></div>
-    <div class="boot-sombra" id="bootSombra"></div>
-    <div class="boot-mini" data-periodo="760" data-fase="0.18" data-amp="0.34" style="--x:7%;--tam:36px;transform:translateY(-16px) scale(.95,1.06)"><div class="boot-bola b-cor"><span>COR</span></div></div>
-    <div class="boot-mini" data-periodo="880" data-fase="0.55" data-amp="0.52" style="--x:18%;--tam:45px;transform:translateY(-44px) scale(.96,1.04)"><div class="boot-bola b-pal"><span>PAL</span></div></div>
-    <div class="boot-mini" data-periodo="820" data-fase="0.82" data-amp="0.42" style="--x:29.5%;--tam:40px;transform:translateY(-10px) scale(1.08,.88)"><div class="boot-bola b-flu"><span>FLU</span></div></div>
-    <div class="boot-mini" data-periodo="840" data-fase="0.35" data-amp="0.42" style="--x:70.5%;--tam:40px;transform:translateY(-34px) scale(.94,1.08)"><div class="boot-bola b-cam"><span>CAM</span></div></div>
-    <div class="boot-mini" data-periodo="900" data-fase="0.68" data-amp="0.52" style="--x:82%;--tam:45px;transform:translateY(-52px) scale(.98,1.02)"><div class="boot-bola b-gre"><span>GRE</span></div></div>
-    <div class="boot-mini" data-periodo="780" data-fase="0.05" data-amp="0.34" style="--x:93%;--tam:36px;transform:translateY(-6px) scale(1.1,.86)"><div class="boot-bola b-int"><span>INT</span></div></div>
-    <div class="boot-onda" id="bootOnda"></div>
-    <div class="boot-heroi" id="bootHeroi"><div class="boot-bola b-fla"><span>FLA</span></div></div>
-    <span class="boot-raio" data-rot="-46" style="--w:34px;--h:74px"><svg viewBox="0 0 40 90" aria-hidden="true"><path d="M23 0 7 40h11L6 90 35 42H23L34 0z"/></svg></span>
-    <span class="boot-raio" data-rot="-20" style="--w:46px;--h:106px"><svg viewBox="0 0 40 90" aria-hidden="true"><path d="M23 0 7 40h11L6 90 35 42H23L34 0z"/></svg></span>
-    <span class="boot-raio" data-rot="-3" style="--w:30px;--h:62px"><svg viewBox="0 0 40 90" aria-hidden="true"><path d="M23 0 7 40h11L6 90 35 42H23L34 0z"/></svg></span>
-    <span class="boot-raio" data-rot="18" style="--w:44px;--h:98px"><svg viewBox="0 0 40 90" aria-hidden="true"><path d="M23 0 7 40h11L6 90 35 42H23L34 0z"/></svg></span>
-    <span class="boot-raio" data-rot="43" style="--w:36px;--h:78px"><svg viewBox="0 0 40 90" aria-hidden="true"><path d="M23 0 7 40h11L6 90 35 42H23L34 0z"/></svg></span>
-    <span class="boot-fagulha" data-a="-172" data-dist="88"></span>
-    <span class="boot-fagulha" data-a="-148" data-dist="72"></span>
-    <span class="boot-fagulha" data-a="-124" data-dist="58"></span>
-    <span class="boot-fagulha" data-a="-56" data-dist="58"></span>
-    <span class="boot-fagulha" data-a="-32" data-dist="72"></span>
-    <span class="boot-fagulha" data-a="-8" data-dist="88"></span>
-    <span class="boot-fagulha" data-a="14" data-dist="68"></span>
-    <span class="boot-fagulha" data-a="166" data-dist="68"></span>
+  <canvas id="bootCanvas" aria-hidden="true"></canvas>
+  <div class="boot-shade" aria-hidden="true"></div>
+  <div class="boot-conteudo">
+    <h1 class="boot-title">Balls Combate</h1>
+    <p class="boot-tag">Encostou no fio, arrebentou. Quem sobrevive?</p>
+    <div class="boot-progresso">
+      <div class="boot-linha">
+        <div class="boot-pct" id="bootPct">0%</div>
+        <div class="boot-etapa" id="bootEtapa">Preparando a arena</div>
+      </div>
+      <div class="boot-barra" aria-hidden="true"><i id="bootFill"></i></div>
+    </div>
   </div>
-  <div class="boot-barra" aria-hidden="true"><i id="bootFill"></i></div>
-  <div class="boot-pct" id="bootPct">0%</div>
-  <div class="boot-etapa" id="bootEtapa">Preparando a arena</div>
-  <div class="boot-versao">v51</div>
+  <div class="boot-versao">v52</div>
 </div>
 
 <!-- ============ APELIDO + SENHA (save do jogador) ============ -->
@@ -2202,112 +2123,24 @@
 </div>
 
 <script>
-/* Loading de abertura (v51): o quique é dirigido por JS
-   (requestAnimationFrame, só transform/opacity) — não depende de
-   animação CSS, que no Brave privado do Pool não rodou e deixou as
-   bolinhas paradas no chão. Física simples por bolinha: parábola
-   de subida/descida, amassa ao bater na base, estica conforme a
-   velocidade; no impacto do FLA saem raios, faíscas, onda e clarão.
-   Porcentagem por marcos reais (login montado, pôster, fontes,
-   página pronta), cada marco com teto de espera: a porcentagem só
-   sobe (nunca volta), o texto de etapa sai só da faixa da
-   porcentagem (um por vez, sem trocar no mesmo número) e o teto
-   total é curto — o loading nunca segura o login (v44). */
+/* Loading de abertura (v52): o fundo é o banner cinematográfico dos
+   confrontos (o mesmo que rola na abertura do menu), desenhado no
+   #bootCanvas pelo script do banner — a bolinha quicando saiu.
+   Aqui fica só a porcentagem: marcos reais (login montado, pôster,
+   fontes, página pronta) com teto de espera por marco e um tempo
+   mínimo curto para a cena rolar (carga, choque, recuo). A
+   porcentagem só sobe (nunca volta), o texto de etapa sai só da
+   faixa da porcentagem (um por vez) e o teto total é curto — o
+   loading nunca segura o login. Ao chegar a 100, para o banner do
+   loading e remove o overlay: o login abre no pôster estático
+   (v44), sem canvas animado atrás da digitação. */
 (function(){
   var box = document.getElementById("bootLoading");
   if (!box) return;
   var fill = document.getElementById("bootFill");
   var pct = document.getElementById("bootPct");
   var etapa = document.getElementById("bootEtapa");
-  var palco = document.getElementById("bootPalco");
-  var heroi = document.getElementById("bootHeroi");
-  var sombraHeroi = document.getElementById("bootSombra");
-  var onda = document.getElementById("bootOnda");
-  var brilho = document.getElementById("bootBrilho");
-  var holofote = document.getElementById("bootHolofote");
-  var minis = [].slice.call(box.querySelectorAll(".boot-mini"));
-  var sombrasMini = [].slice.call(box.querySelectorAll(".boot-mini-sombra"));
-  var raios = [].slice.call(box.querySelectorAll(".boot-raio")).map(function(el){
-    return { el: el, rot: parseFloat(el.getAttribute("data-rot")) || 0 };
-  });
-  var fagulhas = [].slice.call(box.querySelectorAll(".boot-fagulha")).map(function(el){
-    return { el: el,
-             a: parseFloat(el.getAttribute("data-a")) || 0,
-             dist: parseFloat(el.getAttribute("data-dist")) || 70 };
-  });
-
   var inicio = performance.now();
-  var ampHeroi = 120;
-  function medeAmp(){
-    ampHeroi = Math.max(84, Math.min(152, palco.clientHeight * 0.45));
-  }
-  medeAmp();
-  window.addEventListener("resize", medeAmp);
-
-  /* um quique: p=0 impacto na base, p=0,5 topo, p=1 próximo impacto */
-  function quica(el, sombra, tempo, periodo, fase, amp){
-    var p = ((tempo / periodo) + fase) % 1;
-    if (p < 0) p += 1;
-    var parabola = 1 - Math.pow(2 * p - 1, 2);
-    var distImpacto = Math.min(p, 1 - p);
-    var amassa = 0;
-    if (distImpacto < 0.085){
-      amassa = Math.cos(distImpacto / 0.085 * Math.PI / 2);
-      amassa *= amassa;
-    }
-    var estica = 0.17 * Math.abs(1 - 2 * p) * (1 - amassa);
-    var sy = 1 - 0.40 * amassa + estica;
-    var sx = 1 + 0.34 * amassa - estica * 0.55;
-    el.style.transform = "translateY(" + (-amp * parabola).toFixed(1) +
-      "px) scale(" + sx.toFixed(3) + "," + sy.toFixed(3) + ")";
-    if (sombra){
-      sombra.style.transform = "scale(" + (1.25 - 0.68 * parabola).toFixed(3) + ")";
-      sombra.style.opacity = (0.95 - 0.58 * parabola).toFixed(3);
-    }
-    return p;
-  }
-
-  var terminou = false, raf = 0;
-  function frame(agora){
-    var tempo = agora - inicio;
-    var p = quica(heroi, sombraHeroi, tempo, 840, 0.22, ampHeroi);
-    for (var i = 0; i < minis.length; i++){
-      quica(minis[i], sombrasMini[i], tempo,
-        parseFloat(minis[i].getAttribute("data-periodo")) || 840,
-        parseFloat(minis[i].getAttribute("data-fase")) || 0,
-        ampHeroi * (parseFloat(minis[i].getAttribute("data-amp")) || 0.4));
-    }
-    /* efeitos do impacto do FLA: p é o tempo desde que bateu */
-    var flash = p < 0.18 ? 1 - p / 0.18 : 0;
-    brilho.style.opacity = (flash * 0.95).toFixed(3);
-    holofote.style.opacity = (0.45 + flash * 0.55).toFixed(3);
-    if (p < 0.34){
-      var kOnda = p / 0.34;
-      onda.style.transform = "scale(" + (0.30 + 1.05 * kOnda).toFixed(3) + ")";
-      onda.style.opacity = (0.9 * (1 - kOnda)).toFixed(3);
-    } else onda.style.opacity = "0";
-    for (var r = 0; r < raios.length; r++){
-      if (p < 0.20){
-        var kRaio = p / 0.20;
-        var pisca = Math.sin(tempo * 0.11 + raios[r].rot) > 0 ? 1 : 0.35;
-        raios[r].el.style.opacity = ((1 - kRaio) * pisca).toFixed(3);
-        raios[r].el.style.transform = "rotate(" + raios[r].rot + "deg) scale(" +
-          (0.75 + 0.35 * kRaio).toFixed(3) + "," + (1.05 - 0.25 * kRaio).toFixed(3) + ")";
-      } else raios[r].el.style.opacity = "0";
-    }
-    for (var f = 0; f < fagulhas.length; f++){
-      if (p < 0.30){
-        var kFag = p / 0.30;
-        var anda = 1 - Math.pow(1 - kFag, 2);
-        fagulhas[f].el.style.opacity = (1 - kFag).toFixed(3);
-        fagulhas[f].el.style.transform = "rotate(" + fagulhas[f].a +
-          "deg) translateX(" + (12 + fagulhas[f].dist * anda).toFixed(1) +
-          "px) scaleX(" + (1 - kFag * 0.6).toFixed(3) + ")";
-      } else fagulhas[f].el.style.opacity = "0";
-    }
-    if (!terminou) raf = requestAnimationFrame(frame);
-  }
-  raf = requestAnimationFrame(frame);
 
   /* porcentagem: marcos reais com teto de espera por marco */
   var feitos = 0, total = 4, atual = 0, mostrado = -1, etapaAtual = "";
@@ -2344,12 +2177,15 @@
   var iv = setInterval(tick, 50);
   function tick(){
     var decorrido = performance.now() - inicio;
-    var alvo = Math.min(99, 10 + (feitos / total) * 89);
-    if (feitos >= total && decorrido >= 1000) alvo = 100;
-    if (decorrido >= 2400) alvo = 100; /* teto: conexão ruim não trava */
-    /* só sobe: passo positivo, nunca passa do alvo, alvo nunca cai */
+    /* ritmo: marcos reais + tempo mínimo de cena, sem estacionar
+       no 99% — a barra anda junto com o confronto rolando atrás */
+    var fracTempo = Math.min(1, decorrido / 2600);
+    var alvo = Math.min(99, 8 + (feitos / total) * 42 + fracTempo * 49);
+    if (feitos >= total && decorrido >= 2600) alvo = 100;
+    if (decorrido >= 3600) alvo = 100; /* teto: conexão ruim não trava */
+    /* só sobe: passo positivo, nunca passa do alvo, nunca volta */
     var passo = Math.max(0.9, (alvo - atual) * 0.18);
-    atual = Math.min(alvo, atual + passo);
+    atual = Math.max(atual, Math.min(alvo, atual + passo));
     var inteiro = atual >= 100 ? 100 : Math.floor(atual);
     if (inteiro !== mostrado){
       mostrado = inteiro;
@@ -2365,11 +2201,12 @@
     }
     if (atual >= 100){
       clearInterval(iv);
-      terminou = true;
+      /* para o banner do loading antes de revelar o login */
+      if (window.__bootBannerStop){
+        try { window.__bootBannerStop(); } catch(e){}
+      }
       box.classList.add("done");
       setTimeout(function(){
-        cancelAnimationFrame(raf);
-        window.removeEventListener("resize", medeAmp);
         if (box.parentNode) box.parentNode.removeChild(box);
       }, 300);
     }
@@ -2723,7 +2560,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
-    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v51</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v52</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -3557,6 +3394,13 @@
   };
 
   var heroDemo = new Demo(document.getElementById("coverCanvas"), {});
+  /* v52: o loading de abertura usa o MESMO banner (mesmas cenas,
+     mesmo freio adaptativo), num canvas dentro do #bootLoading.
+     Roda só enquanto o loading está na tela; ao terminar, o loop
+     para e o overlay sai do DOM — o login segue no pôster estático
+     da v44, sem canvas atrás da digitação. A primeira cena é a
+     mesma do pôster do login (CENAS[0] já embaralhada). */
+  var bootDemo = new Demo(document.getElementById("bootCanvas"), {});
   /* v44: o login NÃO tem banner animado. No Brave iOS o canvas em
      tela cheia atrás do formulário travava a digitação mesmo
      congelado ao focar — o custo era de raster/composição (blend
@@ -3601,6 +3445,19 @@
      modo de eficiência do Edge e volta de aba oculta. */
   function vigiaBanner(){
     if (document.hidden || digitando) return;
+    /* loading aberto: banner rolando dentro dele (v52), mesmo com o
+       login montado atrás; loading fora da tela: loop parado */
+    var boot = document.getElementById("bootLoading");
+    if (boot && !boot.classList.contains("done")){
+      if (bootDemo.visivel()){
+        if (!bootDemo.rodando) bootDemo.start();
+        else {
+          if (bootDemo.cv.width !== Math.round(bootDemo.cv.clientWidth * bootDemo.escala) ||
+              bootDemo.cv.height !== Math.round(bootDemo.cv.clientHeight * bootDemo.escala)) bootDemo.resize();
+          if (performance.now() - bootDemo.ultimoFrame > 260) bootDemo.avanca(performance.now());
+        }
+      }
+    } else if (bootDemo.rodando) bootDemo.stop();
     /* login aberto: fundo estático, nenhum loop — CPU inteira p/
        digitar (v44). Partida rolando: banner parado e nada de ler
        layout (clientWidth) disputando com o frame do jogo. */
@@ -3640,12 +3497,13 @@
   document.addEventListener("visibilitychange", function(){
     if (!document.hidden){
       var now = performance.now();
-      heroDemo.last = now; loginDemo.last = now;
+      heroDemo.last = now; loginDemo.last = now; bootDemo.last = now;
       vigiaBanner();
     }
   });
   window.addEventListener("pageshow", vigiaBanner);
   window.addEventListener("focus", vigiaBanner);
+  window.__bootBannerStop = function(){ bootDemo.stop(); };
   window.__coverStart = function(){ heroDemo.start(); };
   window.__coverStop = function(){ heroDemo.stop(); };
   window.__loginBgStart = mostraPosterLogin;
@@ -3654,11 +3512,18 @@
     function estado(d){ return { rodando:d.rodando, cena:d.cenaIdx,
       cenaT:+d.cenaT.toFixed(2), ultimoFrame:d.ultimoFrame, reduzido:d.reduzido,
       nivel:d._nivel, escala:d.escala, digitando:digitando }; }
-    return { hero:estado(heroDemo), login:estado(loginDemo) };
+    return { hero:estado(heroDemo), login:estado(loginDemo), boot:estado(bootDemo) };
   };
   /* a abertura é o login: só o pôster estático entra (download
-     assíncrono, prioridade baixa — não disputa com a digitação) */
+     assíncrono, prioridade baixa — não disputa com a digitação).
+     Antes dele, o loading rola o banner cinematográfico (v52);
+     se o loading já terminou antes deste script, nada liga. */
   mostraPosterLogin();
+  var bootBox = document.getElementById("bootLoading");
+  if (bootBox && !bootBox.classList.contains("done")) bootDemo.start();
+  /* segurança: se o loading sumir pelo teto de CSS (6s) sem a
+     porcentagem concluir, o banner do loading para junto */
+  setTimeout(function(){ bootDemo.stop(); }, 6500);
 })();
 
 </script>
@@ -4713,7 +4578,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v51";
+window.__BALLS_VERSAO = "v52";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
