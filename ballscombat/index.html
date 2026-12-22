@@ -688,7 +688,7 @@
     border-radius:999px; padding:3px 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .team-pick.ocupado{ opacity:.55; }
 
-  /* ---------- hub estilo Elifoot (manager clássico) ---------- */
+  /* ---------- hub da temporada (manager clássico) ---------- */
   .mgr{ max-width:920px; margin:0 auto; padding:18px 14px calc(44px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
   .mgr-topo{ border:2px solid #1d5c3a; border-radius:18px; overflow:hidden;
     background:linear-gradient(180deg,#0d3a24,#082417 70%); box-shadow:0 18px 44px rgba(0,0,0,.55); }
@@ -1233,7 +1233,7 @@
     box-shadow:0 0 0 1.5px var(--grn), 0 14px 30px rgba(46,230,107,.12); }
   .optin .check{ border-radius:9px; }
 
-  /* ---------- hub temporada / copa (Elifoot) ---------- */
+  /* ---------- hub temporada / copa ---------- */
   .mgr{ padding:16px 14px calc(48px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
   .mgr-topo{ border:1.5px solid rgba(138,255,193,.28); border-radius:24px;
     background:
@@ -2107,7 +2107,7 @@
       <div class="boot-barra" aria-hidden="true"><i id="bootFill"></i></div>
     </div>
   </div>
-  <div class="boot-versao">v68</div>
+  <div class="boot-versao">v69</div>
 </div>
 
 <!-- ============ APELIDO + SENHA (save do jogador) ============ -->
@@ -2716,8 +2716,8 @@
       </section>
 
       <section class="regras-sec">
-        <h3>Temporada — estilo Elifoot</h3>
-        <p>O ano inteiro de futebol, no estilo do velho <b>Elifoot</b>: calendário, rodadas e tabelas. Você <b>escolhe de quais campeonatos participar</b> ao montar a temporada:</p>
+        <h3>Temporada completa</h3>
+        <p>O ano inteiro de futebol: calendário, rodadas e tabelas. Você <b>escolhe de quais campeonatos participar</b> ao montar a temporada:</p>
         <ul>
           <li><b>🇧🇷 Brasileirão Série A e B</b> — 38 rodadas, pontos corridos (vitória 3 pts, empate 1), com <b>acesso e rebaixamento</b>. Desmarcado, seu time joga no automático e você não assiste.</li>
           <li><b>🏆 Copa do Brasil</b> — 32 times, mata-mata <b>ida e volta (casa e fora)</b> da 1ª fase até a final.</li>
@@ -2771,7 +2771,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
-    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v68</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v69</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -2787,7 +2787,7 @@
   </div>
 </div>
 
-<!-- ============ TEMPORADA / COPA DO MUNDO (hub estilo Elifoot) ============ -->
+<!-- ============ TEMPORADA / COPA DO MUNDO (hub da temporada) ============ -->
 <div class="screen" id="ligaScreen">
   <div class="mgr" id="ligaWrap"></div>
 </div>
@@ -4821,7 +4821,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v68";
+window.__BALLS_VERSAO = "v69";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -10647,7 +10647,7 @@ function startFromMenu(){
 }
 
 /* ================================================================
-   TEMPORADA (estilo Elifoot) + COPA DO MUNDO
+   TEMPORADA + COPA DO MUNDO
    Saiu o modo Liga. Agora são dois modos de campeonato, com até
    6 jogadores humanos (apelido + time cada um; os demais times no automático):
    • TEMPORADA: Brasileirão Série A e B (38 rodadas, acesso e
