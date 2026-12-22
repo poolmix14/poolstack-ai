@@ -2,7 +2,20 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
-<!-- v48: LOADING DA BOLINHA QUICANDO — fundo preto, bolinha
+<!-- v51: LOADING REFEITO de verdade (video do Brave privado: bolinhas
+     paradas, porcentagem voltando, textos um sobre o outro). O quique
+     nao e mais animacao CSS: e JS (requestAnimationFrame, so
+     transform/opacity), roda mesmo com animacao reduzida/desligada no
+     navegador ou no sistema. Bolinha elástica, raios/faíscas no
+     impacto, 6 times quicando, fundo preto, porcentagem so sobe,
+     um texto de etapa por vez e teto curto p/ nao segurar o login.
+     Junto vai a correcao de login da v50, numa versao so.
+     v50: LOGIN SEM CRIAR CONTA — a tela abre sempre em Entrar;
+     conta nova só com código de convite/compra atrelado ao e-mail
+     (opção "Recebeu um código?"), gerado pelo master ou pela compra.
+     Clique em Entrar nunca fica sem resposta: feedback imediato,
+     timeout cobrindo a resposta inteira e destrave com mensagem
+     clara em qualquer falha. v48: LOADING DA BOLINHA QUICANDO — fundo preto, bolinha
      grande quicando numa base de chão com efeito elástico
      (amassa ao bater, estica ao subir/descer), raios e faíscas
      saindo no impacto, onda na base e 4 times menores quicando
@@ -1281,192 +1294,141 @@
   body{ background:var(--bg); font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
   button{ min-height:44px; }
 
-  /* ---------- loading de abertura: bolinha quicando (v48) ----------
-     Fundo preto, bolinha grande quicando numa base de chão com
-     efeito elástico (amassa ao bater, estica ao subir/descer) e
-     raios/faíscas saindo no impacto; 4 times menores quicando ao
-     lado. Só transform/opacity animados (loop de .9s, impacto em
-     0%/100%): nada de blur/filter/canvas, a digitação segue leve
-     (v44) e a porcentagem continua sendo a dos marcos reais. */
+  /* ---------- loading de abertura: bolinha quicando (v51) ----------
+     Refeito depois do vídeo do Brave privado (bolinhas paradas no
+     chão, porcentagem voltando, textos trocando um sobre o outro e
+     título cortado fora da tela). O movimento NÃO é animação CSS:
+     quem quica é o JS (requestAnimationFrame, só transform/opacity),
+     então roda mesmo com animação CSS reduzida/desligada no
+     navegador ou no sistema — e sem blur/filter/canvas, leve.
+     Fundo preto, bolinha grande elástica (amassa na base, estica
+     subindo/descendo), raios e faíscas no impacto, 6 times menores
+     quicando fora de fase. Layout centrado que cabe em tela baixa. */
   #bootLoading{
     position:fixed; inset:0; z-index:200; color:var(--txt);
-    background:#000;
-    display:flex; flex-direction:column; align-items:center;
-    padding:calc(40px + env(safe-area-inset-top,0px)) 16px
-            calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:#000; overflow:hidden;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:calc(16px + env(safe-area-inset-top,0px)) 16px
+            calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     transition:opacity .25s ease, visibility 0s linear .25s;
+    /* saída de segurança: mesmo se o JS travar, o loading some
+       sozinho e nunca tampa o login/clique (o fim normal é em
+       ~1,4s pela porcentagem; isto só age se algo der errado) */
+    animation:bootSome .3s ease 6s forwards;
   }
+  @keyframes bootSome{ to{ opacity:0; visibility:hidden; pointer-events:none; } }
   #bootLoading.done{ opacity:0; visibility:hidden; pointer-events:none; }
-  .boot-title{ margin:0; width:min(460px,100%); text-align:center;
-    font-size:clamp(30px,9vw,42px); line-height:1;
+  .boot-title{ margin:0; text-align:center; flex:none;
+    font-size:clamp(30px,8vw,44px); line-height:1;
     font-weight:800; letter-spacing:.02em; text-transform:uppercase; }
-  .boot-tag{ margin:8px 0 0; text-align:center; font-size:13.5px;
-    font-weight:700; color:var(--mut); }
-  .boot-centro{ margin:auto 0; display:flex; flex-direction:column; align-items:center; width:100%; }
+  .boot-tag{ margin:7px 0 0; text-align:center; flex:none;
+    font-size:13.5px; font-weight:700; color:var(--mut); }
 
-  .boot-palco{ position:relative; width:min(460px,94vw);
-    height:clamp(300px,84vw,342px);
-    --chao:64px; --pulo:clamp(118px,34vw,152px); }
-  /* cone de holofote sobre a base, acende no impacto */
+  .boot-palco{ position:relative; flex:none; margin-top:4px;
+    width:min(560px,96vw); height:clamp(238px,40dvh,336px);
+    --chao:56px; }
+  /* cone de holofote sobre a base; o JS acende no impacto */
   .boot-holofote{ position:absolute; left:50%; top:0; width:72%;
-    height:calc(100% - 34px); transform:translateX(-50%);
-    background:linear-gradient(180deg, rgba(255,244,205,.13), rgba(255,244,205,0) 78%);
-    clip-path:polygon(40% 0, 60% 0, 100% 100%, 0 100%);
-    animation:bootHolofote .9s linear infinite; }
-  @keyframes bootHolofote{
-    0%,100%{ opacity:1; } 16%{ opacity:.5; } 52%{ opacity:.65; } 90%{ opacity:.5; }
-  }
+    height:calc(100% - 30px); transform:translateX(-50%); opacity:.5;
+    background:linear-gradient(180deg, rgba(255,244,205,.16), rgba(255,244,205,0) 78%);
+    clip-path:polygon(40% 0, 60% 0, 100% 100%, 0 100%); }
 
   /* base de chão: disco da arena visto de frente, em perspectiva */
-  .boot-base{ position:absolute; left:50%; bottom:36px; width:84%; height:56px;
+  .boot-base{ position:absolute; left:50%; bottom:26px; width:88%; height:52px;
     transform:translateX(-50%); border-radius:50%;
     border:2px solid rgba(255,201,51,.55);
     background:radial-gradient(50% 50% at 50% 50%,
-      rgba(255,201,51,.17), rgba(255,201,51,.04) 56%, rgba(0,0,0,0) 74%);
-    box-shadow:0 14px 28px rgba(0,0,0,.8), inset 0 0 22px rgba(255,201,51,.10); }
+      rgba(255,201,51,.17), rgba(255,201,51,.04) 56%, rgba(0,0,0,0) 74%); }
   .boot-base::before{ content:""; position:absolute; inset:8px 24px;
     border:1.5px solid rgba(255,255,255,.14); border-radius:50%; }
   .boot-base::after{ content:""; position:absolute; left:50%; top:7px; bottom:7px;
     width:2px; margin-left:-1px; background:rgba(255,255,255,.10); }
-  /* clarão da base quando a bolinha bate */
-  .boot-base-brilho{ position:absolute; left:50%; bottom:36px; width:84%; height:56px;
+  /* clarão da base quando a bolinha bate (JS) */
+  .boot-base-brilho{ position:absolute; left:50%; bottom:26px; width:88%; height:52px;
     transform:translateX(-50%); border-radius:50%; opacity:0;
     background:radial-gradient(50% 50% at 50% 50%,
-      rgba(255,230,140,.55), rgba(255,201,51,.18) 55%, rgba(0,0,0,0) 75%);
-    animation:bootClarao .9s linear infinite; }
-  @keyframes bootClarao{
-    0%,100%{ opacity:1; } 18%,96%{ opacity:0; }
-  }
+      rgba(255,230,140,.6), rgba(255,201,51,.2) 55%, rgba(0,0,0,0) 75%); }
 
-  /* sombra no chão: cresce e escurece conforme a bolinha desce */
-  .boot-sombra{ position:absolute; left:50%; bottom:calc(var(--chao) - 9px);
-    width:124px; height:18px; margin-left:-62px; border-radius:50%;
+  /* sombra no chão: o JS cresce/escurece conforme a bolinha desce */
+  .boot-sombra{ position:absolute; left:50%; bottom:calc(var(--chao) - 8px);
+    width:124px; height:18px; margin-left:-62px; border-radius:50%; opacity:.5;
     background:radial-gradient(50% 50% at 50% 50%,
-      rgba(0,0,0,.85), rgba(0,0,0,0) 70%);
-    animation:bootSombra .9s linear infinite; }
-  @keyframes bootSombra{
-    0%,100%{ transform:scale(1.28); opacity:1; }
-    18%{ transform:scale(.82); opacity:.6; }
-    44%,54%{ transform:scale(.52); opacity:.32; }
-    80%{ transform:scale(.8); opacity:.58; }
-    96%{ transform:scale(1.12); opacity:.92; }
-  }
+      rgba(0,0,0,.9), rgba(0,0,0,0) 70%); }
+  .boot-mini-sombra{ position:absolute; left:var(--x);
+    bottom:calc(var(--chao) - 6px); width:var(--tam); height:12px;
+    margin-left:calc(var(--tam) / -2); border-radius:50%; opacity:.5;
+    background:radial-gradient(50% 50% at 50% 50%,
+      rgba(0,0,0,.85), rgba(0,0,0,0) 70%); }
 
   /* bolinhas dos times: cores/listras/sigla dos presets, sem escudo */
   .boot-bola{ border-radius:50%; border:2px solid rgba(255,255,255,.85);
-    box-shadow:0 12px 24px rgba(0,0,0,.65),
-               inset 0 -10px 16px rgba(0,0,0,.34), inset 0 9px 14px rgba(255,255,255,.22);
+    box-shadow:inset 0 -10px 16px rgba(0,0,0,.34), inset 0 9px 14px rgba(255,255,255,.22);
     display:flex; align-items:center; justify-content:center; }
   .boot-bola span{ background:rgba(0,0,0,.62); color:#fff; font-weight:800;
     letter-spacing:.04em; padding:2px 8px; border-radius:999px; }
   .b-fla{ background:repeating-linear-gradient(180deg,#e01a2b 0 15px,#141414 15px 30px); }
   .b-cor{ background:linear-gradient(180deg,#141414 0 26%,#f7f7f7 26%); }
   .b-pal{ background:radial-gradient(circle at 35% 30%,#14b364,#0a7a3d 62%,#065c33); }
+  .b-flu{ background:repeating-linear-gradient(90deg,#7a1226 0 9px,#f2f2f2 9px 18px,#0a7a3d 18px 27px); }
+  .b-cam{ background:repeating-linear-gradient(90deg,#141414 0 8px,#f7f7f7 8px 16px); }
   .b-gre{ background:repeating-linear-gradient(90deg,#2e9be6 0 9px,#141414 9px 18px,#f2f2f2 18px 27px); }
   .b-int{ background:radial-gradient(circle at 35% 30%,#f02a44,#c8102e 62%,#8f0a20); }
 
-  /* a bolinha principal: quique elástico, impacto em 0%/100% */
+  /* bolinha principal e times menores: transform inicial já no ar,
+     para nem a primeira pintura ser uma bolinha parada no chão;
+     o JS assume no primeiro frame e quica sem parar */
   .boot-heroi{ position:absolute; left:50%; bottom:var(--chao);
-    --tam:clamp(94px,27vw,114px);
+    --tam:clamp(90px,24vw,114px);
     width:var(--tam); height:var(--tam); margin-left:calc(var(--tam) / -2);
     transform-origin:50% 100%; will-change:transform;
-    animation:bootQuique .9s linear infinite; }
+    transform:translateY(-68px) scale(.94,1.08); }
   .boot-heroi .boot-bola{ width:100%; height:100%; }
   .boot-heroi span{ font-size:16px; padding:3px 13px; }
-  @keyframes bootQuique{
-    0%,100%{ transform:translateY(0) scale(1.3,.64); }
-    7%{ transform:translateY(calc(var(--pulo) * -.15)) scale(.87,1.17); }
-    18%{ transform:translateY(calc(var(--pulo) * -.53)) scale(.94,1.07); }
-    32%{ transform:translateY(calc(var(--pulo) * -.87)) scale(.99,1.01); }
-    44%{ transform:translateY(calc(var(--pulo) * -1)) scale(1.02,.98); }
-    54%{ transform:translateY(calc(var(--pulo) * -.97)) scale(1,1); }
-    66%{ transform:translateY(calc(var(--pulo) * -.78)) scale(.94,1.08); }
-    80%{ transform:translateY(calc(var(--pulo) * -.42)) scale(.88,1.15); }
-    90%{ transform:translateY(calc(var(--pulo) * -.13)) scale(.86,1.18); }
-    96%{ transform:translateY(0) scale(1.16,.8); }
-  }
-
-  /* times menores quicando ao lado, fora de fase */
   .boot-mini{ position:absolute; left:var(--x); bottom:var(--chao);
     width:var(--tam); height:var(--tam); margin-left:calc(var(--tam) / -2);
     transform-origin:50% 100%; will-change:transform;
-    animation:bootQuiqueMini var(--dur) linear infinite;
-    animation-delay:var(--atraso); }
+    transform:translateY(-24px) scale(.95,1.06); }
   .boot-mini .boot-bola{ width:100%; height:100%; border-width:1.5px; }
   .boot-mini span{ font-size:9px; padding:1px 6px; }
-  @keyframes bootQuiqueMini{
-    0%,100%{ transform:translateY(0) scale(1.22,.74); }
-    10%{ transform:translateY(calc(var(--amp) * -.3)) scale(.9,1.12); }
-    30%{ transform:translateY(calc(var(--amp) * -.85)) scale(.98,1.02); }
-    46%{ transform:translateY(calc(var(--amp) * -1)) scale(1.01,.99); }
-    64%{ transform:translateY(calc(var(--amp) * -.72)) scale(.94,1.07); }
-    84%{ transform:translateY(calc(var(--amp) * -.24)) scale(.89,1.13); }
-    95%{ transform:translateY(0) scale(1.12,.84); }
-  }
-  .boot-mini-sombra{ position:absolute; left:var(--x);
-    bottom:calc(var(--chao) - 6px); width:var(--tam); height:12px;
-    margin-left:calc(var(--tam) / -2); border-radius:50%;
-    background:radial-gradient(50% 50% at 50% 50%,
-      rgba(0,0,0,.8), rgba(0,0,0,0) 70%);
-    animation:bootSombraMini var(--dur) linear infinite;
-    animation-delay:var(--atraso); }
-  @keyframes bootSombraMini{
-    0%,100%{ transform:scale(1.2); opacity:.95; }
-    46%{ transform:scale(.6); opacity:.4; }
-    95%{ transform:scale(1.08); opacity:.88; }
-  }
 
-  /* onda de impacto varrendo a base */
-  .boot-onda{ position:absolute; left:50%; bottom:calc(var(--chao) - 32px);
-    width:52%; height:64px; margin-left:-26%; border-radius:50%;
-    border:3px solid rgba(255,220,90,.9); opacity:0;
-    animation:bootOnda .9s linear infinite; }
-  @keyframes bootOnda{
-    0%{ transform:scale(.32); opacity:.95; }
-    26%,92%{ transform:scale(1.35); opacity:0; }
-    96%{ transform:scale(.32); opacity:0; }
-    100%{ transform:scale(.32); opacity:.95; }
-  }
+  /* onda de impacto varrendo a base (JS) */
+  .boot-onda{ position:absolute; left:50%; bottom:calc(var(--chao) - 30px);
+    width:52%; height:60px; margin-left:-26%; border-radius:50%;
+    border:3px solid rgba(255,220,90,.9); opacity:0; will-change:transform,opacity; }
 
-  /* raios saindo do ponto de impacto, piscando e sumindo */
+  /* raios saindo do ponto de impacto (JS, sem filter: leve) */
   .boot-raio{ position:absolute; left:50%; bottom:var(--chao);
     width:var(--w); height:var(--h); margin-left:calc(var(--w) / -2);
-    transform-origin:50% 100%; opacity:0; will-change:transform,opacity;
-    animation:bootRaio .9s linear infinite; animation-delay:var(--atraso,0s); }
+    transform-origin:50% 100%; opacity:0; will-change:transform,opacity; }
   .boot-raio svg{ width:100%; height:100%; display:block;
-    fill:#ffd83d; stroke:#fffbe8; stroke-width:1.4;
-    filter:drop-shadow(0 0 7px rgba(255,201,51,.95)); }
-  @keyframes bootRaio{
-    0%,100%{ transform:rotate(var(--rot)) scale(.72,1.02); opacity:1; }
-    4%{ transform:rotate(var(--rot)) scale(.98,.88); opacity:.3; }
-    8%{ transform:rotate(var(--rot)) scale(1,1.14); opacity:1; }
-    15%,97%{ transform:rotate(var(--rot)) scale(1.06,1.2); opacity:0; }
-  }
+    fill:#ffd83d; stroke:#fffbe8; stroke-width:1.4; }
 
-  /* faíscas voando rente ao chão a partir do impacto */
+  /* faíscas voando rente ao chão a partir do impacto (JS) */
   .boot-fagulha{ position:absolute; left:50%; bottom:var(--chao);
     width:17px; height:3px; margin:-1.5px 0 0 0; border-radius:2px; opacity:0;
     background:linear-gradient(90deg,#ffffff,#ffc933);
-    transform-origin:0 50%;
-    animation:bootFagulha .9s linear infinite; animation-delay:var(--atraso,0s); }
-  @keyframes bootFagulha{
-    0%,100%{ transform:rotate(var(--a)) translateX(14px) scaleX(.5); opacity:1; }
-    22%,97%{ transform:rotate(var(--a)) translateX(var(--dist,72px)) scaleX(1); opacity:0; }
-  }
+    transform-origin:0 50%; will-change:transform,opacity; }
 
-  .boot-barra{ width:min(300px,76vw); height:6px; border-radius:999px;
-    background:#1c2231; margin-top:20px; overflow:hidden; }
+  .boot-barra{ flex:none; width:min(300px,76vw); height:6px; border-radius:999px;
+    background:#1c2231; margin-top:14px; overflow:hidden; }
   .boot-barra i{ display:block; width:100%; height:100%; border-radius:999px;
     background:linear-gradient(90deg,var(--acc2),var(--acc));
     transform:scaleX(0); transform-origin:left center; }
-  .boot-pct{ margin-top:12px; font-size:20px; font-weight:800; color:var(--txt);
+  .boot-pct{ flex:none; margin-top:10px; font-size:20px; line-height:24px;
+    height:24px; font-weight:800; color:var(--txt);
     font-variant-numeric:tabular-nums; }
-  .boot-etapa{ margin-top:4px; font-size:12.5px; font-weight:600; color:var(--mut); }
-  .boot-versao{ width:min(460px,100%); text-align:center;
+  /* um texto de etapa por vez, em faixa de altura fixa: troca sem
+     empurrar o layout e sem nunca sobrepor o anterior */
+  .boot-etapa{ flex:none; margin-top:3px; height:18px; line-height:18px;
+    font-size:12.5px; font-weight:600; color:var(--mut); white-space:nowrap; }
+  .boot-versao{ position:absolute; left:0; right:0; text-align:center;
+    bottom:calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     font-size:12px; font-weight:500; color:var(--mut2); }
-  @media (prefers-reduced-motion: reduce){
-    .boot-palco *{ animation:none !important; }
-    #bootLoading{ transition:none; }
+  @media (max-height:620px){
+    .boot-palco{ height:212px; }
+    .boot-title{ font-size:30px; }
+    .boot-tag{ margin-top:4px; font-size:12px; }
+    .boot-barra{ margin-top:8px; }
   }
 
   /* ---------- sistema de botões: um dourado por tela ---------- */
@@ -2108,45 +2070,47 @@
 </head>
 <body class="in-menu">
 
-<!-- ============ LOADING DE ABERTURA (v48) ============ -->
+<!-- ============ LOADING DE ABERTURA (v51) ============ -->
 <div id="bootLoading" role="status" aria-label="Carregando o jogo">
   <h1 class="boot-title">Balls Combate</h1>
   <p class="boot-tag">Encostou no fio, arrebentou. Quem sobrevive?</p>
-  <div class="boot-centro">
-    <div class="boot-palco" aria-hidden="true">
-      <div class="boot-holofote"></div>
-      <div class="boot-base"></div>
-      <div class="boot-base-brilho"></div>
-      <div class="boot-mini-sombra" style="--x:13%;--tam:40px;--dur:.78s;--atraso:-.2s"></div>
-      <div class="boot-mini-sombra" style="--x:27.5%;--tam:47px;--dur:.84s;--atraso:-.55s"></div>
-      <div class="boot-mini-sombra" style="--x:72.5%;--tam:47px;--dur:.84s;--atraso:-.35s"></div>
-      <div class="boot-mini-sombra" style="--x:87%;--tam:40px;--dur:.78s;--atraso:-.68s"></div>
-      <div class="boot-sombra"></div>
-      <div class="boot-mini" style="--x:13%;--tam:40px;--amp:34px;--dur:.78s;--atraso:-.2s"><div class="boot-bola b-cor"><span>COR</span></div></div>
-      <div class="boot-mini" style="--x:27.5%;--tam:47px;--amp:50px;--dur:.84s;--atraso:-.55s"><div class="boot-bola b-pal"><span>PAL</span></div></div>
-      <div class="boot-mini" style="--x:72.5%;--tam:47px;--amp:50px;--dur:.84s;--atraso:-.35s"><div class="boot-bola b-gre"><span>GRE</span></div></div>
-      <div class="boot-mini" style="--x:87%;--tam:40px;--amp:34px;--dur:.78s;--atraso:-.68s"><div class="boot-bola b-int"><span>INT</span></div></div>
-      <div class="boot-onda"></div>
-      <div class="boot-heroi"><div class="boot-bola b-fla"><span>FLA</span></div></div>
-      <span class="boot-raio" style="--rot:-44deg;--w:34px;--h:74px;--atraso:.05s"><svg viewBox="0 0 40 90" aria-hidden="true"><path d="M23 0 7 40h11L6 90 35 42H23L34 0z"/></svg></span>
-      <span class="boot-raio" style="--rot:42deg;--w:36px;--h:78px;--atraso:.05s"><svg viewBox="0 0 40 90" aria-hidden="true"><path d="M23 0 7 40h11L6 90 35 42H23L34 0z"/></svg></span>
-      <span class="boot-raio" style="--rot:-19deg;--w:46px;--h:106px"><svg viewBox="0 0 40 90" aria-hidden="true"><path d="M23 0 7 40h11L6 90 35 42H23L34 0z"/></svg></span>
-      <span class="boot-raio" style="--rot:17deg;--w:44px;--h:98px;--atraso:.025s"><svg viewBox="0 0 40 90" aria-hidden="true"><path d="M23 0 7 40h11L6 90 35 42H23L34 0z"/></svg></span>
-      <span class="boot-raio" style="--rot:-3deg;--w:30px;--h:62px;--atraso:.04s"><svg viewBox="0 0 40 90" aria-hidden="true"><path d="M23 0 7 40h11L6 90 35 42H23L34 0z"/></svg></span>
-      <span class="boot-fagulha" style="--a:-172deg;--dist:84px"></span>
-      <span class="boot-fagulha" style="--a:-148deg;--dist:70px;--atraso:.02s"></span>
-      <span class="boot-fagulha" style="--a:-124deg;--dist:58px;--atraso:.04s"></span>
-      <span class="boot-fagulha" style="--a:-56deg;--dist:58px;--atraso:.04s"></span>
-      <span class="boot-fagulha" style="--a:-32deg;--dist:70px;--atraso:.02s"></span>
-      <span class="boot-fagulha" style="--a:-8deg;--dist:84px"></span>
-      <span class="boot-fagulha" style="--a:14deg;--dist:66px;--atraso:.03s"></span>
-      <span class="boot-fagulha" style="--a:166deg;--dist:66px;--atraso:.03s"></span>
-    </div>
-    <div class="boot-barra" aria-hidden="true"><i id="bootFill"></i></div>
-    <div class="boot-pct" id="bootPct">0%</div>
-    <div class="boot-etapa" id="bootEtapa">Preparando a arena</div>
+  <div class="boot-palco" id="bootPalco" aria-hidden="true">
+    <div class="boot-holofote" id="bootHolofote"></div>
+    <div class="boot-base"></div>
+    <div class="boot-base-brilho" id="bootBrilho"></div>
+    <div class="boot-mini-sombra" style="--x:7%;--tam:36px"></div>
+    <div class="boot-mini-sombra" style="--x:18%;--tam:45px"></div>
+    <div class="boot-mini-sombra" style="--x:29.5%;--tam:40px"></div>
+    <div class="boot-mini-sombra" style="--x:70.5%;--tam:40px"></div>
+    <div class="boot-mini-sombra" style="--x:82%;--tam:45px"></div>
+    <div class="boot-mini-sombra" style="--x:93%;--tam:36px"></div>
+    <div class="boot-sombra" id="bootSombra"></div>
+    <div class="boot-mini" data-periodo="760" data-fase="0.18" data-amp="0.34" style="--x:7%;--tam:36px;transform:translateY(-16px) scale(.95,1.06)"><div class="boot-bola b-cor"><span>COR</span></div></div>
+    <div class="boot-mini" data-periodo="880" data-fase="0.55" data-amp="0.52" style="--x:18%;--tam:45px;transform:translateY(-44px) scale(.96,1.04)"><div class="boot-bola b-pal"><span>PAL</span></div></div>
+    <div class="boot-mini" data-periodo="820" data-fase="0.82" data-amp="0.42" style="--x:29.5%;--tam:40px;transform:translateY(-10px) scale(1.08,.88)"><div class="boot-bola b-flu"><span>FLU</span></div></div>
+    <div class="boot-mini" data-periodo="840" data-fase="0.35" data-amp="0.42" style="--x:70.5%;--tam:40px;transform:translateY(-34px) scale(.94,1.08)"><div class="boot-bola b-cam"><span>CAM</span></div></div>
+    <div class="boot-mini" data-periodo="900" data-fase="0.68" data-amp="0.52" style="--x:82%;--tam:45px;transform:translateY(-52px) scale(.98,1.02)"><div class="boot-bola b-gre"><span>GRE</span></div></div>
+    <div class="boot-mini" data-periodo="780" data-fase="0.05" data-amp="0.34" style="--x:93%;--tam:36px;transform:translateY(-6px) scale(1.1,.86)"><div class="boot-bola b-int"><span>INT</span></div></div>
+    <div class="boot-onda" id="bootOnda"></div>
+    <div class="boot-heroi" id="bootHeroi"><div class="boot-bola b-fla"><span>FLA</span></div></div>
+    <span class="boot-raio" data-rot="-46" style="--w:34px;--h:74px"><svg viewBox="0 0 40 90" aria-hidden="true"><path d="M23 0 7 40h11L6 90 35 42H23L34 0z"/></svg></span>
+    <span class="boot-raio" data-rot="-20" style="--w:46px;--h:106px"><svg viewBox="0 0 40 90" aria-hidden="true"><path d="M23 0 7 40h11L6 90 35 42H23L34 0z"/></svg></span>
+    <span class="boot-raio" data-rot="-3" style="--w:30px;--h:62px"><svg viewBox="0 0 40 90" aria-hidden="true"><path d="M23 0 7 40h11L6 90 35 42H23L34 0z"/></svg></span>
+    <span class="boot-raio" data-rot="18" style="--w:44px;--h:98px"><svg viewBox="0 0 40 90" aria-hidden="true"><path d="M23 0 7 40h11L6 90 35 42H23L34 0z"/></svg></span>
+    <span class="boot-raio" data-rot="43" style="--w:36px;--h:78px"><svg viewBox="0 0 40 90" aria-hidden="true"><path d="M23 0 7 40h11L6 90 35 42H23L34 0z"/></svg></span>
+    <span class="boot-fagulha" data-a="-172" data-dist="88"></span>
+    <span class="boot-fagulha" data-a="-148" data-dist="72"></span>
+    <span class="boot-fagulha" data-a="-124" data-dist="58"></span>
+    <span class="boot-fagulha" data-a="-56" data-dist="58"></span>
+    <span class="boot-fagulha" data-a="-32" data-dist="72"></span>
+    <span class="boot-fagulha" data-a="-8" data-dist="88"></span>
+    <span class="boot-fagulha" data-a="14" data-dist="68"></span>
+    <span class="boot-fagulha" data-a="166" data-dist="68"></span>
   </div>
-  <div class="boot-versao">v49</div>
+  <div class="boot-barra" aria-hidden="true"><i id="bootFill"></i></div>
+  <div class="boot-pct" id="bootPct">0%</div>
+  <div class="boot-etapa" id="bootEtapa">Preparando a arena</div>
+  <div class="boot-versao">v51</div>
 </div>
 
 <!-- ============ APELIDO + SENHA (save do jogador) ============ -->
@@ -2156,9 +2120,9 @@
   <div class="login-box">
     <h1 class="login-title"><span class="metal">Balls</span> <span class="hl">Combate</span></h1>
     <form class="login-card" id="loginForm" novalidate>
-      <div class="login-tabs" role="tablist" aria-label="Entrar ou criar conta">
-        <button type="button" class="login-tab active" id="tabEntrar" aria-pressed="true">Entrar</button>
-        <button type="button" class="login-tab" id="tabCriar" aria-pressed="false">Criar conta</button>
+      <div id="conviteCabeca" style="display:none">
+        <p class="recupera-titulo">Ativar código</p>
+        <p class="recupera-sub">Recebeu um <b>código de convite ou de compra</b>? Digite o <b>mesmo e-mail</b> para o qual o código foi enviado, escolha seu <b>apelido e senha</b> e ative. O código vale só para esse e-mail.</p>
       </div>
       <div id="recuperaCabeca" style="display:none">
         <p class="recupera-titulo">Esqueci a senha</p>
@@ -2197,6 +2161,13 @@
         <input id="loginConfirma" type="password" inputmode="numeric" pattern="[0-9]*"
                maxlength="10" autocomplete="new-password" placeholder="Mesma senha de novo" />
       </div>
+      <div class="campo" id="campoConviteCodigo" style="display:none">
+        <label for="loginConviteCodigo">Código de convite ou de compra</label>
+        <input id="loginConviteCodigo" type="text" maxlength="40" autocomplete="off"
+               autocapitalize="characters" autocorrect="off" spellcheck="false"
+               placeholder="Cole o código do e-mail" />
+        <div class="dica-campo">É o código que chegou no seu e-mail. Sem código não dá para criar conta nova.</div>
+      </div>
       <div class="campo" id="campoCodigo" style="display:none">
         <label for="loginCodigo">Código recebido por e-mail</label>
         <input id="loginCodigo" type="text" inputmode="numeric" pattern="[0-9]*"
@@ -2222,6 +2193,7 @@
       <button type="submit" class="btn-login" id="btnLogin">Entrar</button>
       <div class="login-links">
         <button type="button" class="btn-link" id="btnEsqueciSenha">Esqueci a senha</button>
+        <button type="button" class="btn-link" id="btnConvite">Recebeu um código?</button>
         <button type="button" class="btn-link" id="btnReenviarCodigo" style="display:none">Reenviar código</button>
         <button type="button" class="btn-link" id="btnVoltarLogin" style="display:none">Voltar para entrar</button>
       </div>
@@ -2230,49 +2202,176 @@
 </div>
 
 <script>
-/* Loading de abertura: porcentagem por marcos reais de abertura
-   (tela de login montada, pôster, fontes e página pronta), sem
-   contar o áudio pesado — ele continua nascendo só depois do
-   login (v44). Teto de segurança: nunca segura a digitação. */
+/* Loading de abertura (v51): o quique é dirigido por JS
+   (requestAnimationFrame, só transform/opacity) — não depende de
+   animação CSS, que no Brave privado do Pool não rodou e deixou as
+   bolinhas paradas no chão. Física simples por bolinha: parábola
+   de subida/descida, amassa ao bater na base, estica conforme a
+   velocidade; no impacto do FLA saem raios, faíscas, onda e clarão.
+   Porcentagem por marcos reais (login montado, pôster, fontes,
+   página pronta), cada marco com teto de espera: a porcentagem só
+   sobe (nunca volta), o texto de etapa sai só da faixa da
+   porcentagem (um por vez, sem trocar no mesmo número) e o teto
+   total é curto — o loading nunca segura o login (v44). */
 (function(){
   var box = document.getElementById("bootLoading");
   if (!box) return;
   var fill = document.getElementById("bootFill");
   var pct = document.getElementById("bootPct");
   var etapa = document.getElementById("bootEtapa");
-  var inicio = Date.now(), feitos = 0, total = 4, atual = 0;
+  var palco = document.getElementById("bootPalco");
+  var heroi = document.getElementById("bootHeroi");
+  var sombraHeroi = document.getElementById("bootSombra");
+  var onda = document.getElementById("bootOnda");
+  var brilho = document.getElementById("bootBrilho");
+  var holofote = document.getElementById("bootHolofote");
+  var minis = [].slice.call(box.querySelectorAll(".boot-mini"));
+  var sombrasMini = [].slice.call(box.querySelectorAll(".boot-mini-sombra"));
+  var raios = [].slice.call(box.querySelectorAll(".boot-raio")).map(function(el){
+    return { el: el, rot: parseFloat(el.getAttribute("data-rot")) || 0 };
+  });
+  var fagulhas = [].slice.call(box.querySelectorAll(".boot-fagulha")).map(function(el){
+    return { el: el,
+             a: parseFloat(el.getAttribute("data-a")) || 0,
+             dist: parseFloat(el.getAttribute("data-dist")) || 70 };
+  });
+
+  var inicio = performance.now();
+  var ampHeroi = 120;
+  function medeAmp(){
+    ampHeroi = Math.max(84, Math.min(152, palco.clientHeight * 0.45));
+  }
+  medeAmp();
+  window.addEventListener("resize", medeAmp);
+
+  /* um quique: p=0 impacto na base, p=0,5 topo, p=1 próximo impacto */
+  function quica(el, sombra, tempo, periodo, fase, amp){
+    var p = ((tempo / periodo) + fase) % 1;
+    if (p < 0) p += 1;
+    var parabola = 1 - Math.pow(2 * p - 1, 2);
+    var distImpacto = Math.min(p, 1 - p);
+    var amassa = 0;
+    if (distImpacto < 0.085){
+      amassa = Math.cos(distImpacto / 0.085 * Math.PI / 2);
+      amassa *= amassa;
+    }
+    var estica = 0.17 * Math.abs(1 - 2 * p) * (1 - amassa);
+    var sy = 1 - 0.40 * amassa + estica;
+    var sx = 1 + 0.34 * amassa - estica * 0.55;
+    el.style.transform = "translateY(" + (-amp * parabola).toFixed(1) +
+      "px) scale(" + sx.toFixed(3) + "," + sy.toFixed(3) + ")";
+    if (sombra){
+      sombra.style.transform = "scale(" + (1.25 - 0.68 * parabola).toFixed(3) + ")";
+      sombra.style.opacity = (0.95 - 0.58 * parabola).toFixed(3);
+    }
+    return p;
+  }
+
+  var terminou = false, raf = 0;
+  function frame(agora){
+    var tempo = agora - inicio;
+    var p = quica(heroi, sombraHeroi, tempo, 840, 0.22, ampHeroi);
+    for (var i = 0; i < minis.length; i++){
+      quica(minis[i], sombrasMini[i], tempo,
+        parseFloat(minis[i].getAttribute("data-periodo")) || 840,
+        parseFloat(minis[i].getAttribute("data-fase")) || 0,
+        ampHeroi * (parseFloat(minis[i].getAttribute("data-amp")) || 0.4));
+    }
+    /* efeitos do impacto do FLA: p é o tempo desde que bateu */
+    var flash = p < 0.18 ? 1 - p / 0.18 : 0;
+    brilho.style.opacity = (flash * 0.95).toFixed(3);
+    holofote.style.opacity = (0.45 + flash * 0.55).toFixed(3);
+    if (p < 0.34){
+      var kOnda = p / 0.34;
+      onda.style.transform = "scale(" + (0.30 + 1.05 * kOnda).toFixed(3) + ")";
+      onda.style.opacity = (0.9 * (1 - kOnda)).toFixed(3);
+    } else onda.style.opacity = "0";
+    for (var r = 0; r < raios.length; r++){
+      if (p < 0.20){
+        var kRaio = p / 0.20;
+        var pisca = Math.sin(tempo * 0.11 + raios[r].rot) > 0 ? 1 : 0.35;
+        raios[r].el.style.opacity = ((1 - kRaio) * pisca).toFixed(3);
+        raios[r].el.style.transform = "rotate(" + raios[r].rot + "deg) scale(" +
+          (0.75 + 0.35 * kRaio).toFixed(3) + "," + (1.05 - 0.25 * kRaio).toFixed(3) + ")";
+      } else raios[r].el.style.opacity = "0";
+    }
+    for (var f = 0; f < fagulhas.length; f++){
+      if (p < 0.30){
+        var kFag = p / 0.30;
+        var anda = 1 - Math.pow(1 - kFag, 2);
+        fagulhas[f].el.style.opacity = (1 - kFag).toFixed(3);
+        fagulhas[f].el.style.transform = "rotate(" + fagulhas[f].a +
+          "deg) translateX(" + (12 + fagulhas[f].dist * anda).toFixed(1) +
+          "px) scaleX(" + (1 - kFag * 0.6).toFixed(3) + ")";
+      } else fagulhas[f].el.style.opacity = "0";
+    }
+    if (!terminou) raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+
+  /* porcentagem: marcos reais com teto de espera por marco */
+  var feitos = 0, total = 4, atual = 0, mostrado = -1, etapaAtual = "";
   function marco(){ if (feitos < total) feitos++; }
   marco(); /* login já está montado atrás do loading */
   var img = document.getElementById("loginPoster");
-  if (img && !(img.complete && img.naturalWidth)){
-    img.addEventListener("load", marco);
-    img.addEventListener("error", marco);
-  } else marco();
-  if (document.fonts && document.fonts.ready){
-    var fonteOk = false;
-    document.fonts.ready.then(function(){ if (!fonteOk){ fonteOk = true; marco(); } });
-    setTimeout(function(){ if (!fonteOk){ fonteOk = true; marco(); } }, 1800);
-  } else marco();
-  if (document.readyState === "complete") marco();
-  else window.addEventListener("load", marco);
+  (function(){
+    var ok = false;
+    function pronto(){ if (!ok){ ok = true; marco(); } }
+    if (img && !(img.complete && img.naturalWidth)){
+      img.addEventListener("load", pronto);
+      img.addEventListener("error", pronto);
+      setTimeout(pronto, 1000); /* pôster lento não segura a entrada */
+    } else pronto();
+  })();
+  (function(){
+    var ok = false;
+    function pronto(){ if (!ok){ ok = true; marco(); } }
+    if (document.fonts && document.fonts.ready){
+      document.fonts.ready.then(pronto);
+      setTimeout(pronto, 900);
+    } else pronto();
+  })();
+  (function(){
+    var ok = false;
+    function pronto(){ if (!ok){ ok = true; marco(); } }
+    if (document.readyState === "complete") pronto();
+    else {
+      window.addEventListener("load", pronto);
+      setTimeout(pronto, 1400);
+    }
+  })();
+
   var iv = setInterval(tick, 50);
   function tick(){
-    var decorrido = Date.now() - inicio;
-    var alvo = Math.min(99, Math.round(8 + (feitos/total)*91));
-    if (feitos >= total && decorrido >= 1050) alvo = 100;
-    if (decorrido >= 3500) alvo = 100; /* conexão ruim não trava a entrada */
-    atual += Math.max(1, Math.ceil((alvo - atual)*0.18));
-    if (atual > alvo) atual = alvo;
-    fill.style.transform = "scaleX(" + (atual/100) + ")";
-    pct.textContent = atual + "%";
-    etapa.textContent = atual >= 100 ? "Pronto"
-      : decorrido >= 2200 ? "Conexão lenta, carregando…"
-      : atual < 45 ? "Preparando a arena"
-      : atual < 80 ? "Carregando times" : "Quase lá";
+    var decorrido = performance.now() - inicio;
+    var alvo = Math.min(99, 10 + (feitos / total) * 89);
+    if (feitos >= total && decorrido >= 1000) alvo = 100;
+    if (decorrido >= 2400) alvo = 100; /* teto: conexão ruim não trava */
+    /* só sobe: passo positivo, nunca passa do alvo, alvo nunca cai */
+    var passo = Math.max(0.9, (alvo - atual) * 0.18);
+    atual = Math.min(alvo, atual + passo);
+    var inteiro = atual >= 100 ? 100 : Math.floor(atual);
+    if (inteiro !== mostrado){
+      mostrado = inteiro;
+      pct.textContent = inteiro + "%";
+    }
+    fill.style.transform = "scaleX(" + (atual / 100).toFixed(4) + ")";
+    var texto = inteiro >= 100 ? "Pronto"
+      : inteiro < 40 ? "Preparando a arena"
+      : inteiro < 75 ? "Carregando times" : "Quase lá";
+    if (texto !== etapaAtual){
+      etapaAtual = texto;
+      etapa.textContent = texto;
+    }
     if (atual >= 100){
       clearInterval(iv);
+      terminou = true;
       box.classList.add("done");
-      setTimeout(function(){ if (box.parentNode) box.parentNode.removeChild(box); }, 280);
+      setTimeout(function(){
+        cancelAnimationFrame(raf);
+        window.removeEventListener("resize", medeAmp);
+        if (box.parentNode) box.parentNode.removeChild(box);
+      }, 300);
     }
   }
   tick();
@@ -2296,7 +2395,7 @@
       <li>Até <b>6 jogadores</b> no mesmo aparelho</li>
     </ul>
     <div class="oferta-preco">R$ 29</div>
-    <div class="oferta-miuda">Pagamento único. O 1 × 1 continua grátis.</div>
+    <div class="oferta-miuda">Pagamento único. Quem já tem conta grátis continua no 1 × 1.</div>
     <button type="button" class="oferta-comprar" id="btnOfertaComprar">Liberar por R$ 29</button>
     <div class="oferta-miuda">Depois do pagamento, o código de ativação chega no e-mail da compra e libera o jogo completo nesta conta. Em caso de reembolso, a liberação é desligada e a conta volta ao 1 × 1 grátis.</div>
     <div class="oferta-codigo">
@@ -2380,7 +2479,7 @@
       <div class="admin-lista" id="adminLista"></div>
       <div class="admin-codigos" id="adminCodigos">
         <h3>Códigos de ativação</h3>
-        <div class="sub">Código grátis: informe só o e-mail da pessoa. O código vale só para esse e-mail — ela cria a conta com ele (apelido, e-mail e telefone) e ativa em qualquer modo com selo COMPLETO. Quem compra recebe o código automaticamente no e-mail da compra.</div>
+        <div class="sub">Código grátis: informe só o e-mail da pessoa. O código vale só para esse e-mail — ela toca em <b>Recebeu um código?</b> na tela de entrada, digita esse mesmo e-mail, escolhe apelido e senha e ativa o jogo completo. Sem código não existe criar conta. Quem compra recebe o código automaticamente no e-mail da compra.</div>
         <form class="admin-codigo-form" id="adminCodigoForm" novalidate>
           <input id="adminCodigoEmail" type="email" maxlength="254" autocomplete="off"
                  inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false"
@@ -2601,7 +2700,7 @@
         <h3>Apelido, senha e save</h3>
         <ul>
           <li>Antes de jogar, você entra com <b>apelido + senha básica de 4 a 10 dígitos</b> (só números). O <b>login é sempre em minúsculo</b>, para todo mundo. Não precisa ser senha difícil — e <b>não use uma senha importante</b> nela.</li>
-          <li>📧 Ao <b>criar a conta</b>, cadastre um <b>e-mail de recuperação</b>. Conta antiga sem e-mail? Dá para cadastrar no <b>menu</b>, logo abaixo do seu apelido.</li>
+          <li>📧 Conta nova só com <b>código de convite ou de compra</b>, atrelado ao seu e-mail — esse e-mail é o de <b>recuperação de senha</b>. Conta antiga sem e-mail? Dá para cadastrar no <b>menu</b>, logo abaixo do seu apelido.</li>
           <li>🔑 <b>Esqueceu a senha?</b> Na tela de entrada, toque em <b>Esqueci a senha</b>, digite o apelido e receba um <b>código de 6 dígitos</b> no e-mail cadastrado. Com ele você cria uma senha nova — o código vale por <b>15 minutos</b> (confira também o spam).</li>
           <li>É <b>nesse apelido que fica o seu save</b>: partidas, vitórias, time favorito, a Temporada e a Copa do Mundo em andamento.</li>
           <li>Para sair da conta, use <b>Sair</b> no menu.</li>
@@ -2624,7 +2723,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
-    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v49</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v51</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -3570,197 +3669,102 @@
      embutir as trilhas e os temas. preload="none": nada baixa ao abrir; o jogo
      busca só a trilha escolhida, sob demanda, pelo src declarado aqui. -->
 <div hidden aria-hidden="true" id="audioAssets">
-  <audio preload="none" data-audio-file="t01-a"></audio>
-  <audio preload="none" data-audio-file="t01-b"></audio>
-  <audio preload="none" data-audio-file="t01-c"></audio>
-  <audio preload="none" data-audio-file="t02-a"></audio>
-  <audio preload="none" data-audio-file="t02-b"></audio>
-  <audio preload="none" data-audio-file="t02-c"></audio>
-  <audio preload="none" data-audio-file="t03-a"></audio>
-  <audio preload="none" data-audio-file="t03-b"></audio>
-  <audio preload="none" data-audio-file="t03-c"></audio>
-  <audio preload="none" data-audio-file="t04-a"></audio>
-  <audio preload="none" data-audio-file="t04-b"></audio>
-  <audio preload="none" data-audio-file="t04-c"></audio>
-  <audio preload="none" data-audio-file="t05-a"></audio>
-  <audio preload="none" data-audio-file="t05-b"></audio>
-  <audio preload="none" data-audio-file="t05-c"></audio>
-  <audio preload="none" data-audio-file="t06-a"></audio>
-  <audio preload="none" data-audio-file="t06-b"></audio>
-  <audio preload="none" data-audio-file="t06-c"></audio>
-  <audio preload="none" data-audio-file="t07-a"></audio>
-  <audio preload="none" data-audio-file="t07-b"></audio>
-  <audio preload="none" data-audio-file="t07-c"></audio>
-  <audio preload="none" data-audio-file="t08-a"></audio>
-  <audio preload="none" data-audio-file="t08-b"></audio>
-  <audio preload="none" data-audio-file="t08-c"></audio>
-  <audio preload="none" data-audio-file="t09-a"></audio>
-  <audio preload="none" data-audio-file="t09-b"></audio>
-  <audio preload="none" data-audio-file="t09-c"></audio>
-  <audio preload="none" data-audio-file="t10-a"></audio>
-  <audio preload="none" data-audio-file="t10-b"></audio>
-  <audio preload="none" data-audio-file="t10-c"></audio>
-  <audio preload="none" data-audio-file="t11-a"></audio>
-  <audio preload="none" data-audio-file="t11-b"></audio>
-  <audio preload="none" data-audio-file="t11-c"></audio>
-  <audio preload="none" data-audio-file="t12-a"></audio>
-  <audio preload="none" data-audio-file="t12-b"></audio>
-  <audio preload="none" data-audio-file="t12-c"></audio>
-  <audio preload="none" data-audio-file="t13-a"></audio>
-  <audio preload="none" data-audio-file="t13-b"></audio>
-  <audio preload="none" data-audio-file="t13-c"></audio>
-  <audio preload="none" data-audio-file="t14-a"></audio>
-  <audio preload="none" data-audio-file="t14-b"></audio>
-  <audio preload="none" data-audio-file="t14-c"></audio>
-  <audio preload="none" data-audio-file="t15-a"></audio>
-  <audio preload="none" data-audio-file="t15-b"></audio>
-  <audio preload="none" data-audio-file="t15-c"></audio>
-  <audio preload="none" data-audio-file="t16-a"></audio>
-  <audio preload="none" data-audio-file="t16-b"></audio>
-  <audio preload="none" data-audio-file="t16-c"></audio>
-  <audio preload="none" data-audio-file="t17-a"></audio>
-  <audio preload="none" data-audio-file="t17-b"></audio>
-  <audio preload="none" data-audio-file="t17-c"></audio>
-  <audio preload="none" data-audio-file="t18-a"></audio>
-  <audio preload="none" data-audio-file="t18-b"></audio>
-  <audio preload="none" data-audio-file="t18-c"></audio>
-  <audio preload="none" data-audio-file="t19-a"></audio>
-  <audio preload="none" data-audio-file="t19-b"></audio>
-  <audio preload="none" data-audio-file="t19-c"></audio>
-  <audio preload="none" data-audio-file="t20-a"></audio>
-  <audio preload="none" data-audio-file="t20-b"></audio>
-  <audio preload="none" data-audio-file="t20-c"></audio>
-  <audio preload="none" data-audio-file="theme-victory"></audio>
-  <audio preload="none" data-audio-file="theme-draw"></audio>
-  <audio preload="none" data-audio-file="vocal-super-speed"></audio>
-  <audio preload="none" data-audio-file="vocal-time-stop"></audio>
-  <audio preload="none" data-audio-file="vocal-tron-vision"></audio>
-  <audio preload="none" data-audio-file="vocal-battery-shield"></audio>
-  <audio preload="none" data-audio-file="vocal-cursed"></audio>
-  <audio preload="none" data-audio-file="vocal-slow-down"></audio>
-  <audio preload="none" data-audio-file="vocal-mine-boom"></audio>
-  <audio preload="none" data-audio-file="vocal-no-mercy"></audio>
-  <audio preload="none" data-audio-file="vocal-danger"></audio>
-  <audio preload="none" data-audio-file="vocal-break-them-all"></audio>
-  <audio preload="none" data-audio-file="vocal-no-escape"></audio>
-  <audio preload="none" data-audio-file="vocal-ball-destroyed"></audio>
-  <audio preload="none" data-audio-file="vocal-obliterated"></audio>
-  <audio preload="none" data-audio-file="vocal-super-ball-explosion"></audio>
-  <audio preload="none" data-audio-file="vocal-crushed"></audio>
-  <audio preload="none" data-audio-file="vocal-last-line-gone"></audio>
-  <audio preload="none" data-audio-file="vocal-line-breaker"></audio>
-  <audio preload="none" data-audio-file="vocal-mega-combo"></audio>
-  <audio preload="none" data-audio-file="vocal-string-storm"></audio>
-  <audio preload="none" data-audio-file="vocal-unstoppable"></audio>
-  <audio preload="none" data-audio-file="vocal-finality"></audio>
-  <audio preload="none" data-audio-file="vocal-champion"></audio>
-  <audio preload="none" data-audio-file="vocal-king-of-the-arena"></audio>
-  <audio preload="none" data-audio-file="vocal-survivor"></audio>
-  <audio preload="none" data-audio-file="vocal-eliminated"></audio>
-  <audio preload="none" data-audio-file="vocal-dark-power"></audio>
-  <audio preload="none" data-audio-file="vocal-you-win"></audio>
-  <audio preload="none" data-audio-file="vocal-perfect-victory"></audio>
-  <audio preload="none" data-audio-file="vocal-the-only-survivor"></audio>
-  <audio preload="none" data-audio-file="vocal-giga-ball"></audio>
-  <audio preload="none" data-audio-file="vocal-clone-ball"></audio>
-  <audio preload="none" data-audio-file="vocal-mega-shoot-ball"></audio>
-  <audio preload="none" data-audio-file="vocal-sudden-death"></audio>
+  <audio preload="none" data-audio-file="t01-a" src="audio/t01-a.js"></audio>
+  <audio preload="none" data-audio-file="t01-b" src="audio/t01-b.js"></audio>
+  <audio preload="none" data-audio-file="t01-c" src="audio/t01-c.js"></audio>
+  <audio preload="none" data-audio-file="t02-a" src="audio/t02-a.js"></audio>
+  <audio preload="none" data-audio-file="t02-b" src="audio/t02-b.js"></audio>
+  <audio preload="none" data-audio-file="t02-c" src="audio/t02-c.js"></audio>
+  <audio preload="none" data-audio-file="t03-a" src="audio/t03-a.js"></audio>
+  <audio preload="none" data-audio-file="t03-b" src="audio/t03-b.js"></audio>
+  <audio preload="none" data-audio-file="t03-c" src="audio/t03-c.js"></audio>
+  <audio preload="none" data-audio-file="t04-a" src="audio/t04-a.js"></audio>
+  <audio preload="none" data-audio-file="t04-b" src="audio/t04-b.js"></audio>
+  <audio preload="none" data-audio-file="t04-c" src="audio/t04-c.js"></audio>
+  <audio preload="none" data-audio-file="t05-a" src="audio/t05-a.js"></audio>
+  <audio preload="none" data-audio-file="t05-b" src="audio/t05-b.js"></audio>
+  <audio preload="none" data-audio-file="t05-c" src="audio/t05-c.js"></audio>
+  <audio preload="none" data-audio-file="t06-a" src="audio/t06-a.js"></audio>
+  <audio preload="none" data-audio-file="t06-b" src="audio/t06-b.js"></audio>
+  <audio preload="none" data-audio-file="t06-c" src="audio/t06-c.js"></audio>
+  <audio preload="none" data-audio-file="t07-a" src="audio/t07-a.js"></audio>
+  <audio preload="none" data-audio-file="t07-b" src="audio/t07-b.js"></audio>
+  <audio preload="none" data-audio-file="t07-c" src="audio/t07-c.js"></audio>
+  <audio preload="none" data-audio-file="t08-a" src="audio/t08-a.js"></audio>
+  <audio preload="none" data-audio-file="t08-b" src="audio/t08-b.js"></audio>
+  <audio preload="none" data-audio-file="t08-c" src="audio/t08-c.js"></audio>
+  <audio preload="none" data-audio-file="t09-a" src="audio/t09-a.js"></audio>
+  <audio preload="none" data-audio-file="t09-b" src="audio/t09-b.js"></audio>
+  <audio preload="none" data-audio-file="t09-c" src="audio/t09-c.js"></audio>
+  <audio preload="none" data-audio-file="t10-a" src="audio/t10-a.js"></audio>
+  <audio preload="none" data-audio-file="t10-b" src="audio/t10-b.js"></audio>
+  <audio preload="none" data-audio-file="t10-c" src="audio/t10-c.js"></audio>
+  <audio preload="none" data-audio-file="t11-a" src="audio/t11-a.js"></audio>
+  <audio preload="none" data-audio-file="t11-b" src="audio/t11-b.js"></audio>
+  <audio preload="none" data-audio-file="t11-c" src="audio/t11-c.js"></audio>
+  <audio preload="none" data-audio-file="t12-a" src="audio/t12-a.js"></audio>
+  <audio preload="none" data-audio-file="t12-b" src="audio/t12-b.js"></audio>
+  <audio preload="none" data-audio-file="t12-c" src="audio/t12-c.js"></audio>
+  <audio preload="none" data-audio-file="t13-a" src="audio/t13-a.js"></audio>
+  <audio preload="none" data-audio-file="t13-b" src="audio/t13-b.js"></audio>
+  <audio preload="none" data-audio-file="t13-c" src="audio/t13-c.js"></audio>
+  <audio preload="none" data-audio-file="t14-a" src="audio/t14-a.js"></audio>
+  <audio preload="none" data-audio-file="t14-b" src="audio/t14-b.js"></audio>
+  <audio preload="none" data-audio-file="t14-c" src="audio/t14-c.js"></audio>
+  <audio preload="none" data-audio-file="t15-a" src="audio/t15-a.js"></audio>
+  <audio preload="none" data-audio-file="t15-b" src="audio/t15-b.js"></audio>
+  <audio preload="none" data-audio-file="t15-c" src="audio/t15-c.js"></audio>
+  <audio preload="none" data-audio-file="t16-a" src="audio/t16-a.js"></audio>
+  <audio preload="none" data-audio-file="t16-b" src="audio/t16-b.js"></audio>
+  <audio preload="none" data-audio-file="t16-c" src="audio/t16-c.js"></audio>
+  <audio preload="none" data-audio-file="t17-a" src="audio/t17-a.js"></audio>
+  <audio preload="none" data-audio-file="t17-b" src="audio/t17-b.js"></audio>
+  <audio preload="none" data-audio-file="t17-c" src="audio/t17-c.js"></audio>
+  <audio preload="none" data-audio-file="t18-a" src="audio/t18-a.js"></audio>
+  <audio preload="none" data-audio-file="t18-b" src="audio/t18-b.js"></audio>
+  <audio preload="none" data-audio-file="t18-c" src="audio/t18-c.js"></audio>
+  <audio preload="none" data-audio-file="t19-a" src="audio/t19-a.js"></audio>
+  <audio preload="none" data-audio-file="t19-b" src="audio/t19-b.js"></audio>
+  <audio preload="none" data-audio-file="t19-c" src="audio/t19-c.js"></audio>
+  <audio preload="none" data-audio-file="t20-a" src="audio/t20-a.js"></audio>
+  <audio preload="none" data-audio-file="t20-b" src="audio/t20-b.js"></audio>
+  <audio preload="none" data-audio-file="t20-c" src="audio/t20-c.js"></audio>
+  <audio preload="none" data-audio-file="theme-victory" src="audio/theme-victory.js"></audio>
+  <audio preload="none" data-audio-file="theme-draw" src="audio/theme-draw.js"></audio>
+  <audio preload="none" data-audio-file="vocal-super-speed" src="audio/vocal-super-speed.js"></audio>
+  <audio preload="none" data-audio-file="vocal-time-stop" src="audio/vocal-time-stop.js"></audio>
+  <audio preload="none" data-audio-file="vocal-tron-vision" src="audio/vocal-tron-vision.js"></audio>
+  <audio preload="none" data-audio-file="vocal-battery-shield" src="audio/vocal-battery-shield.js"></audio>
+  <audio preload="none" data-audio-file="vocal-cursed" src="audio/vocal-cursed.js"></audio>
+  <audio preload="none" data-audio-file="vocal-slow-down" src="audio/vocal-slow-down.js"></audio>
+  <audio preload="none" data-audio-file="vocal-mine-boom" src="audio/vocal-mine-boom.js"></audio>
+  <audio preload="none" data-audio-file="vocal-no-mercy" src="audio/vocal-no-mercy.js"></audio>
+  <audio preload="none" data-audio-file="vocal-danger" src="audio/vocal-danger.js"></audio>
+  <audio preload="none" data-audio-file="vocal-break-them-all" src="audio/vocal-break-them-all.js"></audio>
+  <audio preload="none" data-audio-file="vocal-no-escape" src="audio/vocal-no-escape.js"></audio>
+  <audio preload="none" data-audio-file="vocal-ball-destroyed" src="audio/vocal-ball-destroyed.js"></audio>
+  <audio preload="none" data-audio-file="vocal-obliterated" src="audio/vocal-obliterated.js"></audio>
+  <audio preload="none" data-audio-file="vocal-super-ball-explosion" src="audio/vocal-super-ball-explosion.js"></audio>
+  <audio preload="none" data-audio-file="vocal-crushed" src="audio/vocal-crushed.js"></audio>
+  <audio preload="none" data-audio-file="vocal-last-line-gone" src="audio/vocal-last-line-gone.js"></audio>
+  <audio preload="none" data-audio-file="vocal-line-breaker" src="audio/vocal-line-breaker.js"></audio>
+  <audio preload="none" data-audio-file="vocal-mega-combo" src="audio/vocal-mega-combo.js"></audio>
+  <audio preload="none" data-audio-file="vocal-string-storm" src="audio/vocal-string-storm.js"></audio>
+  <audio preload="none" data-audio-file="vocal-unstoppable" src="audio/vocal-unstoppable.js"></audio>
+  <audio preload="none" data-audio-file="vocal-finality" src="audio/vocal-finality.js"></audio>
+  <audio preload="none" data-audio-file="vocal-champion" src="audio/vocal-champion.js"></audio>
+  <audio preload="none" data-audio-file="vocal-king-of-the-arena" src="audio/vocal-king-of-the-arena.js"></audio>
+  <audio preload="none" data-audio-file="vocal-survivor" src="audio/vocal-survivor.js"></audio>
+  <audio preload="none" data-audio-file="vocal-eliminated" src="audio/vocal-eliminated.js"></audio>
+  <audio preload="none" data-audio-file="vocal-dark-power" src="audio/vocal-dark-power.js"></audio>
+  <audio preload="none" data-audio-file="vocal-you-win" src="audio/vocal-you-win.js"></audio>
+  <audio preload="none" data-audio-file="vocal-perfect-victory" src="audio/vocal-perfect-victory.js"></audio>
+  <audio preload="none" data-audio-file="vocal-the-only-survivor" src="audio/vocal-the-only-survivor.js"></audio>
+  <audio preload="none" data-audio-file="vocal-giga-ball" src="audio/vocal-giga-ball.js"></audio>
+  <audio preload="none" data-audio-file="vocal-clone-ball" src="audio/vocal-clone-ball.js"></audio>
+  <audio preload="none" data-audio-file="vocal-mega-shoot-ball" src="audio/vocal-mega-shoot-ball.js"></audio>
+  <audio preload="none" data-audio-file="vocal-sudden-death" src="audio/vocal-sudden-death.js"></audio>
 </div>
-<script src="audio/t01-a.js"></script>
-<script src="audio/t01-b.js"></script>
-<script src="audio/t01-c.js"></script>
-<script src="audio/t02-a.js"></script>
-<script src="audio/t02-b.js"></script>
-<script src="audio/t02-c.js"></script>
-<script src="audio/t03-a.js"></script>
-<script src="audio/t03-b.js"></script>
-<script src="audio/t03-c.js"></script>
-<script src="audio/t04-a.js"></script>
-<script src="audio/t04-b.js"></script>
-<script src="audio/t04-c.js"></script>
-<script src="audio/t05-a.js"></script>
-<script src="audio/t05-b.js"></script>
-<script src="audio/t05-c.js"></script>
-<script src="audio/t06-a.js"></script>
-<script src="audio/t06-b.js"></script>
-<script src="audio/t06-c.js"></script>
-<script src="audio/t07-a.js"></script>
-<script src="audio/t07-b.js"></script>
-<script src="audio/t07-c.js"></script>
-<script src="audio/t08-a.js"></script>
-<script src="audio/t08-b.js"></script>
-<script src="audio/t08-c.js"></script>
-<script src="audio/t09-a.js"></script>
-<script src="audio/t09-b.js"></script>
-<script src="audio/t09-c.js"></script>
-<script src="audio/t10-a.js"></script>
-<script src="audio/t10-b.js"></script>
-<script src="audio/t10-c.js"></script>
-<script src="audio/t11-a.js"></script>
-<script src="audio/t11-b.js"></script>
-<script src="audio/t11-c.js"></script>
-<script src="audio/t12-a.js"></script>
-<script src="audio/t12-b.js"></script>
-<script src="audio/t12-c.js"></script>
-<script src="audio/t13-a.js"></script>
-<script src="audio/t13-b.js"></script>
-<script src="audio/t13-c.js"></script>
-<script src="audio/t14-a.js"></script>
-<script src="audio/t14-b.js"></script>
-<script src="audio/t14-c.js"></script>
-<script src="audio/t15-a.js"></script>
-<script src="audio/t15-b.js"></script>
-<script src="audio/t15-c.js"></script>
-<script src="audio/t16-a.js"></script>
-<script src="audio/t16-b.js"></script>
-<script src="audio/t16-c.js"></script>
-<script src="audio/t17-a.js"></script>
-<script src="audio/t17-b.js"></script>
-<script src="audio/t17-c.js"></script>
-<script src="audio/t18-a.js"></script>
-<script src="audio/t18-b.js"></script>
-<script src="audio/t18-c.js"></script>
-<script src="audio/t19-a.js"></script>
-<script src="audio/t19-b.js"></script>
-<script src="audio/t19-c.js"></script>
-<script src="audio/t20-a.js"></script>
-<script src="audio/t20-b.js"></script>
-<script src="audio/t20-c.js"></script>
-<script src="audio/theme-victory.js"></script>
-<script src="audio/theme-draw.js"></script>
-<script src="audio/vocal-super-speed.js"></script>
-<script src="audio/vocal-time-stop.js"></script>
-<script src="audio/vocal-tron-vision.js"></script>
-<script src="audio/vocal-battery-shield.js"></script>
-<script src="audio/vocal-cursed.js"></script>
-<script src="audio/vocal-slow-down.js"></script>
-<script src="audio/vocal-mine-boom.js"></script>
-<script src="audio/vocal-no-mercy.js"></script>
-<script src="audio/vocal-danger.js"></script>
-<script src="audio/vocal-break-them-all.js"></script>
-<script src="audio/vocal-no-escape.js"></script>
-<script src="audio/vocal-ball-destroyed.js"></script>
-<script src="audio/vocal-obliterated.js"></script>
-<script src="audio/vocal-super-ball-explosion.js"></script>
-<script src="audio/vocal-crushed.js"></script>
-<script src="audio/vocal-last-line-gone.js"></script>
-<script src="audio/vocal-line-breaker.js"></script>
-<script src="audio/vocal-mega-combo.js"></script>
-<script src="audio/vocal-string-storm.js"></script>
-<script src="audio/vocal-unstoppable.js"></script>
-<script src="audio/vocal-finality.js"></script>
-<script src="audio/vocal-champion.js"></script>
-<script src="audio/vocal-king-of-the-arena.js"></script>
-<script src="audio/vocal-survivor.js"></script>
-<script src="audio/vocal-eliminated.js"></script>
-<script src="audio/vocal-dark-power.js"></script>
-<script src="audio/vocal-you-win.js"></script>
-<script src="audio/vocal-perfect-victory.js"></script>
-<script src="audio/vocal-the-only-survivor.js"></script>
-<script src="audio/vocal-giga-ball.js"></script>
-<script src="audio/vocal-clone-ball.js"></script>
-<script src="audio/vocal-mega-shoot-ball.js"></script>
-<script src="audio/vocal-sudden-death.js"></script>
 
 <script>
 "use strict";
@@ -4709,7 +4713,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v49";
+window.__BALLS_VERSAO = "v51";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -12803,7 +12807,7 @@ document.addEventListener("fullscreenchange", scheduleFit);
    ================================================================ */
 var USUARIOS_KEY = "ballsCombatUsuariosV1";
 var usuarioAtual = null;   /* { chave, apelido, senha (só na memória), nuvemVerificada, nuvemBloqueada } */
-var modoLogin = "entrar";  /* entrar | criar | recuperar */
+var modoLogin = "entrar";  /* entrar | convite | recuperar (sem criar conta aberto) */
 var recuperaEtapa = 1;     /* 1 = pedir código | 2 = código + nova senha */
 var recuperaChave = null;  /* apelido (chave) do pedido de código */
 var masterPendente = null; /* { chave, apelido, senhaAtual, jaLogado } aguardando senha nova */
@@ -13086,8 +13090,25 @@ function refrescarTelasSave(){
 function nuvemPost(caminho, corpo, timeoutMs, keepalive){
   return new Promise(function(resolve, reject){
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, timeoutMs || 12000) : null;
-    var corpoTxt = JSON.stringify(corpo);
+    var encerrado = false;
+    /* o teto cobre a resposta INTEIRA (cabeçalho + corpo): antes o
+       timer era desligado no cabeçalho e um corpo travado deixava o
+       login pendurado para sempre, sem mensagem nenhuma */
+    var timer = setTimeout(function(){
+      if (encerrado) return;
+      encerrado = true;
+      if (ctrl) try { ctrl.abort(); } catch(e){}
+      reject(new Error("tempo esgotado"));
+    }, timeoutMs || 12000);
+    function pronto(fn, valor){
+      if (encerrado) return;
+      encerrado = true;
+      clearTimeout(timer);
+      fn(valor);
+    }
+    var corpoTxt;
+    try { corpoTxt = JSON.stringify(corpo); }
+    catch(e){ pronto(reject, e); return; }
     fetch(NUVEM_URL + caminho, {
       method:"POST",
       headers:{ "Content-Type":"application/json" },
@@ -13095,16 +13116,12 @@ function nuvemPost(caminho, corpo, timeoutMs, keepalive){
       keepalive: !!keepalive && corpoTxt.length < 60000,
       signal: ctrl ? ctrl.signal : undefined
     }).then(function(resp){
-      if (timer) clearTimeout(timer);
       return resp.text().then(function(txt){
         var dados = null;
         try { dados = txt ? JSON.parse(txt) : null; } catch(e){}
-        resolve({ status:resp.status, ok:resp.ok, dados:dados });
+        pronto(resolve, { status:resp.status, ok:resp.ok, dados:dados });
       });
-    }).catch(function(err){
-      if (timer) clearTimeout(timer);
-      reject(err);
-    });
+    }).catch(function(err){ pronto(reject, err); });
   });
 }
 function revisaoDe(dados){
@@ -14199,7 +14216,12 @@ function erroLogin(msg){
   var box = $("loginErro");
   box.textContent = msg || "";
   box.classList.toggle("on", !!msg);
-  if (msg) okLogin("");
+  if (msg){
+    okLogin("");
+    /* mensagem de falha sempre visível: rola até ela (teclado aberto
+       ou tela pequena não podem esconder o motivo) */
+    try { box.scrollIntoView({ block:"nearest" }); } catch(e){}
+  }
 }
 function okLogin(msg){
   var box = $("loginOk");
@@ -14207,33 +14229,32 @@ function okLogin(msg){
   box.classList.toggle("on", !!msg);
 }
 function textoBotaoLogin(){
-  if (modoLogin === "criar") return "Criar conta";
+  if (modoLogin === "convite") return "Ativar e entrar";
   if (modoLogin === "recuperar")
     return recuperaEtapa === 2 ? "Criar nova senha" : "Enviar código";
   return "Entrar";
 }
 function alternarModoLogin(modo){
   modoLogin = modo;
-  var criar = modo === "criar";
+  var convite = modo === "convite";
   var recuperar = modo === "recuperar";
   if (!recuperar){ recuperaEtapa = 1; recuperaChave = null; }
-  $("tabEntrar").classList.toggle("active", modo === "entrar");
-  $("tabEntrar").setAttribute("aria-pressed", modo === "entrar" ? "true" : "false");
-  $("tabCriar").classList.toggle("active", criar);
-  $("tabCriar").setAttribute("aria-pressed", criar ? "true" : "false");
+  $("conviteCabeca").style.display = convite ? "" : "none";
   $("recuperaCabeca").style.display = recuperar ? "" : "none";
-  $("campoEmail").style.display = criar ? "" : "none";
-  $("campoTelefone").style.display = criar ? "" : "none";
+  $("campoEmail").style.display = convite ? "" : "none";
+  $("campoTelefone").style.display = convite ? "" : "none";
   $("campoSenha").style.display = recuperar ? "none" : "";
-  $("campoConfirma").style.display = criar ? "" : "none";
+  $("campoConfirma").style.display = convite ? "" : "none";
+  $("campoConviteCodigo").style.display = convite ? "" : "none";
   var etapa2 = recuperar && recuperaEtapa === 2;
   $("campoCodigo").style.display = etapa2 ? "" : "none";
   $("campoNovaSenha").style.display = etapa2 ? "" : "none";
   $("campoNovaConfirma").style.display = etapa2 ? "" : "none";
   $("btnEsqueciSenha").style.display = recuperar ? "none" : "";
+  $("btnConvite").style.display = (recuperar || convite) ? "none" : "";
   $("btnReenviarCodigo").style.display = etapa2 ? "" : "none";
-  $("btnVoltarLogin").style.display = recuperar ? "" : "none";
-  $("loginSenha").setAttribute("autocomplete", criar ? "new-password" : "current-password");
+  $("btnVoltarLogin").style.display = (recuperar || convite) ? "" : "none";
+  $("loginSenha").setAttribute("autocomplete", convite ? "new-password" : "current-password");
   $("btnLogin").textContent = textoBotaoLogin();
   if (recuperar){
     $("recuperaSub").innerHTML = etapa2
@@ -14345,11 +14366,14 @@ function montarLogin(limparApelido){
   $("loginEmail").value = "";
   $("loginTelefone").value = "";
   $("loginCodigo").value = "";
+  $("loginConviteCodigo").value = "";
   $("loginNovaSenha").value = "";
   $("loginNovaConfirma").value = "";
   erroLogin("");
   okLogin("");
-  alternarModoLogin(chaves.length ? "entrar" : "criar");
+  /* sempre abre em Entrar — aparelho novo/sem conta salva NÃO cai
+     em cadastro (era isso que travava o login do pool) */
+  alternarModoLogin("entrar");
 }
 function mostrarLogin(limparApelido){
   pararHeartbeat();
@@ -14449,11 +14473,15 @@ function entrarLocalOffline(chave, existente, senha){
       " — jogando com o save deste aparelho." });
   agendarSync(4000);
 }
-/* criar conta: registra na nuvem; sem conexão, cria aqui e sincroniza depois */
-function criarContaNuvem(chave, apelido, senha, confirma, email, telefone){
+/* ativar código de convite/compra: a conta nova só nasce com o
+   código atrelado ao e-mail. Registra na nuvem já mandando o código
+   e em seguida resgata o código nesta conta (o servidor confere se
+   o e-mail bate). Sem conexão NÃO cria nada: código precisa ser
+   conferido no servidor, então avisa e a pessoa tenta de novo. */
+function ativarConviteNuvem(chave, apelido, senha, confirma, email, telefone, codigo){
   var db = lerUsuarios();
   if (db.usuarios[chave]){
-    erroLogin("Esse apelido já está neste aparelho. Toque em Entrar e use a senha dele — ou escolha outro apelido.");
+    erroLogin("Esse apelido já está neste aparelho. Toque em Voltar para entrar e use a senha dele — o código você ativa depois, num modo com selo COMPLETO.");
     return Promise.resolve();
   }
   if (confirma !== senha){
@@ -14476,40 +14504,71 @@ function criarContaNuvem(chave, apelido, senha, confirma, email, telefone){
     db2.ultimo = chave;
     gravarUsuarios(db2);
   }
-  function criarOffline(){
-    criarLocal(null, true);
-    entrarComo(chave, apelido, true, { senha:senha, estadoSync:"offline",
-      mensagem:"✨ Conta criada, " + apelido + "! Bora jogar." });
-  }
   return nuvemPost("/api/register",
-      { nickname:chave, password:senha, email:email, phone:telefone, save:bundle }, 12000)
+      { nickname:chave, password:senha, email:email, phone:telefone,
+        code:codigo, save:bundle }, 15000)
     .then(function(resp){
-      if (resp.ok){
-        var rev = revisaoDe(resp.dados);
-        criarLocal(rev, rev === null);
-        registrarAdminDaNuvem(chave, resp.dados);
-        if (resp.dados && resp.dados.needsMasterPassword){
-          abrirAtivacaoMaster({ chave:chave, apelido:apelido, senhaAtual:senha, jaLogado:false });
-          return;
-        }
-        entrarComo(chave, apelido, true, { senha:senha, nuvemVerificada:true,
-          isAdmin:!!(resp.dados && resp.dados.isAdmin),
-          estadoSync:"sincronizado",
-          mensagem:"✨ Conta criada, " + apelido +
-            "! E-mail de recuperação cadastrado 📧" });
-        return;
-      }
       if (resp.status === 409){
-        erroLogin("Esse apelido já existe. Toque em Entrar e use a senha dele — ou escolha outro apelido.");
+        erroLogin("Esse apelido já existe. Se a conta é sua, toque em Voltar para entrar e use sua senha — depois ative o código num modo com selo COMPLETO. Se não é sua, escolha outro apelido.");
         return;
       }
-      if (resp.status === 400){
-        erroLogin("Cadastro recusado. Confira: apelido de 2 a 16 caracteres, senha de 4 a 10 dígitos, e-mail válido e telefone com DDD.");
+      if (resp.status === 400 || resp.status === 401 || resp.status === 403){
+        erroLogin("Código recusado. Confira se o e-mail é o mesmo para o qual o código foi enviado e se o código foi digitado certinho — ele vale só para esse e-mail.");
+        $("loginConviteCodigo").focus();
         return;
       }
-      criarOffline();
+      if (resp.status === 429){
+        erroLogin("Muitas tentativas seguidas. Aguarde um pouquinho e tente de novo.");
+        return;
+      }
+      if (!resp.ok){
+        erroLogin("Não deu para ativar agora (servidor respondeu " + resp.status + "). Verifique a internet e tente de novo — seu código continua valendo.");
+        return;
+      }
+      var rev = revisaoDe(resp.dados);
+      criarLocal(rev, rev === null);
+      registrarAdminDaNuvem(chave, resp.dados);
+      if (resp.dados && resp.dados.needsMasterPassword){
+        okLogin("👑 Primeiro acesso master: crie sua senha nova na tela que abriu.");
+        abrirAtivacaoMaster({ chave:chave, apelido:apelido, senhaAtual:senha, jaLogado:false });
+        return;
+      }
+      if (resp.dados && resp.dados.plan === "full"){
+        registrarPlanoDaNuvem(chave, resp.dados);
+        entrarComo(chave, apelido, true, { senha:senha, nuvemVerificada:true,
+          isAdmin:!!resp.dados.isAdmin, plano:"full", estadoSync:"sincronizado",
+          mensagem:"🎉 Código ativado, " + apelido + "! Jogo completo liberado. Bora jogar!" });
+        return;
+      }
+      /* conta registrada: resgata o código nela (servidor confere o e-mail) */
+      return nuvemPost("/api/codes/redeem",
+          { nickname:chave, password:senha, code:codigo }, 15000)
+        .then(function(resp2){
+          if (resp2.ok){
+            registrarPlanoDaNuvem(chave, resp2.dados);
+            entrarComo(chave, apelido, true, { senha:senha, nuvemVerificada:true,
+              plano:"full", estadoSync:"sincronizado",
+              mensagem:"🎉 Código ativado, " + apelido + "! Jogo completo liberado. Bora jogar!" });
+            return;
+          }
+          alternarModoLogin("entrar");
+          $("loginApelido").value = apelido;
+          if (resp2.status === 429)
+            erroLogin("Sua conta foi criada, mas a ativação do código foi pausada por muitas tentativas. Aguarde um pouquinho, entre com sua senha e ative o código num modo com selo COMPLETO.");
+          else
+            erroLogin("Sua conta foi criada, mas o código não ativou: confira se o e-mail da conta é o mesmo para o qual o código foi enviado. Entre com sua senha e ative o código num modo com selo COMPLETO.");
+          $("loginSenha").focus();
+        })
+        .catch(function(){
+          alternarModoLogin("entrar");
+          $("loginApelido").value = apelido;
+          erroLogin("Sua conta foi criada, mas a conexão caiu antes de ativar o código. Entre com sua senha e ative o código num modo com selo COMPLETO.");
+          $("loginSenha").focus();
+        });
     })
-    .catch(criarOffline);
+    .catch(function(){
+      erroLogin("Sem conexão agora — o código precisa ser conferido no servidor. Verifique a internet e toque em Ativar e entrar de novo.");
+    });
 }
 /* entrar: carrega o save da nuvem; save antigo só local sobe pra nuvem;
    sem conexão, entra com a cópia deste aparelho e sincroniza depois */
@@ -14531,6 +14590,7 @@ function entrarContaNuvem(chave, apelido, senha, opcoes){
          nunca cai em "senha incorreta" */
       if (resp.dados && resp.dados.needsMasterPassword && !opcoes.ignorarMaster){
         erroLogin("");
+        okLogin("👑 Primeiro acesso master, pool: crie sua senha nova na tela que abriu.");
         abrirAtivacaoMaster({ chave:chave,
           apelido:apelidoMinusculo((existente && existente.apelido) || apelido),
           senhaAtual:senha, jaLogado:false });
@@ -14606,6 +14666,10 @@ function entrarContaNuvem(chave, apelido, senha, opcoes){
           mensagem:"Bem-vindo de volta, " + apelidoFinal + "! Save carregado." });
         return;
       }
+      if (resp.status === 429){
+        erroLogin("Muitas tentativas de entrada seguidas. Aguarde um pouquinho e tente de novo com a mesma senha.");
+        return;
+      }
       if (resp.status === 401 || resp.status === 403){
         if (existente && senhaLocalOk){
           var db3 = lerUsuarios();
@@ -14665,17 +14729,17 @@ function entrarContaNuvem(chave, apelido, senha, opcoes){
             .catch(function(){ entrarLocalOffline(chave, existente, senha); });
         }
         if (existente){ senhaErrada(); return; }
-        erroLogin("Apelido não encontrado. Confira a escrita ou toque em Criar conta para começar um save novo.");
+        erroLogin("Apelido não encontrado. Confira a escrita — ou, se você recebeu um código de convite ou de compra, toque em Recebeu um código? aqui embaixo para ativar.");
         return;
       }
       if (existente && senhaLocalOk){ entrarLocalOffline(chave, existente, senha); return; }
       if (existente){ senhaErrada(); return; }
-      erroLogin("Não deu para entrar e esse apelido não está neste aparelho. Verifique a conexão e tente de novo.");
+      erroLogin("Não deu para entrar agora (servidor respondeu " + resp.status + ") e esse apelido não está neste aparelho. Verifique a conexão e tente de novo.");
     })
     .catch(function(){
       if (existente && senhaLocalOk){ entrarLocalOffline(chave, existente, senha); return; }
       if (existente){ senhaErrada(); return; }
-      erroLogin("Sem conexão e esse apelido não está neste aparelho. Verifique a internet — ou crie uma conta.");
+      erroLogin("Sem conexão com o servidor e esse apelido não está neste aparelho. Verifique a internet e toque em Entrar de novo.");
     });
 }
 /* Esqueci a senha, etapa 1: pede o código. A resposta do servidor
@@ -14747,89 +14811,146 @@ function redefinirSenha(chave, apelido, codigo, novaSenha){
       erroLogin("Sem conexão agora. Verifique a internet e tente de novo — o código continua valendo por 15 minutos.");
     });
 }
+/* Clique em Entrar/Ativar NUNCA fica sem resposta: feedback na hora,
+   qualquer erro (validação, rede, servidor, exceção) vira mensagem
+   visível, e um destrave de segurança libera o botão com aviso se
+   algo pendurar — nada de tela muda com o botão morto. */
+var loginTentativa = 0;
 function enviarLogin(e){
-  e.preventDefault();
+  if (e && e.preventDefault) e.preventDefault();
   if (loginEmAndamento) return;
-  var apelido = apelidoMinusculo($("loginApelido").value);
-  $("loginApelido").value = apelido;
-  var senha = $("loginSenha").value;
-  var confirma = $("loginConfirma").value;
-  var email = $("loginEmail").value.trim().toLowerCase();
-  if (apelido.length < 2 || apelido.length > 16){
-    erroLogin("O apelido precisa ter de 2 a 16 caracteres.");
-    $("loginApelido").focus();
-    return;
-  }
-  if (!/^[\p{L}\p{N} ._-]+$/u.test(apelido)){
-    erroLogin("Use só letras, números, espaço, ponto, hífen ou underline no apelido.");
-    $("loginApelido").focus();
-    return;
-  }
-  var chave = chaveApelido(apelido);
-  var promessa, textoEspera;
-  if (modoLogin === "recuperar" && recuperaEtapa === 1){
-    textoEspera = "⏳ Enviando código…";
-    promessa = function(){ return pedirCodigoRecuperacao(chave, apelido, false); };
-  } else if (modoLogin === "recuperar"){
-    var codigo = $("loginCodigo").value.replace(/\D/g, "");
-    var novaSenha = $("loginNovaSenha").value;
-    var novaConfirma = $("loginNovaConfirma").value;
-    if (!/^\d{6}$/.test(codigo)){
-      erroLogin("Digite o código de 6 dígitos que chegou no seu e-mail.");
-      $("loginCodigo").focus();
+  try {
+    var apelido = apelidoMinusculo($("loginApelido").value);
+    $("loginApelido").value = apelido;
+    var senha = $("loginSenha").value;
+    var confirma = $("loginConfirma").value;
+    var email = $("loginEmail").value.trim().toLowerCase();
+    if (apelido.length < 2 || apelido.length > 16){
+      erroLogin("Digite seu apelido (de 2 a 16 caracteres) para entrar.");
+      $("loginApelido").focus();
       return;
     }
-    if (!/^\d{4,10}$/.test(novaSenha)){
-      erroLogin("A nova senha básica precisa ter de 4 a 10 dígitos, só números. Ex.: 1234.");
-      $("loginNovaSenha").focus();
+    if (!/^[\p{L}\p{N} ._-]+$/u.test(apelido)){
+      erroLogin("Use só letras, números, espaço, ponto, hífen ou underline no apelido.");
+      $("loginApelido").focus();
       return;
     }
-    if (novaConfirma !== novaSenha){
-      erroLogin("A confirmação não bate com a nova senha. Digite a mesma senha nos dois campos.");
-      $("loginNovaConfirma").focus();
-      return;
+    var chave = chaveApelido(apelido);
+    var promessa, textoEspera, textoStatus;
+    if (modoLogin === "recuperar" && recuperaEtapa === 1){
+      textoEspera = "⏳ Enviando código…";
+      textoStatus = "⏳ Pedindo o código para " + apelido + "…";
+      promessa = function(){ return pedirCodigoRecuperacao(chave, apelido, false); };
+    } else if (modoLogin === "recuperar"){
+      var codigo = $("loginCodigo").value.replace(/\D/g, "");
+      var novaSenha = $("loginNovaSenha").value;
+      var novaConfirma = $("loginNovaConfirma").value;
+      if (!/^\d{6}$/.test(codigo)){
+        erroLogin("Digite o código de 6 dígitos que chegou no seu e-mail.");
+        $("loginCodigo").focus();
+        return;
+      }
+      if (!/^\d{4,10}$/.test(novaSenha)){
+        erroLogin("A nova senha básica precisa ter de 4 a 10 dígitos, só números. Ex.: 1234.");
+        $("loginNovaSenha").focus();
+        return;
+      }
+      if (novaConfirma !== novaSenha){
+        erroLogin("A confirmação não bate com a nova senha. Digite a mesma senha nos dois campos.");
+        $("loginNovaConfirma").focus();
+        return;
+      }
+      textoEspera = "⏳ Criando nova senha…";
+      textoStatus = "⏳ Conferindo o código e criando a nova senha…";
+      promessa = function(){
+        return redefinirSenha(recuperaChave || chave, apelido, codigo, novaSenha);
+      };
+    } else {
+      var convite = modoLogin === "convite";
+      var codigoConvite = $("loginConviteCodigo").value.trim();
+      if (convite && !emailValido(email)){
+        erroLogin("Digite o e-mail para o qual o código foi enviado, ex.: voce@email.com. O código vale só para esse e-mail.");
+        $("loginEmail").focus();
+        return;
+      }
+      var telefone = telefoneDigitos($("loginTelefone").value);
+      if (convite && !telefoneValido(telefone)){
+        erroLogin("Digite seu telefone com DDD, ex.: (21) 99999-9999.");
+        $("loginTelefone").focus();
+        return;
+      }
+      if (convite && codigoConvite.length < 4){
+        erroLogin("Digite o código de convite ou de compra que chegou no seu e-mail. Sem código não dá para criar conta nova.");
+        $("loginConviteCodigo").focus();
+        return;
+      }
+      if (!/^\d{4,10}$/.test(senha)){
+        erroLogin("A senha básica precisa ter de 4 a 10 dígitos, só números. Ex.: 1234.");
+        $("loginSenha").focus();
+        return;
+      }
+      textoEspera = convite ? "⏳ Ativando código…" : "⏳ Entrando…";
+      textoStatus = convite
+        ? "⏳ Conferindo seu código e ativando, " + apelido + "…"
+        : "⏳ Entrando como " + apelido + "…";
+      promessa = function(){
+        return convite
+          ? ativarConviteNuvem(chave, apelido, senha, confirma, email, telefone, codigoConvite)
+          : entrarContaNuvem(chave, apelido, senha);
+      };
     }
-    textoEspera = "⏳ Criando nova senha…";
-    promessa = function(){
-      return redefinirSenha(recuperaChave || chave, apelido, codigo, novaSenha);
-    };
-  } else {
-    if (modoLogin === "criar" && !emailValido(email)){
-      erroLogin("Digite um e-mail válido, ex.: voce@email.com. É para ele que vai o código de ativação e o de recuperar a senha.");
-      $("loginEmail").focus();
-      return;
-    }
-    var telefone = telefoneDigitos($("loginTelefone").value);
-    if (modoLogin === "criar" && !telefoneValido(telefone)){
-      erroLogin("Digite seu telefone com DDD, ex.: (21) 99999-9999.");
-      $("loginTelefone").focus();
-      return;
-    }
-    if (!/^\d{4,10}$/.test(senha)){
-      erroLogin("A senha básica precisa ter de 4 a 10 dígitos, só números. Ex.: 1234.");
-      $("loginSenha").focus();
-      return;
-    }
-    textoEspera = modoLogin === "criar" ? "⏳ Criando conta…" : "⏳ Entrando…";
-    promessa = function(){
-      return modoLogin === "criar"
-        ? criarContaNuvem(chave, apelido, senha, confirma, email, telefone)
-        : entrarContaNuvem(chave, apelido, senha);
-    };
-  }
-  loginEmAndamento = true;
-  erroLogin("");
-  okLogin("");
-  travarBotaoLogin(true, textoEspera);
-  promessa()
-    .catch(function(){ erroLogin("Algo deu errado. Tente de novo."); })
-    .then(function(){
+    loginEmAndamento = true;
+    var tentativa = ++loginTentativa;
+    erroLogin("");
+    okLogin(textoStatus);
+    travarBotaoLogin(true, textoEspera);
+    var destrave = setTimeout(function(){
+      if (tentativa !== loginTentativa || !loginEmAndamento) return;
       loginEmAndamento = false;
       travarBotaoLogin(false);
-    });
+      erroLogin("A entrada demorou demais e foi interrompida aqui. Verifique a internet e toque em " +
+        textoBotaoLogin() + " de novo.");
+    }, 45000); /* maior que a cadeia mais longa de chamadas (2×15s) */
+    /* Promise.resolve().then: até um erro síncrono dentro da função
+       vira mensagem na tela, nunca clique mudo com botão travado */
+    Promise.resolve().then(promessa)
+      .catch(function(){
+        if (tentativa === loginTentativa)
+          erroLogin("Algo deu errado ao entrar. Verifique a internet e tente de novo.");
+      })
+      .then(function(){
+        clearTimeout(destrave);
+        if (tentativa !== loginTentativa) return;
+        loginEmAndamento = false;
+        travarBotaoLogin(false);
+        /* entrou de verdade? limpa o status; ficou na tela sem erro
+           nem sucesso (ex.: ativação master aberta)? mantém o aviso */
+        if (!$("loginScreen").classList.contains("on")) okLogin("");
+      });
+  } catch(err){
+    loginEmAndamento = false;
+    travarBotaoLogin(false);
+    erroLogin("Algo deu errado ao entrar. Feche e reabra a página e tente de novo.");
+  }
 }
-$("tabEntrar").addEventListener("click", function(){ alternarModoLogin("entrar"); });
-$("tabCriar").addEventListener("click", function(){ alternarModoLogin("criar"); });
+$("btnConvite").addEventListener("click", function(){
+  alternarModoLogin("convite");
+  okLogin("");
+  $("loginApelido").focus();
+});
+/* clique direto no botão também entra (não depende só do submit do
+   formulário, que alguns navegadores de celular engolem) */
+$("btnLogin").addEventListener("click", enviarLogin);
+/* último recurso: erro inesperado durante a entrada destrava o botão
+   e avisa na tela, em vez de deixar o clique sem resposta */
+window.addEventListener("error", function(){
+  if (!loginEmAndamento) return;
+  if (!$("loginScreen").classList.contains("on")) return;
+  loginEmAndamento = false;
+  loginTentativa++;
+  travarBotaoLogin(false);
+  erroLogin("Algo deu errado ao entrar. Feche e reabra a página e tente de novo.");
+});
 $("loginForm").addEventListener("submit", enviarLogin);
 $("btnEsqueciSenha").addEventListener("click", function(){
   alternarModoLogin("recuperar");
@@ -15205,7 +15326,7 @@ function _dbgDesenhaHud(){
   ctx.font = "800 " + fs + "px Archivo, system-ui, Arial, sans-serif";
   ctx.textAlign = "left"; ctx.textBaseline = "top";
   var offs = Object.keys(DBG.off).join(",") || "-";
-  ctx.fillText(dbg v49  " + _dbgFps.toFixed(0) + " fps  tela " +
+  ctx.fillText("dbg v48  " + _dbgFps.toFixed(0) + " fps  tela " +
                (1000/_vsyncPeriod).toFixed(0) + "Hz  n=" + _lastVsyncs,
                x0 + pad, y0 + pad);
   ctx.fillText("JS p50 " + _dbgP50.toFixed(1) + "ms  p95 " +
