@@ -2,7 +2,19 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
-<!-- v52: LOADING COM O BANNER CINEMATOGRAFICO — as cenas que rolam
+<!-- v53: VOZES NO DESKTOP — o anunciador nao pode ficar mudo no PC.
+     Correcoes no caminho das vozes: audio destravado em qualquer
+     gesto (mouse/teclado/clique, nao so toque), preload das 33
+     frases comecando ja ao abrir o menu e com nova tentativa se
+     alguma falhar (antes uma falha marcava "pronto" para sempre),
+     fila de preload sem travar no campo de login escondido que
+     ficou focado, ocupacao da fala pelo relogio de parede (o
+     relogio do AudioContext suspenso congelava e bloqueava as
+     falas seguintes), frase tocada direto pelo elemento de midia
+     se o contexto nao estiver rodando ou o play for recusado,
+     LINE BREAKER/DARK POWER no mapa do hype e caminho dos
+     arquivos de audio resolvido mesmo sem a barra final na URL.
+     v52: LOADING COM O BANNER CINEMATOGRAFICO — as cenas que rolam
      de fundo na abertura (confrontos tipo GRE x INT) sao tambem o
      fundo do loading inicial; a animacao da bolinha quicando saiu.
      O canvas do banner vive so dentro do loading: ao chegar a 100%
@@ -2031,7 +2043,7 @@
       <div class="boot-barra" aria-hidden="true"><i id="bootFill"></i></div>
     </div>
   </div>
-  <div class="boot-versao">v52</div>
+  <div class="boot-versao">v53</div>
 </div>
 
 <!-- ============ APELIDO + SENHA (save do jogador) ============ -->
@@ -2560,7 +2572,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
-    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v52</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v53</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -4233,7 +4245,8 @@ function ANNOUNCE(frase, prioridade){
     "BREAK THEM ALL!":"break-them-all", "NO MERCY!":"no-mercy",
     "NO ESCAPE!":"no-escape", "DANGER!":"danger", "UNSTOPPABLE!":"unstoppable",
     "CRUSHED!":"crushed", "BATTERY SHIELD!":"battery-shield", "MINE BOOM!":"mine-boom",
-    "SUDDEN DEATH ON!":"sudden-death"
+    "SUDDEN DEATH ON!":"sudden-death", "LINE BREAKER!":"line-breaker",
+    "DARK POWER!":"dark-power"
   };
   var nome = mapa[frase];
   if (!nome) return;
@@ -4560,6 +4573,7 @@ var VOZ_FRASES = ["ball-destroyed","battery-shield","break-them-all","champion",
   "string-storm","super-ball-explosion","super-speed","survivor","time-stop","tron-vision",
   "unstoppable","you-win","perfect-victory","the-only-survivor","giga-ball","clone-ball","mega-shoot-ball","sudden-death"];
 var vozCache = {}, vozAtual = null, vozOcupadaAte = 0, vozPanLado = 1;
+var vozOcupadaAteMs = 0; /* parede: o relogio do AC suspenso congela */
 var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida */
 /* Ritmo e tom dos vocais (v41): a aceleração de 1,32x vem GRAVADA nos
    arquivos (assets/vocal-*-v41.mp3, time-stretch sem afinar) e a
@@ -4578,7 +4592,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v52";
+window.__BALLS_VERSAO = "v53";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -4641,7 +4655,7 @@ function vozRoteia(item){
     item.gain = g; item.routed = true;
   } catch(e){ item.routed = false; }
 }
-var _vozPreloadFila = null, _vozPreloadFeito = false;
+var _vozPreloadFila = null, _vozPreloadFeito = false, _vozPreloadTentativas = 0;
 function preloadVozes(){
   if (!AC || !cfg.vozes || _vozPreloadFila || _vozPreloadFeito) return;
   /* v43: NUNCA na tela de login — o primeiro toque era no campo de
@@ -4658,16 +4672,30 @@ function preloadVozes(){
   var prioridade = ["mega-shoot-ball","clone-ball","giga-ball","super-speed",
     "slow-down","time-stop","tron-vision","battery-shield","mine-boom",
     "sudden-death","dark-power","no-escape","danger","break-them-all"];
+  /* so baixa o que ainda falta: nova tentativa nao refaz o que ja veio */
   _vozPreloadFila = prioridade.concat(VOZ_FRASES.filter(function(n){
     return prioridade.indexOf(n) < 0;
-  }));
+  })).filter(function(n){ return !vozBuffers[n]; });
+  _vozPreloadTentativas++;
   (function proxima(){
     if (!_vozPreloadFila || !_vozPreloadFila.length){
-      _vozPreloadFila = null; _vozPreloadFeito = true; return;
+      _vozPreloadFila = null;
+      /* "pronto" so com as 33 frases na mao. Antes, qualquer falha de
+         rede marcava pronto para sempre e o desktop ficava sem voz
+         nenhuma na sessao inteira: agora tenta de novo (com teto). */
+      var faltam = VOZ_FRASES.filter(function(n){ return !vozBuffers[n]; });
+      if (!faltam.length){ _vozPreloadFeito = true; return; }
+      if (_vozPreloadTentativas < 6)
+        setTimeout(preloadVozes, 2500);
+      return;
     }
-    /* campo focado (ex.: nome do jogador no setup): espera digitar */
+    /* campo VISIVEL focado (nome do jogador no setup): espera digitar.
+       Campo escondido nao trava nada — no desktop o foco fica no
+       campo de senha do login ja fechado e a fila esperava para
+       sempre, sem baixar frase nenhuma. */
     var ae = document.activeElement;
-    if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")){
+    if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA") &&
+        ae.offsetParent !== null){
       setTimeout(proxima, 500); return;
     }
     vozCarrega(_vozPreloadFila.shift()).catch(function(){});
@@ -4695,15 +4723,14 @@ function playVoz(nome, opts){
   opts = opts || {};
   if (!AC || !cfg.som || !cfg.vozes || !voiceBus) return;
   var prioridade = opts.prioridade || 1;   /* 1 normal · 2 item/final (corta a atual) */
-  var agora = AC.currentTime;
-  if (prioridade < 2 && agora < vozOcupadaAte - 0.15) return;  /* não atropela fala */
+  var agoraMs = performance.now();
+  if (prioridade < 2 && agoraMs < vozOcupadaAteMs - 150) return;  /* não atropela fala */
   if (prioridade >= 2 && vozAtual){
     try { vozAtual.stop(); } catch(e){}
     vozAtual = null;
   }
   var delay = opts.delay || 0;
   var t = AC.currentTime + delay;
-  if (prioridade < 2 && t < vozOcupadaAte - 0.15 && !delay) return;
   var buf = vozBuffers[nome] || null;
   var item = null;
   if (!buf){
@@ -4713,28 +4740,70 @@ function playVoz(nome, opts){
     vozCarrega(nome).catch(function(){});
     item = vozElemento(nome);
     if (!item) return;
-    vozRoteia(item);
+    /* so roteia pelo grafo se ele estiver rodando: elemento roteado
+       num AudioContext suspenso toca MUDO (o tempo anda, o som nao
+       sai) — sem rotear, ele fala direto na saida do aparelho */
+    if (AC.state === "running") vozRoteia(item);
   }
   var vozDur = buf ? buf.duration
     : (item.el.duration && isFinite(item.el.duration))
       ? item.el.duration / VOZ_RATE : 1.6;
   vozOcupadaAte = Math.max(vozOcupadaAte, t + vozDur);
+  vozOcupadaAteMs = Math.max(vozOcupadaAteMs,
+    performance.now() + delay * 1000 + vozDur * 1000);
   musicDuckEvent(0.38, delay + vozDur + 0.25);
   var handle = {
     el: item ? item.el : null, src: null, timer: null,
+    parado: false,
     stop: function(){
+      handle.parado = true;
       if (handle.timer) clearTimeout(handle.timer);
       if (handle.src){ try { handle.src.stop(); } catch(e){} handle.src = null; }
-      if (item){ try { item.el.pause(); item.el.currentTime = 0; } catch(e){} }
+      if (handle.el){ try { handle.el.pause(); handle.el.currentTime = 0; } catch(e){} }
     }
   };
   vozAtual = handle;
   if (item) item.el.onended = function(){ if (vozAtual === handle) vozAtual = null; };
+  var comecou = false;
+  function falaDireto(){
+    /* ultimo recurso, fora do grafo: elemento novo tocando direto na
+       saida — a frase sai mesmo com o AudioContext suspenso/recusado */
+    var url = (typeof AUDIO_FILES !== "undefined") ? AUDIO_FILES["vocal-" + nome] : null;
+    if (!url || !cfg.som || !cfg.vozes || handle.parado) return;
+    var el = new Audio();
+    el.preload = "auto"; el.src = url;
+    vozAjustaRitmo(el);
+    el.volume = Math.min(1, (opts.vol || 1.5) / 1.5);
+    handle.el = el;
+    el.onended = function(){ if (vozAtual === handle) vozAtual = null; };
+    var pd = el.play();
+    if (pd && pd.catch) pd.catch(function(){});
+    if (opts.impacto && AC && AC.state === "running") vozImpacto(opts.impacto, 0);
+  }
   function start(){
+    if (comecou || handle.parado) return;
     if (!cfg.som || !cfg.vozes) return;
     if (AC && AC.state !== "running"){
-      try { var prv = AC.resume(); if (prv && prv.catch) prv.catch(function(){}); } catch(e){}
+      /* contexto suspenso (desktop sem gesto que destrave, aba que
+         dormiu): pede para retomar e espera um pouco; se nao rodar,
+         a frase fala direto em vez de ser agendada num relogio
+         congelado e sumir */
+      var retomou = false;
+      try {
+        var prv = AC.resume();
+        if (prv && prv.then) prv.then(function(){
+          if (AC.state === "running"){ retomou = true; start(); }
+          /* resolveu sem rodar (interrupted): o teto abaixo fala direto */
+        }).catch(function(){});
+      } catch(e){}
+      setTimeout(function(){
+        if (comecou || retomou || handle.parado) return;
+        if (AC.state === "running"){ start(); return; }
+        comecou = true; falaDireto();
+      }, 450);
+      return;
     }
+    comecou = true;
     if (buf){
       /* caminho normal: buffer a 1x cravado — tom do arquivo, sem
          seek, sem decode, sem custo no frame da coleta */
@@ -4771,12 +4840,20 @@ function playVoz(nome, opts){
     }
     try { item.el.currentTime = 0; } catch(e){}
     var p = item.el.play();
-    if (p && p.catch) p.catch(function(){});
+    if (p && p.catch) p.catch(function(){ falaDireto(); });
     if (opts.impacto) vozImpacto(opts.impacto, 0);
   }
   if (delay > 0) handle.timer = setTimeout(start, delay * 1000);
   else start();
 }
+window.__BALLS_VOZES = function(){
+  return { versao: window.__BALLS_VERSAO,
+    contexto: AC ? AC.state : "nao criado",
+    frasesProntas: Object.keys(vozBuffers).length + "/" + VOZ_FRASES.length,
+    som: cfg.som, vozes: cfg.vozes,
+    ganhoVozes: voiceBus ? voiceBus.gain.value : null,
+    ganhoMaster: master ? master.gain.value : null };
+};
 function vozGrupo(grupo, lista, opts){
   playVoz(vozEscolhe(grupo, lista), opts);
 }
@@ -4933,8 +5010,20 @@ var stemCache = {}, themeCache = {};
 /* os src vêm do manifesto de áudio: na página normal apontam para os
    arquivos do jogo; na página exportada, já vêm embutidos nela */
 var AUDIO_FILES = {};
+/* URL sem a barra final (.../ballscombat em vez de .../ballscombat/):
+   o caminho relativo "assets/..." apontaria para a raiz do site e
+   TODOS os arquivos de audio dariam 404 — vozes e trilhas mudas,
+   so os efeitos sintetizados tocando. Resolve a base na mao. */
+var _audioBase = "";
+try {
+  var _pn = window.location.pathname || "/";
+  if (_pn.charAt(_pn.length - 1) !== "/" && !/\.html?$/i.test(_pn))
+    _audioBase = _pn + "/";
+} catch(e){}
 Array.prototype.forEach.call(document.querySelectorAll("audio[data-audio-file]"), function(el){
-  AUDIO_FILES[el.getAttribute("data-audio-file")] = el.getAttribute("src");
+  var src = el.getAttribute("src") || "";
+  AUDIO_FILES[el.getAttribute("data-audio-file")] =
+    (_audioBase && (src.indexOf("assets/") === 0 || src.indexOf("audio/") === 0)) ? _audioBase + src : src;
 });
 function trackFile(idx, stem){
   var n = idx + 1;
@@ -12559,7 +12648,11 @@ $("btnMenu").addEventListener("click", abandonarPartida);
 $("btnMenu2").addEventListener("click", sairDaPartida);
 $("btnSound").addEventListener("click", function(){
   cfg.som = !cfg.som;
-  ensureAudio(); applyVolume();
+  ensureAudio(); applyVolume(); preloadVozes();
+  /* religou o som: o anunciador confirma na hora — se a voz nao sair
+     aqui, o problema e a saida do aparelho/navegador, nao a partida */
+  if (cfg.som && typeof playVoz === "function")
+    playVoz("unstoppable", { prioridade:2, pan:0 });
   $("btnSound").textContent = cfg.som ? "Som ligado" : "Som desligado";
   if (!cfg.som){
     annSeq++; if (annCurrent){ try { annCurrent.stop(); } catch(e){} annCurrent = null; }
@@ -12619,13 +12712,16 @@ window.addEventListener("focus", reviveAudio);
    da digitação no Brave; o gesto que destrava o som passa a ser o
    primeiro toque no menu (ou o startCountdown, que também chama
    ensureAudio). As vozes idem: preload só com o menu aberto. */
-document.addEventListener("pointerdown", function primeiroToque(){
+function primeiroToque(){
   var login = document.getElementById("loginScreen");
   if (login && login.classList.contains("on")) return; /* segue armado */
   document.removeEventListener("pointerdown", primeiroToque, true);
+  document.removeEventListener("keydown", primeiroToque, true);
   if (cfg.som){ ensureAudio(); preloadVozes(); }
-}, true);
-["pointerdown", "touchend"].forEach(function(ev){
+}
+document.addEventListener("pointerdown", primeiroToque, true);
+document.addEventListener("keydown", primeiroToque, true);
+["pointerdown", "touchend", "keydown", "click"].forEach(function(ev){
   document.addEventListener(ev, function(){
     if (AC && AC.state !== "running") reviveAudio();
   }, true);
@@ -14313,8 +14409,17 @@ function entrarComo(chave, apelido, contaNova, opcoes){
   iniciarHeartbeat();
   if (window.__coverStart) window.__coverStart();
   /* vozes só agora, com o menu aberto (v43): nada de baixar/decodificar
-     durante a digitação do login */
-  if (typeof preloadVozes === "function") setTimeout(preloadVozes, 350);
+     durante a digitação do login. Tira o foco do campo de senha (no
+     desktop ele ficava focado atras do menu) e ja cria o audio +
+     baixa as frases: esperar o primeiro toque/clique no menu deixava
+     o desktop comecar a partida sem frase nenhuma pronta. Se o
+     navegador segurar o contexto suspenso, o primeiro gesto retoma. */
+  try { if (document.activeElement && document.activeElement.blur)
+    document.activeElement.blur(); } catch(e){}
+  setTimeout(function(){
+    if (cfg.som && typeof ensureAudio === "function") ensureAudio();
+    if (typeof preloadVozes === "function") preloadVozes();
+  }, 350);
   window.scrollTo(0, 0);
   toast(opcoes.mensagem || (contaNova
     ? "✨ Conta criada, " + apelido + "! Bora jogar."
