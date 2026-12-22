@@ -2,7 +2,19 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
-<!-- v53: VOZES NO DESKTOP — o anunciador nao pode ficar mudo no PC.
+<!-- CADASTRO GRATIS 1x1 + COMPRAR R$ 29: a abertura tem Entrar e
+     Criar conta gratis (apelido, e-mail, celular, senha). A conta
+     gratis nasce no servidor (POST /api/register sem codigo, plano
+     free) e libera so o 1x1; 5x5, 8 bolinhas, Temporada e Copa do
+     Mundo ficam com selo COMPLETO. Botao "Comprar o completo --
+     R$ 29" no menu (so p/ conta gratis) e ao tocar modo travado
+     abre a oferta: lista Brasileirao, Copa do Brasil,
+     Sul-Americana, Libertadores, Intercontinental e Super Mundial,
+     botao de checkout Cakto (CHECKOUT_URL configuravel; vazio =
+     avisa que abre em breve, sem quebrar) e Ativar codigo
+     vinculado ao e-mail da conta. Master e codigo gratis manual
+     continuam como estavam.
+     v53: VOZES NO DESKTOP — o anunciador nao pode ficar mudo no PC.
      Correcoes no caminho das vozes: audio destravado em qualquer
      gesto (mouse/teclado/clique, nao so toque), preload das 33
      frases comecando ja ao abrir o menu e com nova tentativa se
@@ -879,6 +891,10 @@
     border-top:1px dashed rgba(255,201,51,.45); padding-top:11px; margin-top:2px;
     font-weight:800; font-size:14px; line-height:1.45; color:#ffe98a; }
   .admin-confirm .btn{ min-height:44px; padding:8px 13px; font-size:13.5px; border-radius:11px; }
+  .btn-excluir-usuario{ border-color:rgba(255,46,77,.65) !important; color:#ffb3c0 !important; }
+  .btn-excluir-confirma{ border-color:#ff8fa3 !important; color:#fff !important;
+    background:linear-gradient(180deg,#e01e42,#a30f2c) !important; font-weight:900; }
+  .admin-confirm.excluir{ border-top-color:rgba(255,46,77,.55); color:#ffd3db; }
   .admin-vazio{ border:1.5px dashed var(--line); border-radius:16px; padding:20px 16px;
     text-align:center; color:var(--mut); font-weight:800; font-size:14.5px; line-height:1.55; }
   @media (max-width:560px){
@@ -1905,6 +1921,11 @@
     font:700 15px Archivo,system-ui,sans-serif; }
   .oferta-msg{ min-height:20px; margin-top:8px; font-size:13px; color:#a9b1c2; }
   .oferta-msg.erro{ color:#ff8a80; } .oferta-msg.ok{ color:#8be89b; }
+  .comprar-bar{ display:none; margin-top:12px; }
+  .comprar-bar.on{ display:block; }
+  .comprar-bar .oferta-comprar{ margin:0; }
+  .comprar-bar .sub{ color:#8a93a6; font-size:12px; line-height:1.5;
+    text-align:center; margin-top:6px; }
   .oferta-ja{ min-height:44px; background:none; border:0; color:#a9b1c2;
     font:700 14px Archivo,system-ui,sans-serif; padding:0 4px; }
   .admin-codigos{ margin-top:16px; padding-top:14px;
@@ -2029,7 +2050,7 @@
       <div class="boot-barra" aria-hidden="true"><i id="bootFill"></i></div>
     </div>
   </div>
-  <div class="boot-versao">v54</div>
+  <div class="boot-versao">v55</div>
 </div>
 
 <!-- ============ APELIDO + SENHA (save do jogador) ============ -->
@@ -2039,6 +2060,14 @@
   <div class="login-box">
     <h1 class="login-title"><span class="metal">Balls</span> <span class="hl">Combate</span></h1>
     <form class="login-card" id="loginForm" novalidate>
+      <div class="login-tabs" id="loginTabs" role="tablist" aria-label="Entrar ou criar conta grátis">
+        <button type="button" class="login-tab active" id="tabEntrar" role="tab" aria-selected="true">Entrar</button>
+        <button type="button" class="login-tab" id="tabCriar" role="tab" aria-selected="false">Criar conta grátis</button>
+      </div>
+      <div id="criarCabeca" style="display:none">
+        <p class="recupera-titulo">Conta grátis — 1 × 1 liberado</p>
+        <p class="recupera-sub">Crie sua conta com <b>apelido, e-mail, celular e senha</b> e jogue o <b>1 × 1 de graça</b>. O <b>5 × 5, 8 bolinhas, Temporada e Copa do Mundo</b> são do jogo completo (<b>R$ 29</b>, pagamento único) — dá para liberar depois, dentro do jogo.</p>
+      </div>
       <div id="conviteCabeca" style="display:none">
         <p class="recupera-titulo">Ativar código</p>
         <p class="recupera-sub">Recebeu um <b>código de convite ou de compra</b>? Digite o <b>mesmo e-mail</b> para o qual o código foi enviado, escolha seu <b>apelido e senha</b> e ative. O código vale só para esse e-mail.</p>
@@ -2061,10 +2090,10 @@
                placeholder="voce@email.com" />
       </div>
       <div class="campo" id="campoTelefone" style="display:none">
-        <label for="loginTelefone">Telefone (WhatsApp)</label>
+        <label for="loginTelefone">Celular (WhatsApp)</label>
         <input id="loginTelefone" type="tel" maxlength="20" autocomplete="tel"
                inputmode="tel" placeholder="(21) 99999-9999" />
-        <div class="dica-campo">Com DDD. Usado só para identificar sua compra.</div>
+        <div class="dica-campo">Com DDD. Usado só para identificar sua conta e sua compra.</div>
       </div>
       <div class="campo" id="campoSenha">
         <label for="loginSenha">Senha básica</label>
@@ -2085,7 +2114,7 @@
         <input id="loginConviteCodigo" type="text" maxlength="40" autocomplete="off"
                autocapitalize="characters" autocorrect="off" spellcheck="false"
                placeholder="Cole o código do e-mail" />
-        <div class="dica-campo">É o código que chegou no seu e-mail. Sem código não dá para criar conta nova.</div>
+        <div class="dica-campo">É o código que chegou no seu e-mail e vale só para ele. Já tem conta grátis com esse e-mail? Entre nela e ative o código num modo com selo COMPLETO.</div>
       </div>
       <div class="campo" id="campoCodigo" style="display:none">
         <label for="loginCodigo">Código recebido por e-mail</label>
@@ -2224,17 +2253,17 @@
     <div class="oferta-sub">Jogo completo</div>
     <ul class="oferta-lista">
       <li><b>5 × 5</b> e <b>8 bolinhas</b> — batalhas com mais times na arena</li>
-      <li><b>Temporada</b> com Brasileirão, Copa do Brasil, Sul-Americana, Libertadores e Intercontinental</li>
-      <li>No fim da caminhada, o <b>Super Mundial</b> de 32 times — só para quem levanta a Libertadores</li>
+      <li><b>Temporada</b> completa: <b>Brasileirão</b>, <b>Copa do Brasil</b>, <b>Sul-Americana</b> e <b>Libertadores</b></li>
+      <li><b>Intercontinental</b> todo ano e, no fim da caminhada, o <b>Super Mundial</b> de 32 times</li>
       <li><b>Copa do Mundo</b> com 32 seleções</li>
       <li>Até <b>6 jogadores</b> no mesmo aparelho</li>
     </ul>
     <div class="oferta-preco">R$ 29</div>
     <div class="oferta-miuda">Pagamento único. Quem já tem conta grátis continua no 1 × 1.</div>
-    <button type="button" class="oferta-comprar" id="btnOfertaComprar">Liberar por R$ 29</button>
+    <button type="button" class="oferta-comprar" id="btnOfertaComprar">Comprar o completo — R$ 29</button>
     <div class="oferta-miuda">Depois do pagamento, o código de ativação chega no e-mail da compra e libera o jogo completo nesta conta. Em caso de reembolso, a liberação é desligada e a conta volta ao 1 × 1 grátis.</div>
     <div class="oferta-codigo">
-      <label for="ofertaCodigoInput">Tenho um código</label>
+      <label for="ofertaCodigoInput">Ativar código</label>
       <div class="linha">
         <input id="ofertaCodigoInput" type="text" maxlength="40" autocomplete="off"
                autocapitalize="characters" autocorrect="off" spellcheck="false"
@@ -2276,12 +2305,16 @@
         <button type="button" class="btn" id="btnSair">Sair</button>
       </div>
     </div>
+    <div class="comprar-bar" id="comprarBar">
+      <button type="button" class="oferta-comprar" id="btnComprarMenu" aria-haspopup="dialog" aria-controls="ofertaOverlay">Comprar o completo — R$ 29</button>
+      <div class="sub">Sua conta grátis joga o 1 × 1. O completo libera 5 × 5, 8 bolinhas, Temporada e Copa do Mundo.</div>
+    </div>
     <!-- ============ ADMINISTRADOR MASTER (só aparece para isAdmin) ============ -->
     <section class="admin-panel" id="adminPanel" aria-label="Administrador Master">
       <div class="admin-topo">
         <div class="tit">
           <h2>Administrador <span class="hl">Master</span></h2>
-          <div class="sub">Só você vê esta aba, <b>pool</b>. Aqui estão todos os apelidos, os e-mails de recuperação e quem está online agora. Para ajudar alguém que perdeu a senha, use <b>Resetar senha</b>: o código vai para o e-mail da pessoa — se o envio ainda não estiver ligado, o código aparece aqui para você passar para ela.</div>
+          <div class="sub">Só você vê esta aba, <b>pool</b>. Aqui estão todos os apelidos, os e-mails de recuperação e quem está online agora. Para ajudar alguém que perdeu a senha, use <b>Resetar senha</b>: o código vai para o e-mail da pessoa — se o envio ainda não estiver ligado, o código aparece aqui para você passar para ela. <b>Excluir usuário</b> zera a conta, o save e o registro da chave do e-mail, liberando o e-mail para cadastro novo (compra nova gera outro código).</div>
         </div>
         <button type="button" class="btn" id="btnAdminFechar">Fechar</button>
       </div>
@@ -2301,7 +2334,7 @@
       <div class="admin-lista" id="adminLista"></div>
       <div class="admin-codigos" id="adminCodigos">
         <h3>Códigos de ativação</h3>
-        <div class="sub">Código grátis: informe só o e-mail da pessoa. O código vale só para esse e-mail — ela toca em <b>Recebeu um código?</b> na tela de entrada, digita esse mesmo e-mail, escolhe apelido e senha e ativa o jogo completo. Sem código não existe criar conta. Quem compra recebe o código automaticamente no e-mail da compra.</div>
+        <div class="sub">Código grátis: informe só o e-mail da pessoa. O código vale só para esse e-mail — ela toca em <b>Recebeu um código?</b> na tela de entrada, digita esse mesmo e-mail, escolhe apelido e senha e ativa o jogo completo — ou, se já tiver conta grátis com esse e-mail, entra nela e ativa o código num modo com selo COMPLETO. Quem compra recebe o código automaticamente no e-mail da compra.</div>
         <form class="admin-codigo-form" id="adminCodigoForm" novalidate>
           <input id="adminCodigoEmail" type="email" maxlength="254" autocomplete="off"
                  inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false"
@@ -2619,7 +2652,7 @@
         <h3>Apelido, senha e save</h3>
         <ul>
           <li>Antes de jogar, você entra com <b>apelido + senha básica de 4 a 10 dígitos</b> (só números). O <b>login é sempre em minúsculo</b>, para todo mundo. Não precisa ser senha difícil — e <b>não use uma senha importante</b> nela.</li>
-          <li>📧 Conta nova só com <b>código de convite ou de compra</b>, atrelado ao seu e-mail — esse e-mail é o de <b>recuperação de senha</b>. Conta antiga sem e-mail? Dá para cadastrar no <b>menu</b>, logo abaixo do seu apelido.</li>
+          <li>📧 <b>Conta grátis</b> (apelido, e-mail, celular e senha) joga o <b>1 × 1</b>. O <b>jogo completo — R$ 29</b>, pagamento único — libera <b>5 × 5, 8 bolinhas, Temporada e Copa do Mundo</b>: compre pelo botão <b>Comprar o completo</b> no menu ou ative o <b>código</b> que chega no e-mail da compra. Esse e-mail também é o de <b>recuperação de senha</b>.</li>
           <li>🔑 <b>Esqueceu a senha?</b> Na tela de entrada, toque em <b>Esqueci a senha</b>, digite o apelido e receba um <b>código de 6 dígitos</b> no e-mail cadastrado. Com ele você cria uma senha nova — o código vale por <b>15 minutos</b> (confira também o spam).</li>
           <li>É <b>nesse apelido que fica o seu save</b>: partidas, vitórias, time favorito, a Temporada e a Copa do Mundo em andamento.</li>
           <li>Para sair da conta, use <b>Sair</b> no menu.</li>
@@ -2642,7 +2675,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
-    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v54</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v55</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -4662,7 +4695,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v54";
+window.__BALLS_VERSAO = "v55";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -12838,13 +12871,14 @@ document.addEventListener("fullscreenchange", scheduleFit);
    ================================================================ */
 var USUARIOS_KEY = "ballsCombatUsuariosV1";
 var usuarioAtual = null;   /* { chave, apelido, senha (só na memória), nuvemVerificada, nuvemBloqueada } */
-var modoLogin = "entrar";  /* entrar | convite | recuperar (sem criar conta aberto) */
+var modoLogin = "entrar";  /* entrar | criar (gratis 1x1) | convite | recuperar */
 var recuperaEtapa = 1;     /* 1 = pedir código | 2 = código + nova senha */
 var recuperaChave = null;  /* apelido (chave) do pedido de código */
 var masterPendente = null; /* { chave, apelido, senhaAtual, jaLogado } aguardando senha nova */
 var heartbeatTimer = null;
 var adminAberto = false, adminUsuarios = [], adminTotais = null;
 var adminCarregando = false, adminResetArmado = null, adminResetEmAndamento = null;
+var adminExcluirArmado = null, adminExcluirEmAndamento = null;
 var adminAutoTimer = null;
 /* login sempre em minúsculo, para todo mundo */
 function apelidoMinusculo(apelido){
@@ -13026,7 +13060,7 @@ function registrarPartidaNoSave(){
             POST /api/reset    {nickname,code,newPassword}
             POST /api/heartbeat {nickname,password} (presença online)
             POST /api/master/activate {nickname,password,newPassword}
-            POST /api/admin/users|reset (só isAdmin: o pool)
+            POST /api/admin/users|reset|delete-user (só isAdmin: o pool)
    O "save" enviado é um pacote único: perfil/estatísticas + Temporada
    + Copa do Mundo. O apelido vai na forma normalizada (chave), então
    "Pool", "pool" e "Pôol" caem na mesma conta em qualquer aparelho. */
@@ -13309,6 +13343,7 @@ function sincronizarNuvem(keepalive){
   /* conta criada sem conexão: o e-mail de recuperação vai junto
      quando o registro finalmente sobe para a nuvem */
   if (registrar && r.u.emailRecuperacao) corpo.email = r.u.emailRecuperacao;
+  if (registrar && r.u.telefone) corpo.phone = r.u.telefone;
   return nuvemPost(registrar ? "/api/register" : "/api/save", corpo, 20000, keepalive)
     .then(function(resp){
       syncEmAndamento = false;
@@ -13505,6 +13540,8 @@ function restaurarCopiaLocal(){
    login é normal, joga igual, só ganha a aba no menu:
      POST /api/admin/users {nickname,password}
      POST /api/admin/reset {nickname,password,target}
+     POST /api/admin/delete-user {nickname,password,target}
+       (exclui conta+save+chave do e-mail; master nao se exclui)
    Presença: POST /api/heartbeat a cada 45s enquanto logado.
    ================================================================ */
 
@@ -13512,7 +13549,7 @@ function restaurarCopiaLocal(){
    Quem decide o plano é o servidor (login/heartbeat/entitlement).
    Aqui só guardamos o último plano confirmado para o menu abrir
    certo mesmo sem conexão; com conexão, o servidor sempre vence. */
-var CHECKOUT_URL = ""; /* link de compra: preencher quando a loja abrir */
+var CHECKOUT_URL = ""; /* checkout Cakto: colar o link do produto de R$ 29 quando a loja abrir; vazio = oferta avisa que abre em breve */
 var modoDesejado = null;
 function telefoneValido(t){
   var d = String(t || "").replace(/\D/g, "");
@@ -13567,6 +13604,8 @@ function aplicarTravaModos(){
     }
     if (!travado && selo) selo.parentNode.removeChild(selo);
   });
+  var barra = $("comprarBar");
+  if (barra) barra.classList.toggle("on", !!usuarioAtual && !completo);
 }
 function selecionarModoMenu(modo){
   var alvo = document.querySelector('#modeRow .mode[data-mode="' + modo + '"]');
@@ -13662,9 +13701,10 @@ $("btnOfertaFechar").addEventListener("click", fecharOferta);
 $("btnOfertaAtivar").addEventListener("click", ativarCodigoOferta);
 $("btnOfertaJaComprei").addEventListener("click", conferirLiberacao);
 $("btnOfertaComprar").addEventListener("click", function(){
-  if (CHECKOUT_URL){ window.open(CHECKOUT_URL, "_blank"); return; }
+  if (CHECKOUT_URL){ window.open(CHECKOUT_URL, "_blank", "noopener"); return; }
   msgOferta("A compra abre em breve. Se você já recebeu um código, ative ele aqui embaixo.", "ok");
 });
+$("btnComprarMenu").addEventListener("click", function(){ abrirOferta(null); });
 
 function registrarAdminDaNuvem(chave, dados){
   registrarPlanoDaNuvem(chave, dados);
@@ -13760,12 +13800,18 @@ function renderAdmin(){
     var ehMaster = !!u.isAdmin;
     var souEu = !!(usuarioAtual && chaveApelido(apelido) === usuarioAtual.chave);
     var acoes = "";
+    var ocupado = !!(adminResetEmAndamento || adminExcluirEmAndamento);
     if (ehMaster || souEu){
       acoes = '<span class="admin-user-meta"><b>👑 conta master</b></span>';
+    } else if (adminExcluirEmAndamento === apelido){
+      acoes = '<button type="button" class="btn" disabled>Excluindo…</button>';
     } else if (adminResetEmAndamento === apelido){
       acoes = '<button type="button" class="btn" disabled>Gerando código…</button>';
     } else {
-      acoes = '<button type="button" class="btn" data-admin-reset="' + escHtml(apelido) + '">Resetar senha</button>';
+      acoes = '<button type="button" class="btn" data-admin-reset="' + escHtml(apelido) + '"' +
+        (ocupado ? ' disabled' : '') + '>Resetar senha</button>' +
+        '<button type="button" class="btn btn-excluir-usuario" data-admin-excluir="' + escHtml(apelido) + '"' +
+        (ocupado ? ' disabled' : '') + '>Excluir usuário</button>';
     }
     var confirma = "";
     if (adminResetArmado === apelido && !ehMaster && !souEu){
@@ -13774,6 +13820,14 @@ function renderAdmin(){
         'A senha atual dela só muda quando ela usar o código em <b>Esqueci a senha</b>.</span>' +
         '<button type="button" class="btn btn-admin-master" data-admin-reset-confirma="' + escHtml(apelido) + '">Confirmar reset</button>' +
         '<button type="button" class="btn" data-admin-reset-cancela="1">Cancelar</button></div>';
+    } else if (adminExcluirArmado === apelido && !ehMaster && !souEu){
+      confirma = '<div class="admin-confirm excluir"><span>Excluir <b>' + escHtml(apelido) +
+        '</b> de vez? Apaga a conta, o save e o registro da chave/código' +
+        (u.email ? ' do e-mail <b>' + escHtml(u.email) + '</b>' : ' dessa conta') +
+        '. O e-mail fica livre: a pessoa pode se cadastrar de novo normalmente e, ' +
+        'se comprar o jogo outra vez, recebe outro código. Não tem volta.</span>' +
+        '<button type="button" class="btn btn-excluir-confirma" data-admin-excluir-confirma="' + escHtml(apelido) + '">Confirmar exclusão</button>' +
+        '<button type="button" class="btn" data-admin-excluir-cancela="1">Cancelar</button></div>';
     }
     return '<div class="admin-user' + (u.online ? " online" : "") + '">' +
       '<span class="admin-presenca" aria-hidden="true"></span>' +
@@ -13986,7 +14040,7 @@ function motivoEmailAdmin(dados){
 }
 function resetarSenhaAdmin(alvo){
   if (!usuarioAtual || !usuarioAtual.isAdmin || !usuarioAtual.senha) return;
-  if (adminResetEmAndamento) return;
+  if (adminResetEmAndamento || adminExcluirEmAndamento) return;
   adminResetArmado = null;
   adminResetEmAndamento = alvo;
   renderAdmin();
@@ -14040,6 +14094,69 @@ function resetarSenhaAdmin(alvo){
       renderAdmin();
     });
 }
+/* excluir usuario: o servidor apaga conta, save e o registro da
+   chave/codigo do e-mail (auditoria fica no servidor), liberando o
+   e-mail para cadastro novo; compra nova gera outro codigo */
+function excluirUsuarioAdmin(alvo){
+  if (!usuarioAtual || !usuarioAtual.isAdmin || !usuarioAtual.senha) return;
+  if (adminExcluirEmAndamento || adminResetEmAndamento) return;
+  if (chaveApelido(alvo) === usuarioAtual.chave || apelidoMinusculo(alvo) === "pool"){
+    adminExcluirArmado = null;
+    msgAdmin("A conta master não pode ser excluída.", "erro");
+    renderAdmin();
+    return;
+  }
+  adminExcluirArmado = null;
+  adminExcluirEmAndamento = alvo;
+  msgAdmin("");
+  renderAdmin();
+  var chave = usuarioAtual.chave, senha = usuarioAtual.senha;
+  nuvemPost("/api/admin/delete-user", { nickname:chave, password:senha, target:alvo }, 20000)
+    .then(function(resp){
+      adminExcluirEmAndamento = null;
+      if (!usuarioAtual || usuarioAtual.chave !== chave) return;
+      if (resp.ok && resp.dados && resp.dados.deleted){
+        var d = resp.dados;
+        var apelido = apelidoMinusculo(d.nickname || alvo);
+        adminUsuarios = adminUsuarios.filter(function(u){
+          return apelidoMinusculo(u.nickname) !== apelido;
+        });
+        if (adminTotais && typeof adminTotais.total === "number" && adminTotais.total > 0)
+          adminTotais.total--;
+        var box = $("adminResultado");
+        box.innerHTML = "🗑️ <b>Usuário " + escHtml(apelido) + " excluído.</b> Conta, save e registro da chave" +
+          (d.email ? " do e-mail <b>" + escHtml(d.email) + "</b>" : "") +
+          " foram zerados" +
+          (typeof d.codesRemoved === "number" && d.codesRemoved > 0
+            ? " (" + d.codesRemoved + (d.codesRemoved === 1 ? " código removido" : " códigos removidos") + ")"
+            : "") +
+          ". O e-mail ficou livre: a pessoa pode se cadastrar de novo normalmente e, " +
+          "se comprar o jogo outra vez, recebe outro código.";
+        box.classList.add("on");
+        box.scrollIntoView({ behavior:"smooth", block:"nearest" });
+        toast("🗑️ " + apelido + " excluído — e-mail liberado.");
+        renderAdmin();
+        carregarAdminUsuarios(false);
+        return;
+      }
+      if (resp.status === 404)
+        msgAdmin("Apelido " + alvo + " não encontrado — pode já ter sido excluído. Atualize a lista.", "erro");
+      else if (resp.status === 400)
+        msgAdmin("A conta master não pode ser excluída.", "erro");
+      else if (resp.status === 401 || resp.status === 403)
+        msgAdmin("⚠️ Acesso master não reconhecido nesta sessão. Saia e entre de novo com o login pool.", "erro");
+      else if (resp.status === 429)
+        msgAdmin("Muitas exclusões seguidas. Aguarde um pouquinho e tente de novo.", "erro");
+      else
+        msgAdmin("Não deu para excluir agora. Verifique a internet e tente de novo.", "erro");
+      renderAdmin();
+    })
+    .catch(function(){
+      adminExcluirEmAndamento = null;
+      msgAdmin("Sem conexão agora. Verifique a internet e tente excluir de novo.", "erro");
+      renderAdmin();
+    });
+}
 function abrirAdmin(){
   if (!usuarioAtual || !usuarioAtual.isAdmin) return;
   adminAberto = true;
@@ -14058,6 +14175,7 @@ function abrirAdmin(){
 function fecharAdmin(){
   adminAberto = false;
   adminResetArmado = null;
+  adminExcluirArmado = null;
   clearInterval(adminAutoTimer);
   var tela = $("menuScreen");
   if (tela) tela.classList.remove("admin-aberto");
@@ -14259,6 +14377,7 @@ function okLogin(msg){
   box.classList.toggle("on", !!msg);
 }
 function textoBotaoLogin(){
+  if (modoLogin === "criar") return "Criar conta grátis";
   if (modoLogin === "convite") return "Ativar e entrar";
   if (modoLogin === "recuperar")
     return recuperaEtapa === 2 ? "Criar nova senha" : "Enviar código";
@@ -14266,25 +14385,32 @@ function textoBotaoLogin(){
 }
 function alternarModoLogin(modo){
   modoLogin = modo;
+  var criar = modo === "criar";
   var convite = modo === "convite";
   var recuperar = modo === "recuperar";
   if (!recuperar){ recuperaEtapa = 1; recuperaChave = null; }
+  $("loginTabs").style.display = (convite || recuperar) ? "none" : "";
+  $("tabEntrar").classList.toggle("active", modo === "entrar");
+  $("tabEntrar").setAttribute("aria-selected", modo === "entrar" ? "true" : "false");
+  $("tabCriar").classList.toggle("active", criar);
+  $("tabCriar").setAttribute("aria-selected", criar ? "true" : "false");
+  $("criarCabeca").style.display = criar ? "" : "none";
   $("conviteCabeca").style.display = convite ? "" : "none";
   $("recuperaCabeca").style.display = recuperar ? "" : "none";
-  $("campoEmail").style.display = convite ? "" : "none";
-  $("campoTelefone").style.display = convite ? "" : "none";
+  $("campoEmail").style.display = (criar || convite) ? "" : "none";
+  $("campoTelefone").style.display = (criar || convite) ? "" : "none";
   $("campoSenha").style.display = recuperar ? "none" : "";
-  $("campoConfirma").style.display = convite ? "" : "none";
+  $("campoConfirma").style.display = (criar || convite) ? "" : "none";
   $("campoConviteCodigo").style.display = convite ? "" : "none";
   var etapa2 = recuperar && recuperaEtapa === 2;
   $("campoCodigo").style.display = etapa2 ? "" : "none";
   $("campoNovaSenha").style.display = etapa2 ? "" : "none";
   $("campoNovaConfirma").style.display = etapa2 ? "" : "none";
-  $("btnEsqueciSenha").style.display = recuperar ? "none" : "";
+  $("btnEsqueciSenha").style.display = modo === "entrar" ? "" : "none";
   $("btnConvite").style.display = (recuperar || convite) ? "none" : "";
   $("btnReenviarCodigo").style.display = etapa2 ? "" : "none";
   $("btnVoltarLogin").style.display = (recuperar || convite) ? "" : "none";
-  $("loginSenha").setAttribute("autocomplete", convite ? "new-password" : "current-password");
+  $("loginSenha").setAttribute("autocomplete", (criar || convite) ? "new-password" : "current-password");
   $("btnLogin").textContent = textoBotaoLogin();
   if (recuperar){
     $("recuperaSub").innerHTML = etapa2
@@ -14729,7 +14855,79 @@ function entrarLocalOffline(chave, existente, senha){
       " — jogando com o save deste aparelho." });
   agendarSync(4000);
 }
-/* ativar código de convite/compra: a conta nova só nasce com o
+/* criar conta GRÁTIS: apelido, e-mail, celular e senha. Nasce no
+   servidor (POST /api/register sem código) já no plano free: só o
+   1x1 liberado, o resto com selo COMPLETO até comprar/ativar
+   código. Sem conexão NÃO cria nada: o e-mail precisa ficar
+   registrado no servidor (é ele que amarra código e recuperação),
+   então avisa e a pessoa tenta de novo. */
+function criarContaGratisNuvem(chave, apelido, senha, confirma, email, telefone){
+  var db = lerUsuarios();
+  if (db.usuarios[chave]){
+    erroLogin("Esse apelido já está neste aparelho. Toque na aba Entrar e use a senha dele.");
+    return Promise.resolve();
+  }
+  if (confirma !== senha){
+    erroLogin("A confirmação não bate com a senha. Digite a mesma senha de 4 a 10 dígitos nos dois campos.");
+    $("loginConfirma").focus();
+    return Promise.resolve();
+  }
+  var bundle = { versao:1, perfil:savePadrao(), temporada:null, copa:null,
+                 atualizadoEm:Date.now() };
+  return nuvemPost("/api/register",
+      { nickname:chave, password:senha, email:email, phone:telefone,
+        save:bundle }, 15000)
+    .then(function(resp){
+      if (resp.status === 409){
+        erroLogin("Esse apelido já existe (ou esse e-mail já tem conta). Se a conta é sua, toque na aba Entrar e use sua senha. Se não é, escolha outro apelido.");
+        $("loginApelido").focus();
+        return;
+      }
+      if (resp.status === 429){
+        erroLogin("Muitas tentativas seguidas. Aguarde um pouquinho e tente de novo.");
+        return;
+      }
+      if (resp.status === 400 || resp.status === 401 || resp.status === 403){
+        erroLogin("Não deu para criar a conta com esses dados. Confira o e-mail e o celular com DDD — se esse e-mail já tiver conta, toque na aba Entrar.");
+        $("loginEmail").focus();
+        return;
+      }
+      if (!resp.ok){
+        erroLogin("Não deu para criar a conta agora (servidor respondeu " + resp.status + "). Verifique a internet e tente de novo.");
+        return;
+      }
+      var rev = revisaoDe(resp.dados);
+      var db2 = lerUsuarios();
+      db2.usuarios[chave] = {
+        apelido:apelido, senhaHash:hashSenha(chave, senha),
+        emailRecuperacao:email, temEmailRecuperacao:true,
+        telefone:telefone || null, plano:"free",
+        criadoEm:Date.now(), ultimoAcesso:Date.now(), save:bundle.perfil,
+        nuvem:{ revision:rev, pendente:rev === null, bloqueada:false,
+                ultimoSync:rev === null ? null : Date.now() }
+      };
+      db2.ultimo = chave;
+      gravarUsuarios(db2);
+      registrarAdminDaNuvem(chave, resp.dados);
+      registrarPlanoDaNuvem(chave, resp.dados);
+      if (resp.dados && resp.dados.needsMasterPassword){
+        okLogin("👑 Primeiro acesso master: crie sua senha nova na tela que abriu.");
+        abrirAtivacaoMaster({ chave:chave, apelido:apelido, senhaAtual:senha, jaLogado:false });
+        return;
+      }
+      var completo = resp.dados && resp.dados.plan === "full";
+      entrarComo(chave, apelido, true, { senha:senha, nuvemVerificada:true,
+        isAdmin:!!(resp.dados && resp.dados.isAdmin),
+        plano:completo ? "full" : "free", estadoSync:"sincronizado",
+        mensagem:completo
+          ? "🎉 Conta criada, " + apelido + "! Jogo completo liberado. Bora jogar!"
+          : "✨ Conta grátis criada, " + apelido + "! O 1 × 1 tá liberado — bora jogar." });
+    })
+    .catch(function(){
+      erroLogin("Sem conexão agora — a conta grátis é criada no servidor. Verifique a internet e toque em Criar conta grátis de novo.");
+    });
+}
+/* ativar código de convite/compra: a conta completa nasce com o
    código atrelado ao e-mail. Registra na nuvem já mandando o código
    e em seguida resgata o código nesta conta (o servidor confere se
    o e-mail bate). Sem conexão NÃO cria nada: código precisa ser
@@ -14985,7 +15183,7 @@ function entrarContaNuvem(chave, apelido, senha, opcoes){
             .catch(function(){ entrarLocalOffline(chave, existente, senha); });
         }
         if (existente){ senhaErrada(); return; }
-        erroLogin("Apelido não encontrado. Confira a escrita — ou, se você recebeu um código de convite ou de compra, toque em Recebeu um código? aqui embaixo para ativar.");
+        erroLogin("Apelido não encontrado. Confira a escrita — ou toque na aba Criar conta grátis aqui em cima para jogar o 1 × 1 de graça. Recebeu um código? Toque em Recebeu um código? aqui embaixo.");
         return;
       }
       if (existente && senhaLocalOk){ entrarLocalOffline(chave, existente, senha); return; }
@@ -15122,21 +15320,24 @@ function enviarLogin(e){
         return redefinirSenha(recuperaChave || chave, apelido, codigo, novaSenha);
       };
     } else {
+      var criar = modoLogin === "criar";
       var convite = modoLogin === "convite";
       var codigoConvite = $("loginConviteCodigo").value.trim();
-      if (convite && !emailValido(email)){
-        erroLogin("Digite o e-mail para o qual o código foi enviado, ex.: voce@email.com. O código vale só para esse e-mail.");
+      if ((criar || convite) && !emailValido(email)){
+        erroLogin(criar
+          ? "Digite um e-mail válido, ex.: voce@email.com. É nele que chega o código se você comprar o completo, e o de recuperação de senha."
+          : "Digite o e-mail para o qual o código foi enviado, ex.: voce@email.com. O código vale só para esse e-mail.");
         $("loginEmail").focus();
         return;
       }
       var telefone = telefoneDigitos($("loginTelefone").value);
-      if (convite && !telefoneValido(telefone)){
-        erroLogin("Digite seu telefone com DDD, ex.: (21) 99999-9999.");
+      if ((criar || convite) && !telefoneValido(telefone)){
+        erroLogin("Digite seu celular com DDD, ex.: (21) 99999-9999.");
         $("loginTelefone").focus();
         return;
       }
       if (convite && codigoConvite.length < 4){
-        erroLogin("Digite o código de convite ou de compra que chegou no seu e-mail. Sem código não dá para criar conta nova.");
+        erroLogin("Digite o código de convite ou de compra que chegou no seu e-mail.");
         $("loginConviteCodigo").focus();
         return;
       }
@@ -15145,12 +15346,17 @@ function enviarLogin(e){
         $("loginSenha").focus();
         return;
       }
-      textoEspera = convite ? "⏳ Ativando código…" : "⏳ Entrando…";
-      textoStatus = convite
+      textoEspera = criar ? "⏳ Criando conta…"
+        : convite ? "⏳ Ativando código…" : "⏳ Entrando…";
+      textoStatus = criar
+        ? "⏳ Criando sua conta grátis, " + apelido + "…"
+        : convite
         ? "⏳ Conferindo seu código e ativando, " + apelido + "…"
         : "⏳ Entrando como " + apelido + "…";
       promessa = function(){
-        return convite
+        return criar
+          ? criarContaGratisNuvem(chave, apelido, senha, confirma, email, telefone)
+          : convite
           ? ativarConviteNuvem(chave, apelido, senha, confirma, email, telefone, codigoConvite)
           : entrarContaNuvem(chave, apelido, senha);
       };
@@ -15189,6 +15395,18 @@ function enviarLogin(e){
     erroLogin("Algo deu errado ao entrar. Feche e reabra a página e tente de novo.");
   }
 }
+$("tabEntrar").addEventListener("click", function(){
+  if (loginEmAndamento) return;
+  alternarModoLogin("entrar");
+  okLogin("");
+  $("loginSenha").focus();
+});
+$("tabCriar").addEventListener("click", function(){
+  if (loginEmAndamento) return;
+  alternarModoLogin("criar");
+  okLogin("");
+  $("loginApelido").focus();
+});
 $("btnConvite").addEventListener("click", function(){
   alternarModoLogin("convite");
   okLogin("");
@@ -15279,10 +15497,22 @@ $("adminLista").addEventListener("click", function(e){
   var confirma = alvo.closest ? alvo.closest("[data-admin-reset-confirma]") : null;
   var cancela = alvo.closest ? alvo.closest("[data-admin-reset-cancela]") : null;
   var reset = alvo.closest ? alvo.closest("[data-admin-reset]") : null;
+  var excluiConfirma = alvo.closest ? alvo.closest("[data-admin-excluir-confirma]") : null;
+  var excluiCancela = alvo.closest ? alvo.closest("[data-admin-excluir-cancela]") : null;
+  var exclui = alvo.closest ? alvo.closest("[data-admin-excluir]") : null;
+  if (excluiConfirma){ excluirUsuarioAdmin(excluiConfirma.getAttribute("data-admin-excluir-confirma")); return; }
+  if (excluiCancela){ adminExcluirArmado = null; renderAdmin(); return; }
   if (confirma){ resetarSenhaAdmin(confirma.getAttribute("data-admin-reset-confirma")); return; }
   if (cancela){ adminResetArmado = null; renderAdmin(); return; }
   if (reset){
     adminResetArmado = reset.getAttribute("data-admin-reset");
+    adminExcluirArmado = null;
+    renderAdmin();
+    return;
+  }
+  if (exclui){
+    adminExcluirArmado = exclui.getAttribute("data-admin-excluir");
+    adminResetArmado = null;
     renderAdmin();
   }
 });
