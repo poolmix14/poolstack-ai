@@ -2050,7 +2050,7 @@
       <div class="boot-barra" aria-hidden="true"><i id="bootFill"></i></div>
     </div>
   </div>
-  <div class="boot-versao">v55</div>
+  <div class="boot-versao">v56</div>
 </div>
 
 <!-- ============ APELIDO + SENHA (save do jogador) ============ -->
@@ -2675,7 +2675,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
-    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v55</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v56</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -4695,7 +4695,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v55";
+window.__BALLS_VERSAO = "v56";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -13549,7 +13549,7 @@ function restaurarCopiaLocal(){
    Quem decide o plano é o servidor (login/heartbeat/entitlement).
    Aqui só guardamos o último plano confirmado para o menu abrir
    certo mesmo sem conexão; com conexão, o servidor sempre vence. */
-var CHECKOUT_URL = ""; /* checkout Cakto: colar o link do produto de R$ 29 quando a loja abrir; vazio = oferta avisa que abre em breve */
+var CHECKOUT_URL = "https://pay.cakto.com.br/tm8gd9m_1526405"; /* checkout Cakto do Balls Combat COMPLETO R$ 29 */
 var modoDesejado = null;
 function telefoneValido(t){
   var d = String(t || "").replace(/\D/g, "");
