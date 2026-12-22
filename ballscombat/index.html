@@ -2107,7 +2107,7 @@
       <div class="boot-barra" aria-hidden="true"><i id="bootFill"></i></div>
     </div>
   </div>
-  <div class="boot-versao">v67</div>
+  <div class="boot-versao">v68</div>
 </div>
 
 <!-- ============ APELIDO + SENHA (save do jogador) ============ -->
@@ -2771,7 +2771,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
-    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v67</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v68</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -2782,7 +2782,6 @@
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnCompNext" style="display:none">Voltar para a temporada</button>
       <button type="button" class="btn btn-play" id="btnRematch">Revanche</button>
-      <button type="button" class="btn" id="btnReset">Nova arena</button>
       <button type="button" class="btn" id="btnMenu2">Trocar times</button>
     </div>
   </div>
@@ -4822,7 +4821,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v67";
+window.__BALLS_VERSAO = "v68";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -10590,7 +10589,6 @@ function launchMatch(){
   $("btnCompNext").textContent = TEMP && TEMP.tipo === "copa"
     ? "Voltar para a Copa" : "Voltar para a temporada";
   $("btnRematch").style.display = compMatch ? "none" : "";
-  $("btnReset").style.display = compMatch ? "none" : "";
   /* partida de campeonato: sem botão de sair — só avançar de volta ao hub */
   $("btnMenu2").style.display = compMatch ? "none" : "";
   $("btnMenu2").textContent = "Trocar times";
@@ -13073,7 +13071,6 @@ function togglePause(){
 }
 $("btnPlay").addEventListener("click", resumeGame);
 $("btnRematch").addEventListener("click", launchMatch);
-$("btnReset").addEventListener("click", launchMatch);
 $("btnMenu").addEventListener("click", abandonarPartida);
 $("btnMenu2").addEventListener("click", sairDaPartida);
 $("btnSound").addEventListener("click", function(){
