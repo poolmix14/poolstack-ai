@@ -13,7 +13,7 @@
      Criar conta gratis (apelido, e-mail, celular, senha). A conta
      gratis nasce no servidor (POST /api/register sem codigo, plano
      free) e libera so o 1x1; 5x5, 8 bolinhas, Temporada e Copa do
-     Mundo ficam com selo COMPLETO. Botao "Comprar o completo --
+     Mundo ficam com selo VIP. Botao "Comprar VIP --
      R$ 29" no menu (so p/ conta gratis) e ao tocar modo travado
      abre a oferta: lista Brasileirao, Copa do Brasil,
      Sul-Americana, Libertadores, Intercontinental e Super Mundial,
@@ -586,6 +586,40 @@
   .btn-login:disabled{ opacity:.65; }
   .perfil-acoes{ display:flex; gap:8px; flex-wrap:wrap; }
   .perfil-acoes .btn{ min-height:46px; padding:9px 15px; font-size:14px; border-radius:12px; }
+
+  /* ---------- time do coração: escudo só no perfil (v65) ---------- */
+  .perfil-ball{ position:relative; overflow:hidden; }
+  .perfil-ball.com-escudo{ background:#10141f; border:1.5px solid var(--line); }
+  .perfil-ball .escudo-img{ position:absolute; inset:0; width:100%; height:100%;
+    object-fit:contain; padding:3px; box-sizing:border-box; }
+  .perfil-ball .sigla-coracao{ font-size:13px; font-weight:900; letter-spacing:.02em;
+    background:rgba(0,0,0,.45); color:#fff; border-radius:999px; padding:2px 6px; }
+  .coracao-atual{ display:flex; align-items:center; gap:12px; margin:4px 0 12px; }
+  .coracao-atual .nome{ font-weight:900; font-size:16px; }
+  .coracao-atual .nota{ color:var(--mut); font-size:12.5px; font-weight:600; margin-top:2px; line-height:1.4; }
+  .coracao-busca{ width:100%; min-height:50px; border:1.5px solid var(--line);
+    background:#0a0c16; color:var(--txt); border-radius:13px; padding:10px 14px;
+    font-size:16px; font-weight:700; outline:none; box-sizing:border-box; }
+  .coracao-busca:focus{ border-color:var(--acc); }
+  .coracao-grupo{ margin:20px 0 10px; font-size:11px; font-weight:800;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--mut); }
+  .coracao-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:9px; }
+  @media (max-width:560px){ .coracao-grid{ grid-template-columns:repeat(3,1fr); } }
+  .coracao-pick{ position:relative; border:1.5px solid var(--line); background:var(--panel2);
+    border-radius:16px; min-height:104px; padding:12px 8px 10px; color:var(--txt);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
+  .coracao-pick:active{ border-color:var(--acc); }
+  .coracao-pick.sel{ border-color:var(--acc); box-shadow:0 0 0 1px var(--acc); }
+  .coracao-pick .ball{ width:46px; height:46px; border-radius:50%; flex:none;
+    display:flex; align-items:center; justify-content:center;
+    border:2px solid rgba(255,255,255,.35); box-shadow:0 5px 14px rgba(0,0,0,.45); }
+  .coracao-pick .sigla{ font-size:11px; font-weight:900; border-radius:999px; padding:2px 6px; }
+  .coracao-pick .nome{ font-size:12.5px; font-weight:800; line-height:1.25; text-align:center; }
+  .coracao-pick .coracao-marca{ position:absolute; top:6px; right:8px; font-size:14px; }
+  .coracao-vazio{ color:var(--mut); font-weight:700; padding:18px 4px; text-align:center; }
+  .coracao-depois{ width:100%; min-height:48px; margin-top:16px; border:1.5px solid var(--line);
+    border-radius:13px; background:transparent; color:var(--mut);
+    font-weight:900; font-size:15px; }
 
   /* ---------- fundo cinematográfico do login ---------- */
   #loginScreen{ position:relative; overflow:hidden; isolation:isolate; }
@@ -1897,9 +1931,11 @@
 
   /* ===== v45: jogo completo (selo, oferta, códigos no master) ===== */
   .mode{ position:relative; }
-  .mode .selo-completo{ display:none; position:absolute; top:8px; right:8px;
-    background:#ffc933; color:#171106; font:800 10px/1 Archivo,system-ui,sans-serif;
-    letter-spacing:.06em; padding:4px 7px; border-radius:999px; }
+  .mode .selo-completo{ display:none; position:absolute; top:7px; right:7px; z-index:2;
+    background:#ffc933; color:#171106; font:800 9.5px/1 Archivo,system-ui,sans-serif;
+    letter-spacing:.07em; padding:3px 6px; border-radius:999px; pointer-events:none; }
+  /* selo VIP nunca tampa o nome do modo (TEMPORADA em tela estreita) */
+  .mode.travado .big{ padding-right:34px; }
   .mode.travado .selo-completo{ display:block; }
   .mode.travado .big,.mode.travado .small{ opacity:.55; }
   .oferta-overlay{ position:fixed; inset:0; z-index:90; display:none;
@@ -2071,7 +2107,7 @@
       <div class="boot-barra" aria-hidden="true"><i id="bootFill"></i></div>
     </div>
   </div>
-  <div class="boot-versao">v64</div>
+  <div class="boot-versao">v65</div>
 </div>
 
 <!-- ============ APELIDO + SENHA (save do jogador) ============ -->
@@ -2087,7 +2123,7 @@
       </div>
       <div id="criarCabeca" style="display:none">
         <p class="recupera-titulo">Conta grátis — 1 × 1 liberado</p>
-        <p class="recupera-sub">Crie sua conta com <b>apelido, e-mail, celular e senha</b> e jogue o <b>1 × 1 de graça</b>. O <b>5 × 5, 8 bolinhas, Temporada e Copa do Mundo</b> são do jogo completo (<b>R$ 29</b>, pagamento único) — dá para liberar depois, dentro do jogo.</p>
+        <p class="recupera-sub">Crie sua conta com <b>apelido, e-mail, celular e senha</b> e jogue o <b>1 × 1 de graça</b>. O <b>5 × 5, 8 bolinhas, Temporada e Copa do Mundo</b> são do <b>VIP</b> (<b>R$ 29</b>, pagamento único) — dá para liberar depois, dentro do jogo.</p>
       </div>
       <div id="conviteCabeca" style="display:none">
         <p class="recupera-titulo">Ativar código</p>
@@ -2135,7 +2171,7 @@
         <input id="loginConviteCodigo" type="text" maxlength="40" autocomplete="off"
                autocapitalize="characters" autocorrect="off" spellcheck="false"
                placeholder="Cole o código do e-mail" />
-        <div class="dica-campo">É o código que chegou no seu e-mail e vale só para ele. Já tem conta grátis com esse e-mail? Entre nela e ative o código num modo com selo COMPLETO.</div>
+        <div class="dica-campo">É o código que chegou no seu e-mail e vale só para ele. Já tem conta grátis com esse e-mail? Entre nela e ative o código num modo com selo VIP.</div>
       </div>
       <div class="campo" id="campoCodigo" style="display:none">
         <label for="loginCodigo">Código recebido por e-mail</label>
@@ -2264,25 +2300,25 @@
 </script>
 
 
-<!-- ============ OFERTA: JOGO COMPLETO ============ -->
+<!-- ============ OFERTA: VIP ============ -->
 <div class="oferta-overlay" id="ofertaOverlay" role="dialog" aria-modal="true" aria-labelledby="ofertaTitulo">
   <div class="oferta-card">
     <div class="oferta-topo">
       <button type="button" class="oferta-fechar" id="btnOfertaFechar">Fechar</button>
     </div>
     <div class="oferta-titulo" id="ofertaTitulo">Balls Combate</div>
-    <div class="oferta-sub">Jogo completo</div>
+    <div class="oferta-sub">VIP</div>
     <ul class="oferta-lista">
       <li><b>5 × 5</b> e <b>8 bolinhas</b> — batalhas com mais times na arena</li>
-      <li><b>Temporada</b> completa: <b>Brasileirão</b>, <b>Copa do Brasil</b>, <b>Sul-Americana</b> e <b>Libertadores</b></li>
+      <li><b>Temporada</b> inteira: <b>Brasileirão</b>, <b>Copa do Brasil</b>, <b>Sul-Americana</b> e <b>Libertadores</b></li>
       <li><b>Intercontinental</b> todo ano e, no fim da caminhada, o <b>Super Mundial</b> de 32 times</li>
       <li><b>Copa do Mundo</b> com 32 seleções</li>
       <li>Até <b>6 jogadores</b> no mesmo aparelho</li>
     </ul>
     <div class="oferta-preco">R$ 29</div>
     <div class="oferta-miuda">Pagamento único.</div>
-    <button type="button" class="oferta-comprar" id="btnOfertaComprar">Comprar o completo — R$ 29</button>
-    <div class="oferta-miuda">Depois do pagamento, o código de ativação chega no e-mail da compra e libera o jogo completo nesta conta. Em caso de reembolso, a liberação é desligada e a conta volta ao 1 × 1 grátis.</div>
+    <button type="button" class="oferta-comprar" id="btnOfertaComprar">Comprar VIP — R$ 29</button>
+    <div class="oferta-miuda">Depois do pagamento, o código de ativação chega no e-mail da compra e libera o VIP nesta conta. Em caso de reembolso, a liberação é desligada e a conta volta ao 1 × 1 grátis.</div>
     <div class="oferta-codigo">
       <label for="ofertaCodigoInput">Ativar código</label>
       <div class="linha">
@@ -2327,8 +2363,8 @@
       </div>
     </div>
     <div class="comprar-bar" id="comprarBar">
-      <button type="button" class="oferta-comprar" id="btnComprarMenu" aria-haspopup="dialog" aria-controls="ofertaOverlay">Comprar o completo — R$ 29</button>
-      <div class="sub">Sua conta grátis joga o 1 × 1. O completo libera 5 × 5, 8 bolinhas, Temporada e Copa do Mundo.</div>
+      <button type="button" class="oferta-comprar" id="btnComprarMenu" aria-haspopup="dialog" aria-controls="ofertaOverlay">Comprar VIP — R$ 29</button>
+      <div class="sub">Sua conta grátis joga o 1 × 1. O VIP libera 5 × 5, 8 bolinhas, Temporada e Copa do Mundo.</div>
     </div>
     <!-- ============ ADMINISTRADOR MASTER (só aparece para isAdmin) ============ -->
     <section class="admin-panel" id="adminPanel" aria-label="Administrador Master">
@@ -2355,7 +2391,7 @@
       <div class="admin-lista" id="adminLista"></div>
       <div class="admin-codigos" id="adminCodigos">
         <h3>Códigos de ativação</h3>
-        <div class="sub">Código grátis: informe só o e-mail da pessoa. O código vale só para esse e-mail — ela toca em <b>Recebeu um código?</b> na tela de entrada, digita esse mesmo e-mail, escolhe apelido e senha e ativa o jogo completo — ou, se já tiver conta grátis com esse e-mail, entra nela e ativa o código num modo com selo COMPLETO. Quem compra recebe o código automaticamente no e-mail da compra.</div>
+        <div class="sub">Código grátis: informe só o e-mail da pessoa. O código vale só para esse e-mail — ela toca em <b>Recebeu um código?</b> na tela de entrada, digita esse mesmo e-mail, escolhe apelido e senha e ativa o VIP — ou, se já tiver conta grátis com esse e-mail, entra nela e ativa o código num modo com selo VIP. Quem compra recebe o código automaticamente no e-mail da compra.</div>
         <form class="admin-codigo-form" id="adminCodigoForm" novalidate>
           <input id="adminCodigoEmail" type="email" maxlength="254" autocomplete="off"
                  inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false"
@@ -2496,6 +2532,18 @@
       </section>
 
       <section class="regras-sec perfil-sec">
+        <h3>Time do coração</h3>
+        <div class="coracao-atual">
+          <div class="perfil-ball" id="perfilCoracaoBall" aria-hidden="true">?</div>
+          <div>
+            <div class="nome" id="perfilCoracaoNome">Nenhum escolhido ainda</div>
+            <div class="nota">O escudo aparece só aqui no seu perfil. Na partida continuam a sigla e as cores — e você joga com qualquer time.</div>
+          </div>
+        </div>
+        <button type="button" class="btn-perfil-acao" id="btnPerfilCoracao">Escolher meu time</button>
+      </section>
+
+      <section class="regras-sec perfil-sec">
         <h3>Celular e e-mail</h3>
         <p>Se esquecer a senha, o <b>código de recuperação</b> chega nesse e-mail.</p>
         <form id="perfilContatoForm" novalidate>
@@ -2564,6 +2612,26 @@
         <div class="perfil-msg" id="perfilRecuperaMsg" role="status" aria-live="polite"></div>
       </section>
 
+    </div>
+  </div>
+</div>
+
+<!-- ============ TIME DO CORAÇÃO (v65) ============ -->
+<div class="regras-overlay" id="coracaoOverlay" role="dialog" aria-modal="true"
+     aria-labelledby="coracaoTitulo" aria-hidden="true">
+  <div class="regras-painel" id="coracaoPainel">
+    <div class="regras-topo">
+      <div class="tit">
+        <h2 id="coracaoTitulo">Escolha seu <span class="hl">time do coração</span></h2>
+        <div class="sub">O escudo dele fica no seu perfil. Para jogar, você continua escolhendo qualquer time — na arena ficam a sigla e as cores.</div>
+      </div>
+      <button type="button" class="regras-fechar" id="btnCoracaoFechar" aria-label="Fechar a escolha do time do coração">Fechar</button>
+    </div>
+    <div class="regras-corpo">
+      <input class="coracao-busca" id="coracaoBusca" type="search" placeholder="Buscar time… ex.: Flamengo, Corinthians, Real Madrid"
+             aria-label="Buscar time do coração" autocapitalize="none" autocorrect="off" spellcheck="false" />
+      <div id="coracaoLista"></div>
+      <button type="button" class="coracao-depois" id="btnCoracaoDepois">Agora não</button>
     </div>
   </div>
 </div>
@@ -2680,7 +2748,7 @@
         <h3>Apelido, senha e save</h3>
         <ul>
           <li>Antes de jogar, você entra com <b>apelido + senha básica de 4 a 10 dígitos</b> (só números). O <b>login é sempre em minúsculo</b>, para todo mundo. Não precisa ser senha difícil — e <b>não use uma senha importante</b> nela.</li>
-          <li>📧 <b>Conta grátis</b> (apelido, e-mail, celular e senha) joga o <b>1 × 1</b>. O <b>jogo completo — R$ 29</b>, pagamento único — libera <b>5 × 5, 8 bolinhas, Temporada e Copa do Mundo</b>: compre pelo botão <b>Comprar o completo</b> no menu ou ative o <b>código</b> que chega no e-mail da compra. Esse e-mail também é o de <b>recuperação de senha</b>.</li>
+          <li>📧 <b>Conta grátis</b> (apelido, e-mail, celular e senha) joga o <b>1 × 1</b>. O <b>VIP — R$ 29</b>, pagamento único — libera <b>5 × 5, 8 bolinhas, Temporada e Copa do Mundo</b>: compre pelo botão <b>Comprar VIP</b> no menu ou ative o <b>código</b> que chega no e-mail da compra. Esse e-mail também é o de <b>recuperação de senha</b>.</li>
           <li>🔑 <b>Esqueceu a senha?</b> Na tela de entrada, toque em <b>Esqueci a senha</b>, digite o apelido e receba um <b>código de 6 dígitos</b> no e-mail cadastrado. Com ele você cria uma senha nova — o código vale por <b>15 minutos</b> (confira também o spam).</li>
           <li>É <b>nesse apelido que fica o seu save</b>: partidas, vitórias, time favorito, a Temporada e a Copa do Mundo em andamento.</li>
           <li>Para sair da conta, use <b>Sair</b> no menu.</li>
@@ -2703,7 +2771,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
-    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v64</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v65</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -4754,7 +4822,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v64";
+window.__BALLS_VERSAO = "v65";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -13186,6 +13254,7 @@ function savePadrao(){
               "8":{partidas:0,vitorias:0}, "temporada":{partidas:0,vitorias:0},
               "copa":{partidas:0,vitorias:0} },
     favorito:null,   /* { modo, categoria, times:[{cat,id}], setup } */
+    timeCoracao:null, /* { tipo:"club"|"sel", id } — escudo só no perfil */
     temporada:{ emAndamento:false, temporada:0, titulos:0,
                 temporadasConcluidas:0, atualizadoEm:null },
     copa:{ emAndamento:false, edicao:0, titulos:0,
@@ -13412,6 +13481,7 @@ function aplicarBundle(chave, bundle, revision){
 /* depois de baixar um save da nuvem, as telas mostram o progresso novo */
 function refrescarTelasSave(){
   atualizarBarraPerfil();
+  setTimeout(verificarTimeCoracao, 400);
   atualizaResume();
   if ($("menuScreen").classList.contains("on")){
     restaurarFavorito();
@@ -13869,7 +13939,7 @@ function aplicarTravaModos(){
     if (travado && !selo){
       selo = document.createElement("span");
       selo.className = "selo-completo";
-      selo.textContent = "COMPLETO";
+      selo.textContent = "VIP";
       b.appendChild(selo);
     }
     if (!travado && selo) selo.parentNode.removeChild(selo);
@@ -13908,7 +13978,7 @@ function liberouCompleto(){
   if (usuarioAtual) usuarioAtual.plano = "full";
   aplicarTravaModos();
   fecharOferta();
-  toast("Jogo completo liberado. Bora jogar!");
+  toast("VIP liberado. Bora jogar!");
   if (modoDesejado && modoDesejado !== uiMode) selecionarModoMenu(modoDesejado);
   modoDesejado = null;
 }
@@ -14105,7 +14175,7 @@ function renderAdmin(){
         '<div class="admin-user-nome">' + escHtml(apelido) +
           (ehMaster ? '<span class="tag-master">👑 master</span>' : '') +
           '<span class="tag-plano' + (u.plan === "full" ? " full" : "") + '">' +
-            (u.plan === "full" ? "COMPLETO" : "GRÁTIS") + '</span></div>' +
+            (u.plan === "full" ? "VIP" : "GRÁTIS") + '</span></div>' +
         '<div class="admin-user-meta">' +
           (u.online
             ? '<span class="on-txt">🟢 online agora</span>'
@@ -14610,12 +14680,15 @@ function atualizarBarraPerfil(){
   var save = saveAtual() || savePadrao();
   nome.textContent = apelidoMinusculo(usuarioAtual.apelido);
   atualizarBotaoAdmin();
-  ball.textContent = iniciaisApelido(usuarioAtual.apelido);
+  renderBallPerfil(ball);
   var fav = "";
   if (save.favorito && save.favorito.times && save.favorito.times.length)
     fav = " • favorito: <b>" + save.favorito.times.map(function(x){
       return entryOf(x.cat, x.id).name;
     }).join(" × ") + "</b>";
+  var tcAtual = timeCoracaoAtual();
+  var coracaoTxt = tcAtual
+    ? " • ❤️ <b>" + entryCoracao(tcAtual).name + "</b>" : "";
   var titulos = ((save.temporada && save.temporada.titulos) || 0) +
                 ((save.copa && save.copa.titulos) || 0);
   var ligaTxt = save.temporada && save.temporada.emAndamento
@@ -14630,9 +14703,317 @@ function atualizarBarraPerfil(){
     : "<b>" + save.partidas + "</b> " + (save.partidas === 1 ? "partida" : "partidas") +
       " • <b>" + save.vitorias + "</b> " + (save.vitorias === 1 ? "vitória" : "vitórias") +
       (save.empates ? " • " + save.empates + (save.empates === 1 ? " empate" : " empates") : "") +
-      fav + ligaTxt;
+      coracaoTxt + fav + ligaTxt;
   atualizarStatusSync();
 }
+/* ---------- time do coração (v65) ----------
+   Janela ao entrar se ainda não escolheu; escudo REAL só no pill e
+   no Perfil (interno). Na arena nada muda: sigla + cores. Jogar com
+   outros times continua livre. A escolha mora em save.timeCoracao
+   {tipo:"club"|"sel", id} — vai junto no pacote da nuvem (perfil),
+   sem quebrar save antigo (garantirSave completa o campo).
+   Escudo: TheSportsDB (busca por nome, chave pública de teste),
+   1 pedido só para o time escolhido, URL guardada em cache local.
+   Se falhar/offline, fica o círculo com sigla e cores do time. */
+var CORACAO_GRUPOS = [
+  ["Brasileirão Série A", function(){ return SERIE_A; }, "club"],
+  ["Brasileirão Série B", function(){ return SERIE_B; }, "club"],
+  ["América do Sul", function(){ return SUL; }, "club"],
+  ["Europa", function(){ return EUROPA; }, "club"],
+  ["América do Norte", function(){ return CONCACAF; }, "club"],
+  ["África", function(){ return AFRICA; }, "club"],
+  ["Ásia", function(){ return ASIA; }, "club"],
+  ["Oceania", function(){ return OCEANIA; }, "club"],
+  ["Seleções", function(){ return Object.keys(SELECOES); }, "sel"]
+];
+/* nome de busca do escudo quando difere do nome no jogo */
+var CORACAO_BUSCA = {
+  cap:"Athletico Paranaense", cam:"Atletico Mineiro", rbb:"Red Bull Bragantino",
+  vas:"Vasco da Gama", vil:"Vila Nova", vit:"Vitoria", ath:"Athletic Club",
+  acg:"Atletico Goianiense", bsp:"Botafogo SP", cea:"Ceara", cri:"Criciuma",
+  cui:"Cuiaba", fer:"Ferroviaria", goi:"Goias", inl:"Inter de Limeira",
+  mar:"Maringa", nau:"Nautico", ope:"Operario", sta:"Santa Cruz",
+  sbe:"Sao Bernardo", spt:"Sport Recife", gre:"Gremio", spo:"Sao Paulo",
+  bay:"Bayern Munich", psg:"Paris Saint-Germain", inter:"Inter Milan",
+  mil:"AC Milan", jve:"Juventus", scp:"Sporting CP", aja:"Ajax",
+  pen:"Penarol", nac:"Nacional", oli:"Olimpia", cer:"Cerro Porteno",
+  ldu:"LDU Quito", atn:"Atletico Nacional", bol:"Bolivar",
+  vel:"Velez Sarsfield", hur:"Huracan", lan:"Lanus", jun:"Junior",
+  milc:"Millonarios", uca:"Universidad Catolica", idv:"Independiente del Valle",
+  lbt:"Libertad", gua:"Guarani", uni:"Universitario", str:"The Strongest",
+  ame:"Club America", mia:"Inter Miami", tun:"Esperance de Tunis",
+  wyd:"Wydad Casablanca", raj:"Raja Casablanca", hil:"Al Hilal",
+  ain:"Al Ain", psj:"Persija Jakarta", psb:"Persib Bandung",
+  uls:"Ulsan Hyundai", auc:"Auckland City", mel:"Melbourne Victory",
+  wel:"Wellington Phoenix", rbl:"RB Leipzig", b04:"Bayer Leverkusen",
+  vre:"Villarreal", bet:"Real Betis", new:"Newcastle United",
+  avl:"Aston Villa", whu:"West Ham United", wol:"Wolverhampton Wanderers",
+  gal:"Galatasaray", fen:"Fenerbahce", shk:"Shakhtar Donetsk",
+  sal:"RB Salzburg", bru:"Club Brugge", fey:"Feyenoord",
+  arj:"Argentinos Juniors", tal:"Talleres", ros:"Rosario Central",
+  nob:"Newells Old Boys", gcr:"Godoy Cruz", bel:"Belgrano",
+  tac:"Deportivo Tachira", alw:"Always Ready", npy:"Nacional Paraguay",
+  blo:"Blooming", ori:"Oriente Petrolero", zam:"Zamalek",
+  pyr:"Pyramids FC", orl:"Orlando Pirates", kai:"Kaizer Chiefs",
+  far:"AS FAR Rabat", usm:"USM Alger", blz:"CR Belouizdad",
+  yaf:"Young Africans", sim:"Simba SC", pet:"Petro de Luanda",
+  ase:"ASEC Mimosas", hor:"Horoya AC", gzf:"Guangzhou FC",
+  shp:"Shanghai Port", sdt:"Shandong Taishan", guo:"Beijing Guoan",
+  wuh:"Wuhan Three Towns", kaw:"Kawasaki Frontale", vis:"Vissel Kobe",
+  gam:"Gamba Osaka", jeo:"Jeonbuk Hyundai Motors", poh:"Pohang Steelers",
+  nas:"Al Nassr", itt:"Al Ittihad", sad:"Al Sadd", duh:"Al Duhail",
+  per:"Persepolis", esg:"Esteghlal", bal:"Bali United", bor:"Borneo FC",
+  bur:"Buriram United", bgp:"BG Pathum United", jdt:"Johor Darul Tazim",
+  pak:"Pakhtakor", mum:"Mumbai City", was:"Al Wasl",
+  woc:"Wellington Olympic", ccm:"Central Coast Mariners",
+  ade:"Adelaide United", wsw:"Western Sydney Wanderers",
+  bri:"Brisbane Roar", pgl:"Perth Glory", auf:"Auckland FC",
+  pir:"AS Pirae", hie:"Hienghene Sport", lau:"Lautoka FC",
+  tig:"Tigres UANL", chv:"Guadalajara", tol:"Toluca", leo:"Leon",
+  atl:"Atlas", sla:"Santos Laguna", pum:"Pumas UNAM", clb:"Columbus Crew",
+  cin:"FC Cincinnati", lag:"LA Galaxy", nyc:"New York City FC",
+  atu:"Atlanta United", tor:"Toronto FC", van:"Vancouver Whitecaps",
+  sap:"Saprissa", ala:"Alajuelense", olh:"Olimpia Honduras",
+  com:"Comunicaciones", pac:"Pachuca", mty:"Monterrey", caz:"Cruz Azul",
+  lafc:"Los Angeles FC", sea:"Seattle Sounders",
+  /* seleções: nome em inglês (escudo da federação) */
+  "sel:bra":"Brazil", "sel:arg":"Argentina", "sel:uru":"Uruguay",
+  "sel:col":"Colombia", "sel:chi":"Chile", "sel:per":"Peru",
+  "sel:par":"Paraguay", "sel:ecu":"Ecuador", "sel:mex":"Mexico",
+  "sel:usa":"United States", "sel:can":"Canada", "sel:fra":"France",
+  "sel:eng":"England", "sel:esp":"Spain", "sel:por":"Portugal",
+  "sel:ger":"Germany", "sel:ita":"Italy", "sel:ned":"Netherlands",
+  "sel:bel":"Belgium", "sel:cro":"Croatia", "sel:jpn":"Japan",
+  "sel:kor":"South Korea", "sel:mar":"Morocco", "sel:sen":"Senegal",
+  "sel:nga":"Nigeria", "sel:cmr":"Cameroon", "sel:aus":"Australia",
+  "sel:sui":"Switzerland", "sel:den":"Denmark", "sel:tur":"Turkey",
+  "sel:gha":"Ghana", "sel:irn":"Iran"
+};
+var coracaoAdiadoSessao = false;
+var coracaoUltimoFoco = null;
+function timeCoracaoAtual(){
+  var save = saveAtual();
+  var tc = save && save.timeCoracao;
+  if (!tc || !tc.id) return null;
+  var existe = tc.tipo === "sel" ? !!SELECOES[tc.id] : !!CLUBS[tc.id];
+  return existe ? tc : null;
+}
+function entryCoracao(tc){
+  return tc.tipo === "sel" ? selecao(tc.id, 1) : club(tc.id, 1);
+}
+function escudoCacheLer(){
+  try { return JSON.parse(localStorage.getItem("balls-escudos-v1") || "{}"); }
+  catch(e){ return {}; }
+}
+function escudoCacheGravar(chave, url){
+  try {
+    var c = escudoCacheLer();
+    c[chave] = { url:url || "", em:Date.now() };
+    localStorage.setItem("balls-escudos-v1", JSON.stringify(c));
+  } catch(e){}
+}
+function normEscudo(txt){
+  return String(txt || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+function buscarEscudo(tc){
+  var chave = tc.tipo + ":" + tc.id;
+  var cache = escudoCacheLer()[chave];
+  if (cache && cache.url) return Promise.resolve(cache.url);
+  if (cache && !cache.url && Date.now() - (cache.em || 0) < 86400000)
+    return Promise.resolve("");
+  var termo = CORACAO_BUSCA[chave] || CORACAO_BUSCA[tc.id] ||
+              entryCoracao(tc).name;
+  var url = "https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t=" +
+            encodeURIComponent(termo);
+  return fetch(url).then(function(r){
+    if (!r.ok) throw new Error("http " + r.status);
+    return r.json();
+  }).then(function(dados){
+    var times = (dados && dados.teams) || [];
+    var alvo = normEscudo(termo);
+    var melhor = null, melhorNota = -1;
+    times.forEach(function(t){
+      if (!t.strBadge) return;
+      if (t.strSport && t.strSport !== "Soccer") return;
+      var nome = normEscudo(t.strTeam);
+      var alt = normEscudo(t.strTeamAlternate);
+      var nota = 0;
+      if (nome === alvo) nota = 100;
+      else if ((" " + alt + " ").indexOf(" " + alvo + " ") >= 0) nota = 85;
+      else if (nome.indexOf(alvo) === 0) nota = 70;
+      else if (nome.indexOf(alvo) >= 0) nota = 55;
+      else if (alvo.indexOf(nome) >= 0 && nome.length > 3) nota = 45;
+      if (/women|ladies|feminino|u20|u21|u23|reserve|youth/.test(nome)) nota -= 40;
+      if (t.strGender && t.strGender !== "Male") nota -= 25;
+      if (nota > melhorNota){ melhorNota = nota; melhor = t; }
+    });
+    var badge = (melhor && melhorNota >= 45) ? melhor.strBadge : "";
+    escudoCacheGravar(chave, badge);
+    return badge;
+  }).catch(function(){ return ""; });
+}
+/* desenha o círculo do perfil: escudo real se houver; senão sigla
+   com as cores do time; sem time do coração, iniciais douradas */
+function renderBallPerfil(el){
+  if (!el || !usuarioAtual) return;
+  var tc = timeCoracaoAtual();
+  el.innerHTML = "";
+  el.classList.remove("com-escudo");
+  el.style.background = "";
+  if (!tc){
+    el.textContent = iniciaisApelido(usuarioAtual.apelido);
+    return;
+  }
+  var t = entryCoracao(tc);
+  el.style.background = skinCss(t.skin);
+  var sigla = document.createElement("span");
+  sigla.className = "sigla-coracao";
+  sigla.textContent = t.emoji;
+  el.appendChild(sigla);
+  el.title = t.name;
+  buscarEscudo(tc).then(function(url){
+    if (!url || !el.isConnected) return;
+    var atual = timeCoracaoAtual();
+    if (!atual || atual.tipo !== tc.tipo || atual.id !== tc.id) return;
+    var img = document.createElement("img");
+    img.className = "escudo-img";
+    img.alt = "Escudo do " + t.name;
+    img.loading = "lazy";
+    img.onerror = function(){
+      escudoCacheGravar(tc.tipo + ":" + tc.id, "");
+      if (img.parentNode) img.parentNode.removeChild(img);
+      el.classList.remove("com-escudo");
+      el.style.background = skinCss(t.skin);
+    };
+    img.onload = function(){
+      el.classList.add("com-escudo");
+      el.style.background = "";
+      if (sigla.parentNode) sigla.parentNode.removeChild(sigla);
+    };
+    img.src = url;
+    el.appendChild(img);
+  }).catch(function(){});
+}
+function renderCoracaoPerfil(){
+  var nome = $("perfilCoracaoNome"), btn = $("btnPerfilCoracao");
+  if (!nome || !btn) return;
+  var tc = timeCoracaoAtual();
+  nome.textContent = tc ? entryCoracao(tc).name : "Nenhum escolhido ainda";
+  btn.textContent = tc ? "Trocar meu time" : "Escolher meu time";
+  renderBallPerfil($("perfilCoracaoBall"));
+}
+function renderCoracaoLista(){
+  var box = $("coracaoLista");
+  if (!box) return;
+  var busca = normEscudo($("coracaoBusca").value);
+  var atual = timeCoracaoAtual();
+  box.innerHTML = "";
+  var achou = 0;
+  CORACAO_GRUPOS.forEach(function(g){
+    var ids = g[1]().filter(function(id){
+      if (!busca) return true;
+      var t = g[2] === "sel" ? selecao(id, 1) : club(id, 1);
+      return normEscudo(t.name).indexOf(busca) >= 0 ||
+             normEscudo(t.emoji).indexOf(busca) >= 0;
+    });
+    if (!ids.length) return;
+    achou += ids.length;
+    var h = document.createElement("div");
+    h.className = "coracao-grupo";
+    h.textContent = g[0];
+    box.appendChild(h);
+    var grid = document.createElement("div");
+    grid.className = "coracao-grid";
+    ids.forEach(function(id){
+      var tipo = g[2];
+      var t = tipo === "sel" ? selecao(id, 1) : club(id, 1);
+      var sel = atual && atual.tipo === tipo && atual.id === id;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "coracao-pick" + (sel ? " sel" : "");
+      b.setAttribute("aria-pressed", sel ? "true" : "false");
+      b.setAttribute("aria-label", t.name);
+      var ball = document.createElement("span");
+      ball.className = "ball";
+      ball.style.background = skinCss(t.skin);
+      var sigla = document.createElement("span");
+      sigla.className = "sigla";
+      sigla.style.color = t.skin.t;
+      sigla.style.background = t.skin.t === "#ffffff"
+        ? "rgba(0,0,0,.52)" : "rgba(255,255,255,.62)";
+      sigla.textContent = t.emoji;
+      ball.appendChild(sigla);
+      var nome = document.createElement("span");
+      nome.className = "nome";
+      nome.textContent = t.name;
+      b.appendChild(ball); b.appendChild(nome);
+      if (sel){
+        var marca = document.createElement("span");
+        marca.className = "coracao-marca";
+        marca.textContent = "❤️";
+        b.appendChild(marca);
+      }
+      b.addEventListener("click", function(){ escolherTimeCoracao(tipo, id); });
+      grid.appendChild(b);
+    });
+    box.appendChild(grid);
+  });
+  if (!achou){
+    var vazio = document.createElement("div");
+    vazio.className = "coracao-vazio";
+    vazio.textContent = "Nenhum time com esse nome. Tenta de outro jeito.";
+    box.appendChild(vazio);
+  }
+}
+function escolherTimeCoracao(tipo, id){
+  if (!usuarioAtual) return;
+  persistirSave(function(save){ save.timeCoracao = { tipo:tipo, id:id }; });
+  coracaoAdiadoSessao = false;
+  fecharCoracao();
+  atualizarBarraPerfil();
+  renderCoracaoPerfil();
+  toast("❤️ " + entryCoracao({ tipo:tipo, id:id }).name +
+        " é seu time do coração!");
+}
+function abrirCoracao(){
+  if (!usuarioAtual) return;
+  coracaoUltimoFoco = document.activeElement;
+  $("coracaoBusca").value = "";
+  renderCoracaoLista();
+  var ov = $("coracaoOverlay");
+  ov.classList.add("on");
+  ov.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  $("coracaoPainel").scrollTop = 0;
+  $("btnCoracaoFechar").focus();
+}
+function fecharCoracao(){
+  var ov = $("coracaoOverlay");
+  if (!ov || !ov.classList.contains("on")) return;
+  ov.classList.remove("on");
+  ov.setAttribute("aria-hidden", "true");
+  if (!$("perfilOverlay").classList.contains("on") &&
+      !$("regrasOverlay").classList.contains("on"))
+    document.body.style.overflow = "";
+  if (coracaoUltimoFoco && coracaoUltimoFoco.focus) coracaoUltimoFoco.focus();
+}
+/* ao entrar: sem time do coração, abre a janela (1x por sessão se
+   adiar; depois de escolhido, nunca mais sozinha) */
+function verificarTimeCoracao(){
+  if (!usuarioAtual || coracaoAdiadoSessao) return;
+  if (!$("menuScreen").classList.contains("on")) return;
+  if (timeCoracaoAtual()){
+    if ($("coracaoOverlay").classList.contains("on")) fecharCoracao();
+    return;
+  }
+  if ($("coracaoOverlay").classList.contains("on") ||
+      $("perfilOverlay").classList.contains("on") ||
+      $("regrasOverlay").classList.contains("on") ||
+      $("ofertaOverlay").classList.contains("on")) return;
+  abrirCoracao();
+}
+
 function erroLogin(msg){
   var box = $("loginErro");
   box.textContent = msg || "";
@@ -14718,7 +15099,8 @@ function abrirPerfil(){
   var r = usuarioLocal(usuarioAtual.chave);
   var u = r.u || {};
   $("perfilApelidoValor").textContent = apelidoMinusculo(usuarioAtual.apelido);
-  $("perfilPainelBall").textContent = iniciaisApelido(usuarioAtual.apelido);
+  renderBallPerfil($("perfilPainelBall"));
+  renderCoracaoPerfil();
   /* já preenchido com os dados atuais do jogador logado */
   $("perfilCelular").value = u.telefone ? formatarCelular(u.telefone) : "";
   $("perfilEmail").value = u.emailRecuperacao || "";
@@ -14975,6 +15357,17 @@ function recuperarSenhaPerfil(e){
 }
 $("btnPerfil").addEventListener("click", abrirPerfil);
 $("btnPerfilFechar").addEventListener("click", fecharPerfil);
+$("btnPerfilCoracao").addEventListener("click", function(){ abrirCoracao(); });
+$("btnCoracaoFechar").addEventListener("click", function(){
+  coracaoAdiadoSessao = true; fecharCoracao();
+});
+$("btnCoracaoDepois").addEventListener("click", function(){
+  coracaoAdiadoSessao = true; fecharCoracao();
+});
+$("coracaoOverlay").addEventListener("click", function(e){
+  if (e.target === this){ coracaoAdiadoSessao = true; fecharCoracao(); }
+});
+$("coracaoBusca").addEventListener("input", renderCoracaoLista);
 $("perfilOverlay").addEventListener("click", function(e){
   if (e.target === this) fecharPerfil();
 });
@@ -15109,6 +15502,7 @@ function entrarComo(chave, apelido, contaNova, opcoes){
   toast(opcoes.mensagem || (contaNova
     ? "✨ Conta criada, " + apelido + "! Bora jogar."
     : "Bem-vindo de volta, " + apelido + "! Save carregado."));
+  setTimeout(verificarTimeCoracao, 700);
   if (usuarioAtual.senha && !usuarioAtual.nuvemBloqueada){
     var r = usuarioLocal(chave);
     var meta = r.u ? metaNuvem(r.u) : null;
@@ -15130,7 +15524,7 @@ function entrarLocalOffline(chave, existente, senha){
 }
 /* criar conta GRÁTIS: apelido, e-mail, celular e senha. Nasce no
    servidor (POST /api/register sem código) já no plano free: só o
-   1x1 liberado, o resto com selo COMPLETO até comprar/ativar
+   1x1 liberado, o resto com selo VIP até comprar/ativar
    código. Sem conexão NÃO cria nada: o e-mail precisa ficar
    registrado no servidor (é ele que amarra código e recuperação),
    então avisa e a pessoa tenta de novo. */
@@ -15194,7 +15588,7 @@ function criarContaGratisNuvem(chave, apelido, senha, confirma, email, telefone)
         isAdmin:!!(resp.dados && resp.dados.isAdmin),
         plano:completo ? "full" : "free", estadoSync:"sincronizado",
         mensagem:completo
-          ? "🎉 Conta criada, " + apelido + "! Jogo completo liberado. Bora jogar!"
+          ? "🎉 Conta criada, " + apelido + "! VIP liberado. Bora jogar!"
           : "✨ Conta grátis criada, " + apelido + "! O 1 × 1 tá liberado — bora jogar." });
     })
     .catch(function(){
@@ -15235,7 +15629,7 @@ function ativarConviteNuvem(chave, apelido, senha, confirma, email, telefone, co
         code:codigo, save:bundle }, 15000)
     .then(function(resp){
       if (resp.status === 409){
-        erroLogin("Esse apelido já existe. Se a conta é sua, toque em Voltar para entrar e use sua senha — depois ative o código num modo com selo COMPLETO. Se não é sua, escolha outro apelido.");
+        erroLogin("Esse apelido já existe. Se a conta é sua, toque em Voltar para entrar e use sua senha — depois ative o código num modo com selo VIP. Se não é sua, escolha outro apelido.");
         return;
       }
       if (resp.status === 400 || resp.status === 401 || resp.status === 403){
@@ -15263,7 +15657,7 @@ function ativarConviteNuvem(chave, apelido, senha, confirma, email, telefone, co
         registrarPlanoDaNuvem(chave, resp.dados);
         entrarComo(chave, apelido, true, { senha:senha, nuvemVerificada:true,
           isAdmin:!!resp.dados.isAdmin, plano:"full", estadoSync:"sincronizado",
-          mensagem:"🎉 Código ativado, " + apelido + "! Jogo completo liberado. Bora jogar!" });
+          mensagem:"🎉 Código ativado, " + apelido + "! VIP liberado. Bora jogar!" });
         return;
       }
       /* conta registrada: resgata o código nela (servidor confere o e-mail) */
@@ -15274,21 +15668,21 @@ function ativarConviteNuvem(chave, apelido, senha, confirma, email, telefone, co
             registrarPlanoDaNuvem(chave, resp2.dados);
             entrarComo(chave, apelido, true, { senha:senha, nuvemVerificada:true,
               plano:"full", estadoSync:"sincronizado",
-              mensagem:"🎉 Código ativado, " + apelido + "! Jogo completo liberado. Bora jogar!" });
+              mensagem:"🎉 Código ativado, " + apelido + "! VIP liberado. Bora jogar!" });
             return;
           }
           alternarModoLogin("entrar");
           $("loginApelido").value = apelido;
           if (resp2.status === 429)
-            erroLogin("Sua conta foi criada, mas a ativação do código foi pausada por muitas tentativas. Aguarde um pouquinho, entre com sua senha e ative o código num modo com selo COMPLETO.");
+            erroLogin("Sua conta foi criada, mas a ativação do código foi pausada por muitas tentativas. Aguarde um pouquinho, entre com sua senha e ative o código num modo com selo VIP.");
           else
-            erroLogin("Sua conta foi criada, mas o código não ativou: confira se o e-mail da conta é o mesmo para o qual o código foi enviado. Entre com sua senha e ative o código num modo com selo COMPLETO.");
+            erroLogin("Sua conta foi criada, mas o código não ativou: confira se o e-mail da conta é o mesmo para o qual o código foi enviado. Entre com sua senha e ative o código num modo com selo VIP.");
           $("loginSenha").focus();
         })
         .catch(function(){
           alternarModoLogin("entrar");
           $("loginApelido").value = apelido;
-          erroLogin("Sua conta foi criada, mas a conexão caiu antes de ativar o código. Entre com sua senha e ative o código num modo com selo COMPLETO.");
+          erroLogin("Sua conta foi criada, mas a conexão caiu antes de ativar o código. Entre com sua senha e ative o código num modo com selo VIP.");
           $("loginSenha").focus();
         });
     })
@@ -15597,7 +15991,7 @@ function enviarLogin(e){
       var codigoConvite = $("loginConviteCodigo").value.trim();
       if ((criar || convite) && !emailValido(email)){
         erroLogin(criar
-          ? "Digite um e-mail válido, ex.: voce@email.com. É nele que chega o código se você comprar o completo, e o de recuperação de senha."
+          ? "Digite um e-mail válido, ex.: voce@email.com. É nele que chega o código se você comprar o VIP, e o de recuperação de senha."
           : "Digite o e-mail para o qual o código foi enviado, ex.: voce@email.com. O código vale só para esse e-mail.");
         $("loginEmail").focus();
         return;
