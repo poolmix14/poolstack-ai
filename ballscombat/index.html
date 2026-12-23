@@ -2107,7 +2107,7 @@
       <div class="boot-barra" aria-hidden="true"><i id="bootFill"></i></div>
     </div>
   </div>
-  <div class="boot-versao">v70</div>
+  <div class="boot-versao">v71</div>
 </div>
 
 <!-- ============ APELIDO + SENHA (save do jogador) ============ -->
@@ -2771,7 +2771,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
-    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v70</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v71</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -3806,6 +3806,8 @@
   <audio preload="none" data-audio-file="t20-c" src="audio/t20-c.js"></audio>
   <audio preload="none" data-audio-file="theme-victory" src="audio/theme-victory.js"></audio>
   <audio preload="none" data-audio-file="theme-draw" src="audio/theme-draw.js"></audio>
+  <audio preload="none" data-audio-file="trilha-grid" src="audio/trilhas/grid-hartzmann.js"></audio>
+  <audio preload="none" data-audio-file="trilha-edance" src="audio/trilhas/e-dance-giulio-fazio.js"></audio>
   <audio preload="none" data-audio-file="vocal-super-speed" src="audio/vocal-super-speed.js"></audio>
   <audio preload="none" data-audio-file="vocal-time-stop" src="audio/vocal-time-stop.js"></audio>
   <audio preload="none" data-audio-file="vocal-tron-vision" src="audio/vocal-tron-vision.js"></audio>
@@ -4821,7 +4823,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v70";
+window.__BALLS_VERSAO = "v71";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -5005,7 +5007,7 @@ function _playVoz(nome, opts){
   vozOcupadaAte = Math.max(vozOcupadaAte, t + vozDur);
   vozOcupadaAteMs = Math.max(vozOcupadaAteMs,
     performance.now() + delay * 1000 + vozDur * 1000);
-  musicDuckEvent(0.38, delay + vozDur + 0.25);
+  musicDuckEvent(0.32, delay + vozDur + 0.25);   /* ducking locutor de rádio */
   var handle = {
     el: item ? item.el : null, src: null, timer: null,
     parado: false,
@@ -5256,8 +5258,14 @@ var TRACKS = [
   {n:"Carga de Cavalaria",     c:"Avanço heroico",           bpm:140, root:43, prog:"p9",  ost:7, perc:"march",  bass:"gallop",  brass:"quatro", choir:0.5, elec:0.0, pad:0.8, swing:0,    trim:0.97, major:true},
   {n:"Protocolo Tempestade",   c:"Ação eletrônica",          bpm:146, root:37, prog:"p3",  ost:0, perc:"chase",  bass:"sixteen", brass:"sync",   choir:0.0, elec:1.0, pad:0.4, swing:0,    trim:0.92},
   {n:"Trono de Cinzas",        c:"Sombrio e majestoso",      bpm:108, root:39, prog:"p13", ost:4, perc:"epic",   bass:"long",    brass:"um",     choir:1.0, elec:0.0, pad:0.7, swing:0,    trim:1.06},
-  {n:"Vitória ou Nada",        c:"Clímax heroico",           bpm:138, root:41, prog:"p15", ost:3, perc:"war",    bass:"sixteen", brass:"quatro", choir:0.9, elec:0.3, pad:0.9, swing:0,    trim:0.96, major:true}
+  {n:"Vitória ou Nada",        c:"Clímax heroico",           bpm:138, root:41, prog:"p15", ost:3, perc:"war",    bass:"sixteen", brass:"quatro", choir:0.9, elec:0.3, pad:0.9, swing:0,    trim:0.96, major:true},
+  {n:"Grid — Hartzmann",       c:"Trilha do Pool",           bpm:128, trim:0.55, ext:"trilha-grid"},
+  {n:"E-Dance — Giulio Fazio", c:"Trilha do Pool",           bpm:128, trim:0.55, ext:"trilha-edance"}
 ];
+/* v71: por enquanto o rodízio é SÓ com as 2 trilhas que Pool mandou;
+   as 20 originais ficam guardadas no catálogo, fora do rodízio */
+var EXT_TRACK_IDXS = TRACKS.map(function(t,i){ return t.ext ? i : -1; })
+  .filter(function(i){ return i >= 0; });
 var MUS = {
   mode:"off",            /* off | match | preview | victory | draw */
   track:0, intensity:1, target:1, previewIdx:-1, previewUntil:0,
@@ -5403,8 +5411,56 @@ function stopStems(fade){
   pl.sources.forEach(function(src){
     try { src.stop(now + fade + 0.08); } catch(e){}
   });
+  if (pl.el){
+    var elParar = pl.el;
+    setTimeout(function(){
+      if (!MUS.player || MUS.player.el !== elParar){
+        try { elParar.pause(); } catch(e){}
+      }
+    }, fade * 1000 + 120);
+  }
+}
+var extPlayers = {};
+function startExtTrack(idx){
+  MUS.wantIdx = idx;
+  MUS.loadingIdx = idx;
+  refreshTrackUI(true);
+  audioUrlTocavel(AUDIO_FILES[TRACKS[idx].ext]).then(function(url){
+    if (MUS.loadingIdx === idx) MUS.loadingIdx = -1;
+    if (MUS.wantIdx !== idx || !musicShouldPlay() ||
+        (cfg.musicaFonte === "propria" && customReady)){ refreshTrackUI(true); return; }
+    if (MUS.player && MUS.player.idx === idx && MUS.player.el &&
+        !MUS.player.el.paused){ refreshTrackUI(true); return; }
+    stopStems(0.9);
+    var ep = extPlayers[idx];
+    if (!ep){
+      var el = new Audio();
+      el.loop = true;
+      el.preload = "auto";
+      el.src = url;
+      var srcNode = AC.createMediaElementSource(el);
+      var g = AC.createGain();
+      g.gain.value = 0.0001;
+      srcNode.connect(g);
+      g.connect(musicGain);   /* mesmo volume e ducking das trilhas */
+      ep = extPlayers[idx] = { el:el, gain:g };
+    }
+    try { ep.el.currentTime = 0; } catch(e){}
+    var now = AC.currentTime;
+    ep.gain.gain.cancelScheduledValues(now);
+    ep.gain.gain.setValueAtTime(Math.max(0.0001, ep.gain.gain.value), now);
+    ep.gain.gain.linearRampToValueAtTime(TRACKS[idx].trim || 0.55, now + 0.9);
+    var pr = ep.el.play();
+    if (pr && pr.catch) pr.catch(function(){});
+    MUS.player = { idx:idx, buses:[ep.gain], sources:[], el:ep.el, ext:true };
+    refreshTrackUI(true);
+  }).catch(function(){
+    if (MUS.loadingIdx === idx) MUS.loadingIdx = -1;
+    refreshTrackUI(true);
+  });
 }
 function startStems(idx){
+  if (TRACKS[idx] && TRACKS[idx].ext){ startExtTrack(idx); return; }
   MUS.wantIdx = idx;
   MUS.loadingIdx = idx;
   refreshTrackUI(true);
@@ -5489,7 +5545,7 @@ function setMatchTrack(idx){
   lastTrackIdx = MUS.track;
   trackCredit = { text:"🎬 Trilha: «" + TRACKS[MUS.track].n + "»",
                   until:performance.now() + 4600 };
-  if (AC){ loadStems(MUS.track).catch(function(){}); }  /* v57: tema so no fim, fora da largada */
+  if (AC && !TRACKS[MUS.track].ext){ loadStems(MUS.track).catch(function(){}); }
 }
 function pickTrackForMatch(){
   MUS.pickedForMatch = true;
@@ -5501,15 +5557,20 @@ function pickTrackForMatch(){
     return;
   }
   if (champMatch && champ){
-    /* campeonato: rodízio automático, cada rodada uma trilha */
-    if (champ.trackBase === undefined || champ.trackBase === null)
-      champ.trackBase = cfg.trilha === "fixa" ? cfg.trilhaIdx : (Math.random()*TRACKS.length)|0;
-    setMatchTrack(champ.trackBase + Math.max(0, champ.matchCount - 1));
+    /* campeonato: rodízio automático entre as trilhas do Pool */
+    if (champ.trackBase === undefined || champ.trackBase === null ||
+        EXT_TRACK_IDXS.indexOf(champ.trackBase) < 0)
+      champ.trackBase = (Math.random()*EXT_TRACK_IDXS.length)|0;
+    setMatchTrack(EXT_TRACK_IDXS[
+      (champ.trackBase + Math.max(0, champ.matchCount - 1)) % EXT_TRACK_IDXS.length]);
     return;
   }
-  if (cfg.trilha === "fixa"){ setMatchTrack(cfg.trilhaIdx); return; }
+  if (cfg.trilha === "fixa" && EXT_TRACK_IDXS.indexOf(cfg.trilhaIdx) >= 0){
+    setMatchTrack(cfg.trilhaIdx); return;
+  }
   var idx;
-  do { idx = (Math.random()*TRACKS.length)|0; } while (idx === lastTrackIdx);
+  do { idx = EXT_TRACK_IDXS[(Math.random()*EXT_TRACK_IDXS.length)|0]; }
+  while (idx === lastTrackIdx && EXT_TRACK_IDXS.length > 1);
   setMatchTrack(idx);
 }
 function selectTrack(idx){
@@ -5614,7 +5675,7 @@ function applyDuck(now){
   else if (now < MUS.duckEventUntil) target = MUS.duckEventLevel;
   if (Math.abs(target - MUS.duckLevel) > 0.02){
     MUS.duckLevel = target;
-    duckGain.gain.setTargetAtTime(target, now, target < 0.5 ? 0.025 : 0.22);
+    duckGain.gain.setTargetAtTime(target, now, target < 0.5 ? 0.04 : 0.13);   /* fade ~120ms desce, ~400ms volta */
   }
 }
 function refreshTrackUI(force){
@@ -5684,7 +5745,7 @@ function musicTick(){
   var want = MUS.mode === "preview" ? MUS.previewIdx : MUS.track;
   if (want >= 0 && (!MUS.player || MUS.player.idx !== want) && MUS.loadingIdx !== want)
     startStems(want);
-  if (MUS.player){
+  if (MUS.player && !MUS.player.ext){
     var gains = layerGains(MUS.intensity);
     MUS.player.buses.forEach(function(g, i){
       g.gain.setTargetAtTime(Math.max(0.0001, gains[i]), now, 0.35);
