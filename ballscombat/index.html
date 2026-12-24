@@ -2107,7 +2107,7 @@
       <div class="boot-barra" aria-hidden="true"><i id="bootFill"></i></div>
     </div>
   </div>
-  <div class="boot-versao">v71</div>
+  <div class="boot-versao">v72</div>
 </div>
 
 <!-- ============ APELIDO + SENHA (save do jogador) ============ -->
@@ -2771,7 +2771,7 @@
   <div class="overlay" id="pauseOverlay">
     <div class="titulo">Pausado</div>
     <div class="sub">Toque na tela para voltar ao jogo</div>
-    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v71</div>
+    <div class="sub" id="versaoJogo" style="opacity:.45;font-size:11px">v72</div>
     <div class="botoes">
       <button type="button" class="btn btn-play" id="btnPlay">Continuar</button>
       <button type="button" class="btn" id="btnSound" aria-label="Ligar ou desligar o som">Som ligado</button>
@@ -3806,8 +3806,14 @@
   <audio preload="none" data-audio-file="t20-c" src="audio/t20-c.js"></audio>
   <audio preload="none" data-audio-file="theme-victory" src="audio/theme-victory.js"></audio>
   <audio preload="none" data-audio-file="theme-draw" src="audio/theme-draw.js"></audio>
-  <audio preload="none" data-audio-file="trilha-grid" src="audio/trilhas/grid-hartzmann.js"></audio>
-  <audio preload="none" data-audio-file="trilha-edance" src="audio/trilhas/e-dance-giulio-fazio.js"></audio>
+  <audio preload="none" data-audio-file="trilha-trance-boss" src="audio/trilhas/trance-boss-battle.js"></audio>
+  <audio preload="none" data-audio-file="trilha-trance-battle" src="audio/trilhas/trance-battle.js"></audio>
+  <audio preload="none" data-audio-file="trilha-ocean-trance" src="audio/trilhas/ocean-trance.js"></audio>
+  <audio preload="none" data-audio-file="trilha-space-boss" src="audio/trilhas/space-boss-battle.js"></audio>
+  <audio preload="none" data-audio-file="trilha-pure-raceway" src="audio/trilhas/pure-raceway.js"></audio>
+  <audio preload="none" data-audio-file="trilha-hot-roadway" src="audio/trilhas/hot-roadway.js"></audio>
+  <audio preload="none" data-audio-file="trilha-darkness-road" src="audio/trilhas/darkness-road.js"></audio>
+  <audio preload="none" data-audio-file="trilha-darkness-climax" src="audio/trilhas/darkness-road-climax.js"></audio>
   <audio preload="none" data-audio-file="vocal-super-speed" src="audio/vocal-super-speed.js"></audio>
   <audio preload="none" data-audio-file="vocal-time-stop" src="audio/vocal-time-stop.js"></audio>
   <audio preload="none" data-audio-file="vocal-tron-vision" src="audio/vocal-tron-vision.js"></audio>
@@ -4823,7 +4829,7 @@ var vozRodizio = {};   /* última frase de cada grupo: nunca repete em seguida *
    Nomes novos (v41) forçam o aparelho a baixar os arquivos novos,
    sem cache da versão anterior. */
 var VOZ_RATE = 1;
-window.__BALLS_VERSAO = "v71";
+window.__BALLS_VERSAO = "v72";
 function vozAjustaRitmo(el){
   el.preservesPitch = true;
   el.mozPreservesPitch = true;
@@ -5259,11 +5265,19 @@ var TRACKS = [
   {n:"Protocolo Tempestade",   c:"Ação eletrônica",          bpm:146, root:37, prog:"p3",  ost:0, perc:"chase",  bass:"sixteen", brass:"sync",   choir:0.0, elec:1.0, pad:0.4, swing:0,    trim:0.92},
   {n:"Trono de Cinzas",        c:"Sombrio e majestoso",      bpm:108, root:39, prog:"p13", ost:4, perc:"epic",   bass:"long",    brass:"um",     choir:1.0, elec:0.0, pad:0.7, swing:0,    trim:1.06},
   {n:"Vitória ou Nada",        c:"Clímax heroico",           bpm:138, root:41, prog:"p15", ost:3, perc:"war",    bass:"sixteen", brass:"quatro", choir:0.9, elec:0.3, pad:0.9, swing:0,    trim:0.96, major:true},
-  {n:"Grid — Hartzmann",       c:"Trilha do Pool",           bpm:128, trim:0.55, ext:"trilha-grid"},
-  {n:"E-Dance — Giulio Fazio", c:"Trilha do Pool",           bpm:128, trim:0.55, ext:"trilha-edance"}
+  {n:"Trance Boss Battle — MintoDog", c:"Trance de rave (CC0)", bpm:150, trim:0.55, ext:"trilha-trance-boss"},
+  {n:"Trance Battle — MintoDog", c:"Trance de rave (CC0)", bpm:140, trim:0.55, ext:"trilha-trance-battle"},
+  {n:"Ocean Trance — MintoDog", c:"Trance de rave (CC0)", bpm:140, trim:0.55, ext:"trilha-ocean-trance"},
+  {n:"Space Boss Battle — MintoDog", c:"Trance de rave (CC0)", bpm:175, trim:0.55, ext:"trilha-space-boss"},
+  {n:"Pure Raceway — MintoDog", c:"Trance de rave (CC0)", bpm:160, trim:0.55, ext:"trilha-pure-raceway"},
+  {n:"Hot Roadway — MintoDog", c:"Trance de rave (CC0)", bpm:160, trim:0.55, ext:"trilha-hot-roadway"},
+  {n:"Darkness Road — MintoDog", c:"Trance de rave (CC0)", bpm:165, trim:0.55, ext:"trilha-darkness-road"},
+  {n:"Darkness Road Climax — MintoDog", c:"Trance de rave (CC0)", bpm:180, trim:0.55, ext:"trilha-darkness-climax"}
 ];
-/* v71: por enquanto o rodízio é SÓ com as 2 trilhas que Pool mandou;
-   as 20 originais ficam guardadas no catálogo, fora do rodízio */
+/* v72: rodízio só com as 8 trance de rave CC0 aprovadas por Pool
+   (tirou Fever Stadium e Fever Stadium Climax do pacote de 10);
+   Grid/E-Dance e as 20 originais ficam guardadas, fora do rodízio.
+   AAC 96kbps -6dB em audio/trilhas/, sob demanda, ducking de rádio. */
 var EXT_TRACK_IDXS = TRACKS.map(function(t,i){ return t.ext ? i : -1; })
   .filter(function(i){ return i >= 0; });
 var MUS = {
@@ -5557,7 +5571,7 @@ function pickTrackForMatch(){
     return;
   }
   if (champMatch && champ){
-    /* campeonato: rodízio automático entre as trilhas do Pool */
+    /* campeonato: rodízio automático entre as 8 trilhas CC0 */
     if (champ.trackBase === undefined || champ.trackBase === null ||
         EXT_TRACK_IDXS.indexOf(champ.trackBase) < 0)
       champ.trackBase = (Math.random()*EXT_TRACK_IDXS.length)|0;
